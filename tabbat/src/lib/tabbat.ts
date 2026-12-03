@@ -539,12 +539,15 @@ export interface Approval {
   sourceName?: string;
 }
 
+const RATINGS: Rating[] = ["false", "misleading", "missing-context", "true"];
+
 export function approve(itemId: string, reviewerId: string, a: Approval): FactCheck {
   const d = db();
   const item = d.state.queue.find((q) => q.id === itemId);
   if (!item) throw new Error("queue item not found");
   if (item.status !== "open") throw new Error("already handled");
   if (!a.claim?.trim() || !a.summary?.en?.trim()) throw new Error("claim and English summary are required");
+  if (!RATINGS.includes(a.rating)) throw new Error("unknown rating");
   const fc: FactCheck = {
     id: randomId("fc", 5),
     claim: a.claim.trim().slice(0, 300),
@@ -577,6 +580,7 @@ export function dismiss(itemId: string, reviewerId: string, note: string): void 
   const d = db();
   const item = d.state.queue.find((q) => q.id === itemId);
   if (!item) throw new Error("queue item not found");
+  if (item.status !== "open") throw new Error("already handled");
   item.status = "dismissed";
   item.resolution = { reviewerId, at: new Date().toISOString(), note: note.slice(0, 200) };
   audit(d, reviewerId, "queue.dismiss", item.ticket, note);

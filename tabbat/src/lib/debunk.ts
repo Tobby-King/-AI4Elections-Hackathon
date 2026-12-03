@@ -48,7 +48,7 @@ function templateDraft(input: DraftInput): DebunkDraft {
   return {
     claim,
     evidence: input.evidence.slice(0, 2).map((e) => ({ label: `${e.issuer.shortName}: ${e.title}`, checkCode: e.checkCode, text: e.text })),
-    rating: "false",
+    rating: "missing-context",
     reply,
     summaryEn,
     generator: "template",

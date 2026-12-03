@@ -1,7 +1,7 @@
 /**
  * Labelled synthetic messages for training the triage ranker.
  * "harmful" means: if believed, it could stop someone voting or put them at risk.
- * Written by the team; no real people or real posts. Labels reviewed by two people.
+ * Written by the team; no real people or real posts. Independent review has not been confirmed.
  */
 import type { Channel } from "./types";
 
