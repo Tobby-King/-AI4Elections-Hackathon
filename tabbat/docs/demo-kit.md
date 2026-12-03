@@ -1,0 +1,91 @@
+# Demo kit
+
+Use this with [demo-script.md](demo-script.md).
+
+> **The demo's election date, 20 February 2027, is made up. It is NOT the real date. Say so.**
+
+## Set up (20 minutes before)
+
+1. Turn off notifications. Plug in the laptop. Set the screen to 1280 × 800 or larger, text size Standard.
+2. Use a fresh copy with a new, empty data folder. **Do not run `npm run reset` on data you want to keep. It deletes the folder.**
+3. Make a production build and start it. Open it at `http://localhost`. Signing in needs localhost or HTTPS.
+4. Leave `MONITOR_LIVE_SEARCH` and `TABBAT_PUBLIC_DEMO` unset. The staff pages need them off.
+5. Use **two different browsers**, such as Chrome and Firefox. Sign in as INEC Headquarters (demo key) in one and Amina in the other. One browser can hold only one sign-in.
+6. Open `/ai` or the dashboard only if you want the made-up traffic. Opening them adds many sample messages to the queue.
+7. Do one full practice run. Then start with another empty data folder.
+
+Staff passcode for a local copy: `tabbat-demo`. Never use it on a public server.
+
+## If something fails
+
+| Problem | Do this |
+|---|---|
+| No internet | Carry on. A full run made no outside request, and fonts are in the app. The AI draft uses a fixed template without internet |
+| App stops | Start it again with the same data folder. Data is saved. Staff must sign in again |
+| Page is stuck | Reload once, then go to the next row |
+| "Too many checks" | Wait a minute. All visitors to a local copy share 60 checks a minute |
+| Wrong answer on screen | Say so. Do not explain it away. Show the registry instead |
+| Draft is poor | Good. Show that a person has to fix it |
+| Sign-in fails | Check that you are on `http://localhost`. Too many wrong passcodes lock it for 15 minutes |
+| Laptop fails | Use the second laptop, or the recorded video. If neither works, use the pictures below and tell the story |
+
+**Still to make:** the recorded video and a second laptop with the app ready. Test the no-internet plan with Wi-Fi off. We only saw that no outside request was made; we did not unplug the network.
+
+## Rehearsal checklist
+
+| Check | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| Date | | | |
+| Who spoke | | | |
+| Who clicked | | | |
+| Total time | | | |
+| Over 3:00? | | | |
+| Wi-Fi off? | | | |
+| Empty data folder used? | | | |
+| All screens matched the script? | | | |
+| Passcode kept out of the recording? | | | |
+| Numbers match the final test? | | | |
+| Said "demo key" and "made up"? | | | |
+| Problem found | | | |
+| Fixed by | | | |
+
+Backup laptop tested by: ____________ Video saved at: ____________ Pictures saved at: ____________
+
+## Six hard questions
+
+**1. Does INEC use or support this?**
+No. We have no agreement with INEC. Every notice and key is made up. The idea works only if real organisations choose to sign.
+
+**2. How good is the matching?**
+Not good enough for real use. On our final sealed test it found 11 of 144 known claims (7.6% recall). All 11 answers were right (100% precision, 95% range 74–100%). It found none in Pidgin or Igbo. It answered none of the organisers' 300 claims. The test texts are made up, and we have no record of a native-speaker check.
+
+**3. Can it call a true message false?**
+Yes, if a person makes a mistake, or if it matches the wrong fact-check. In the final test it matched 0 of 36 denials, but that does not prove it never will. Also, 103 of 1,006 harmless changes to notices were wrongly called altered. We keep a log, show the source, and send unsure cases to a person. We still need an appeal route.
+
+**4. What if nobody signs notices?**
+Then "official" answers are not possible. Tabbat can still match known rumours and send others to people. Getting signers is our biggest risk. We have none.
+
+**5. What happens when there are too many rumours?**
+It slows down and fills up. With 2,000 waiting messages and 10 arriving at once, half the answers took 1,068 ms or less. After that it drops low-risk messages. It runs on one server. We have a database plan, but we have not built it. The bigger limit is people: we have not measured how fast fact-checkers can work.
+
+**6. Can someone steal a key, or use this against one party?**
+A stolen key could sign false notices until it is withdrawn. Today keys sit on the server, and staff share a passcode, so it is a prototype. Keys must move to special hardware. It follows claims, not people, and every decision is logged. It also needs outside reviewers and a public policy.
+
+## Pictures needed (after all fixes)
+
+No pictures have been taken for the repository yet. Take these from the final version, with an empty data folder. Show no passcode.
+
+1. Check a Message, before any check
+2. Official answer
+3. Altered answer with the changed date
+4. Outdated answer with the current notice
+5. Published fact-check in Pidgin
+6. New rumour with a ticket
+7. Social Feed with a Tabbat reply
+8. Issuers: the signed code
+9. Fact-Checkers: a draft being edited, before publishing
+10. Check a Message after publishing
+11. Basic Phone: USSD in Hausa
+12. Registry: intact, and broken after the tampering switch
+13. Transparency with the final numbers
+14. Home page on a phone, in light and dark
