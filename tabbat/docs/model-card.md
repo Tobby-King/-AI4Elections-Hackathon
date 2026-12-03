@@ -11,8 +11,9 @@ Tabbat uses three small, inspectable models. None of them decides that a message
 ## 2. Claim matcher
 - **Type:** TF-IDF over character 3–5-grams and words, cosine similarity, threshold 0.28 (lowest with ≥ 90% precision on the test set, plus margin). Optional: multilingual-e5-small via `services/embeddings`.
 - **Data:** 8 synthetic fact-checks with variants in English, Pidgin, Hausa, Yorùbá and Igbo.
-- **Evaluation:** 58 held-out hand-written cases plus typo-perturbed copies (116): precision 96.9%, recall 87.5%. Per language in `docs/evaluation-report.md`.
-- **Limits:** threshold tuned on the reported set (optimistic). Unaccented Yorùbá fails. Cross-language matching relies on archive variants in that language. Short, generic claims match poorly; Tabbat abstains rather than guess.
+- **Evaluation, held-out test:** 220 new cases in five languages (AI-drafted, not yet checked by native speakers): precision 59.5%, recall 13.8%. Details in `docs/evaluation-claims.md`.
+- **Evaluation, development set:** 58 hand-written cases plus typo copies (116): precision 96.9%, recall 87.5%. The threshold was chosen on these, so they are optimistic.
+- **Limits:** weak on rewording in every language tested. Matches 9 of 20 messages that deny a false claim. Unaccented Yorùbá fails. Cross-language matching relies on archive variants in that language. Short, generic claims match poorly; Tabbat abstains rather than guess.
 
 ## 3. Triage ranker
 - **Type:** logistic regression on 7 features (logistics, urgency, issuer claim, date, link, channel reach, spread) plus a rules floor at 0.8 for voting-logistics claims.

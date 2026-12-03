@@ -9,7 +9,8 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "eval": "tsx scripts/eval.mts",
+    "eval": "tsx scripts/eval.mts && tsx scripts/eval-claims.mts",
+    "eval:claims": "tsx scripts/eval-claims.mts",
     "reset": "rm -rf data && echo 'Tabbat data reset; it re-seeds on next start.'",
     "x:poll": "tsx scripts/x-poller.mts",
     "bench:model": "tsx scripts/bench-model.mts"
