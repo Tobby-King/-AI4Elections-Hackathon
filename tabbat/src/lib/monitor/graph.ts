@@ -1,16 +1,14 @@
 import { ClaimMatcher } from "../matcher";
-import { normalize } from "../normalize";
 import type { Finding, Rumour, SourceKind } from "./types";
 
 /**
- * How a rumour travelled. Every edge has evidence a person can check:
+ * How a claim travelled. It connects posts, never people. Every edge has evidence a person can check:
  *  - "link":   the post contains the other post's address
  *  - "copy":   near-identical text appeared earlier elsewhere (copied, not independent)
- *  - "account": the same public account (handle or name) posted on more than one platform
  *  - "debunk": a post or article that corrects the rumour
  *  - "origin": the earliest post found, connected to the rumour itself
  */
-export type EdgeKind = "origin" | "link" | "copy" | "account" | "debunk";
+export type EdgeKind = "origin" | "link" | "copy" | "debunk";
 
 export interface GraphNode {
   id: string;
@@ -20,8 +18,6 @@ export interface GraphNode {
   /** Minutes after the first post. */
   t: number;
   label: string;
-  handle?: string;
-  avatar?: string;
   reach: number;
   stance: Finding["stance"];
   outlet: string;
@@ -48,8 +44,6 @@ export interface SpreadGraph {
 const COPY = 0.8;
 const PLATFORM_NAME: Record<SourceKind, string> = { x: "X", telegram: "Telegram", news: "news sites", web: "the web", tip: "WhatsApp tips", sample: "sample feed" };
 
-const handleKey = (f: Finding) => (f.author?.handle ? f.author.handle.toLowerCase().replace(/^@/, "").replace(/[^a-z0-9]/g, "") : f.author?.name ? normalize(f.author.name).replace(/\s+/g, "") : "");
-
 function ago(min: number) {
   if (min < 1) return "within a minute";
   if (min < 60) return `${Math.round(min)} minute${Math.round(min) === 1 ? "" : "s"} later`;
@@ -68,10 +62,8 @@ export function spreadGraph(r: Rumour, all: Finding[]): SpreadGraph {
     platform: f.source,
     at: f.publishedAt,
     t: Math.max(0, (Date.parse(f.publishedAt) - t0) / 60_000),
-    label: f.author?.name ?? f.author?.handle ?? f.outlet,
-    handle: f.author?.handle,
-    avatar: f.author?.avatarCopy ? `/api/monitor/image/${f.author.avatarCopy}` : f.author?.avatar,
-    reach: (f.engagement ?? 0) + (f.author?.followers ?? 0) / 20,
+    label: f.outlet,
+    reach: (f.engagement ?? 0),
     stance: f.stance,
     outlet: f.outlet,
     url: f.url,
@@ -116,25 +108,6 @@ export function spreadGraph(r: Rumour, all: Finding[]): SpreadGraph {
       add("rumour", f.id, "origin", "Same claim, no direct link found");
     }
   }
-  // Same account on more than one platform.
-  const byKey = new Map<string, Finding[]>();
-  for (const f of fs) {
-    const k = handleKey(f);
-    if (k.length >= 3) byKey.set(k, [...(byKey.get(k) ?? []), f]);
-  }
-  for (const list of byKey.values()) {
-    const platforms = new Set(list.map((f) => f.source));
-    if (platforms.size < 2) continue;
-    for (let i = 1; i < list.length; i++) {
-      if (list[i].source === list[i - 1].source) continue;
-      const why = `Same account (${list[i].author?.handle ?? list[i].author?.name}) on ${list[i - 1].outlet} and ${list[i].outlet}`;
-      const existing = edges.find((e) => (e.from === list[i - 1].id && e.to === list[i].id) || (e.from === list[i].id && e.to === list[i - 1].id));
-      // The same account posting on two platforms is the stronger signal; keep the link as detail.
-      if (existing) { existing.kind = "account"; existing.why = `${why}, and it links to its own post`; }
-      else add(list[i - 1].id, list[i].id, "account", why);
-    }
-  }
-
   const platforms = [...new Set(fs.map((f) => f.source))].map((p) => ({ platform: p, count: fs.filter((f) => f.source === p).length, firstAt: fs.find((f) => f.source === p)!.publishedAt }));
   platforms.sort((a, b) => a.firstAt.localeCompare(b.firstAt));
   const steps = platforms.map((p, i) => (i === 0 ? `Started on ${PLATFORM_NAME[p.platform]}` : `reached ${PLATFORM_NAME[p.platform]} ${ago((Date.parse(p.firstAt) - t0) / 60_000)}`));

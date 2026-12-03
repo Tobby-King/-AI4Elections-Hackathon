@@ -7,10 +7,11 @@ import { ingest, pruneMonitor, rescoreAll, rid } from "./engine";
 import { spreadGraph } from "./graph";
 import { alertChannels, wireNotifications } from "./notify";
 import { ACTION_LABELS, recommend } from "./recommend";
-import { SAMPLE_CAMPAIGN, SAMPLE_TOPIC, sampleCampaignItems, sampleLiveItems, sampleTopicItems } from "./sample";
+import { LIVE_OFF, PARTISAN_REFUSAL, isPartisan, isVotingProcess, liveSearchOn } from "./safety";
+import { SAMPLE_DATES, SAMPLE_PLACES, SAMPLE_RULES, sampleDatesItems, sampleLiveItems, samplePlacesItems, sampleRulesItems } from "./sample";
 import { collectNews, collectTelegram, collectX, xSearchReady } from "./sources";
 import { loadMonitor, saveMonitor } from "./store";
-import { SEVERITY_ORDER, type ActionId, type Draft, type RawItem, type Rumour, type Severity, type SourceKind, type Watchlist } from "./types";
+import { SEVERITY_ORDER, type ActionId, type Draft, type Finding, type RawItem, type Rumour, type Severity, type SourceKind, type Watchlist } from "./types";
 
 export * from "./types";
 export { ACTION_LABELS };
@@ -30,12 +31,13 @@ export function ensureMonitor(): Promise<void> {
     const st = loadMonitor();
     if (st.watchlists.length || process.env.MONITOR_SAMPLE === "off") return;
     const now = new Date().toISOString();
-    const camp: Watchlist = { ...SAMPLE_CAMPAIGN, id: rid("wl"), createdAt: now };
-    const topic: Watchlist = { ...SAMPLE_TOPIC, id: rid("wl"), createdAt: now };
-    st.watchlists.push(camp, topic);
+    const seeds = [[SAMPLE_RULES, sampleRulesItems], [SAMPLE_PLACES, samplePlacesItems], [SAMPLE_DATES, sampleDatesItems]] as const;
+    for (const [list, items] of seeds) {
+      const w: Watchlist = { ...list, id: rid("wl"), createdAt: now };
+      st.watchlists.push(w);
+      await ingest(w.id, items(), "sample");
+    }
     saveMonitor();
-    await ingest(camp.id, sampleCampaignItems(), "sample");
-    await ingest(topic.id, sampleTopicItems(), "sample");
   })();
   return g.__tabbatMonitorReady;
 }
@@ -45,7 +47,6 @@ export function ensureMonitor(): Promise<void> {
 
 export interface WatchlistInput {
   name: string;
-  kind: "campaign" | "topic";
   terms: string[];
   context?: string[];
   sources?: Partial<Watchlist["sources"]>;
@@ -71,18 +72,21 @@ export function saveWatchlist(input: WatchlistInput, actor: string, id?: string)
   if (!name) throw new Error("Give the watchlist a name.");
   if (!terms.length) throw new Error("Add at least one name, hashtag or phrase to search for.");
   if (terms.some((t) => t.replace(/^#/, "").length < 3)) throw new Error("Each search term needs at least 3 letters.");
+  const context = cleanList(input.context, 10);
+  if ([name, ...terms, ...context].some(isPartisan)) throw new Error(PARTISAN_REFUSAL);
+  if (![...terms, ...context].some(isVotingProcess)) throw new Error("Add at least one word about voting, such as polling unit, voter card or election date. Tabbat does not follow people.");
   const sites = cleanList(input.sources?.sites, 10, 300).filter(validSite);
   const base = id ? st.watchlists.find((w) => w.id === id) : undefined;
   if (id && !base) throw new Error("watchlist not found");
   const w: Watchlist = {
     id: base?.id ?? rid("wl"),
     name,
-    kind: input.kind === "topic" ? "topic" : "campaign",
+    kind: "topic",
     terms,
-    context: cleanList(input.context, 10),
+    context,
     sources: {
-      news: input.sources?.news ?? base?.sources.news ?? true,
-      x: input.sources?.x ?? base?.sources.x ?? true,
+      news: input.sources?.news ?? base?.sources.news ?? false,
+      x: input.sources?.x ?? base?.sources.x ?? false,
       telegram: cleanList(input.sources?.telegram, 20, 64).map((c) => c.replace(/^https?:\/\/t\.me\/(s\/)?/, "").replace(/^@/, "")).filter((c) => /^[A-Za-z0-9_]{4,64}$/.test(c)),
       sites,
     },
@@ -118,7 +122,12 @@ export function deleteWatchlist(id: string, actor: string): void {
 
 export function sourcesStatus() {
   const x = xLiveConfig();
+  if (!liveSearchOn()) {
+    const off = { ready: false, note: LIVE_OFF };
+    return { live: false, news: off, x: off, xReplies: off, telegram: off, browser: off, alerts: { webhook: false, telegram: false, whatsapp: false } };
+  }
   return {
+    live: true,
     news: { ready: true, note: "Major outlets' feeds and Google News" },
     x: { ready: xSearchReady(), note: xSearchReady() ? "Official X search API" : "Add X_BEARER_TOKEN (a paid X API plan includes search)" },
     xReplies: { ready: x.ready && process.env.MONITOR_X_REPLIES === "true", note: x.ready ? (process.env.MONITOR_X_REPLIES === "true" ? "Approved replies are posted on X" : "Set MONITOR_X_REPLIES=true to post approved replies") : "Live X account not connected" },
@@ -150,8 +159,6 @@ export function rumourSummary(r: Rumour) {
     lastHour: hour,
     reach: live.reduce((a, f) => a + (f.engagement ?? 0), 0),
     platforms,
-    accounts: new Set(live.map((f) => f.author?.handle ?? f.author?.name ?? f.outlet)).size,
-    avatars: [...new Map(live.filter((f) => f.author).map((f) => [f.author!.handle ?? f.author!.name, f.author!.avatarCopy ? `/api/monitor/image/${f.author!.avatarCopy}` : f.author!.avatar])).values()].filter(Boolean).slice(0, 4) as string[],
     drafts: r.drafts.length,
     approved: r.drafts.filter((d) => d.status === "approved").length,
     sample: r.sample,
@@ -170,22 +177,26 @@ function bins(times: string[]) {
   return out;
 }
 
+const allowedLists = () => loadMonitor().watchlists.filter((w) => w.kind === "topic");
+
 export function overview(watchlistId: string | undefined, actor: string) {
   const st = loadMonitor();
-  const lists = st.watchlists;
+  // Older saved data may hold lists that are no longer allowed; they are never shown.
+  const lists = allowedLists();
+  const ok = new Set(lists.map((x) => x.id));
   const w = watchlistId ? lists.find((x) => x.id === watchlistId) : undefined;
   const rumours = st.rumours
-    .filter((r) => (!w || r.watchlistId === w.id) && r.status !== "dismissed")
+    .filter((r) => (w ? r.watchlistId === w.id : ok.has(r.watchlistId)) && r.status !== "dismissed")
     .sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity) || b.score - a.score || b.lastSeen.localeCompare(a.lastSeen))
     .map(rumourSummary);
-  const scoped = st.findings.filter((f) => !w || f.watchlistId === w.id);
+  const scoped = st.findings.filter((f) => (w ? f.watchlistId === w.id : ok.has(f.watchlistId)));
   const day = scoped.filter((f) => Date.now() - Date.parse(f.fetchedAt) < 86_400_000);
-  const alerts = st.alerts.filter((a) => !w || a.watchlistId === w.id).slice(-30).reverse();
+  const alerts = st.alerts.filter((a) => (w ? a.watchlistId === w.id : ok.has(a.watchlistId))).slice(-30).reverse();
   return {
     watchlists: lists.map((x) => ({ ...x, rumours: st.rumours.filter((r) => r.watchlistId === x.id && r.status !== "dismissed").length, critical: st.rumours.filter((r) => r.watchlistId === x.id && r.status !== "dismissed" && r.severity === "critical").length })),
     selected: w?.id ?? null,
     rumours,
-    dismissed: st.rumours.filter((r) => (!w || r.watchlistId === w.id) && r.status === "dismissed").length,
+    dismissed: st.rumours.filter((r) => (w ? r.watchlistId === w.id : ok.has(r.watchlistId)) && r.status === "dismissed").length,
     kpis: {
       critical: rumours.filter((r) => r.severity === "critical").length,
       high: rumours.filter((r) => r.severity === "high").length,
@@ -195,7 +206,7 @@ export function overview(watchlistId: string | undefined, actor: string) {
       platforms: new Set(day.map((f) => f.source)).size,
     },
     alerts: alerts.map((a) => ({ ...a, read: a.readBy.includes(actor) })),
-    unread: st.alerts.filter((a) => !a.readBy.includes(actor)).length,
+    unread: st.alerts.filter((a) => ok.has(a.watchlistId) && !a.readBy.includes(actor)).length,
     sources: sourcesStatus(),
     lastRun: st.runs.at(-1) ?? null,
     runs: st.runs.slice(-12).reverse(),
@@ -209,28 +220,20 @@ export function rumourDetail(id: string, actor: string) {
   const w = st.watchlists.find((x) => x.id === r.watchlistId)!;
   const fs = st.findings.filter((f) => r.findingIds.includes(f.id)).sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
   const fc = r.factCheckId ? db().state.factChecks.find((f) => f.id === r.factCheckId) : undefined;
-  // Author details are personal data: every view is logged.
-  logAudit(actor, "monitor.rumour.view", r.id, `${fs.filter((f) => f.author).length} accounts`);
-  // Who is carrying it, by reach.
-  const spreaders = new Map<string, { name?: string; handle?: string; url?: string; avatar?: string; followers?: number; verified?: boolean; kind?: string; platforms: Set<SourceKind>; posts: number; reach: number; first: string; debunker: boolean }>();
-  for (const f of fs) {
-    if (!f.author) continue;
-    const key = (f.author.handle ?? f.author.name ?? f.outlet).toLowerCase();
-    const s = spreaders.get(key) ?? { ...f.author, avatar: f.author.avatarCopy ? `/api/monitor/image/${f.author.avatarCopy}` : f.author.avatar, platforms: new Set(), posts: 0, reach: 0, first: f.publishedAt, debunker: f.stance === "debunking" };
-    s.platforms.add(f.source);
-    s.posts++;
-    s.reach += f.engagement ?? 0;
-    s.followers = Math.max(s.followers ?? 0, f.author.followers ?? 0) || undefined;
-    spreaders.set(key, s);
-  }
+  if (w?.kind !== "topic") throw new Error("rumour not found");
+  logAudit(actor, "monitor.rumour.view", r.id, `${fs.length} posts`);
   return {
     rumour: { ...rumourSummary(r), drafts: r.drafts, note: r.note, factCheckId: r.factCheckId, checkCode: r.checkCode },
-    watchlist: { id: w.id, name: w.name, kind: w.kind },
+    watchlist: { id: w.id, name: w.name },
     factCheck: fc ? { id: fc.id, claim: fc.claim, rating: fc.rating, summary: fc.summary.en, source: fc.source.name, publishedAt: fc.publishedAt } : null,
-    findings: fs.map((f) => ({ ...f, author: f.author ? { ...f.author, avatar: f.author.avatarCopy ? `/api/monitor/image/${f.author.avatarCopy}` : f.author.avatar } : undefined, media: f.media?.map((m) => ({ ...m, url: m.copy ? `/api/monitor/image/${m.copy}` : m.url, original: m.url })), shot: f.shot ? `/api/monitor/image/${f.shot}` : undefined })),
-    spreaders: [...spreaders.values()].map((s) => ({ ...s, platforms: [...s.platforms] })).sort((a, b) => Number(a.debunker) - Number(b.debunker) || b.reach + (b.followers ?? 0) / 20 - (a.reach + (a.followers ?? 0) / 20)),
+    findings: fs.map(({ author: _old, ...f }: Finding & { author?: unknown }) => ({
+      ...f,
+      // Sample links lead nowhere; outside pictures are never loaded by the page.
+      url: f.sample ? undefined : f.url,
+      media: f.media?.flatMap((m) => { const url = m.copy ? `/api/monitor/image/${m.copy}` : m.url; return url.startsWith("/api/") ? [{ ...m, url }] : []; }), shot: f.shot ? `/api/monitor/image/${f.shot}` : undefined,
+    })),
     graph: spreadGraph(r, st.findings),
-    recommendations: recommend(r, st.findings, w, fc),
+    recommendations: recommend(r, st.findings, fc),
   };
 }
 
@@ -241,7 +244,7 @@ export async function createDraft(rumourId: string, input: Partial<DraftRequest>
   const st = loadMonitor();
   const r = st.rumours.find((x) => x.id === rumourId);
   if (!r) throw new Error("rumour not found");
-  const w = st.watchlists.find((x) => x.id === r.watchlistId)!;
+  if (isPartisan(input.instructions ?? "")) throw new Error("Tabbat is nonpartisan. It cannot draft text about a campaign, party or candidate.");
   const action = ACTIONS.includes(input.action as ActionId) ? (input.action as ActionId) : "custom";
   if (action === "custom" && !input.instructions?.trim() && !input.previous) throw new Error("Describe what you want drafted.");
   const req: DraftRequest = {
@@ -252,7 +255,7 @@ export async function createDraft(rumourId: string, input: Partial<DraftRequest>
     instructions: typeof input.instructions === "string" ? input.instructions.slice(0, 1000) : undefined,
     previous: input.previous?.body ? { title: String(input.previous.title ?? "").slice(0, 200), body: String(input.previous.body).slice(0, 6000) } : undefined,
   };
-  const d = await draftFor(r, w, st.findings, req, actor);
+  const d = await draftFor(r, st.findings, req, actor);
   r.drafts.push(d);
   if (r.drafts.length > 30) r.drafts.splice(0, r.drafts.length - 30);
   if (r.status === "new") r.status = "reviewing";
@@ -287,6 +290,7 @@ export async function approveDraft(rumourId: string, draftId: string, actor: str
   if (patch) editDraft(rumourId, draftId, patch, actor);
   const fs = st.findings.filter((f) => r.findingIds.includes(f.id));
   let note = "Approved and saved. Copy it and send it through the right channel.";
+  if (d.action === "debunk" && (d.body.includes("[check:") || /^Verdict: Unproven/.test(d.body))) throw new Error("A person must confirm every [check: …] part before this is published as false.");
   if (d.action === "debunk") {
     const fc = publishFactCheck(actor, {
       claim: r.claim,
@@ -334,7 +338,8 @@ export function setRumourStatus(rumourId: string, status: Rumour["status"], note
 
 export function unreadAlerts(actor: string) {
   const st = loadMonitor();
-  const un = st.alerts.filter((a) => !a.readBy.includes(actor));
+  const ok = new Set(allowedLists().map((w) => w.id));
+  const un = st.alerts.filter((a) => ok.has(a.watchlistId) && !a.readBy.includes(actor));
   return { count: un.length, critical: un.filter((a) => a.severity === "critical").length };
 }
 
@@ -362,11 +367,13 @@ export function runCollectors(watchlistId?: string): Promise<{ added: number; er
     publish({ type: "run", status: "started" });
     const errors: string[] = [];
     let added = 0;
-    for (const w of st.watchlists.filter((x) => x.active && (!watchlistId || x.id === watchlistId))) {
+    for (const w of allowedLists().filter((x) => x.active && (!watchlistId || x.id === watchlistId))) {
       const batches: { source: SourceKind; items: RawItem[] }[] = [];
       if (w.sample) {
         // Sample watchlists receive a sample post now and then, so live updates can be seen.
-        if (w.kind === "campaign" && process.env.MONITOR_SAMPLE_LIVE !== "off") batches.push({ source: "sample", items: sampleLiveItems(liveTick++) });
+        if (w.name === SAMPLE_RULES.name && process.env.MONITOR_SAMPLE_LIVE !== "off") batches.push({ source: "sample", items: sampleLiveItems(liveTick++) });
+      } else if (!liveSearchOn()) {
+        errors.push(LIVE_OFF);
       } else {
         const jobs = await Promise.all([w.sources.news ? collectNews(w) : null, w.sources.x ? collectX(w) : null, w.sources.telegram.length ? collectTelegram(w) : null]);
         const kinds: SourceKind[] = ["news", "x", "telegram"];
@@ -387,7 +394,7 @@ export function runCollectors(watchlistId?: string): Promise<{ added: number; er
     }
     rescoreAll();
     pruneMonitor();
-    if (errors.length) {
+    if (errors.some((e) => e !== LIVE_OFF)) {
       st.runs.push({ at: new Date().toISOString(), source: "news", fetched: 0, added: 0, ok: false, detail: errors.slice(0, 4).join("; ").slice(0, 400) });
       saveMonitor();
     }
@@ -402,10 +409,11 @@ export function runCollectors(watchlistId?: string): Promise<{ added: number; er
 /** What the browser collector should search. */
 export function workerJobs() {
   const st = loadMonitor();
+  if (!liveSearchOn()) return { runRequestedAt: null, intervalMinutes: 10, watchlists: [] };
   return {
     runRequestedAt: st.runRequestedAt ?? null,
     intervalMinutes: Number(process.env.MONITOR_INTERVAL_MINUTES ?? 10),
-    watchlists: st.watchlists.filter((w) => w.active && !w.sample && w.sources.sites.length).map((w) => ({ id: w.id, terms: w.terms, sites: w.sources.sites })),
+    watchlists: allowedLists().filter((w) => w.active && !w.sample && w.sources.sites.length).map((w) => ({ id: w.id, terms: w.terms, sites: w.sources.sites })),
   };
 }
 
@@ -416,10 +424,10 @@ export function startMonitorScheduler(): void {
   const sampleEvery = Math.max(15, Number(process.env.MONITOR_SAMPLE_LIVE_SECONDS ?? 75)) * 1000;
   g.__tabbatMonitorTimers = [
     setInterval(() => void runCollectors().catch(() => undefined), every),
-    // Demo: a new sample post on the sample campaign at a gentle pace.
+    // Demo: a new sample post on a sample topic at a gentle pace.
     setInterval(() => {
       const st = loadMonitor();
-      const w = st.watchlists.find((x) => x.sample && x.kind === "campaign" && x.active);
+      const w = st.watchlists.find((x) => x.sample && x.name === SAMPLE_RULES.name && x.active);
       if (!w || process.env.MONITOR_SAMPLE_LIVE === "off") return;
       void ingest(w.id, sampleLiveItems(liveTick++), "sample").catch(() => undefined);
     }, sampleEvery),

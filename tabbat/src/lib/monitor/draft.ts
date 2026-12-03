@@ -5,7 +5,7 @@ import { db, noticeByCode, relatedNotices } from "../tabbat";
 import { LANG_NAMES, type FactCheck, type Lang, type PublicMessage } from "../types";
 import { rid } from "./engine";
 import { ACTION_LABELS } from "./recommend";
-import type { ActionId, Draft, Finding, Rumour, Watchlist } from "./types";
+import type { ActionId, Draft, Finding, Rumour } from "./types";
 
 /**
  * Drafting assistant. Writes whatever staff ask for (a fact-check, a reply,
@@ -29,7 +29,7 @@ const SPEC: Record<ActionId, string> = {
   "share-factcheck": "A short post that shares the existing fact-check: what is false, what is true, where to check. Under 280 characters for the main text.",
   debunk: "A fact-check entry: one-line verdict, then two or three short paragraphs explaining what is true, citing the evidence by its check code.",
   "reply-x": "A reply under a post on X. Under 260 characters. Calm, no blame, says what is true and where to check it.",
-  statement: "A short official statement for the press and social media: headline, three to five short paragraphs, a closing line on where to verify. Factual, calm, quotable.",
+  statement: "A short public notice from the verification desk for the press and social media: headline, three to five short paragraphs, a closing line on where to verify. Factual, calm, quotable.",
   correction: "A polite email to a news editor asking for a correction: what was published, what the evidence shows, the exact correction requested, contact line.",
   "report-platform": "A report to a social media platform's trust and safety team: what the content is, why it breaks the rules (impersonation of an official body, false voting information, or incitement), links, evidence.",
   "alert-inec": "A brief alert to the electoral commission's situation room: what is circulating, where, how fast, why it matters for voters, what is known to be true, links.",
@@ -40,7 +40,7 @@ const SPEC: Record<ActionId, string> = {
 const SYSTEM = `You draft responses to election misinformation for Tabbat, a verification service in Nigeria. A staff member will edit and approve every draft before anything is sent or published.
 Rules:
 - Use only the evidence provided. Never invent facts, figures, dates, quotes, names, links or sources. Where something must be confirmed, write [check: what to confirm].
-- Correct the claim, never attack people. Do not speculate about who started it or why. No partisan language, no insults, no threats.
+- Correct the claim, never attack people. Do not speculate about who started it or why. No partisan language, no insults, no threats. Never support, oppose or name a campaign, party or candidate.
 - Do not repeat the false claim as a headline; lead with what is true.
 - Plain words that people reading on a phone understand. No hashtags unless asked.
 - Write in the requested language. For Nigerian Pidgin, Hausa, Yoruba and Igbo, write naturally, not word-for-word.
@@ -76,11 +76,11 @@ export function evidenceFor(r: Rumour, findings: Finding[]): Evidence {
   return { factCheck, notices, findings: mine, original };
 }
 
-function prompt(r: Rumour, w: Watchlist, ev: Evidence, req: DraftRequest): string {
+function prompt(r: Rumour, ev: Evidence, req: DraftRequest): string {
   const lines: string[] = [];
   lines.push(`Task: ${ACTION_LABELS[req.action]}. ${SPEC[req.action]}`);
   lines.push(`Language: ${LANG_NAMES[req.lang]}. Tone: ${req.tone ?? "neutral"}. Length: ${req.length ?? "short"}.`);
-  lines.push(`Speaking for: ${w.kind === "campaign" ? `the "${w.name}" team` : "Tabbat's verification desk"}.`);
+  lines.push("Speaking for: Tabbat's verification desk. It is not INEC and speaks for no campaign, party or candidate.");
   lines.push("", `Rumour being answered: "${r.claim}"`);
   lines.push(`Tabbat's check: ${r.outcome === "altered" ? "an altered copy of a signed official notice" : r.outcome === "outdated" ? "an old official notice reshared as current" : r.outcome === "factcheck" ? "already rated by a published fact-check" : "no signed notice or fact-check supports it"}.`);
   lines.push(`Spread: ${ev.findings.filter((f) => f.stance !== "debunking").length} posts or articles; outlets: ${[...new Set(ev.findings.map((f) => f.outlet))].slice(0, 5).join(", ")}.`);
@@ -104,7 +104,7 @@ function sourcesOf(ev: Evidence) {
 // ---------------------------------------------------------------------------
 // Template drafts, used when no model is reachable.
 
-function template(r: Rumour, w: Watchlist, ev: Evidence, req: DraftRequest): { title: string; body: string } {
+function template(r: Rumour, ev: Evidence, req: DraftRequest): { title: string; body: string } {
   const claim = neutralClaim(r.claim).replace(/\.$/, "");
   const q = `"${claim}"`;
   const n = ev.original ?? ev.notices[0];
@@ -116,8 +116,8 @@ function template(r: Rumour, w: Watchlist, ev: Evidence, req: DraftRequest): { t
   else truth = "No official notice or published fact-check confirms this. [check: confirm the facts with the issuer before publishing]";
   const where = n ? `Check any official notice at tabbat.ng with code ${n.checkCode}.` : "Check official notices at tabbat.ng before sharing.";
   const short = ev.factCheck || ev.original || n ? truth.split(/(?<=[.!?])\s/)[0] : "No official source confirms this";
-  const links = ev.findings.filter((f) => f.url).slice(0, 6).map((f) => `- ${f.outlet}${f.author?.handle ? ` (${f.author.handle})` : ""}: ${f.url}`).join("\n") || "- [check: add links]";
-  const who = w.kind === "campaign" ? w.name : "Tabbat verification desk";
+  const links = ev.findings.filter((f) => f.url).slice(0, 6).map((f) => `- ${f.outlet}: ${f.url}`).join("\n") || "- [check: add links]";
+  const who = "Tabbat verification desk";
   const spread = ev.findings.filter((f) => f.stance !== "debunking").length;
   // Only call it false when the evidence shows it; otherwise say it is unconfirmed.
   const proven = Boolean(ev.factCheck || (ev.original && r.outcome !== "unverified") || n);
@@ -131,7 +131,7 @@ function template(r: Rumour, w: Watchlist, ev: Evidence, req: DraftRequest): { t
     case "debunk":
       return { title: `Fact-check: ${claim}`, body: `Verdict: ${proven ? "False" : "Unproven [check: confirm the facts before rating it false]"}.\n\nWhat is true: ${truth}\n\nWhy this matters: the claim ${q} has been shared ${spread} times. Acting on it could keep people from voting or mislead them.\n\n${where}` };
     case "statement":
-      return { title: `Statement from ${who}`, body: `We are aware of posts claiming ${q}. ${proven ? "This is not true." : "[check: confirm it is false before publishing] No official notice supports it."}\n\n${proven ? truth : "We will share updates only through our official channels."}\n\nWe ask everyone to rely on official channels and to check messages before sharing them. ${where}\n\n[check: name and title of the spokesperson]` };
+      return { title: `Statement from ${who}`, body: `We are aware of posts claiming ${q}. ${proven ? "This is not true." : "[check: confirm it is false before publishing] No official notice supports it."}\n\n${proven ? truth : "We will share updates when fact-checkers have confirmed the facts."}\n\nWe ask everyone to rely on official channels and to check messages before sharing them. ${where}\n\n[check: name and title of the spokesperson]` };
     case "correction":
       return { title: "Correction request", body: `Dear Editor,\n\nYour report says ${q}. ${proven ? "This is not supported by the official record." : "No official notice supports this. [check: confirm the facts before sending]"}\n\n${truth}\n\nWe ask that the report be corrected or updated.\n\nLinks:\n${links}\n\nThank you,\n${who}\n[check: contact details]` };
     case "report-platform":
@@ -145,9 +145,9 @@ function template(r: Rumour, w: Watchlist, ev: Evidence, req: DraftRequest): { t
   }
 }
 
-export async function draftFor(r: Rumour, w: Watchlist, findings: Finding[], req: DraftRequest, actor: string): Promise<Draft> {
+export async function draftFor(r: Rumour, findings: Finding[], req: DraftRequest, actor: string): Promise<Draft> {
   const ev = evidenceFor(r, findings);
-  const user = prompt(r, w, ev, req);
+  const user = prompt(r, ev, req);
   let out: { title: string; body: string } | null = null;
   let generator: Draft["generator"] = "template";
   if (llmConfig().ready) {
@@ -165,7 +165,7 @@ export async function draftFor(r: Rumour, w: Watchlist, findings: Finding[], req
       }
     }
   }
-  out ??= template(r, w, ev, req);
+  out ??= template(r, ev, req);
   const body = out.body.trim().slice(0, req.action === "reply-x" ? 280 : 6000);
   return {
     id: rid("dr"),

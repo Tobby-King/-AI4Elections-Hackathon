@@ -1,32 +1,16 @@
 import type { Lang, Outcome } from "../types";
 
 /**
- * Monitoring: Tabbat searches public sources for false claims about a
- * campaign or topic, groups the posts into rumours, ranks them, recommends
- * what to do, and helps staff draft a response. People approve everything.
+ * Monitoring: follows false claims about how voting works (polling places,
+ * voting dates, voter cards), groups the posts into rumours, ranks them,
+ * recommends what to do, and helps staff draft a response. People approve
+ * everything. It is nonpartisan: see safety.ts.
  *
- * For each post it keeps the platform, the public account that posted it
- * (as the platform shows it publicly) and any image, so staff can report it
- * and see who is driving a rumour. Only posts that carry a rumour are kept,
- * only signed-in staff can see them, every view is logged, and everything is
- * deleted after the retention period. Opinion posts are never collected.
+ * It tracks claims, never people. No name, handle, picture or follower count
+ * of whoever posted is stored. A post's public link is kept as evidence.
+ * Opinion posts are kept out of rumours and everything is deleted after the
+ * retention period.
  */
-
-/** Public account details, exactly as the platform shows them. Never private data. */
-export interface Author {
-  name?: string;
-  handle?: string;
-  /** Link to the public profile, channel or byline page. */
-  url?: string;
-  /** Public profile picture URL, and our saved copy (served from /api/monitor/image/[file]). */
-  avatar?: string;
-  avatarCopy?: string;
-  followers?: number;
-  verified?: boolean;
-  kind?: "person" | "channel" | "outlet" | "page" | "unknown";
-  /** Platform's own id for the account, when the API gives one. */
-  platformId?: string;
-}
 
 export interface Media {
   url: string;
@@ -43,7 +27,7 @@ export type Stance = "spreading" | "debunking" | "reporting";
 export interface Watchlist {
   id: string;
   name: string;
-  kind: "campaign" | "topic";
+  kind: "topic";
   /** Names, hashtags and phrases to search for, in any language. */
   terms: string[];
   /** Optional extra words a post must also contain (any of them), to cut noise. */
@@ -64,7 +48,6 @@ export interface Finding {
   source: SourceKind;
   /** Outlet or platform name, e.g. "Premium Times", "X", "Telegram". */
   outlet: string;
-  author?: Author;
   media?: Media[];
   major?: boolean;
   url?: string;
@@ -89,7 +72,7 @@ export interface Finding {
   rumourId?: string;
   /** Pure opinion with no checkable claim. Kept out of rumours. */
   opinion?: boolean;
-  /** Ordinary coverage (e.g. a rally report) with no risky claim. Kept out of rumours. */
+  /** Ordinary coverage (for example a routine report) with no risky claim. Kept out of rumours. */
   neutral?: boolean;
   sample?: boolean;
 }
@@ -184,7 +167,6 @@ export interface RawItem {
   engagement?: number;
   platformId?: string;
   shot?: string;
-  author?: Author;
   media?: Media[];
   sample?: boolean;
 }

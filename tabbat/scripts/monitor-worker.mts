@@ -2,7 +2,7 @@
  * Tabbat browser collector.
  *
  * Runs site searches in a real browser, opens each result, and sends the
- * page text, byline, author picture, images and a screenshot to Tabbat:
+ * page text, images and a screenshot to Tabbat:
  *
  *   TABBAT_URL=https://tabbat.example.ng MONITOR_WORKER_SECRET=... npx tsx scripts/monitor-worker.mts
  *
@@ -83,9 +83,6 @@ async function polite(url: string) {
 interface Read {
   title: string;
   text: string;
-  byline?: string;
-  bylineUrl?: string;
-  authorImage?: string;
   publishedAt?: string;
   images: { url: string; alt?: string }[];
   outlet?: string;
@@ -97,15 +94,11 @@ async function readPage(page: Page): Promise<Read> {
     const meta = (sel: string) => document.querySelector<HTMLMetaElement>(sel)?.content?.trim() || undefined;
     const abs = (u?: string | null) => { try { return u ? new URL(u, location.href).href : undefined; } catch { return undefined; } };
     const blocked = /captcha|verify you are human|log in to continue|sign in to continue|access denied/i.test(document.body?.innerText.slice(0, 3000) ?? "");
-    // JSON-LD often names the author and their picture.
-    let ldAuthor: { name?: string; url?: string; image?: string } | undefined;
     let ldDate: string | undefined;
     for (const s of Array.from(document.querySelectorAll('script[type="application/ld+json"]'))) {
       try {
         const j = JSON.parse(s.textContent || "{}");
         for (const o of ([] as Record<string, unknown>[]).concat(j["@graph"] ?? j)) {
-          const a = (Array.isArray(o.author) ? o.author[0] : o.author) as Record<string, unknown> | undefined;
-          if (a && !ldAuthor) ldAuthor = { name: a.name as string, url: a.url as string, image: (typeof a.image === "string" ? a.image : (a.image as Record<string, string>)?.url) };
           ldDate ??= (o.datePublished as string) || undefined;
         }
       } catch { /* ignore */ }
@@ -113,15 +106,11 @@ async function readPage(page: Page): Promise<Read> {
     const root = document.querySelector("article") ?? document.querySelector("main") ?? document.body;
     const paras = Array.from(root.querySelectorAll("p")).map((p) => p.innerText.trim()).filter((t) => t.length > 40);
     const text = (paras.length ? paras.join("\n") : root.innerText).replace(/\s+\n/g, "\n").slice(0, 4000);
-    const bylineEl = document.querySelector('[rel="author"], .author a, .byline a, .author-name, [itemprop="author"] [itemprop="name"], .entry-author a');
     const imgs = [meta('meta[property="og:image"]'), ...Array.from(root.querySelectorAll("img")).filter((i) => i.naturalWidth >= 300).slice(0, 3).map((i) => i.currentSrc || i.src)]
       .map((u) => abs(u)).filter((u): u is string => Boolean(u));
     return {
       title: meta('meta[property="og:title"]') ?? document.title,
       text,
-      byline: ldAuthor?.name ?? (bylineEl as HTMLElement | null)?.innerText?.trim() ?? meta('meta[name="author"]'),
-      bylineUrl: abs(ldAuthor?.url ?? (bylineEl as HTMLAnchorElement | null)?.href),
-      authorImage: abs(ldAuthor?.image),
       publishedAt: ldDate ?? meta('meta[property="article:published_time"]') ?? document.querySelector("time[datetime]")?.getAttribute("datetime") ?? undefined,
       images: [...new Set(imgs)].slice(0, 3).map((url) => ({ url })),
       outlet: meta('meta[property="og:site_name"]') ?? location.hostname.replace(/^www\./, ""),
@@ -197,7 +186,6 @@ async function collect(browser: Browser, job: Job) {
             title: r.title,
             text: r.text,
             publishedAt: r.publishedAt,
-            author: r.byline ? { name: r.byline, url: r.bylineUrl, avatar: r.authorImage, kind: "person" } : { name: r.outlet, kind: "outlet", url: new URL(href).origin },
             media: r.images.map((m) => ({ url: m.url, kind: "image" })),
             shot,
           });
@@ -219,6 +207,7 @@ async function collect(browser: Browser, job: Job) {
 }
 
 async function main() {
+  if (process.env.MONITOR_LIVE_SEARCH !== "true") throw new Error("Live search is off. See docs/monitoring.md before setting MONITOR_LIVE_SEARCH=true.");
   if (SECRET.length < 16) throw new Error("Set MONITOR_WORKER_SECRET (16+ characters), the same value as on the Tabbat server.");
   let lastRun = 0;
   let lastRequest: string | null = null;
