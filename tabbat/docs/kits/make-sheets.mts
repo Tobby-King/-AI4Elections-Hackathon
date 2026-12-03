@@ -93,7 +93,7 @@ async function rowsFor(lang: Exclude<L, "en">): Promise<Row[]> {
   for (const [name, v] of Object.entries(i18n)) if (name !== "BIG_WORDS" && isTable(v)) table("2. Answers", name, v);
   add("2. Answers", "shortHeadline.unknownCode", i18n.STRINGS.en.unverified.headline.split(",")[0], i18n.STRINGS[lang].unverified.headline.split(",")[0], "The app shows the headline up to its first comma when a code is not found.");
   const day = "2027-02-20T12:00:00+01:00";
-  add("2. Answers", "formatDate", i18n.formatDate(day, "en"), i18n.formatDate(day, lang), `A sample date, as the app writes it.${lang === "yo" ? " Draft concern, not a fact: the app writes February as 'Oṣù Èrèlè' here but one fact-check says 'Oṣù Kejì'. Which should voters see?" : ""}`);
+  add("2. Answers", "formatDate", i18n.formatDate(day, "en"), i18n.formatDate(day, lang), "A sample date, as the app writes it.");
 
   // 3. Basic phone menu.
   table("3. Basic phone (USSD) menu", "MENU", literal(cut("src/lib/channels.ts", /const MENU[^=]*=\s*(\{[\s\S]*?\n\});/)));
@@ -122,11 +122,11 @@ async function rowsFor(lang: Exclude<L, "en">): Promise<Row[]> {
   table("6. Sample notices and staff draft templates", "monitor.lead.proven", literal(proven));
   table("6. Sample notices and staff draft templates", "monitor.lead.unconfirmed", literal(open));
 
-  // 7. Speech. The rules are English-only, so show what they do to this language.
+  // 7. Speech.
   const S = "7. Read aloud (today only the Ask Tabbat page reads aloud, with an English voice)";
   for (const [name, v] of Object.entries(speech)) if (isTable(v)) table(S, name, v);
   for (const t of ["TB-K4Z3", "<5", "18+", "60%", "9-3", "vs.", "e.g. PVC", "i.e. PVC", "PVC", "A & B", "A → B"])
-    add(S, `speech.rule ${t}`, `On screen: ${t}`, speech.toSpeech(t), "What the voice is given in every language today. The added words are English. Write how it should be said.");
+    add(S, `speech.rule ${t}`, `On screen: ${t}`, speech.toSpeech(t), "What an English voice is given. Write how it should be said.");
   const sample: Record<string, string> = { issuer: "INEC Lagos", date: i18n.formatDate("2026-11-05T12:00:00+01:00", lang), until: i18n.formatDate("2027-01-12T12:00:00+01:00", lang), from: i18n.formatDate(day, lang), ticket: "TQ-4M9X", code: "TB-7K3Q", claimed: "INEC", source: "Daily Ledger", reason: i18n.STRINGS[lang].outdated.superseded, rating: i18n.STRINGS[lang].ratings.false, summary: "", text: "PVC" };
   const spoken = new Map<string, string>();
   for (const [name, v] of Object.entries(i18n)) if (isTable(v)) leaves(v[lang], name, spoken);

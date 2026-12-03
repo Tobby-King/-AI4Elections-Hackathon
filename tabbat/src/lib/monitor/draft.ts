@@ -127,7 +127,7 @@ function template(r: Rumour, ev: Evidence, req: DraftRequest): { title: string; 
     ? { en: "Check the signed original.", pcm: "Check the original wey dem sign.", ha: "Check the signed original.", yo: "Check the signed original.", ig: "Check the signed original." }[req.lang]
     : proven
     ? { en: "This isn't accurate.", pcm: "This one no true.", ha: "Wannan ba gaskiya ba ne.", yo: "Èyí kì í ṣe òótọ́.", ig: "Nke a abụghị eziokwu." }[req.lang]
-    : { en: "No official source has confirmed this.", pcm: "No official source don confirm this one.", ha: "Babu wata majiya ta hukuma da ta tabbatar da wannan.", yo: "Kò sí orísun ìjọba tó fìdí èyí múlẹ̀.", ig: "Ọ dịghị isi iyi gọọmentị kwadoro nke a." }[req.lang];
+    : { en: "No official source has confirmed this.", pcm: "No official source don confirm this one.", ha: "Babu wata sahihiyar majiya da ta tabbatar da wannan.", yo: "Kò sí ojúlówó orísun tó fìdí èyí múlẹ̀.", ig: "Ọ dịghị ezigbo isi iyi kwadoro nke a." }[req.lang];
   switch (req.action) {
     case "reply-x":
     case "share-factcheck":

@@ -6,9 +6,9 @@ Roles only. No one here has been contacted or has agreed, except that Jhmeel Mik
 |---|---|---|---|---|
 | Jhmeel Mikail (team lead, AI/ML) | 1 | Agrees the plan and fixes faults found | Team | All |
 | Pidgin first-language reader | 2 | Check Pidgin wording | Friends, university, radio staff | Pidgin sheet |
-| Hausa first-language reader | 2 | Check Hausa, above all "Na hukuma" | University language department, broadcaster | Hausa sheet |
-| Yoruba first-language reader who writes tone marks | 2 | Check Yoruba, above all "Osise" | University language department, broadcaster | Yoruba sheet |
-| Igbo first-language reader who writes tone marks | 2 | Check Igbo, above all "Nke gọọmentị" | University language department, broadcaster | Igbo sheet |
+| Hausa first-language reader | 2 | Check Hausa, above all the answer words | University language department, broadcaster | Hausa sheet |
+| Yoruba first-language reader who writes tone marks | 2 | Check Yoruba, above all the answer words | University language department, broadcaster | Yoruba sheet |
+| Igbo first-language reader who writes tone marks | 2 | Check Igbo, above all the answer words | University language department, broadcaster | Igbo sheet |
 | Adult voters, mixed ages and phones | 5 to 10 | See if answers are understood | People you know, then people they know | Voter test |
 | Voter who uses a screen reader or has low vision | 1 or more | Check access needs | Disability group | Voter test |
 | Working fact-checker | 1 to 2 | Check the review page | Fact-check organisation's public contact page | Interview |

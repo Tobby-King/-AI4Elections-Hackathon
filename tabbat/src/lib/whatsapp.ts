@@ -13,10 +13,10 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { safeEqual } from "./crypto";
 import { takeToken } from "./http";
-import { STRINGS } from "./i18n";
+import { LABELS, STRINGS, fill, nameText } from "./i18n";
 import { changedWords } from "./similarity";
 import * as T from "./tabbat";
-import type { VerifyResult } from "./types";
+import type { Lang, VerifyResult } from "./types";
 
 const REQUIRED = ["WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_VERIFY_TOKEN", "WHATSAPP_APP_SECRET"] as const;
 
@@ -51,35 +51,39 @@ const MAX = 4000;
 
 export function formatReply(r: VerifyResult): string {
   const icon = { verified: "✅", altered: "⛔", outdated: "⚠️", factcheck: "🔎", unverified: "⏳" }[r.outcome];
+  const L = LABELS[r.lang];
   const lines = [`${icon} *${r.headline}*`, "", r.body];
   if (r.outcome === "altered" && r.diff) {
     const { removed, added } = changedWords(r.diff);
-    if (removed.length) lines.push("", `*Signed original says:* ${removed.join(" … ")}`);
-    if (added.length) lines.push(`*Your copy says:* ${added.join(" … ")}`);
-    if (r.message) lines.push("", `_Real notice (${r.message.checkCode}):_`, r.message.text);
+    if (removed.length) lines.push("", `*${L.waOriginal}* ${removed.join(" … ")}`);
+    if (added.length) lines.push(`*${L.waCopy}* ${added.join(" … ")}`);
+    if (r.message) lines.push("", `_${fill(L.waReal, { code: r.message.checkCode })}_`, r.message.text);
   }
-  if (r.outcome === "outdated" && r.current) lines.push("", `_Current notice (${r.current.checkCode}):_`, r.current.text);
-  if (r.outcome === "factcheck" && r.factCheck) lines.push("", `_Source: ${r.factCheck.source.name.replace(/\s*\(synthetic\)/, "")}_`);
-  if (r.outcome === "verified" && r.message) lines.push("", `_Code ${r.message.checkCode} · registry entry #${r.message.seq}_`);
+  if (r.outcome === "outdated" && r.current) lines.push("", `_${fill(L.waCurrent, { code: r.current.checkCode })}_`, r.current.text);
+  if (r.outcome === "factcheck" && r.factCheck) lines.push("", `_${fill(L.waSource, { x: r.factCheck.source.name.replace(/\s*\(synthetic\)/, "") })}_`);
+  if (r.outcome === "verified" && r.message) lines.push("", `_${fill(L.waEntry, { code: r.message.checkCode, n: String(r.message.seq) })}_`);
   lines.push("", `_${STRINGS[r.lang].disclaimer}_`);
   const out = lines.join("\n");
   return out.length <= MAX ? out : `${out.slice(0, MAX - 1)}…`;
 }
 
-const WELCOME =
-  "👋 *Welcome to Tabbat*\n\nForward me any election message, or send the check code at the end of an official notice (like TB-7K3Q). I will tell you if it is *official*, *altered*, *outdated*, *already fact-checked*, or *sent to human fact-checkers*.\n\nSend *STATUS* and your ticket (like STATUS TQ-4M9X) for updates.\n\n_English · Pidgin · Hausa · Yorùbá · Igbo_";
+/** A greeting in a Nigerian language is answered in that language. */
+const GREETINGS: Record<string, Lang> = { sannu: "ha", bawo: "yo", kedu: "ig", "how far": "pcm" };
 
 /** Turns one incoming WhatsApp text into Tabbat's reply. */
 export async function replyFor(text: string): Promise<string> {
   const t = text.trim();
-  if (!t || /^(hi|hello|hey|start|menu|help|sannu|bawo|kedu|how far)\b[!.]?$/i.test(t)) return WELCOME;
+  const hello = t.match(/^(hi|hello|hey|start|menu|help|sannu|bawo|kedu|how far)\b[!.]?$/i);
+  if (!t || hello) return LABELS[GREETINGS[hello?.[1].toLowerCase() ?? ""] ?? "en"].waWelcome;
   const status = t.match(/^(?:status|ticket)?\s*(TQ[-\s]?[0-9A-Z]{4})$/i);
   if (status) {
     const code = `TQ-${status[1].toUpperCase().replace(/^TQ[-\s]?/, "")}`;
-    const s = T.ticketStatus(code);
-    if (!s.found) return `No ticket ${code} found.`;
-    if (s.answer) return `🔎 *${STRINGS.en.factcheck.headline}* (${code})\n\n${s.answer.summary}\n\n_Source: ${s.answer.source.name}_`;
-    return s.status === "dismissed" ? `${code}: reviewed, no verdict published.` : `⏳ ${code} is still with fact-checkers. Rely on official INEC channels until then.`;
+    const lang = T.ticketLang(code);
+    const L = LABELS[lang];
+    const s = T.ticketStatus(code, lang);
+    if (!s.found) return fill(L.waTicketNone, { ticket: code });
+    if (s.answer) return `🔎 *${STRINGS[lang].factcheck.headline}* (${code})\n\n${s.answer.summary}\n\n_${fill(L.waSource, { x: nameText(s.answer.source.name, lang) })}_`;
+    return fill(s.status === "dismissed" ? L.waTicketDismissed : L.waTicketOpen, { ticket: code });
   }
   return formatReply(await T.verify(t, { channel: "whatsapp" }));
 }

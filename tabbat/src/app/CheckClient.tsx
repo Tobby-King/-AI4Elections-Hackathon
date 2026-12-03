@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon, TabbatMark, type IconName } from "@/components/Icon";
 import { VerdictCard } from "@/components/Verdict";
 import { api } from "@/components/ui";
+import { LABELS, STRINGS, fill, nameText, type Label } from "@/lib/i18n";
 import { identifyLanguage } from "@/lib/langid";
-import { LANG_NAMES, LANGS, type Lang, type Outcome, type VerifyResult } from "@/lib/types";
+import { LANG_NAMES, LANGS, type Lang, type Outcome, type Rating, type VerifyResult } from "@/lib/types";
 
 export interface Sample {
   label: string;
@@ -13,13 +14,13 @@ export interface Sample {
   text: string;
 }
 
-type Turn = { id: number; text: string; result?: VerifyResult; error?: string };
+type Turn = { id: number; text: string; lang: Lang; result?: VerifyResult; error?: string };
 
 /* The three layers every check runs through, in order. */
-const LAYERS: { key: string; name: string; icon: IconName; promise: string }[] = [
-  { key: "provenance", name: "Provenance", icon: "seal", promise: "Was it signed by an official issuer? Matched against the tamper-evident registry." },
-  { key: "factcheck", name: "Fact-check", icon: "search", promise: "Already debunked? Matched even when reworded or translated." },
-  { key: "review", name: "Human review", icon: "people", promise: "Neither? A trained fact-checker decides. The AI never says false." },
+const LAYERS: { key: string; label: Label; name: string; icon: IconName; promise: string }[] = [
+  { key: "provenance", label: "layer1", name: "Provenance", icon: "seal", promise: "Was it signed by an official issuer? Matched against the tamper-evident registry." },
+  { key: "factcheck", label: "layerFactcheck", name: "Fact-check", icon: "search", promise: "Already debunked? Matched even when reworded or translated." },
+  { key: "review", label: "layer3", name: "Human review", icon: "people", promise: "Neither? A trained fact-checker decides. The AI never says false." },
 ];
 
 /** Which layer settled each outcome. */
@@ -38,7 +39,8 @@ function reducedMotion() {
 }
 
 /** Layered scan shown while a message is being checked. */
-function ScanCard({ startedAt, final, outcome }: { startedAt: number; final?: 1 | 2 | 3; outcome?: Outcome }) {
+function ScanCard({ startedAt, lang, final, outcome }: { startedAt: number; lang: Lang; final?: 1 | 2 | 3; outcome?: Outcome }) {
+  const L = LABELS[lang];
   const [tick, setTick] = useState(() => Math.floor((Date.now() - startedAt) / STEP_MS));
   useEffect(() => {
     const h = setInterval(() => setTick(Math.floor((Date.now() - startedAt) / STEP_MS)), 80);
@@ -47,11 +49,11 @@ function ScanCard({ startedAt, final, outcome }: { startedAt: number; final?: 1 
   // Without an answer yet, keep cycling through the layers.
   const active = final ? Math.min(tick, final - 1) : tick % 3;
   return (
-    <div className={`chk-scan${final ? ` chk-v-${outcome}` : ""}`} role="status" aria-label="Checking the message">
+    <div className={`chk-scan${final ? ` chk-v-${outcome}` : ""}`} role="status" aria-label={lang === "en" ? "Checking the message" : L.checking} lang={lang}>
       <div className="chk-scan-beam" aria-hidden />
       <div className="chk-scan-head">
         <span className="chk-scan-orb" aria-hidden><TabbatMark size={18} color="var(--on-lime)" accent="var(--on-lime)" /></span>
-        <span className="chk-scan-title">{final ? "Answer found" : "Checking"}</span>
+        <span className="chk-scan-title">{final ? L.answerFound : L.checking}</span>
       </div>
       <ol className="chk-scan-steps">
         {LAYERS.map((l, i) => {
@@ -61,7 +63,7 @@ function ScanCard({ startedAt, final, outcome }: { startedAt: number; final?: 1 
               <span className="chk-scan-dot" aria-hidden>
                 {state === "done" ? <Icon name="check" size={13} stroke={3} /> : state === "hit" ? <Icon name={l.icon} size={13} stroke={2.4} /> : i + 1}
               </span>
-              <span className="chk-scan-name">{l.name}</span>
+              <span className="chk-scan-name">{L[l.label]}</span>
               <span className="chk-scan-bar" aria-hidden><i /></span>
             </li>
           );
@@ -90,7 +92,7 @@ function TurnView({ t, onShown }: { t: Turn; onShown: () => void }) {
     <div className="chk-turn">
       <details className="tile chk-me">
         <summary>
-          <span className="tile-label">Message <Icon name="chevron" size={13} className="chk-chev" /></span>
+          <span className="tile-label" lang={t.result?.lang ?? t.lang}>{LABELS[t.result?.lang ?? t.lang].message} <Icon name="chevron" size={13} className="chk-chev" /></span>
           <span className="chk-bubble">{t.text}</span>
         </summary>
       </details>
@@ -102,7 +104,7 @@ function TurnView({ t, onShown }: { t: Turn; onShown: () => void }) {
           <span>{t.error}</span>
         </div>
       ) : (
-        <ScanCard startedAt={t.id} final={final} outcome={t.result?.outcome} />
+        <ScanCard startedAt={t.id} lang={t.result?.lang ?? t.lang} final={final} outcome={t.result?.outcome} />
       )}
     </div>
   );
@@ -117,7 +119,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState("");
-  const [ticketResult, setTicketResult] = useState<string | null>(null);
+  const [ticketResult, setTicketResult] = useState<{ text: string; tone: string; lang?: Lang } | null>(null);
   const [allSamples, setAllSamples] = useState(false);
   const [ticketBusy, setTicketBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -164,7 +166,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
     const t = msg.trim();
     if (!t || busy) return;
     const id = Date.now();
-    setTurns((x) => [...x, { id, text: t }]);
+    setTurns((x) => [...x, { id, text: t, lang: override ?? identifyLanguage(t).lang }]);
     setText("");
     setBusy(true);
     try {
@@ -204,12 +206,20 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
     setTicketBusy(true);
     try {
       const tl = override ?? lastResult?.lang ?? "en";
-      const r = await api<{ found: boolean; status?: string; answer?: { summary: string; rating: string; source: { name: string } } }>(`/api/ticket/${encodeURIComponent(ticket.trim())}?lang=${tl}`);
-      setTicketResult(
-        !r.found ? "No ticket with that code." : r.answer ? `Fact-checked: ${r.answer.rating}. ${r.answer.summary} (${r.answer.source.name})` : r.status === "dismissed" ? "Reviewed. No verdict was published." : "Still with fact-checkers. Rely on official INEC channels until then.",
-      );
+      const r = await api<{ found: boolean; status?: string; answer?: { summary: string; rating: Rating; source: { name: string } } }>(`/api/ticket/${encodeURIComponent(ticket.trim())}?lang=${tl}`);
+      const L = LABELS[tl];
+      setTicketResult({
+        lang: tl,
+        ...(!r.found
+          ? { text: L.ticketNone, tone: "gray" }
+          : r.answer
+            ? { text: fill(L.ticketAnswer, { rating: STRINGS[tl].ratings[r.answer.rating], summary: r.answer.summary, source: nameText(r.answer.source.name, tl) }), tone: "indigo" }
+            : r.status === "dismissed"
+              ? { text: L.ticketDismissed, tone: "green" }
+              : { text: L.ticketOpen, tone: "orange" }),
+      });
     } catch (e) {
-      setTicketResult((e as Error).message);
+      setTicketResult({ text: (e as Error).message, tone: "gray" });
     } finally {
       setTicketBusy(false);
     }
@@ -227,7 +237,6 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
     e.currentTarget.style.setProperty("--ty", "0px");
   }
 
-  const ticketTone = !ticketResult ? "" : ticketResult.startsWith("Fact-checked") ? "indigo" : ticketResult.startsWith("Still with") ? "orange" : ticketResult.startsWith("Reviewed") ? "green" : "gray";
   const detected = !override && live?.certain && text.trim() ? LANG_NAMES[live.lang] : null;
 
   // One sample per kind of answer; the rest wait behind "More".
@@ -340,9 +349,9 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
             </button>
           </div>
           {ticketResult && (
-            <p key={ticketResult} className={`chk-ticket-result t-${ticketTone}`} role="status">
+            <p key={ticketResult.text} className={`chk-ticket-result t-${ticketResult.tone}`} role="status" lang={ticketResult.lang}>
               <span className="chk-ticket-dot" aria-hidden />
-              <span>{ticketResult}</span>
+              <span>{ticketResult.text}</span>
             </p>
           )}
         </form>
