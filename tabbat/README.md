@@ -56,7 +56,7 @@ The interface follows Apple's Human Interface Guidelines on the web: system font
 | Endpoint | Purpose |
 |---|---|
 | `POST /api/verify` | `{text, lang?}` → full result with trace |
-| `POST /api/sms` | Africa's Talking SMS callback (form) or JSON; reply fits 3 SMS |
+| `POST /api/sms` | Africa's Talking SMS callback (form) or JSON; replies are cut at 459 characters, which can take up to 7 SMS with accents or emoji |
 | `POST /api/ussd` | Africa's Talking USSD callback; `CON`/`END` replies in five languages |
 | `GET/POST /api/whatsapp` | WhatsApp Business Cloud API webhook (signature-checked; see [docs/whatsapp-setup.md](docs/whatsapp-setup.md)) |
 | `POST /api/telegram` | Telegram webhook (replies inline; set `TELEGRAM_WEBHOOK_SECRET`) |
