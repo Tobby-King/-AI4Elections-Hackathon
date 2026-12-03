@@ -376,6 +376,7 @@ export function AiExperience() {
     <div className={`ai-full ${compact ? "is-compact" : ""} ai-phase-${phase}`}>
       <PixelReveal levelRef={mic.levelRef} orbRef={orbRef} className="ai-bg" />
 
+      <p className="demo-strip">Demo. Made-up data, dates too. Not INEC. Do not share private details.</p>
       <header className="ai-top">
         <Link href="/" className="ai-brand" aria-label="Tabbat home">
           <span className="ai-brand-tile"><TabbatMark size={20} color="#0b0f00" accent="rgba(11,15,0,0.72)" /></span>
