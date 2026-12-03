@@ -160,11 +160,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Icon name="textSize" size={21} />
             Display
           </button>
-          <div className="side-card">Demo. Synthetic data.</div>
         </div>
       </nav>
 
       <div className="main">
+        <p className="demo-strip">Demo. Made-up data, dates too. Not INEC. Do not share private details.</p>
         <div className="navbar" data-scrolled={scrolled}>
           <div className="navbar-inner">
             <Link href="/" className="navbar-mobile-brand" aria-label="Tabbat home">

@@ -823,3 +823,6 @@ body::after { display: none; }
 .tile-num { font-size: clamp(3.2rem, 6vw, 5.5rem); font-weight: 700; letter-spacing: -.06em; line-height: .9; font-variant-numeric: tabular-nums; }
 .bento { display: grid; gap: var(--gap); grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .dot-grid { background-image: radial-gradient(var(--fill-2) 1px, transparent 1.2px); background-size: 12px 12px; }
+
+/* Warning shown on every page. */
+.demo-strip { position: relative; z-index: 1; flex: none; margin: 0; padding: 8px 16px; text-align: center; font-size: 13px; line-height: 1.4; color: var(--label); background: var(--fill); border-bottom: 1px solid var(--separator); }
