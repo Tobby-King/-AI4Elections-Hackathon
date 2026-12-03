@@ -1,13 +1,93 @@
 # Datasheet: Tabbat demo and evaluation data
 
-| Set | File | Size | Origin | Labels |
-|---|---|---|---|---|
-| Signed notices | `src/lib/seed-data.ts` | 8 notices, 5 issuers | Written by the team; synthetic; dates illustrative | Validity, supersede and revoke status |
-| Fact-check archive | `src/lib/seed-data.ts` | 8 fact-checks, 25 variants | Written by the team; synthetic sources | Rating and summaries (en, pcm, ha; some yo, ig) |
-| Claim test set | `scripts/eval-data.ts` | 58 cases (36 positive, 22 negative) + 58 typo variants | Hand-written paraphrases, code-switching, typos; scripted perturbation | Expected fact-check or none |
-| Triage set | `src/lib/triage-data.ts` | 60 messages | Written by the team | Harmful yes/no, reviewed by two people |
-| Social posts | `src/lib/seed-data.ts` | 4 posts | Synthetic accounts ending in `_sim` | none |
-| Validation and test sets | `scripts/eval-sets/*.jsonl` | 220 + 220 cases, 44 per language each | Synthetic; drafted by an AI agent on 3 December 2026; not reviewed by native speakers | Expected fact-check or none, kind of text |
-| Organisers' claims | `../data/synthetic/misinformation_claims_synthetic.jsonl` | 300 records | Hackathon data pack, synthetic, CC BY 4.0 | true, false, misleading, unverifiable (see `evaluation-claims.md` for how we use them) |
+## 1. Motivation
 
-To add: the native-speaker Hausa, Yorùbá and Igbo translations. No personal data is included. Retention for live queue data: 30 days by default.
+The data lets people try Tabbat and test it without real voters' messages. It was made for the AI4Elections Hackathon by the 10x Brains team, with AI help (see [the disclosure draft](ai-assistance-disclosure.md)). Funding: none recorded in this repository. The team should confirm.
+
+## 2. Composition
+
+All sets are synthetic. Counts were checked with the files listed, except the older held-out and final tests. We kept those unread, so their counts come from the reports.
+
+| Set | File | Size | What each record is | Labels |
+|---|---|---|---|---|
+| Signed notices | `src/lib/seed-data.ts` | 8 notices, 5 issuers; 7 English, 1 Hausa | Title, text, dates, issuer | Current, replaced, expired or withdrawn |
+| Fact-check archive | `src/lib/seed-data.ts` | 8 claims, 26 variants (en 10, pcm 9, ha 5, yo 1, ig 1) | Claim, versions, summary, source | All 8 are "false" |
+| Development matching | `scripts/eval-data.ts` | 58 cases (36 should match, 22 should not); typo copies make 116 | Text, language | Expected fact-check or none |
+| Validation | `scripts/eval-sets/validation.jsonl` | 220 (44 per language; 160 should match, 60 should not) | `id`, `lang`, `text`, `kind` | Expected fact-check or none |
+| Older held-out test (stale: its totals were known before the matcher changed) | `scripts/eval-sets/test.jsonl` | 220 (44 per language; 160 should match, 60 should not) | Same | Same |
+| Triage | `src/lib/triage-data.ts` | 60 (30 harmful, 30 not) | Text, channel, copies | Harmful: believing it could stop someone voting or put them at risk |
+| Language detection | `scripts/eval-data.ts` | 30 (6 per language) | Text | Language |
+| Dashboard questions | `scripts/eval-data.ts` | 40 development, 12 held-out | Question | Expected chart |
+| Social posts | `src/lib/seed-data.ts` | 4 | Invented account and text | none |
+| Demo traffic | `src/lib/demo-traffic.ts` | 283 checks on a fresh run, 3 Dec 2026 | Invented messages sent through the app | none |
+| Monitoring samples | `src/lib/monitor/sample.ts` | Not counted here | Invented posts | none |
+| Organisers' claims | `../data/synthetic/misinformation_claims_synthetic.jsonl` | 300 (195 tagged `en`, 105 tagged `pcm`) | Claim, channel, spread score | 102 false, 80 true, 66 misleading, 52 unverifiable |
+
+Kinds in validation: 40 each of paraphrase, informal, code-switch and unaccented; 20 each of negated, related and other. The held-out set has the same numbers, according to [evaluation-claims.md](evaluation-claims.md).
+
+**Final test:** `final.jsonl` was sealed and run once. It has 300 texts; 12 unclear ones were left out. Of the 288 scored, 144 should match and 144 should not. English, Pidgin, Hausa and Igbo have 48 each; Yorùbá has 96. Kinds: paraphrase 40, informal 42, code-switch 22, unaccented 40, negated 36, related 60, other 48. Source: [evaluation-final.md](evaluation-final.md). We did not open the file.
+
+**Edited-notice test:** a program makes 4,470 real changes and 1,006 harmless ones from the notices: 7 English, 1 Hausa. Source: [altered-notice-test.md](altered-notice-test.md)
+
+**Warning:** the demo's election date, 20 February 2027, is invented. It is not the real date.
+
+**Forms for people:** [kits](kits/README.md) are blank. They are not data or evidence.
+
+**Personal data:** we intended none. All account names are invented, and the visible hotline number in a notice is `0800 000 0000`. We did not run a separate personal-data scan.
+
+**Missing:** the archive has Yorùbá and Igbo text for only one claim. Full translated summaries and native-speaker checks are missing.
+
+## 3. Collection
+
+Nothing was collected from real people or live platforms. Notices, fact-checks, posts and triage messages were written for the demo. Exact dates and the split between human and AI drafting were not recorded; the team must complete this.
+
+An AI agent drafted the validation and held-out sets on 3 December 2026. The evaluation report says it saw the English claims but not the matcher, archive variants or old cases.
+
+The final test is synthetic. An AI agent drafted its text and labels on 3 December 2026 ([details](../scripts/eval-sets/final.README.md)), and there is no record that native speakers checked it.
+
+The organisers' claims come from their data pack. Their README gives documentation and synthetic data the CC BY 4.0 licence.
+
+**Labels.** Triage labels: **Independent review has not been confirmed.** Matching labels follow the claim each text was written for. No independent labelling of those is recorded either. Whether an archive answer was "close" on the organisers' claims was judged by us.
+
+## 4. Preprocessing
+
+- Scripts add typos to development cases and change signed notices in fixed ways.
+- The app cleans text before comparing it (`src/lib/normalize.ts`).
+- No anonymisation was needed for the files above because they are invented.
+- Dashboard groups under 5 are hidden.
+
+## 5. Uses
+
+**Use for:** demonstrations, development and tests of this prototype.
+
+**Do not use for:** facts about a real election, voter or official; training a tool to judge people; political targeting; claims about performance in real life. Do not present the demo notices as from INEC.
+
+## 6. Distribution
+
+- **Our data:** in this repository. Licence waiting for team agreement.
+- **Version:** use the git commit.
+- **SHA-256 checks:**
+
+| File | SHA-256 |
+|---|---|
+| Validation | `25c6e22f184ddd06fbdd1d3d1e135bfd0437ffb9ef52d9ff733431ec40fe4c34` |
+| Final test (from final report) | `3f8fb20d1abc2b5f104f9c287115d76f15a079183dfe61d019d1a7bc3caf26a3` |
+| Older held-out test (from evaluation report) | `7ec5e0308f42a9d94f870b2276876ed8ebf2213a12c587a2bd80ed8e57e43e7f` |
+| Organisers' claims | `dfa28c6b779bc1d5b53cd55ed9d495e59cd895e945c119b5fb485403ead9881e` |
+
+## 7. Maintenance
+
+- **Owner:** 10x Brains. Named data contact not recorded.
+- **Updates:** no schedule set. Regenerate reports with `npm run eval` after changes.
+- **Report an error:** open an issue in the repository.
+- **Retention:** source files stay in git. App data rules are in [architecture.md](architecture.md), section 3.
+
+## 8. Known limitations and biases
+
+- Invented text is simpler and cleaner than real messages.
+- English and Pidgin have more archive text than Yorùbá and Igbo.
+- AI-drafted language may sound unnatural or be wrong.
+- The organisers' 105 `pcm` records are in English, and the 300 claims come from 9 patterns. Source: [evaluation-claims.md](evaluation-claims.md)
+- Harmful triage records have an average of 10.6 copies; harmless ones have 2.7. The model uses copies, so the test favours it.
+- Some triage wording repeats archive claims.
+- Region coverage is small and was not measured. Gender and disability are not recorded, and one harmful example is about women. No fairness test by these groups exists.
