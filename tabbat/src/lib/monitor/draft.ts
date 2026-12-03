@@ -119,23 +119,27 @@ function template(r: Rumour, ev: Evidence, req: DraftRequest): { title: string; 
   const links = ev.findings.filter((f) => f.url).slice(0, 6).map((f) => `- ${f.outlet}: ${f.url}`).join("\n") || "- [check: add links]";
   const who = "Tabbat verification desk";
   const spread = ev.findings.filter((f) => f.stance !== "debunking").length;
-  // Only call it false when the evidence shows it; otherwise say it is unconfirmed.
-  const proven = Boolean(ev.factCheck || (ev.original && r.outcome !== "unverified") || n);
-  const lead = proven
+  // Only a person's published fact-check can make a draft say "false". A signed notice alone cannot.
+  const proven = ev.factCheck?.rating === "false";
+  // The signed original proves the copy differs or is old. It is shown without the word "false".
+  const compared = Boolean(ev.original && r.outcome !== "unverified");
+  const lead = compared && !proven
+    ? { en: "Check the signed original.", pcm: "Check the original wey dem sign.", ha: "Check the signed original.", yo: "Check the signed original.", ig: "Check the signed original." }[req.lang]
+    : proven
     ? { en: "This isn't accurate.", pcm: "This one no true.", ha: "Wannan ba gaskiya ba ne.", yo: "Èyí kì í ṣe òótọ́.", ig: "Nke a abụghị eziokwu." }[req.lang]
     : { en: "No official source has confirmed this.", pcm: "No official source don confirm this one.", ha: "Babu wata majiya ta hukuma da ta tabbatar da wannan.", yo: "Kò sí orísun ìjọba tó fìdí èyí múlẹ̀.", ig: "Ọ dịghị isi iyi gọọmentị kwadoro nke a." }[req.lang];
   switch (req.action) {
     case "reply-x":
     case "share-factcheck":
-      return { title: "", body: (proven ? `${lead} ${short.replace(/[.\s]*$/, ".")} ${where}` : `${lead} ${where}`).slice(0, 270) };
+      return { title: "", body: (proven || compared ? `${lead} ${short.replace(/[.\s]*$/, ".")} ${where}` : `${lead} ${where}`).slice(0, 270) };
     case "debunk":
       return { title: `Fact-check: ${claim}`, body: `Verdict: ${proven ? "False" : "Unproven [check: confirm the facts before rating it false]"}.\n\nWhat is true: ${truth}\n\nWhy this matters: the claim ${q} has been shared ${spread} times. Acting on it could keep people from voting or mislead them.\n\n${where}` };
     case "statement":
-      return { title: `Statement from ${who}`, body: `We are aware of posts claiming ${q}. ${proven ? "This is not true." : "[check: confirm it is false before publishing] No official notice supports it."}\n\n${proven ? truth : "We will share updates when fact-checkers have confirmed the facts."}\n\nWe ask everyone to rely on official channels and to check messages before sharing them. ${where}\n\n[check: name and title of the spokesperson]` };
+      return { title: `Statement from ${who}`, body: `We are aware of posts claiming ${q}. ${proven ? "This is not true." : compared ? "Please compare them with the signed original. [check: confirm the facts before publishing]" : "[check: confirm it is false before publishing] No official notice supports it."}\n\n${proven || compared ? truth : "We will share updates when fact-checkers have confirmed the facts."}\n\nWe ask everyone to rely on official channels and to check messages before sharing them. ${where}\n\n[check: name and title of the spokesperson]` };
     case "correction":
-      return { title: "Correction request", body: `Dear Editor,\n\nYour report says ${q}. ${proven ? "This is not supported by the official record." : "No official notice supports this. [check: confirm the facts before sending]"}\n\n${truth}\n\nWe ask that the report be corrected or updated.\n\nLinks:\n${links}\n\nThank you,\n${who}\n[check: contact details]` };
+      return { title: "Correction request", body: `Dear Editor,\n\nYour report says ${q}. ${proven ? "This is not supported by the official record." : compared ? "It does not match the current signed notice. [check: confirm the facts before sending]" : "No official notice supports this. [check: confirm the facts before sending]"}\n\n${truth}\n\nWe ask that the report be corrected or updated.\n\nLinks:\n${links}\n\nThank you,\n${who}\n[check: contact details]` };
     case "report-platform":
-      return { title: "Report: false voting information", body: `Content: posts claiming ${q}.\n\nWhy it breaks the rules: ${r.outcome === "altered" ? "it is an edited copy of a signed official notice, impersonating the issuer" : "it gives false information about how, when or where to vote"}.\n\nEvidence: ${truth}\n\nPosts:\n${links}` };
+      return { title: proven ? "Report: false voting information" : "Report: unconfirmed voting information", body: `Content: posts claiming ${q}.\n\nWhy it breaks the rules: ${r.outcome === "altered" ? "it is an edited copy of a signed official notice, impersonating the issuer" : proven ? "it gives false information about how, when or where to vote" : "it makes a voting claim that no official source confirms [check: confirm the facts before sending]"}.\n\nEvidence: ${truth}\n\nPosts:\n${links}` };
     case "alert-inec":
       return { title: `Alert: ${claim.slice(0, 90)}`, body: `Circulating: ${q}\nSpread: ${spread} posts or articles${ev.findings.at(-1) ? `, most recently on ${ev.findings.at(-1)!.outlet}` : ""}.\nWhy it matters: it could mislead voters about the election.\nKnown facts: ${truth}\n\nPosts:\n${links}` };
     case "monitor":
