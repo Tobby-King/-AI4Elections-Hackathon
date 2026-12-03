@@ -35,7 +35,7 @@ Kinds in validation: 40 each of paraphrase, informal, code-switch and unaccented
 
 **Personal data:** we intended none. All account names are invented, and the visible hotline number in a notice is `0800 000 0000`. We did not run a separate personal-data scan.
 
-**Missing:** the archive has Yorùbá and Igbo text for only one claim. Full translated summaries and native-speaker checks are missing.
+**Missing:** the archive has Yorùbá and Igbo claim versions for only one claim. All summaries exist in five languages, but the translations are AI drafts and no native speaker has checked them.
 
 ## 3. Collection
 

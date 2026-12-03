@@ -74,7 +74,7 @@ Source: [altered-notice-test.md](altered-notice-test.md)
 - Signatures help only if real issuers use them. None does today.
 - The demo names INEC with demo keys. Those notices are invented and are **not from INEC**.
 - Only text and captions are checked. Images, sound and video are not.
-- Every translated voter answer awaits native-speaker review. Some fact-checks have no Yorùbá or Igbo summary.
+- Every translated voter answer awaits native-speaker review. All fact-check summaries exist in five languages, but the translations are unreviewed AI drafts.
 - All numbers are from invented data. No test with real users, outside security testers or fact-checkers is recorded.
 - JSON files and one program cannot carry national load.
 
