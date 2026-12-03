@@ -6,7 +6,8 @@ import { normalize } from "../normalize";
 import { verify } from "../tabbat";
 import type { Outcome } from "../types";
 import { publish } from "./bus";
-import { cleanAuthor, cleanMedia, copyImage, saveShot } from "./images";
+import { cleanMedia, copyImage, saveShot } from "./images";
+import { isVotingProcess } from "./safety";
 import { loadMonitor, saveMonitor } from "./store";
 import { atLeast, type Finding, type RawItem, type Rumour, type Severity, type Stance, type Watchlist } from "./types";
 
@@ -126,6 +127,7 @@ export async function ingest(watchlistId: string, items: RawItem[], actor = "col
     if (text.length < 12) continue;
     const id = `f_${fingerprint(w.id, { ...item, text })}`;
     if (seen.has(id)) continue;
+    if (!isVotingProcess(`${item.title ?? ""} ${text}`)) continue;
     const terms = matchTerms(w, `${item.title ?? ""} ${text}`);
     if (!terms.length) continue;
     seen.add(id);
@@ -145,7 +147,6 @@ export async function ingest(watchlistId: string, items: RawItem[], actor = "col
       engagement: typeof item.engagement === "number" ? Math.max(0, Math.round(item.engagement)) : undefined,
       platformId: typeof item.platformId === "string" ? item.platformId.slice(0, 64) : undefined,
       shot: item.shot && /^[A-Za-z0-9+/=]{100,}$/.test(item.shot) ? saveShot(item.shot) : undefined,
-      author: cleanAuthor(item.author),
       media: cleanMedia(item.media),
       stance: stanceOf({ ...item, text }),
       outcome: r.outcome,
@@ -181,7 +182,7 @@ export async function ingest(watchlistId: string, items: RawItem[], actor = "col
   if (st.runs.length > 300) st.runs.splice(0, st.runs.length - 300);
   saveMonitor();
   if (added) publish({ type: "findings", watchlistId: w.id, added, rumours: [...touched] });
-  // Evidence copies of profile pictures and post images, in the background.
+  // Evidence copies of post images, in the background.
   void keepCopies(copies.filter((f) => f.rumourId));
   return { fetched: items.length, added, rumoursTouched: [...touched], newAlerts };
 }
@@ -303,10 +304,6 @@ export function pruneMonitor(now = Date.now()): void {
 async function keepCopies(list: Finding[]) {
   let changed = false;
   for (const f of list.slice(0, 60)) {
-    if (f.author?.avatar && !f.author.avatarCopy) {
-      const c = await copyImage(f.author.avatar);
-      if (c) { f.author.avatarCopy = c; changed = true; }
-    }
     for (const m of f.media ?? []) {
       if (m.kind !== "video" && !m.copy) {
         const c = await copyImage(m.url);

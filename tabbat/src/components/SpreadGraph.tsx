@@ -7,9 +7,8 @@ import { Icon } from "./Icon";
 
 /**
  * How a rumour travelled, as a network: the rumour at the centre, one cluster
- * per platform, each post drawn as its author's picture, and connections that
- * show copied text, links between posts and the same account on several
- * platforms. Replays in the order the posts appeared.
+ * per platform, each post drawn as a marker (never a person), and connections that
+ * show copied text and links between posts. Replays in the order the posts appeared.
  */
 
 // Wide layout for desktop; a taller one for phones so posts stay legible.
@@ -30,7 +29,6 @@ export const EDGE: Record<EdgeKind, { name: string; color: string; dash?: string
   origin: { name: "First sighting", color: "#8b8b92", dash: "2 6" },
   copy: { name: "Copied text", color: "#f4f4f2" },
   link: { name: "Links to post", color: "#b3a6ff", dash: "7 5" },
-  account: { name: "Same account", color: "#ffb340", dash: "1 5" },
   debunk: { name: "Correction", color: "#c6ff3d" },
 };
 
@@ -190,8 +188,8 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
     <div className="sg" ref={wrap}>
       <div className="sg-top">
         <div className="sg-hud">
-          <span className="sg-hud-k"><i />09 Spread map<span className="sg-hud-n">{graph.nodes.length} posts · {graph.platforms.length} platform{graph.platforms.length === 1 ? "" : "s"} · {graph.edges.filter((e) => e.kind !== "origin").length} links</span></span>
-          <p className="sg-path">{graph.path}</p>
+          <span className="sg-hud-k"><i />Spread map</span>
+          <details className="mon-more sg-more"><summary>More</summary><p className="sg-path">{graph.path}</p></details>
         </div>
         <div className="sg-tools">
           <button type="button" className="sg-btn" onClick={() => (playing ? (cancelAnimationFrame(raf.current), setPlaying(false)) : play(clock >= total ? 0 : clock))} aria-label={playing ? "Pause replay" : "Replay how it spread"}>
@@ -205,14 +203,13 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
 
       {list ? (
         <div className="sg-list" role="table" aria-label="Posts in the order they appeared">
-          <div role="row" className="sg-list-head"><span role="columnheader">When</span><span role="columnheader">Where</span><span role="columnheader">Account</span><span role="columnheader">Connection</span></div>
+          <div role="row" className="sg-list-head"><span role="columnheader">When</span><span role="columnheader">Where</span><span role="columnheader">Connection</span></div>
           {graph.nodes.map((n) => {
             const into = graph.edges.find((e) => e.to === n.id) ?? graph.edges.find((e) => e.from === n.id && e.kind === "debunk");
             return (
               <button type="button" role="row" key={n.id} className={`sg-list-row${selected === n.id ? " on" : ""}`} onClick={() => onSelect?.(n.findingId)}>
                 <span role="cell" className="tabular">{n.t < 1 ? "First" : `+${span(n.t)}`}</span>
                 <span role="cell"><i className="sg-dot" style={{ background: PLATFORM[n.platform].color }} />{n.outlet}</span>
-                <span role="cell">{n.label}{n.handle ? <span className="sg-muted"> {n.handle}</span> : null}</span>
                 <span role="cell" className="sg-muted">{into ? into.why : ""}</span>
               </button>
             );
@@ -233,7 +230,6 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
                 <stop offset="100%" stopColor="#c6ff3d" stopOpacity=".09" />
               </linearGradient>
               <radialGradient id="sg-vignette" cx="50%" cy="50%" r="70%"><stop offset="60%" stopColor="#0a0a0b" stopOpacity="0" /><stop offset="100%" stopColor="#0a0a0b" stopOpacity=".75" /></radialGradient>
-              {graph.nodes.map((n) => { const p = pos.get(n.id)!; return <clipPath key={n.id} id={`sg-c-${n.id}`}><circle cx={p.x} cy={p.y} r={p.r - 2.5} /></clipPath>; })}
             </defs>
             <rect width={W} height={H} fill="url(#sg-grid)" />
 
@@ -304,7 +300,7 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
                   style={{ transformOrigin: `${p.x}px ${p.y}px` }}
                   tabIndex={0}
                   role="button"
-                  aria-label={`${n.label}${n.handle ? ` ${n.handle}` : ""} on ${n.outlet}, ${n.t < 1 ? "first post" : `${span(n.t)} after the first post`}${n.stance === "debunking" ? ", correcting it" : ""}`}
+                  aria-label={`${n.label} on ${n.outlet}, ${n.t < 1 ? "first post" : `${span(n.t)} after the first post`}${n.stance === "debunking" ? ", correcting it" : ""}`}
                   onMouseEnter={() => setHover(n.id)}
                   onMouseLeave={() => setHover(null)}
                   onFocus={() => setHover(n.id)}
@@ -314,11 +310,7 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
                 >
                   <circle cx={p.x} cy={p.y} r={p.r + 6} fill={color} opacity={on ? 0.28 : 0.1} />
                   <circle cx={p.x} cy={p.y} r={p.r} fill="#18181b" stroke={color} strokeWidth={on ? 3 : 2} />
-                  {n.avatar ? (
-                    <image href={n.avatar} x={p.x - p.r} y={p.y - p.r} width={p.r * 2} height={p.r * 2} clipPath={`url(#sg-c-${n.id})`} preserveAspectRatio="xMidYMid slice" />
-                  ) : (
-                    <text x={p.x} y={p.y + 4} textAnchor="middle" className="sg-initial">{n.label.slice(0, 1).toUpperCase()}</text>
-                  )}
+                  <text x={p.x} y={p.y + 4} textAnchor="middle" className="sg-initial">{n.label.slice(0, 1).toUpperCase()}</text>
                   <circle cx={p.x + p.r * 0.72} cy={p.y + p.r * 0.72} r="7.5" fill="#0a0a0b" stroke={color} strokeWidth="1.5" />
                   <text x={p.x + p.r * 0.72} y={p.y + p.r * 0.72 + 3.4} textAnchor="middle" className="sg-badge" fill={color}>{n.stance === "debunking" ? "✓" : PLATFORM[n.platform].glyph}</text>
                 </g>
@@ -330,8 +322,7 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
           {hovered && hp && (
             <div className="sg-tip" style={{ left: `${(hp.x / W) * 100}%`, top: `${(hp.y / H) * 100}%`, transform: `translate(${hp.x > W * 0.62 ? "calc(-100% - 22px)" : "22px"}, -50%)` }}>
               <div className="sg-tip-head">
-                {hovered.avatar && <img src={hovered.avatar} alt="" />}
-                <div><strong>{hovered.label}</strong>{hovered.handle && <span>{hovered.handle}</span>}</div>
+                <div><strong>{hovered.label}</strong></div>
               </div>
               <div className="sg-tip-meta"><i className="sg-dot" style={{ background: PLATFORM[hovered.platform].color }} />{hovered.outlet} · {hovered.t < 1 ? "first post" : `+${span(hovered.t)}`}{hovered.stance === "debunking" ? " · correction" : ""}</div>
               <p>{hovered.excerpt}</p>

@@ -1,16 +1,19 @@
 import { sendText } from "../whatsapp";
 import { onAlert } from "./engine";
+import { liveSearchOn } from "./safety";
 import { loadMonitor, saveMonitor } from "./store";
 import type { Alert } from "./types";
 
 /**
- * Delivers alerts beyond the dashboard. Each channel is optional:
+ * Delivers alerts beyond the dashboard. Each channel is optional,
+ * and all are off unless MONITOR_LIVE_SEARCH=true:
  *   MONITOR_ALERT_WEBHOOK_URL      POST JSON (Slack/Teams/any automation). Optional MONITOR_ALERT_WEBHOOK_SECRET is sent as a bearer token.
  *   MONITOR_ALERT_TELEGRAM_CHAT_ID with TELEGRAM_BOT_TOKEN  message to a staff group
  *   MONITOR_ALERT_WHATSAPP_TO      comma-separated staff numbers (WhatsApp only delivers free text within 24 hours of their last message; otherwise use an approved template)
  *   TABBAT_PUBLIC_URL              used to link the alert to the dashboard
  */
 export function alertChannels() {
+  if (!liveSearchOn()) return { webhook: false, telegram: false, whatsapp: false };
   return {
     webhook: Boolean(process.env.MONITOR_ALERT_WEBHOOK_URL),
     telegram: Boolean(process.env.MONITOR_ALERT_TELEGRAM_CHAT_ID && process.env.TELEGRAM_BOT_TOKEN),

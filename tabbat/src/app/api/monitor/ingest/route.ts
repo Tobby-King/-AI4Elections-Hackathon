@@ -1,6 +1,7 @@
 import { session } from "@/lib/auth";
 import * as M from "@/lib/monitor";
 import { ingest } from "@/lib/monitor/engine";
+import { LIVE_OFF, liveSearchOn } from "@/lib/monitor/safety";
 import { workerAuthorized } from "@/lib/monitor/worker-auth";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const s = await session();
   const worker = workerAuthorized(req);
+  if (worker && !liveSearchOn()) return Response.json({ error: LIVE_OFF }, { status: 403 });
   if (!worker && s?.role !== "reviewer") return Response.json({ error: "unauthorized" }, { status: 401 });
   if (Number(req.headers.get("content-length") ?? 0) > 12_000_000) return Response.json({ error: "request too large" }, { status: 413 });
   try {

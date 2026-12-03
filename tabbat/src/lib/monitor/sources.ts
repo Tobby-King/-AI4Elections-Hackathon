@@ -1,3 +1,4 @@
+import { LIVE_OFF, assertLive, liveSearchOn } from "./safety";
 import type { RawItem, Watchlist } from "./types";
 
 /**
@@ -49,6 +50,7 @@ export function outletFor(url: string): Outlet | undefined {
 const UA = "TabbatMonitor/1.0 (+election misinformation monitoring; contact via TABBAT_PUBLIC_URL)";
 
 async function get(url: string, headers: Record<string, string> = {}, timeout = 10_000): Promise<string> {
+  assertLive();
   const res = await fetch(url, { headers: { "user-agent": UA, ...headers }, signal: AbortSignal.timeout(timeout), redirect: "follow" });
   if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).hostname}`);
   return res.text();
@@ -73,7 +75,6 @@ export interface FeedItem {
   link: string;
   description: string;
   publishedAt?: string;
-  byline?: string;
   image?: string;
   sourceName?: string;
   sourceUrl?: string;
@@ -89,7 +90,6 @@ export function parseRss(xml: string): FeedItem[] {
       link,
       description: stripTags(tag(it, "description") ?? tag(it, "summary") ?? tag(it, "content:encoded") ?? "").slice(0, 1500),
       publishedAt: (tag(it, "pubDate") ?? tag(it, "published") ?? tag(it, "updated") ?? tag(it, "dc:date"))?.trim(),
-      byline: stripTags(tag(it, "dc:creator") ?? tag(it, "author") ?? "").replace(/^.*\((.+)\)$/, "$1") || undefined,
       image: img ? decode(img) : undefined,
       sourceName: tag(it, "source") ? stripTags(tag(it, "source")!) : undefined,
       sourceUrl: attr(it, "source", "url"),
@@ -106,7 +106,6 @@ function newsItem(f: FeedItem, outlet: Outlet | undefined, fallbackName: string)
     title: f.title,
     text: f.description || f.title,
     publishedAt: f.publishedAt,
-    author: { name: f.byline, kind: f.byline ? "person" : "outlet", url: outlet ? `https://${outlet.domains[0]}` : f.sourceUrl },
     media: f.image ? [{ url: f.image, kind: "image" }] : undefined,
   };
 }
@@ -150,11 +149,10 @@ export async function collectNews(w: Watchlist): Promise<{ items: RawItem[]; err
 // ---------------------------------------------------------------------------
 // X recent search (official API)
 
-interface XUser { id: string; name: string; username: string; profile_image_url?: string; verified?: boolean; public_metrics?: { followers_count?: number } }
 interface XMedia { media_key: string; type: string; url?: string; preview_image_url?: string; alt_text?: string }
 interface XSearch {
-  data?: { id: string; text: string; created_at?: string; author_id?: string; public_metrics?: Record<string, number>; attachments?: { media_keys?: string[] } }[];
-  includes?: { users?: XUser[]; media?: XMedia[] };
+  data?: { id: string; text: string; created_at?: string; public_metrics?: Record<string, number>; attachments?: { media_keys?: string[] } }[];
+  includes?: { media?: XMedia[] };
   errors?: { detail?: string }[];
   title?: string;
   detail?: string;
@@ -166,22 +164,17 @@ export function xQuery(w: Watchlist): string {
 }
 
 export function mapXSearch(body: XSearch): RawItem[] {
-  const users = new Map((body.includes?.users ?? []).map((u) => [u.id, u]));
   const media = new Map((body.includes?.media ?? []).map((m) => [m.media_key, m]));
   return (body.data ?? []).map((t) => {
-    const u = t.author_id ? users.get(t.author_id) : undefined;
     const pm = t.public_metrics ?? {};
     return {
       source: "x" as const,
       outlet: "X",
-      url: u ? `https://x.com/${u.username}/status/${t.id}` : `https://x.com/i/web/status/${t.id}`,
+      url: `https://x.com/i/web/status/${t.id}`,
       text: t.text,
       publishedAt: t.created_at,
       engagement: (pm.like_count ?? 0) + (pm.retweet_count ?? 0) + (pm.reply_count ?? 0) + (pm.quote_count ?? 0),
       platformId: t.id,
-      author: u
-        ? { name: u.name, handle: u.username, url: `https://x.com/${u.username}`, avatar: u.profile_image_url?.replace("_normal.", "_400x400."), followers: u.public_metrics?.followers_count, verified: u.verified, kind: "person", platformId: u.id }
-        : undefined,
       media: (t.attachments?.media_keys ?? []).map((k) => media.get(k)).filter((m): m is XMedia => Boolean(m)).map((m) => ({ url: m.url ?? m.preview_image_url ?? "", kind: m.type === "photo" ? ("image" as const) : ("video" as const), alt: m.alt_text })).filter((m) => m.url),
     };
   });
@@ -192,14 +185,15 @@ export function xSearchReady() {
 }
 
 export async function collectX(w: Watchlist): Promise<{ items: RawItem[]; errors: string[] }> {
+  if (!liveSearchOn()) return { items: [], errors: [LIVE_OFF] };
   if (!xSearchReady()) return { items: [], errors: ["X search is not configured (X_BEARER_TOKEN)"] };
   const base = process.env.X_API_BASE ?? "https://api.x.com";
   const params = new URLSearchParams({
     query: xQuery(w),
     max_results: "50",
-    "tweet.fields": "created_at,lang,public_metrics,author_id,attachments",
-    expansions: "author_id,attachments.media_keys",
-    "user.fields": "name,username,profile_image_url,verified,public_metrics",
+    // No author fields: Tabbat tracks claims, not people.
+    "tweet.fields": "created_at,lang,public_metrics,attachments",
+    expansions: "attachments.media_keys",
     "media.fields": "url,preview_image_url,type,alt_text",
   });
   try {
@@ -221,10 +215,7 @@ const views = (s?: string) => {
   return m ? Math.round(Number(m[1]) * (m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1)) : undefined;
 };
 
-export function parseTelegram(html: string, channel: string): RawItem[] {
-  const title = stripTags(html.match(/<div class="tgme_channel_info_header_title"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "") || channel;
-  const avatar = html.match(/<i class="tgme_page_photo_image[^"]*"[^>]*>\s*<img src="([^"]+)"/)?.[1];
-  const subs = html.match(/<span class="counter_value">([^<]+)<\/span>\s*<span class="counter_type">subscribers?<\/span>/)?.[1];
+export function parseTelegram(html: string): RawItem[] {
   const blocks = html.split('<div class="tgme_widget_message_wrap').slice(1);
   return blocks.slice(-40).flatMap((b) => {
     const post = b.match(/data-post="([^"]+)"/)?.[1];
@@ -239,7 +230,6 @@ export function parseTelegram(html: string, channel: string): RawItem[] {
       publishedAt: b.match(/<time[^>]+datetime="([^"]+)"/)?.[1],
       engagement: views(b.match(/<span class="tgme_widget_message_views">([^<]+)<\/span>/)?.[1]),
       platformId: post,
-      author: { name: title, handle: channel, url: `https://t.me/${channel}`, avatar: avatar ? decode(avatar) : undefined, followers: views(subs?.replace(/\s/g, "")), kind: "channel" as const },
       media: photos.length ? photos : undefined,
     }];
   });
@@ -253,7 +243,7 @@ export async function collectTelegram(w: Watchlist): Promise<{ items: RawItem[];
     const ch = raw.replace(/^https?:\/\/t\.me\/(s\/)?/, "").replace(/^@/, "").replace(/[^A-Za-z0-9_]/g, "");
     if (!ch) continue;
     try {
-      items.push(...parseTelegram(await get(`${base}/${ch}`), ch));
+      items.push(...parseTelegram(await get(`${base}/${ch}`)));
     } catch (e) {
       errors.push(`Telegram @${ch}: ${(e as Error).message}`);
     }

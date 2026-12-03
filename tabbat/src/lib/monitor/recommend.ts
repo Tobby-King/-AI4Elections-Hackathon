@@ -1,5 +1,5 @@
 import type { FactCheck } from "../types";
-import type { ActionId, ActionRec, Finding, Rumour, Watchlist } from "./types";
+import type { ActionId, ActionRec, Finding, Rumour } from "./types";
 
 /**
  * What staff could do about a rumour, best first, each with a reason in plain
@@ -10,7 +10,7 @@ export const ACTION_LABELS: Record<ActionId, string> = {
   "share-factcheck": "Share the existing fact-check",
   debunk: "Publish a fact-check",
   "reply-x": "Reply under the posts on X",
-  statement: "Issue an official statement",
+  statement: "Draft a public notice",
   correction: "Ask the outlet for a correction",
   "report-platform": "Report to the platform",
   "alert-inec": "Alert INEC",
@@ -21,7 +21,7 @@ export const ACTION_LABELS: Record<ActionId, string> = {
 const LOGISTICS = /\b(polling|postpon|election date|moved|relocat|pvc|bvas|voting (time|hours)|stay (at )?home|cancel)/i;
 const INCITE = /\b(attack|kill|burn|gun|bomb|machete|violence|thug)/i;
 
-export function recommend(r: Rumour, findings: Finding[], w: Watchlist, factCheck?: FactCheck): ActionRec[] {
+export function recommend(r: Rumour, findings: Finding[], factCheck?: FactCheck): ActionRec[] {
   const mine = findings.filter((f) => r.findingIds.includes(f.id));
   const live = mine.filter((f) => f.stance !== "debunking");
   const text = mine.map((f) => `${f.title ?? ""} ${f.text}`).join(" ");
@@ -38,7 +38,7 @@ export function recommend(r: Rumour, findings: Finding[], w: Watchlist, factChec
   if (r.outcome === "altered") push("report-platform", "It is an altered copy of a signed official notice, which platforms treat as impersonation.", 85);
   else if (INCITE.test(text)) push("report-platform", "It mentions violence. Platforms act fastest on incitement reports.", 88);
   if (r.outcome === "altered" || LOGISTICS.test(text)) push("alert-inec", "It is about when, where or how to vote. INEC can confirm the facts and warn voters through its own channels.", r.outcome === "altered" ? 82 : 65);
-  if (w.kind === "campaign" && severe) push("statement", "It is serious and spreading. A short, factual statement gives journalists something to quote.", 70);
+  if (severe) push("statement", "It is serious and spreading. A short, factual public notice gives journalists something to quote.", 55);
   if (!severe) push("monitor", live.length <= 2 ? "It has barely spread. Replying now can amplify it; watch it for a few hours first." : "Spread is modest. Keep watching and act if it grows.", live.length <= 2 ? 72 : 40);
   push("custom", "Describe what you need and Tabbat drafts it from the same evidence.", 1);
 

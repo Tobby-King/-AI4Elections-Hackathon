@@ -3,12 +3,13 @@ import { lookup } from "node:dns/promises";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { isIP } from "node:net";
 import path from "node:path";
+import { liveSearchOn } from "./safety";
 import { monitorDir } from "./store";
-import type { Author, Media } from "./types";
+import type { Media } from "./types";
 
 /**
- * Keeps evidence: copies of profile pictures and post images, so a report
- * still has them after a post is deleted. Only public https images, at most
+ * Keeps evidence: copies of post images, so a report
+ * still has them after a post is deleted. Off unless live search is on. Only public https images, at most
  * 3 MB, never from private network addresses.
  */
 const MAX = 3 * 1024 * 1024;
@@ -47,7 +48,7 @@ export async function safePublicUrl(raw: string): Promise<URL | null> {
 
 /** Downloads an image and returns the saved file name, or undefined. */
 export async function copyImage(raw?: string): Promise<string | undefined> {
-  if (!raw) return undefined;
+  if (!raw || !liveSearchOn()) return undefined;
   const u = await safePublicUrl(raw);
   if (!u) return undefined;
   const name0 = createHash("sha256").update(u.href).digest("hex").slice(0, 24);
@@ -81,24 +82,7 @@ export function saveShot(b64: string): string | undefined {
 
 const str = (v: unknown, n: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : undefined);
 // Public links, or Tabbat's own generated images for the labelled sample data.
-const link = (v: unknown) => (typeof v === "string" && (/^https?:\/\//.test(v) || /^\/api\/monitor\/sample\/(avatar|post)\/[a-z0-9_-]+\.svg$/.test(v)) ? v.slice(0, 600) : undefined);
-
-export function cleanAuthor(a: unknown): Author | undefined {
-  if (!a || typeof a !== "object") return undefined;
-  const x = a as Record<string, unknown>;
-  const out: Author = {
-    name: str(x.name, 120),
-    handle: str(x.handle, 80)?.replace(/^@?/, "@"),
-    url: link(x.url),
-    avatar: link(x.avatar),
-    followers: typeof x.followers === "number" && x.followers >= 0 ? Math.round(x.followers) : undefined,
-    verified: typeof x.verified === "boolean" ? x.verified : undefined,
-    kind: ["person", "channel", "outlet", "page", "unknown"].includes(String(x.kind)) ? (x.kind as Author["kind"]) : undefined,
-    platformId: str(x.platformId, 64),
-  };
-  if (out.handle === "@") out.handle = undefined;
-  return out.name || out.handle || out.url ? out : undefined;
-}
+const link = (v: unknown) => (typeof v === "string" && (/^https?:\/\//.test(v) || /^\/api\/monitor\/sample\/post\/[a-z0-9_-]+\.svg$/.test(v)) ? v.slice(0, 600) : undefined);
 
 export function cleanMedia(m: unknown): Media[] | undefined {
   if (!Array.isArray(m)) return undefined;

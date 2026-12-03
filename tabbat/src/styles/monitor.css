@@ -332,7 +332,7 @@
 .sg-scrub { display: flex; align-items: center; gap: 12px; margin-left: auto; font-size: 0.75rem; color: #a8a8ad; min-width: 260px; }
 .sg-scrub input { flex: 1; min-width: 80px; height: 18px; accent-color: #c6ff3d; cursor: pointer; }
 .sg-list { position: relative; z-index: 2; padding: 10px 10px 4px; font-size: 0.8125rem; }
-.sg-list-head, .sg-list-row { display: grid; grid-template-columns: 80px 140px minmax(0, 1fr) minmax(0, 1.3fr); gap: 10px; padding: 9px 8px; text-align: left; }
+.sg-list-head, .sg-list-row { display: grid; grid-template-columns: 80px 160px minmax(0, 1fr); gap: 10px; padding: 9px 8px; text-align: left; }
 .sg-list-head { color: #a8a8ad; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
 .sg-list-row { width: 100%; border: 0; border-top: 1px solid rgba(255, 255, 255, .1); background: none; color: #f4f4f2; font: inherit; cursor: pointer; border-radius: 8px; transition: background .2s var(--ease); animation: sg-fade .4s ease both; }
 .sg-list-row:hover, .sg-list-row.on { background: rgba(198, 255, 61, .1); }
@@ -341,7 +341,6 @@
 @media (max-width: 640px) {
   .sg-top { flex-direction: column; gap: 10px; }
   .sg-list-head, .sg-list-row { grid-template-columns: 58px 90px minmax(0, 1fr); }
-  .sg-list-head > :last-child, .sg-list-row > :last-child { display: none; }
   .sg-path { font-size: 0.75rem; }
   .sg-scrub { min-width: 0; width: 100%; margin-left: 0; }
 }
@@ -367,3 +366,12 @@
 .mon-gate-list em { font-style: normal; }
 .mon-gate-list li.tile-lime, .mon-gate-list li.tile-lime strong, .mon-gate-list li.tile-lime > span { color: var(--on-lime); }
 .mon-gate-list li > div { grid-column: 1 / -1; }
+
+/* "More" folds keep details out of the way. */
+.mon-more { font-size: 0.86rem; color: var(--label-2); }
+.mon-more > summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-weight: 600; color: var(--brand); }
+.mon-more > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
+.mon-sample > div { min-width: 0; }
+.sg-more > summary { color: #c6ff3d; }
+.mon-sample .mon-more { display: inline; }
+.mon-sample .mon-more[open] { display: block; }

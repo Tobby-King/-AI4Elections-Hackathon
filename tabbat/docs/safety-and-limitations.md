@@ -6,6 +6,8 @@
 3. Public posts on X are either signed proof or a verdict approved by a named reviewer. Every post is logged.
 4. Tabbat tracks claims, never accounts or people.
 
+5. Monitoring follows neutral voting topics only. Live search is off by default and no account details are stored (see [monitoring.md](monitoring.md)).
+
 ## Data
 No phone numbers, names, chat IDs or IP addresses are stored. A checked message is hashed for lookup. Unverified messages are stored as redacted text for review and deleted after 30 days (configurable). Transparency counts under 5 are hidden.
 
