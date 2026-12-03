@@ -40,7 +40,7 @@ const ARTEFACTS: [string, (s: string, code: string) => string][] = [
   ["curly quotes and dashes", (s) => s.replace(/'/g, "’").replace(/ - /g, " – ")],
   ["extra whitespace and line breaks", (s) => s.replace(/\. /g, ".\n\n  ").replace(/ /g, (m) => (rand() < 0.1 ? "   " : m))],
   ["date as dd/mm/yyyy", (s) => s.replace(/(\d{1,2}) (January|February|November|December) (\d{4})/g, (_m, d, mo, y) => `${d.padStart(2, "0")}/${({ January: "01", February: "02", November: "11", December: "12" } as Record<string, string>)[mo]}/${y}`)],
-  ["weekday dropped", (s) => s.replace(/(Saturday|Monday|Friday),? /g, "")],
+  ["weekday dropped", (s) => s.replace(/(Saturday|Monday|Friday),? (?=\d)/g, "")],
   ["time as 8.30 a.m.", (s) => s.replace(/(\d{1,2}):(\d{2})(am|pm)/g, (_m, h, mi, ap) => `${h}.${mi} ${ap[0]}.m.`)],
   ["upper case", (s) => s.toUpperCase()],
   ["check-code footer", (s, code) => `${s}\n\nCheck: ${code} at tabbat.ng`],
