@@ -262,7 +262,7 @@ ${tamperRows.map((r) => `| ${r.kind} | ${r.n} | ${r.altered} (${pct(r.altered / 
 
 Unrelated messages (the ${unrelated.length} triage training texts) flagged as altered copies: **${falseAltered}**.
 
-Targets: detection above 95%, false verified 0. A false “verified” is impossible by construction: “verified” needs an exact fingerprint match.
+Targets: detection above 95%, false verified 0. “Verified” needs an exact match after harmless formatting is removed. These scripted edits cannot prove that every edit is caught; see docs/altered-notice-test.md.
 
 ${misses.length ? `Misses:\n\n${misses.map((m) => `- ${m}`).join("\n")}` : "No misses."}
 
