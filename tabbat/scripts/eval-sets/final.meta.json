@@ -1,0 +1,65 @@
+{
+  "name": "final",
+  "file": "final.jsonl",
+  "sha256": "3f8fb20d1abc2b5f104f9c287115d76f15a079183dfe61d019d1a7bc3caf26a3",
+  "createdOn": "2026-12-03",
+  "total": 300,
+  "mainCount": 288,
+  "ambiguousExcluded": 12,
+  "mainWithFactCheck": 144,
+  "mainNone": 144,
+  "byGroup": {
+    "en": 48,
+    "pcm": 48,
+    "ha": 48,
+    "yo": 48,
+    "yo-plain": 48,
+    "ig": 48
+  },
+  "byExpect": {
+    "fc-postponed": 18,
+    "fc-sms-vote": 18,
+    "fc-party-card": 18,
+    "fc-close-noon": 18,
+    "fc-expired-pvc": 18,
+    "fc-bvas": 18,
+    "fc-free-bus": 18,
+    "fc-nin-only": 18,
+    "none": 144
+  },
+  "byKind": {
+    "paraphrase": 40,
+    "informal": 42,
+    "negated": 36,
+    "related": 60,
+    "other": 48,
+    "unaccented": 40,
+    "code-switch": 22
+  },
+  "byDetail": {
+    "reworded": 48,
+    "chat": 46,
+    "typo": 13,
+    "short": 37,
+    "denial": 36,
+    "question": 24,
+    "different action, place, time or thing": 36,
+    "genuine-style notice": 18,
+    "election news": 18,
+    "daily chat": 12
+  },
+  "checks": {
+    "duplicateIds": 0,
+    "duplicateTextsIgnoringCaseAccentsPunctuation": 0,
+    "invalidFactCheckIds": 0,
+    "pairsAtLeast85PercentAlike": 0,
+    "textsAtLeast80PercentLikeFactCheckWording": 0
+  },
+  "authorship": "Text and labels are AI-drafted.",
+  "nativeReviewed": false,
+  "matcherRunDuringWriting": false,
+  "inputsRead": [
+    "src/lib/seed-data.ts (fact-check entries)",
+    "scripts/eval-sets/validation.jsonl (keys and category counts only)"
+  ]
+}
