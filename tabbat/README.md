@@ -21,7 +21,7 @@ npm run dev
 Open http://localhost:3000. Demo data seeds itself on first start into `data/`. The demo passcode for the issuer and fact-checker accounts is `tabbat-demo`.
 
 ```bash
-npm test          # 35 tests: normalisation, registry, all three layers, channels, X mentions, OAuth, WhatsApp, language detection, live monitor, speech text
+npm test          # 43 tests: normalisation, registry, all three layers, channels, X mentions, OAuth, WhatsApp, language detection, live monitor, speech text
 npm run eval      # regenerates docs/evaluation*.md and docs/evaluation*.json
 npm run build     # production build
 npm run reset     # wipe data/ and re-seed on next start
