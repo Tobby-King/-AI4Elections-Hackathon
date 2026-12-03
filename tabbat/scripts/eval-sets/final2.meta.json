@@ -1,0 +1,87 @@
+{
+  "name": "final2",
+  "created": "2026-12-03",
+  "status": "AI-drafted, synthetic, not reviewed by native speakers",
+  "total": 420,
+  "main": 384,
+  "ambiguous": 36,
+  "mainPositive": 192,
+  "mainNegative": 192,
+  "ambiguousPositive": 18,
+  "ambiguousNegative": 18,
+  "groupTotal": {
+    "en": 70,
+    "ha": 70,
+    "ig": 70,
+    "pcm": 70,
+    "yo-accented": 70,
+    "yo-unaccented": 70
+  },
+  "groupMain": {
+    "en": 64,
+    "ha": 64,
+    "ig": 64,
+    "pcm": 64,
+    "yo-accented": 64,
+    "yo-unaccented": 64
+  },
+  "mainPositivePerGroup": {
+    "en": 32,
+    "ha": 32,
+    "ig": 32,
+    "pcm": 32,
+    "yo-accented": 32,
+    "yo-unaccented": 32
+  },
+  "mainPositivePerFactCheck": {
+    "fc-bvas": 24,
+    "fc-close-noon": 24,
+    "fc-expired-pvc": 24,
+    "fc-free-bus": 24,
+    "fc-nin-only": 24,
+    "fc-party-card": 24,
+    "fc-postponed": 24,
+    "fc-sms-vote": 24
+  },
+  "positivePerFactCheckPerGroup": 4,
+  "hardNegativesNearEachFactCheck": {
+    "fc-postponed": 18,
+    "fc-sms-vote": 18,
+    "fc-party-card": 18,
+    "fc-close-noon": 18,
+    "fc-expired-pvc": 18,
+    "fc-bvas": 18,
+    "fc-free-bus": 18,
+    "fc-nin-only": 18
+  },
+  "mainKind": {
+    "chat": 48,
+    "daily-chat": 24,
+    "direct": 48,
+    "hard-negative": 144,
+    "noisy": 48,
+    "notice-or-news": 24,
+    "reworded": 48
+  },
+  "mainDetail": {
+    "chat": 48,
+    "code-switched": 13,
+    "daily-chat": 24,
+    "denial": 9,
+    "direct": 48,
+    "doubt": 8,
+    "election-news": 12,
+    "instruction": 16,
+    "joke-or-quote": 6,
+    "other-subject-or-election": 44,
+    "polarity-flip": 35,
+    "question": 12,
+    "related-news": 4,
+    "reworded": 48,
+    "short": 18,
+    "time-difference": 10,
+    "true-notice": 12,
+    "typo": 17
+  },
+  "sha256": "84ef8708d841230dd6d1cbc1caa1dee67c197c7f0eac771c2c9e90a826e528cd"
+}
