@@ -1,5 +1,7 @@
 # Deploying Tabbat on AWS EC2
 
+> **Docker was not tested.** Read [public-demo-plan.md](public-demo-plan.md) first. The team must approve the cost and deployment. The election date in the demo is made up. Package fixes in [security-check.md](security-check.md) are not applied yet.
+
 One machine runs everything: the web app, Tabbat's own model (Qwen3 via llama.cpp), the read-aloud voices (Kokoro), and Caddy for HTTPS. Only ports 80 and 443 are public; the model and voice servers sit on Docker's internal network and need a shared key.
 
 ## 1. Pick an instance
@@ -36,7 +38,11 @@ cp .env.example .env
 Edit `.env`:
 
 - `TABBAT_LLM_API_KEY` and `TABBAT_TTS_API_KEY`: run `openssl rand -hex 24` once for each.
-- `TABBAT_DEMO_PASSCODE`: change it from the default.
+- `TABBAT_PUBLIC_DEMO`: keep it `true` for a public site. It closes staff tools, posting, AI and voices. It is on in Docker and off locally.
+- `TABBAT_DEMO_PASSCODE`: to open staff tools, set `TABBAT_PUBLIC_DEMO=false` and use 12 or more characters. Docker refuses shorter ones and the known demo passcode.
+- `TABBAT_TRUSTED_PROXY_HOPS`: Compose sets 1 for Caddy. At 0, all visitors share each limit.
+- `TELEGRAM_WEBHOOK_SECRET`: Telegram needs it. Without it, the route returns 503 in production.
+- Do not connect real SMS or USSD: those callbacks are not verified.
 - `TABBAT_DOMAIN`: your domain (for example `tabbat.example.ng`), once its DNS A record points at the instance's Elastic IP. Leave it empty for a first test over plain HTTP.
 - `TABBAT_LLM_THREADS`: the number of vCPUs.
 - On a 4 GB instance: `TABBAT_LLM_HF=Qwen/Qwen3-1.7B-GGUF:Q8_0`, `TABBAT_LLM_MODEL=qwen3-1.7b`, `TABBAT_LLM_MEM=2500m`, `TABBAT_TTS_MEM=1g`.
@@ -51,7 +57,7 @@ docker compose up -d --build
 docker compose logs -f llm    # the first start downloads the model (a few minutes)
 ```
 
-Open `https://<your domain>/api/health`. It reports whether the model and the voices are reachable. Until the model is ready, Ask Tabbat uses its built-in planner and nothing breaks. If the voice server is down, read-aloud uses the voices on the visitor's own device.
+Open `https://<your domain>/api/health`. It reports whether the model and the voices are reachable. Both are off in public demo mode. Until the model is ready, Ask Tabbat uses its built-in planner and nothing breaks. If the voice server is down, read-aloud uses the voices on the visitor's own device.
 
 ## 5. Check the model on this machine
 
@@ -72,4 +78,4 @@ git pull && docker compose up -d --build
 docker run --rm -v tabbat_tabbat-data:/d -v $PWD:/b alpine tar czf /b/tabbat-data-$(date +%F).tgz -C /d .
 ```
 
-The data volume holds the registry, signing keys and review queue, so back it up regularly and keep copies off the machine.
+The data volume holds the registry, signing keys and review queue, so back it up regularly and keep copies off the machine. These backups are not encrypted and contain private keys, so protect them.

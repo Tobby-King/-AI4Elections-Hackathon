@@ -7,7 +7,9 @@ Tabbat uses Meta's **official WhatsApp Business Cloud API**. Unofficial "WhatsAp
 - Text, captions on images/videos/documents, and button replies are checked. Voice notes and bare images get a polite "send as text" reply.
 - Replies quote the voter's message, use WhatsApp formatting, and stay inside the 24-hour customer-service window, so no templates are needed.
 - Commands: `hi` / `menu` (welcome), a check code (`TB-K4Z3`), `STATUS TQ-4M9X`.
-- Privacy: the sender's number is used only to reply and is never stored.
+- Messages over 24 hours old are ignored. Repeats are ignored until the app restarts.
+- Privacy: the sender's number is used to reply and is not written to Tabbat's data files. Message text can be stored after partial redaction.
+- Not tested with a real WhatsApp account. Leave it unset for the public demo.
 
 ## Steps
 1. **Meta app.** At developers.facebook.com create an app of type *Business* and add the **WhatsApp** product. You get a free test number at once and can message up to 5 verified recipient numbers: enough for the demo.
