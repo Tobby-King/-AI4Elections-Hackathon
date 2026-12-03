@@ -10,14 +10,14 @@ Sources: [general rules](../../docs/01_technical_briefs/00_general_challenge_rul
 |---|---|---|---|
 | Working prototype, README and setup | [README](../README.md) | Partial | Run its steps on a clean machine; add hosted link if used |
 | Public fork | Git remote `Tobby-King/-AI4Elections-Hackathon` | Not checked | Confirm it is public and contains the final branch |
-| Open licence | none | **Missing** | Jhmeel Mikail's agreement; then add `LICENSE` |
+| Open licence | [LICENSE](../LICENSE) | Done | MIT |
 | Problem statement, one page or less | [problem-statement.md](problem-statement.md) | Done | Team read |
 | Methodology | [methodology.md](methodology.md) | Done | Team read |
 | Evidence: metrics, test description, failures | [evaluation-final.md](evaluation-final.md), [evaluation-report.md](evaluation-report.md), [evaluation-claims.md](evaluation-claims.md), [altered-notice-test.md](altered-notice-test.md) | Done | Team read |
 | Evidence: screenshots or recording | none found in git | **Missing** | Add clear synthetic examples |
 | Model/system card | [model-card.md](model-card.md) | Partial | Named maintainer |
 | Safety and limitations | [safety-and-limitations.md](safety-and-limitations.md) | Partial | Tick, sign and date |
-| Datasheet | [datasheet.md](datasheet.md) | Partial | Owner, licence, creation details |
+| Datasheet | [datasheet.md](datasheet.md) | Partial | Owner, creation details |
 | Demo video, at most 3 minutes | [demo-script.md](demo-script.md) is only a script | **Missing** | Record, check length and add link |
 
 The organisers list some files under `docs/05_templates/`. Ours are in `tabbat/docs/`. Confirm that this location is accepted; we did not edit the organisers' templates.

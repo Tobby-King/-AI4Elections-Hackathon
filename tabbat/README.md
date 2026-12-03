@@ -104,4 +104,4 @@ Screenshots, demo video and hosted link: not added yet.
 
 10x Brains: Jhmeel Mikail (team lead, AI/ML) and Oluwatobi Olatunji (research, evaluation and languages).
 
-Licence: waiting for team agreement.
+Licence: [MIT](LICENSE) for our own work. Other work keeps its own licence: the fonts in `public/fonts/` (SIL Open Font License 1.1), the npm packages, and the organisers' files and data outside this folder.

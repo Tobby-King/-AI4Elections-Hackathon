@@ -134,7 +134,7 @@ Docker Compose can add an open-weight model, voices and HTTPS. See [aws-deploy.m
 - **Search limit:** the matcher compares a message with every archive entry.
 - **Cost drivers:** server, SMS and USSD fees, optional AI and fact-checkers' time. Estimates: [growth-cost-pilot.md](growth-cost-pilot.md).
 - **Next step:** a database, a queue, per-person accounts and load tests of that setup. The storage interface is small so it can be replaced, but this has not been done.
-- **Handover:** no maintainer or partner has been confirmed. The open licence is also waiting for team agreement.
+- **Handover:** no maintainer or partner has been confirmed. The code has an [MIT licence](../LICENSE).
 
 ## 9. Decisions log
 
