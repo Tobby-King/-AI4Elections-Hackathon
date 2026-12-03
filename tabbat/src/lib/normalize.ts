@@ -41,11 +41,15 @@ function isoDate(y: number, m: number, d: number): string | null {
   return `${y}-${pad(m)}-${pad(d)}`;
 }
 
-/** Rewrites the common Nigerian date formats to ISO yyyy-mm-dd. */
+/** Rewrites the common Nigerian date formats to ISO yyyy-mm-dd, without day names. */
 export function canonicaliseDates(s: string): string {
+  return datesToIso(s.replace(WEEKDAYS, " "));
+}
+
+function datesToIso(s: string): string {
   const month = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
   const ord = "(\\d{1,2})(?:st|nd|rd|th)?";
-  let out = s.replace(WEEKDAYS, " ");
+  let out = s;
   // 20th February, 2027 / 20 Feb 2027 / 20th of February 2027
   out = out.replace(new RegExp(`\\b${ord}\\s+(?:of\\s+)?${month}\\.?,?\\s+(\\d{4})\\b`, "gi"), (m, d, mo, y) =>
     isoDate(canonicalYear(y), MONTHS[mo.toLowerCase()], parseInt(d, 10)) ?? m,
@@ -155,11 +159,111 @@ export interface Token {
 }
 
 export function tokenize(raw: string): Token[] {
-  const cleaned = stripArtefacts(raw);
+  const cleaned = cleanCopy(raw);
   return cleaned
     .split(/\s+/)
     .filter(Boolean)
     // Light key for diffs: keep every word (weekdays included) so nothing silently disappears from the view.
-    .map((text) => ({ text, key: text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "") }))
+    .map((text) => ({ text, key: text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{S}\p{Cf}%?@#.,/]+|[.,/]+(?!\p{N})|(?<!\p{N})[.,/]+/gu, "") }))
     .filter((t) => t.key.length > 0);
+}
+
+// ---------------------------------------------------------------------------
+// Second check after a fingerprint match. normalize() drops things that can
+// carry meaning (day names, signs, crossed-out words, the rest of a check-code
+// line). Fingerprints of signed notices depend on it, so it must not change.
+// Nothing is called official unless the stricter form below is identical too.
+
+const WEEKDAY = "(mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?";
+const DAY_INDEX: Record<string, number> = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+
+// A quote mark at the start of a line. Before a number it may mean "more than", so it stays.
+const COPY_QUOTE = /^[ \t]*>+[ \t]?(?![\s>]*[\d₦])/gm;
+const COPY_BANNER = /^[ \t*_-]*(?:forwarded(?: many times)?|fwd?|fw|-+\s*forwarded message\s*-+)[ \t*_:-]*$/gim;
+
+/**
+ * The line Tabbat adds under a signed broadcast (see broadcastText in the issuer
+ * page). The whole line must be exactly this. Any other word on the line is kept,
+ * so it counts as a change. verify() also compares the code with the notice.
+ */
+const OWN_FOOTER = /^[ \t]*(?:verify|check)(?: code)?(?: at tabbat\.ng)?[ \t]*:?[ \t]*TB[-\s]?[0-9A-HJKMNP-TV-Z]{4}(?: at tabbat\.ng(?: or sms it to 32082)?)?[ \t]*\.?[ \t]*$/gim;
+
+/** Decoration people add when forwarding. Anything else (crosses, other flags, boxed letters) is kept and counts as a change. */
+const DECORATION = /(?:🇳🇬|[🚨📢📣🔔🗳📌📍📝📄📰👉👇👆🙏🤝👍👏💪💚❤🤍✅✔☑🟢🔴⚠❗⭐🌟✨➡🔥🎉😀😃😄😊🙂][\u{1F3FB}-\u{1F3FF}]?)/gu;
+
+/**
+ * Drops a day name only when it stands right before a full date and is the
+ * correct day for that date. A wrong day, or a day with no date, stays.
+ */
+function dropCorrectWeekday(s: string): string {
+  return s.replace(new RegExp(`\\b${WEEKDAY}\\b\\.?,?\\s+(?:the\\s+)?(?=(\\d{4})-(\\d{2})-(\\d{2})\\b)`, "gi"), (m, day, y, mo, d) => {
+    const t = new Date(Date.UTC(+y, +mo - 1, +d));
+    return t.getUTCDate() === +d && DAY_INDEX[day.slice(0, 3).toLowerCase()] === t.getUTCDay() ? "" : m;
+  });
+}
+
+function exactTimes(s: string): string {
+  // Only real 12-hour times change form. "20:30am" stays as written.
+  const to24 = (h: string, mi: string, ap: string, m: string) => {
+    const n = parseInt(h, 10);
+    if (n < 1 || n > 12 || parseInt(mi, 10) > 59) return m;
+    return `${pad((n % 12) + (ap.toLowerCase() === "p" ? 12 : 0))}:${mi}`;
+  };
+  return s
+    .replace(/(?<![\d:.])(\d{1,2})[:.](\d{2})\s*([ap])\.?\s*m\b\.?/gi, (m, h, mi, ap) => to24(h, mi, ap, m))
+    .replace(/(?<![\d:.])(\d{1,2})\s*([ap])\.?\s*m\b\.?/gi, (m, h, ap) => to24(h, "00", ap, m))
+    .replace(/(?<![\d:])(\d):(\d{2})(?![\d:]|\s*[ap]\.?\s*m\b)/g, "0$1:$2");
+}
+
+/** Removes forwarding banners, decoration, chat formatting and the Tabbat footer, keeping words intact. */
+function cleanCopy(raw: string): string {
+  // Raised or lowered digits would turn into normal ones ("10²" into "102"), so they are marked first.
+  let s = raw.replace(/[⁰¹²³⁴-⁹₀-₉]+/g, (m) => `^${m}`).normalize("NFKC");
+  s = s
+    .replace(/[­​-‎⁠﻿︎️]/g, "")
+    .replace(DECORATION, " ")
+    .replace(/[‘’‚‛′]/g, "'")
+    .replace(/[“”„‟″]/g, '"')
+    .replace(/[‐‑‒–—―]/g, "-")
+    .replace(/`{1,3}/g, "");
+  s = s.replace(COPY_QUOTE, "");
+  // ~words~ is shown crossed out in WhatsApp: that changes the meaning, so it is spelled out.
+  s = s.replace(/~+(?=\S)([^~\n]*[^~\s])~+/g, "[crossed out] $1");
+  // Formatting marks around words: *bold*, _italic_.
+  s = s.replace(/(^|[^\p{L}\p{N}])[*_~]+(?=[\p{L}\p{N}"'(*_~])/gmu, "$1").replace(/([\p{L}\p{N}.,;:!?"')])[*_~]+(?![\p{L}\p{N}])/gu, "$1");
+  s = s.replace(COPY_BANNER, "").replace(OWN_FOOTER, "");
+  return s.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/**
+ * The form two texts must share to be the same notice. Lower case, canonical dates and
+ * times, single spaces. Only punctuation known to be harmless is dropped;
+ * unknown signs are kept, so adding one counts as a change.
+ */
+export function exactForm(raw: string): string {
+  let s = cleanCopy(raw);
+  s = s.replace(/(\p{Ll})\.(\p{Lu})/gu, "$1. $2").toLowerCase(); // "vote.Any" is a missing space; "inec.gov.ng" stays whole
+  s = dropCorrectWeekday(datesToIso(s));
+  s = exactTimes(s);
+  s = s.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])/g, (m) => (m[0] === "0" ? m : m.replace(/,/g, ""))); // 10,000 → 10000
+  s = s.replace(/\bno\.\s*(\d)/g, "number $1").replace(/\bpu\b/g, "polling unit");
+  // Keep . , / - : _ when they join letters or digits ("9.5", "3/4", "8-12", "inec-gov.ng").
+  s = s.replace(/(?<=[\p{L}\p{M}\p{N}])[./_\-](?=[\p{L}\p{N}])|(?<=\d)[:,](?=\d)/gu, (c) => String.fromCharCode(0xe000 + c.charCodeAt(0)));
+  s = s.replace(/\?/g, " ? ").replace(/[\p{Zs}\p{Zl}\p{Zp}\s]+/gu, " ");
+  s = s.replace(/[!"'(),.:;*_\-/\[\]{}…·•«»]/g, " ");
+  s = s.replace(/[]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xe000));
+  return s.replace(/\s+/g, " ").trim();
+}
+
+/** Every check code written in the text. */
+export function allCheckCodes(raw: string): string[] {
+  return [...raw.normalize("NFKC").matchAll(new RegExp(CHECK_CODE_RE.source, "gi"))].map((m) => `TB-${m[1].toUpperCase()}`);
+}
+
+/** True when `raw` is the signed text with harmless changes only. */
+export function isHarmlessCopy(signed: string, raw: string, checkCode: string): boolean {
+  const own = allCheckCodes(signed);
+  // A correct day name may be dropped, never added.
+  const days = (t: string) => cleanCopy(t).match(WEEKDAYS)?.length ?? 0;
+  return days(raw) <= days(signed) && exactForm(signed) === exactForm(raw) && allCheckCodes(raw).every((c) => c === checkCode || own.includes(c));
 }
