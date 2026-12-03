@@ -1,0 +1,152 @@
+/**
+ * WhatsApp channel via the official WhatsApp Business Cloud API (Meta).
+ *
+ * Voters forward a message, or send a check code or "STATUS TQ-XXXX", to the
+ * Tabbat WhatsApp number. Tabbat replies in the same chat, quoting their
+ * message. Replies to user-initiated messages fall inside WhatsApp's 24-hour
+ * customer-service window, so no message templates are needed.
+ *
+ * Privacy: the sender's WhatsApp ID is used only to send the reply and is
+ * never stored. Message ids are kept as salted hashes, in memory, to ignore
+ * Meta's webhook retries.
+ */
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import { safeEqual } from "./crypto";
+import { STRINGS } from "./i18n";
+import { changedWords } from "./similarity";
+import * as T from "./tabbat";
+import type { VerifyResult } from "./types";
+
+const REQUIRED = ["WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_VERIFY_TOKEN", "WHATSAPP_APP_SECRET"] as const;
+
+export function whatsappConfig() {
+  const missing = REQUIRED.filter((k) => !process.env[k]);
+  return { ready: missing.length === 0, missing, version: process.env.WHATSAPP_GRAPH_VERSION ?? "v21.0", phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID };
+}
+
+/** GET handshake when the webhook is registered in the Meta app dashboard. */
+export function verifySubscription(params: URLSearchParams): string | null {
+  const token = process.env.WHATSAPP_VERIFY_TOKEN;
+  if (!token) return null;
+  if (params.get("hub.mode") === "subscribe" && safeEqual(params.get("hub.verify_token") ?? "", token)) return params.get("hub.challenge");
+  return null;
+}
+
+/** Checks X-Hub-Signature-256 (HMAC-SHA256 of the raw body with the app secret). */
+export function validSignature(rawBody: string, header: string | null): boolean {
+  const secret = process.env.WHATSAPP_APP_SECRET;
+  if (!secret || !header?.startsWith("sha256=")) return false;
+  const expected = `sha256=${createHmac("sha256", secret).update(rawBody, "utf8").digest("hex")}`;
+  return safeEqual(header, expected);
+}
+
+// ---------------------------------------------------------------------------
+// Reply formatting (WhatsApp markdown: *bold*, _italic_)
+
+const MAX = 4000;
+
+export function formatReply(r: VerifyResult): string {
+  const icon = { verified: "✅", altered: "⛔", outdated: "⚠️", factcheck: "🔎", unverified: "⏳" }[r.outcome];
+  const lines = [`${icon} *${r.headline}*`, "", r.body];
+  if (r.outcome === "altered" && r.diff) {
+    const { removed, added } = changedWords(r.diff);
+    if (removed.length) lines.push("", `*Signed original says:* ${removed.join(" … ")}`);
+    if (added.length) lines.push(`*Your copy says:* ${added.join(" … ")}`);
+    if (r.message) lines.push("", `_Real notice (${r.message.checkCode}):_`, r.message.text);
+  }
+  if (r.outcome === "outdated" && r.current) lines.push("", `_Current notice (${r.current.checkCode}):_`, r.current.text);
+  if (r.outcome === "factcheck" && r.factCheck) lines.push("", `_Source: ${r.factCheck.source.name.replace(/\s*\(synthetic\)/, "")}_`);
+  if (r.outcome === "verified" && r.message) lines.push("", `_Code ${r.message.checkCode} · registry entry #${r.message.seq}_`);
+  lines.push("", `_${STRINGS[r.lang].disclaimer}_`);
+  const out = lines.join("\n");
+  return out.length <= MAX ? out : `${out.slice(0, MAX - 1)}…`;
+}
+
+const WELCOME =
+  "👋 *Welcome to Tabbat*\n\nForward me any election message, or send the check code at the end of an official notice (like TB-7K3Q). I will tell you if it is *official*, *altered*, *outdated*, *already fact-checked*, or *sent to human fact-checkers*.\n\nSend *STATUS* and your ticket (like STATUS TQ-4M9X) for updates.\n\n_English · Pidgin · Hausa · Yorùbá · Igbo_";
+
+/** Turns one incoming WhatsApp text into Tabbat's reply. */
+export async function replyFor(text: string): Promise<string> {
+  const t = text.trim();
+  if (!t || /^(hi|hello|hey|start|menu|help|sannu|bawo|kedu|how far)\b[!.]?$/i.test(t)) return WELCOME;
+  const status = t.match(/^(?:status|ticket)?\s*(TQ[-\s]?[0-9A-Z]{4})$/i);
+  if (status) {
+    const code = `TQ-${status[1].toUpperCase().replace(/^TQ[-\s]?/, "")}`;
+    const s = T.ticketStatus(code);
+    if (!s.found) return `No ticket ${code} found.`;
+    if (s.answer) return `🔎 *${STRINGS.en.factcheck.headline}* (${code})\n\n${s.answer.summary}\n\n_Source: ${s.answer.source.name}_`;
+    return s.status === "dismissed" ? `${code}: reviewed, no verdict published.` : `⏳ ${code} is still with fact-checkers. Rely on official INEC channels until then.`;
+  }
+  return formatReply(await T.verify(t, { channel: "whatsapp" }));
+}
+
+// ---------------------------------------------------------------------------
+// Webhook payload handling
+
+interface WaMessage {
+  id: string;
+  from: string;
+  type: string;
+  text?: { body: string };
+  image?: { caption?: string };
+  video?: { caption?: string };
+  document?: { caption?: string };
+  button?: { text: string };
+  interactive?: { button_reply?: { title: string }; list_reply?: { title: string } };
+}
+
+interface WaPayload {
+  object?: string;
+  entry?: { changes?: { field?: string; value?: { messages?: WaMessage[] } }[] }[];
+}
+
+const seen = new Map<string, number>();
+const SALT = randomBytes(16).toString("hex");
+function firstTime(messageId: string): boolean {
+  const k = createHash("sha256").update(SALT + messageId).digest("base64url");
+  const now = Date.now();
+  for (const [key, at] of seen) if (now - at > 3600_000) seen.delete(key);
+  if (seen.has(k)) return false;
+  seen.set(k, now);
+  return true;
+}
+
+function messageText(m: WaMessage): string | null {
+  return m.text?.body ?? m.image?.caption ?? m.video?.caption ?? m.document?.caption ?? m.button?.text ?? m.interactive?.button_reply?.title ?? m.interactive?.list_reply?.title ?? null;
+}
+
+export type Sender = (to: string, body: string, replyToMessageId: string) => Promise<void>;
+
+export async function handlePayload(payload: WaPayload, send: Sender = sendText): Promise<number> {
+  let handled = 0;
+  for (const entry of payload.entry ?? []) {
+    for (const change of entry.changes ?? []) {
+      for (const m of change.value?.messages ?? []) {
+        if (!firstTime(m.id)) continue;
+        const text = messageText(m);
+        const reply = text
+          ? await replyFor(text)
+          : m.type === "audio"
+            ? "🎙️ Voice notes are not supported yet. Please send the message as text, or the check code at the end of it."
+            : "Please send the message as text, or the check code at the end of it (like TB-7K3Q). Images and videos without text cannot be checked yet.";
+        await send(m.from, reply, m.id);
+        handled++;
+      }
+    }
+  }
+  return handled;
+}
+
+/** Sends a text reply that quotes the voter's message. */
+export async function sendText(to: string, body: string, replyToMessageId: string): Promise<void> {
+  const cfg = whatsappConfig();
+  if (!cfg.ready) throw new Error(`WhatsApp is not configured: missing ${cfg.missing.join(", ")}`);
+  const base = process.env.WHATSAPP_API_BASE ?? "https://graph.facebook.com";
+  const res = await fetch(`${base}/${cfg.version}/${cfg.phoneNumberId}/messages`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, "content-type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", ...(replyToMessageId ? { context: { message_id: replyToMessageId } } : {}), text: { preview_url: false, body } }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`WhatsApp send failed ${res.status}: ${(await res.text()).slice(0, 300)}`);
+}

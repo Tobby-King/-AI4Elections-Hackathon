@@ -1,0 +1,152 @@
+/**
+ * Layer 2: claim matching against the archive of published fact-checks.
+ *
+ * Default engine: TF-IDF over character 3–5-grams plus word unigrams. It runs
+ * in-process with no model download and is robust to typos, spelling variants
+ * and much code-switching. With TABBAT_EMBEDDINGS_URL set, Tabbat also queries
+ * the multilingual sentence-embedding service (services/embeddings, using
+ * multilingual-e5-small) and takes the higher calibrated score.
+ *
+ * Tabbat abstains below the calibrated threshold. A wrong match tells a voter
+ * something false; an abstention only costs a fact-checker's time.
+ */
+import { normalize } from "./normalize";
+import type { FactCheck, Lang } from "./types";
+
+/**
+ * Chosen by scripts/eval.ts as the lowest threshold that keeps precision
+ * at or above 90% on the held-out set; see docs/evaluation-report.md.
+ */
+export const MATCH_THRESHOLD = 0.28;
+/** Between these two, the archive match is shown to reviewers only as a hint. */
+export const HINT_THRESHOLD = 0.18;
+
+const STOP = new Set(
+  "the a an of to in on for and or is are be was were will by with at from this that it as all you your our we they their has have not do does no yes i".split(" "),
+);
+
+function features(text: string): Map<string, number> {
+  const n = normalize(text);
+  const f = new Map<string, number>();
+  const add = (k: string, w = 1) => f.set(k, (f.get(k) ?? 0) + w);
+  for (const w of n.split(" ")) {
+    if (!w || STOP.has(w)) continue;
+    add(`w:${w}`, 1.5);
+    const p = ` ${w} `;
+    for (let k = 3; k <= 5; k++) for (let i = 0; i + k <= p.length; i++) add(`c:${p.slice(i, i + k)}`);
+  }
+  return f;
+}
+
+interface Doc {
+  factCheckId: string;
+  lang: Lang;
+  text: string;
+  vec: Map<string, number>;
+  norm: number;
+}
+
+export interface MatchResult {
+  factCheck: FactCheck;
+  score: number;
+  matchedVariant: { lang: Lang; text: string };
+  engine: "tfidf" | "embeddings";
+}
+
+export class ClaimMatcher {
+  private docs: Doc[] = [];
+  private df = new Map<string, number>();
+  private byId = new Map<string, FactCheck>();
+
+  constructor(factChecks: FactCheck[]) {
+    const raw: { fc: FactCheck; lang: Lang; text: string; f: Map<string, number> }[] = [];
+    for (const fc of factChecks) {
+      this.byId.set(fc.id, fc);
+      const variants = [{ lang: "en" as Lang, text: fc.claim }, ...fc.variants];
+      for (const v of variants) raw.push({ fc, lang: v.lang, text: v.text, f: features(v.text) });
+    }
+    for (const r of raw) for (const k of r.f.keys()) this.df.set(k, (this.df.get(k) ?? 0) + 1);
+    for (const r of raw) {
+      const vec = this.weight(r.f);
+      this.docs.push({ factCheckId: r.fc.id, lang: r.lang, text: r.text, vec, norm: l2(vec) });
+    }
+  }
+
+  private idf(k: string): number {
+    const N = Math.max(this.docs.length, 1) + 1;
+    return Math.log(1 + N / (1 + (this.df.get(k) ?? 0)));
+  }
+
+  private weight(f: Map<string, number>): Map<string, number> {
+    const v = new Map<string, number>();
+    for (const [k, tf] of f) v.set(k, (1 + Math.log(tf)) * this.idf(k));
+    return v;
+  }
+
+  /** Best fact-check per claim, highest score first. */
+  rank(text: string, limit = 3): MatchResult[] {
+    const q = this.weight(features(text));
+    const qn = l2(q);
+    if (qn === 0) return [];
+    const best = new Map<string, MatchResult>();
+    for (const d of this.docs) {
+      let dot = 0;
+      const [small, big] = q.size < d.vec.size ? [q, d.vec] : [d.vec, q];
+      for (const [k, w] of small) {
+        const o = big.get(k);
+        if (o) dot += w * o;
+      }
+      const score = dot / (qn * d.norm);
+      const prev = best.get(d.factCheckId);
+      if (!prev || score > prev.score)
+        best.set(d.factCheckId, { factCheck: this.byId.get(d.factCheckId)!, score, matchedVariant: { lang: d.lang, text: d.text }, engine: "tfidf" });
+    }
+    return [...best.values()].sort((a, b) => b.score - a.score).slice(0, limit);
+  }
+
+  /** Similarity between two free texts (used to cluster queue items). */
+  static similarity(a: string, b: string): number {
+    const fa = features(a);
+    const fb = features(b);
+    let dot = 0;
+    for (const [k, w] of fa) dot += w * (fb.get(k) ?? 0);
+    const n = l2(fa) * l2(fb);
+    return n === 0 ? 0 : dot / n;
+  }
+}
+
+function l2(v: Map<string, number>): number {
+  let s = 0;
+  for (const w of v.values()) s += w * w;
+  return Math.sqrt(s);
+}
+
+// ---------------------------------------------------------------------------
+// Optional multilingual embedding service
+
+interface EmbeddingMatch {
+  factCheckId: string;
+  score: number;
+}
+
+/** Calls the Python embedding service if configured. Fails closed (returns null). */
+export async function embeddingMatch(text: string, factChecks: FactCheck[]): Promise<EmbeddingMatch | null> {
+  const url = process.env.TABBAT_EMBEDDINGS_URL;
+  if (!url) return null;
+  try {
+    const res = await fetch(`${url.replace(/\/$/, "")}/match`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        query: text,
+        candidates: factChecks.flatMap((fc) => [fc.claim, ...fc.variants.map((v) => v.text)].map((t) => ({ id: fc.id, text: t }))),
+      }),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { id: string; calibrated: number } | null;
+    return data ? { factCheckId: data.id, score: data.calibrated } : null;
+  } catch {
+    return null;
+  }
+}
