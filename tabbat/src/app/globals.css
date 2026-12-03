@@ -94,7 +94,7 @@
     --glass-strong: #131315;
     --label: #f4f4f2;
     --label-2: #a8a8ad;
-    --label-3: #8b8b92;
+    --label-3: #909097;
     --separator: rgba(255,255,255,.09);
     --separator-opaque: #26262a;
     --border: rgba(255,255,255,.09);
@@ -144,7 +144,7 @@
   --glass-strong: #131315;
   --label: #f4f4f2;
   --label-2: #a8a8ad;
-  --label-3: #8b8b92;
+  --label-3: #909097;
   --separator: rgba(255,255,255,.09);
   --separator-opaque: #26262a;
   --border: rgba(255,255,255,.09);
@@ -206,7 +206,9 @@
   }
 }
 
-html { font-size: 100%; }
+/* Keep keyboard focus clear of the top bar and the floating tab bar. */
+html { font-size: 100%; scroll-padding: 72px 0 112px; }
+@media (min-width: 960px) { html { scroll-padding: 72px 0 24px; } }
 html[data-text="large"] { font-size: 118.75%; }
 html[data-text="xlarge"] { font-size: 137.5%; }
 
@@ -276,6 +278,7 @@ img, svg { display: block; }
   background: var(--bg-elevated); border-radius: var(--r); box-shadow: var(--shadow-lg);
 }
 .skip-link:focus { top: 12px; }
+#content:focus, .sheet:focus { outline: none; }
 
 /* ------------------------------------------------------------------ Type */
 
@@ -465,6 +468,7 @@ img, svg { display: block; }
 .row-detail { color: var(--label-2); font-size: 0.95rem; text-align: right; }
 .row-button { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; color: inherit; transition: background 0.2s var(--ease); }
 .row-button:hover { background: var(--fill-3); text-decoration: none; }
+.row-button:focus-visible { outline-offset: -3px; }
 .row-button:active { background: var(--fill-2); }
 .icon-tile {
   width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff; flex: none;
@@ -559,7 +563,7 @@ img, svg { display: block; }
   border-radius: 999px; font-size: 0.72rem; font-weight: 650; white-space: nowrap; letter-spacing: 0.01em;
   background: var(--fill-2); color: var(--label-2); box-shadow: inset 0 0 0 1px var(--border);
 }
-.pill-green { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 28%, transparent); }
+.pill-green { background: color-mix(in srgb, var(--green) 14%, transparent); color: color-mix(in srgb, var(--green-text) 86%, var(--label)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 28%, transparent); }
 .pill-orange { background: color-mix(in srgb, var(--orange) 14%, transparent); color: var(--orange-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orange) 28%, transparent); }
 .pill-red { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 28%, transparent); }
 .pill-indigo { background: color-mix(in srgb, var(--indigo) 14%, transparent); color: var(--indigo-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--indigo) 28%, transparent); }
@@ -749,6 +753,7 @@ details.trace[open] summary .chev { transform: rotate(90deg); }
 .sheet-body { padding: 4px 20px 24px; }
 
 .toast {
+  width: max-content; max-width: calc(100vw - 32px);
   position: fixed; left: 50%; bottom: calc(108px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
   background: var(--glass-strong); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
   box-shadow: var(--shadow-lg); border-radius: 999px; padding: 11px 20px; font-size: 0.9rem; font-weight: 600;
@@ -771,6 +776,12 @@ details.trace[open] summary .chev { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
+}
+
+/* Fingers need at least 44px. :root:root wins over the later screen styles. */
+@media (pointer: coarse) {
+  :root:root :is(.btn-sm, .segmented button, .chip, .chk-chip, .soc-act, .soc-ask, .soc-more, .soc-chip, .mode-opt, .mon-wl, .mon-tabs button, .mon-iconbtn, .sg-btn, .reg-copy, .dash-remove, .is-icon-btn, .navbar-mobile-brand, .ai-brand, .ph-compose input, input[type="range"]) { min-height: 44px; }
+  :root:root :is(.btn-sm.btn-icon, .soc-act, .soc-more, .dash-remove, .mon-iconbtn, .mon-signout, .is-icon-btn, .reg-copy, .ai-brand) { min-width: 44px; }
 }
 
 @media print {

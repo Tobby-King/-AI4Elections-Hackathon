@@ -171,7 +171,7 @@
 .panel.wg.spotlight::after { display: none; }
 .wg-icon { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; color: var(--brand); background: var(--fill-3); box-shadow: inset 0 0 0 1px var(--border); }
 .wg-action { flex: none; margin: -6px -8px 0 0; position: relative; z-index: 2; }
-.dash-remove { width: 36px !important; min-height: 36px !important; border-radius: 10px !important; color: var(--label-3); transition: opacity 0.2s var(--ease), background 0.2s var(--ease); }
+.dash-remove { width: 36px; min-height: 36px; border-radius: 10px !important; color: var(--label-3); transition: opacity 0.2s var(--ease), background 0.2s var(--ease); }
 .dash-remove:hover:not(:disabled) { color: var(--red-text); background: color-mix(in srgb, var(--red) 12%, transparent); }
 @media (hover: hover) and (min-width: 641px) {
   .wg .dash-remove { opacity: 0; }

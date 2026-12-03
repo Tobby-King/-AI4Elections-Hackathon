@@ -57,6 +57,9 @@ function useMonitorUnread(path: string) {
     let t: ReturnType<typeof setTimeout>;
     const tick = async () => {
       try {
+        // Ask who is signed in first, so visitors never get a 401 error in the console.
+        const who = (await (await fetch("/api/session", { cache: "no-store" })).json()) as { session: { role: string } | null };
+        if (who.session?.role !== "reviewer") return setN(null);
         const r = await fetch("/api/monitor/alerts", { cache: "no-store" });
         if (r.status === 401) return setN(null);
         if (r.ok) setN(((await r.json()) as { unread: { count: number; critical: number } }).unread);
@@ -179,7 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </div>
-        <main id="content" className="page">{children}</main>
+        <main id="content" className="page" tabIndex={-1}>{children}</main>
       </div>
 
       <nav className="tabbar" aria-label="Tabs">

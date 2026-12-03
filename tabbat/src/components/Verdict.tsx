@@ -191,8 +191,8 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
           <div className="vd-head-main">
             <span className="vd-proof"><Icon name={meta.icon} size={13} stroke={2.2} />{unknownCode ? "Code not found" : meta.label}</span>
             {/* Other languages also show their full headline while translations await review. */}
-            <h3 className={r.lang === "en" ? "sr-only" : "vd-title"}>{r.headline}</h3>
-            <p className="vd-lead">{lead(r)}</p>
+            <h2 lang={r.lang} className={r.lang === "en" ? "sr-only" : "vd-title"}>{r.headline}</h2>
+            <p className="vd-lead" lang={r.lang}>{lead(r)}</p>
           </div>
           <div className="vd-seal" aria-hidden><Icon name={meta.icon} size={34} stroke={2} /></div>
         </div>
@@ -257,7 +257,7 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
           Why
         </summary>
         <div className="layers vd-layers">
-          <p className="vd-full">{r.body}</p>
+          <p className="vd-full" lang={r.lang}>{r.body}</p>
           <p className="footnote secondary" style={{ margin: 0 }}>{LANG_NAMES[r.lang]}{r.detected ? (r.detected.chosen ? " · chosen by you" : r.detected.certain ? " · detected" : " · best guess") : ""} · checked in {total.toFixed(1)} ms</p>
           {r.trace.map((s, i) => (
             <div className="layer" key={i}>

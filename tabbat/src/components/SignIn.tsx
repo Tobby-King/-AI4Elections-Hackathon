@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "./Icon";
 import { api } from "./ui";
@@ -15,17 +15,26 @@ interface SessionInfo {
   session: Session | null;
   accounts: { issuer: { id: string; name: string }[]; reviewer: { id: string; name: string }[] };
   demoPasscode: string | null;
+  publicDemo: boolean;
 }
 
 export function useSession(role: Session["role"]) {
   const [info, setInfo] = useState<SessionInfo | null>(null);
-  const refresh = useCallback(async () => setInfo(await api<SessionInfo>("/api/session")), []);
+  const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const refresh: () => Promise<void> = useCallback(async () => {
+    try {
+      setInfo(await api<SessionInfo>("/api/session"));
+    } catch {
+      retry.current = setTimeout(() => void refresh(), 4000); // no connection: try again
+    }
+  }, []);
   useEffect(() => {
-    refresh();
+    void refresh();
+    return () => clearTimeout(retry.current);
   }, [refresh]);
   const s = info?.session && info.session.role === role ? info.session : null;
   const signOut = async () => {
-    await api("/api/session", { method: "DELETE" });
+    await api("/api/session", { method: "DELETE" }).catch(() => undefined);
     await refresh();
   };
   return { info, session: s, refresh, signOut, loading: info === null };
@@ -142,7 +151,7 @@ export function SignIn({ role, info, onDone }: { role: Session["role"]; info: Se
       <div className="si-head">
         <h2 className="si-title"><span className="grad-text">{issuer ? "Issuer" : "Fact-checker"}</span> sign-in</h2>
       </div>
-      <form className="si-form" onSubmit={(e) => { e.preventDefault(); go(); }}>
+      {info.publicDemo ? <p className="callout" role="status">This is a public demo. Staff sign-in is off.</p> : <form className="si-form" onSubmit={(e) => { e.preventDefault(); go(); }}>
         <label className="field">
           <span>Account</span>
           <span className="si-control">
@@ -173,8 +182,8 @@ export function SignIn({ role, info, onDone }: { role: Session["role"]; info: Se
         <button className="btn btn-filled btn-lg btn-block si-submit" disabled={busy || !id}>
           {busy ? <span className="si-spin" aria-label="Signing in" /> : ok ? <><Icon name="check" size={18} stroke={2.6} />Signed in</> : <>Sign In<Icon name="chevron" size={16} stroke={2.4} className="si-arrow" /></>}
         </button>
-      </form>
-      <div className="si-foot caption tertiary"><Icon name="shield" size={13} />Actions are logged publicly</div>
+      </form>}
+      <div className="si-foot caption tertiary"><Icon name="shield" size={13} />Actions are logged</div>
     </div>
   );
 }

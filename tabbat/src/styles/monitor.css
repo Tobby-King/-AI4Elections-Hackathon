@@ -9,7 +9,7 @@
 .mon {
   --sev-critical: var(--red);
   --sev-high: color-mix(in srgb, var(--orange) 70%, var(--red));
-  --sev-medium: var(--yellow);
+  --sev-medium: color-mix(in srgb, var(--yellow) 90%, var(--label));
   --sev-low: var(--green);
 }
 .mon .sev-critical { --sc: var(--sev-critical); }

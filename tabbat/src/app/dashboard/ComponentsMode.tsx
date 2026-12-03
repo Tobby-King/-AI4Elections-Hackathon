@@ -46,15 +46,21 @@ export function ComponentsMode() {
   const [draft, setDraft] = useState<WidgetPlan>({ kind: "kpi", title: "", dataset: "checks", groupBy: ["outcome"], outcome: "any", channel: "any", lang: "any" });
   const [preview, setPreview] = useState<ResolvedWidget | null>(null);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
+  const [offline, setOffline] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const toast = useToast();
 
   useEffect(() => {
-    api<{ defaultPins: WidgetPlan[] }>("/api/insights").then((r) => {
-      setDefaults(r.defaultPins);
-      setPins(loadPins() ?? r.defaultPins);
-      setPinsReady(true);
-    });
+    let t: ReturnType<typeof setTimeout>;
+    const start = () =>
+      api<{ defaultPins: WidgetPlan[] }>("/api/insights").then((r) => {
+        setDefaults(r.defaultPins);
+        setPins(loadPins() ?? r.defaultPins);
+        setPinsReady(true);
+        setOffline(false);
+      }).catch(() => { setOffline(true); t = setTimeout(start, 4000); });
+    void start();
+    return () => clearTimeout(t);
   }, []);
 
   const refresh = useCallback(async () => {
@@ -64,6 +70,9 @@ export function ComponentsMode() {
       setWidgets(pins.length ? await api<ResolvedWidget[]>("/api/insights/render", { json: { plans: pins } }) : []);
       setLoaded(true);
       setUpdatedAt(Date.now());
+      setOffline(false);
+    } catch {
+      setOffline(true);
     } finally {
       setSyncing(false);
     }
@@ -76,7 +85,7 @@ export function ComponentsMode() {
 
   useEffect(() => {
     if (!open) return;
-    api<ResolvedWidget[]>("/api/insights/render", { json: { plans: [{ ...draft, title: "" }] } }).then((r) => setPreview(r[0] ?? null));
+    api<ResolvedWidget[]>("/api/insights/render", { json: { plans: [{ ...draft, title: "" }] } }).then((r) => setPreview(r[0] ?? null)).catch(() => setPreview(null));
   }, [open, draft]);
 
   const ds = DATASETS.find((d) => d.id === draft.dataset)!;
@@ -107,11 +116,11 @@ export function ComponentsMode() {
     <>
       <div className="dash-toolbar tile">
         <div className="dash-live">
-          <span className="pill pill-green pill-live">Live</span>
+          {offline ? <span className="pill pill-orange" role="status">No connection</span> : <span className="pill pill-green pill-live">Live</span>}
           <LiveStamp at={updatedAt} />
         </div>
         {updatedAt && <span key={updatedAt} className="dash-countdown" style={{ ["--dur" as string]: `${REFRESH_MS}ms` }} aria-hidden><i /></span>}
-        <p className="dash-privacy"><Icon name="lock" size={13} stroke={2.2} />{synthetic && "Includes synthetic data. "}People counts under 5 are hidden.</p>
+        <p className="dash-privacy"><Icon name="lock" size={13} stroke={2.2} />{synthetic && "Includes synthetic data. "}Voter counts under 5 are hidden.</p>
         <div className="dash-actions">
           <button className={`btn btn-gray btn-sm btn-icon dash-sync${syncing ? " is-syncing" : ""}`} onClick={() => refresh()} aria-label="Refresh now" title="Refresh now"><Icon name="refresh" size={15} stroke={2.2} /></button>
           <button className="btn btn-gray btn-sm" onClick={() => { setPins(defaults); savePins(defaults); }}>Reset</button>

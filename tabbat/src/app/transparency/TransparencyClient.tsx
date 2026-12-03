@@ -18,10 +18,10 @@ interface Report {
     generatedAt: string;
     normalisation: number;
     altered: { detection: number; falseVerified: number; falseAltered: number; n: number };
-    matching: { threshold: number; precision: number; recall: number; perLang: { lang: string; precision: number; recall: number; n: number }[] };
+    matching: { threshold: number; precision: number | null; recall: number | null; perLang: { lang: string; precision: number | null; recall: number | null; n: number }[] };
     triage: { topShare: number; baseRate: number; reviewed: number; randomReviewed: number };
     language?: { accuracy: number; certainAccuracy: number; asked: number; n: number };
-    planner?: { accuracy: number; engine: string; n: number }; fresh?: { organisers: { claims: number; answered: number; close: number }; heldOut: { n: number; precision: number; recall: number; answered: number; positives: number } };
+    planner?: { accuracy: number; engine: string; n: number }; fresh?: { organisers: { claims: number; answered: number; close: number }; heldOut: { n: number; precision: number | null; recall: number | null; answered: number; positives: number } };
   } | null;
 }
 
@@ -36,7 +36,7 @@ const CHANNEL: Record<string, string> = { web: "Web", sms: "SMS", ussd: "USSD", 
 const LANG: Record<string, string> = { en: "English", ha: "Hausa", pcm: "Nigerian Pidgin", yo: "Yoruba", ig: "Igbo" };
 const WEIGHT: Record<string, string> = { logistics: "Voting logistics", urgency: "Urgency", claimsIssuer: "Claims an issuer", hasDate: "Mentions a date", hasLink: "Contains a link", channelReach: "Channel reach", spread: "Spread" };
 
-const pc = (v: number) => `${Math.round(v * 1000) / 10}%`;
+const pc = (v: number | null) => v === null ? "no answers" : `${Math.round(v * 1000) / 10}%`;
 
 export function TransparencyClient() {
   const [r, setR] = useState<Report | null>(null);
@@ -65,7 +65,7 @@ export function TransparencyClient() {
       <header className="tile tr-hero dot-grid">
         <div>
           <h1 className="display">Our <span className="grad-text">results</span></h1>
-          <p className="callout secondary">Synthetic demo data. Groups under {r?.minGroup ?? 5} are hidden.</p>
+          <p className="callout secondary">Synthetic demo data. Voter counts under {r?.minGroup ?? 5} are hidden.</p>
         </div>
         <div className="tr-hero-actions">
           <Link href="/registry" className="btn btn-gray"><Icon name="chain" size={18} />Registry</Link>
@@ -90,7 +90,7 @@ export function TransparencyClient() {
           <>
             <Gauge value={ev.altered.detection} label="Altered messages caught" note={`Synthetic · ${ev.altered.n} samples · ${ev.altered.falseVerified} wrongly verified`} />
             <Gauge value={ev.matching.precision} label="Fact-check matches right: tuning set" note={`Synthetic · ${matchN} samples that set the limit, so too hopeful`} />
-            {ev.fresh && <Gauge value={ev.fresh.organisers.answered ? ev.fresh.organisers.close / ev.fresh.organisers.answered : 0} label="Fact-check matches close: organisers' claims" note={`${ev.fresh.organisers.close} of ${ev.fresh.organisers.answered} answers, none exact · ${ev.fresh.organisers.claims} synthetic claims · our judgement`} />}
+            {ev.fresh && <Gauge value={ev.fresh.organisers.answered ? ev.fresh.organisers.close / ev.fresh.organisers.answered : null} empty={`0 of ${ev.fresh.organisers.claims} answered`} label="Fact-check matches close: organisers' claims" note={!ev.fresh.organisers.answered ? "Synthetic claims · none matched" : `${ev.fresh.organisers.close} of ${ev.fresh.organisers.answered} answers, none exact · ${ev.fresh.organisers.claims} synthetic claims · our judgement`} />}
           </>
         ) : (
           <>
@@ -188,7 +188,7 @@ export function TransparencyClient() {
       <Fold icon="lock" title="Our rules">
         <div className="tr-principles">
           <Principle icon="people" title="People decide">Automated checks can confirm a signature or a published fact-check. A person reviews everything else.</Principle>
-          <Principle icon="lock" title="Privacy first">Only totals are published. Groups smaller than {r?.minGroup ?? 5} are withheld.</Principle>
+          <Principle icon="lock" title="Privacy first">Only totals are published. Voter counts under {r?.minGroup ?? 5} are hidden.</Principle>
           <Principle icon="eye" title="Anyone can check">Download the registry and verify its hashes and signatures yourself.</Principle>
         </div>
       </Fold>
@@ -260,13 +260,13 @@ function Breakdown({ title, data, labels, color, min }: { title: string; data: C
   );
 }
 
-function Gauge({ value, label, note }: { value: number; label: string; note?: string }) {
+function Gauge({ value, empty = "No answers", label, note }: { value: number | null; empty?: string; label: string; note?: string }) {
   const ref = useReveal<HTMLDivElement>();
   const [shown, setShown] = useState(0);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const go = () => setShown(value);
+    const go = () => setShown(value ?? 0);
     if (el.dataset.in === "true") { go(); return; }
     const mo = new MutationObserver(() => { if (el.dataset.in === "true") go(); });
     mo.observe(el, { attributes: true, attributeFilter: ["data-in"] });
@@ -274,8 +274,8 @@ function Gauge({ value, label, note }: { value: number; label: string; note?: st
   }, [ref, value]);
   return (
     <div className="tile tr-gauge spotlight" onPointerMove={spotlight} ref={ref}>
-      <div className="tr-gauge-v" role="img" aria-label={`${label}: ${pc(value)}`}>
-        <b aria-hidden><CountUp value={shown * 100} decimals={shown < 1 && shown > 0 ? 1 : 0} /><small>%</small></b>
+      <div className="tr-gauge-v" role="img" aria-label={`${label}: ${value === null ? empty : pc(value)}`}>
+        <b aria-hidden className={value === null ? "tr-none" : undefined}>{value === null ? empty : <><CountUp value={shown * 100} decimals={shown < 1 && shown > 0 ? 1 : 0} /><small>%</small></>}</b>
         <div className="tr-ticks" aria-hidden>{Array.from({ length: 20 }, (_, i) => <i key={i} className={shown * 20 >= i + 0.5 ? "on" : undefined} />)}</div>
       </div>
       <div className="headline">{label}</div>
@@ -294,7 +294,8 @@ function Principle({ icon, title, children }: { icon: IconName; title: string; c
   );
 }
 
-function CellBar({ v }: { v: number }) {
+function CellBar({ v }: { v: number | null }) {
+  if (v === null) return <span className="tertiary">none</span>;
   return (
     <div className="tr-cellbar">
       <div className="tr-track"><i style={{ ["--w" as string]: `${v * 100}%`, ["--c" as string]: v >= 0.9 ? "var(--green)" : v >= 0.7 ? "var(--label-2)" : "var(--orange)" }} /></div>

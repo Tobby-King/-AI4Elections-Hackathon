@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { Icon, type IconName } from "@/components/Icon";
 import { SignIn, useSession } from "@/components/SignIn";
 import { PLATFORM, SpreadGraph } from "@/components/SpreadGraph";
-import { CountUp, Empty, Segmented, Sheet, Switch, api, spotlight, timeAgo, useToast } from "@/components/ui";
+import { CountUp, Empty, Segmented, Sheet, Switch, api, spotlight, timeAgo, useToast, scrollStyle } from "@/components/ui";
 import type * as M from "@/lib/monitor";
 import { LANG_NAMES, LANGS, type Lang } from "@/lib/types";
 
@@ -426,7 +426,7 @@ function RumourDetail({ d, onBack, onChanged, toast }: { d: Detail; onBack: () =
   const postRefs = useRef(new Map<string, HTMLElement>());
 
   useEffect(() => {
-    if (tab === "posts" && focus) postRefs.current.get(focus)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (tab === "posts" && focus) postRefs.current.get(focus)?.scrollIntoView({ behavior: scrollStyle(), block: "center" });
   }, [tab, focus]);
 
   async function setStatus(status: string, note?: string) {

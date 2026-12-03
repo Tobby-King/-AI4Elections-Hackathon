@@ -4,17 +4,23 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Icon, type IconName } from "./Icon";
 
 export async function api<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
-  const res = await fetch(url, {
+  const req: RequestInit = {
     ...init,
     method: init?.method ?? (init?.json !== undefined ? "POST" : "GET"),
     headers: init?.json !== undefined ? { "content-type": "application/json", ...(init?.headers ?? {}) } : init?.headers,
     body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body,
     cache: "no-store",
+  };
+  const res = await fetch(url, req).catch(() => {
+    throw new Error("No connection. Please try again.");
   });
   const data = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new Error(data.error ?? `request failed (${res.status})`);
   return data;
 }
+
+/** Scroll style that respects Reduce Motion. */
+export const scrollStyle = (): ScrollBehavior => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
 export function PageHeader({ title, subtitle, eyebrow, children }: { title: string; subtitle?: ReactNode; eyebrow?: string; children?: ReactNode }) {
   return (
@@ -54,22 +60,26 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
 
 export function Sheet({ open, onClose, title, children, action }: { open: boolean; onClose: () => void; title: string; children: ReactNode; action?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Kept in a ref so a parent redraw (typing in the sheet) never moves the focus.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") closeRef.current();
       if (e.key === "Tab" && ref.current) {
-        const f = ref.current.querySelectorAll<HTMLElement>("button, [href], input, textarea, select, [tabindex]:not([tabindex='-1'])");
+        const f = [...ref.current.querySelectorAll<HTMLElement>("button, [href], input, textarea, select, summary, [tabindex]")].filter((x) => x.tabIndex >= 0 && !x.matches(":disabled") && x.checkVisibility());
         if (!f.length) return;
         const first = f[0];
         const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+        if (!ref.current.contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+        else if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { last.focus(); e.preventDefault(); }
         else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
       }
     };
     document.addEventListener("keydown", onKey);
-    const t = setTimeout(() => ref.current?.querySelector<HTMLElement>("input, textarea, select, button.primary-focus")?.focus(), 50);
+    const t = setTimeout(() => (ref.current?.querySelector<HTMLElement>("input:not(:disabled), textarea:not(:disabled), select:not(:disabled), button.primary-focus") ?? ref.current)?.focus(), 50);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
@@ -77,12 +87,12 @@ export function Sheet({ open, onClose, title, children, action }: { open: boolea
       document.body.style.overflow = "";
       prev?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return (
     <>
       <div className="scrim" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
         <div className="sheet-grabber" />
         <div className="sheet-head">
           <button className="btn btn-gray btn-sm btn-icon" onClick={onClose} aria-label="Close"><Icon name="xmark" size={16} /></button>
