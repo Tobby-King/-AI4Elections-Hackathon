@@ -54,7 +54,7 @@ export async function copyImage(raw?: string): Promise<string | undefined> {
   const name0 = createHash("sha256").update(u.href).digest("hex").slice(0, 24);
   for (const ext of Object.values(TYPES)) if (existsSync(path.join(imagesDir(), `${name0}.${ext}`))) return `${name0}.${ext}`;
   try {
-    const res = await fetch(u, { redirect: "follow", signal: AbortSignal.timeout(8000), headers: { "user-agent": "TabbatMonitor/1.0 (evidence copy)" } });
+    const res = await fetch(u, { redirect: "error", signal: AbortSignal.timeout(8000), headers: { "user-agent": "TabbatMonitor/1.0 (evidence copy)" } });
     const type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
     if (!res.ok || !TYPES[type]) return undefined;
     if (Number(res.headers.get("content-length") ?? 0) > MAX) return undefined;

@@ -3,7 +3,7 @@ import { neutralClaim } from "../debunk";
 import { identifyLanguage } from "../langid";
 import { ClaimMatcher } from "../matcher";
 import { normalize } from "../normalize";
-import { verify } from "../tabbat";
+import { redact, verify } from "../tabbat";
 import type { Outcome } from "../types";
 import { publish } from "./bus";
 import { cleanMedia, copyImage, saveShot } from "./images";
@@ -140,7 +140,7 @@ export async function ingest(watchlistId: string, items: RawItem[], actor = "col
       major: item.major,
       url: item.url && /^https?:\/\//.test(item.url) ? item.url.slice(0, 500) : undefined,
       title: item.title?.slice(0, 200),
-      text,
+      text: redact(text),
       lang: identifyLanguage(text).lang,
       publishedAt: item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toISOString() : new Date().toISOString(),
       fetchedAt: new Date().toISOString(),

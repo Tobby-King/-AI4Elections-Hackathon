@@ -21,7 +21,7 @@ import {
 } from "./registry";
 import { SEED_FACTCHECKS, SEED_ISSUERS, SEED_MESSAGES, SEED_X_POSTS } from "./seed-data";
 import { changedWords, wordDiff } from "./similarity";
-import { loadDb, type Db } from "./store";
+import { loadDb, retentionDays, type Db } from "./store";
 import { claimsIssuer, extractFeatures, extractRegion, model as triageModel, score as triageScore } from "./triage";
 import { postApprovedToLiveX } from "./x-live";
 import type {
@@ -416,7 +416,8 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
 /** Strip sender details before anything is stored. */
 export function redact(text: string): string {
   return text
-    .replace(/(?:\+?234|0)[789][01]\d[\s-]?\d{3}[\s-]?\d{4}\b/g, "[phone]")
+    .replace(/(?:\+?234[\s.-]?|0)[789][01]\d[\s.-]?\d{3}[\s.-]?\d{4}\b/g, "[phone]")
+    .replace(/\b(?:t\.me|wa\.me|x\.com|twitter\.com)\/\S+/gi, "[link]")
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]")
     .replace(/(^|\s)@\w{2,}/g, "$1[handle]")
     .replace(/\b\d{11}\b/g, "[number]");
@@ -598,7 +599,7 @@ export function dismiss(itemId: string, reviewerId: string, note: string): void 
 /** Deletes reviewed or stale unverified messages after the retention period. */
 export function purgeExpired(now = Date.now()): number {
   const d = db();
-  const days = Number(process.env.TABBAT_RETENTION_DAYS ?? 30);
+  const days = retentionDays();
   const cutoff = now - days * 86_400_000;
   const before = d.state.queue.length;
   d.state.queue = d.state.queue.filter((q) => Date.parse(q.lastSeenAt) >= cutoff);
