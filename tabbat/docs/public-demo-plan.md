@@ -1,0 +1,59 @@
+# Public demo plan
+
+**Nothing is online. The team must approve before anyone deploys.** Apply the package fixes in [security-check.md](security-check.md) first. Deploying also costs money. See the estimate in [growth-cost-pilot.md](growth-cost-pilot.md).
+
+## What visitors may do
+
+| Open | Closed |
+|---|---|
+| Check a message, look up a ticket | Staff sign-in, signing and publishing |
+| Try the SMS and USSD simulator | Posting on the simulated feed |
+| Read the registry and the results | Monitoring, AI and voice services |
+
+`TABBAT_PUBLIC_DEMO=true` closes the second column. It is on by default in Docker. We called the sign-in and posting routes directly with it on: both were refused, and checking messages still worked. We did not test Docker. Staff screens are shown in the video and the live demo on our own laptop.
+
+## Rules
+
+- Every page says "Demo. Synthetic data."
+- Say plainly: "Not an INEC service. Do not use it for real voting decisions."
+- Ask visitors not to paste private details. Their text can be stored as a ticket.
+- Delete unreviewed messages after a short time. We suggest `TABBAT_RETENTION_DAYS=2`.
+- Never set `MONITOR_LIVE_SEARCH=true`. Never connect real SMS, WhatsApp, X or Telegram.
+
+**Open decision:** the sample notice says voting is on 20 February 2027. **That date is made up and is NOT the real one.** For now the team keeps it, with warnings. Voice of Nigeria reported that INEC moved it to [16 January 2027](https://von.gov.ng/inec-issues-revised-timetable-for-2027-general-election/) (opened 3 December 2026; we did not open INEC's own page). A public page must not show a wrong voting date next to the word "Official". Before opening the site, use a clearly invented election or put this beside the answer: "Demo only. This date is made up. Check with INEC." The app does not show that line yet.
+
+## Steps
+
+| # | Do this | Pass if | Done by |
+|---|---|---|---|
+| 1 | Team approves address, cost, dates and owner | Written yes | |
+| 2 | All tests and a clean build | Tests pass, `/api/health` says ok | |
+| 3 | Use an empty data folder, new keys and no AI key | Registry holds demo notices only | |
+| 4 | Set the domain and HTTPS. Keep only ports 80 and 443 open. Limit port 22 to the owner | Outside port check is clean | |
+| 5 | Keep `TABBAT_PUBLIC_DEMO=true` and `TABBAT_TRUSTED_PROXY_HOPS=1` | Staff sign-in is refused | |
+| 6 | Check limits from two networks | Each gets its own limit of 60 a minute | |
+| 7 | Add a cost alarm and a daily backup. Restore the backup once | Both work | |
+| 8 | Name two people who watch the site | Names and hours filled in | |
+| 9 | Open the link to the judges | | |
+
+Docker was not installed on our test laptop, so the Docker image was **not tested** there. Use a machine that has Docker. The full setup is in [aws-deploy.md](aws-deploy.md).
+
+## Switch it off when
+
+- Anything unsigned shows as official.
+- Anyone gets into a staff page.
+- Private details show on a public page.
+- The bill passes the limit the team sets: $______
+
+How: `docker compose stop caddy app`. Save the logs. Tell the team. Put up a short notice. Do not restart until two people agree.
+
+## Closing
+
+Planned last day: ____________. Then delete the server, backups and data, remove the domain record, and check that the bill is zero.
+
+## Team approval
+
+| Name | Decision | Date |
+|---|---|---|
+| | | |
+| | | |
