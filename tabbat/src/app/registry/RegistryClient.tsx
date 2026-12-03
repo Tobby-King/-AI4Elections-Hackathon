@@ -70,6 +70,9 @@ async function verifyAll(entries: RegistryEntry[], onProgress: (c: Check) => voi
 const TYPE_PILL: Record<string, string> = { "registry.genesis": "pill-indigo", "issuer.register": "pill-blue", "message.sign": "pill-green", "message.revoke": "pill-red", "key.rotate": "pill-orange", "key.revoke": "pill-red" };
 const TYPE_ICON: Record<string, IconName> = { "registry.genesis": "cube", "issuer.register": "person", "message.sign": "seal", "message.revoke": "xmark", "key.rotate": "refresh", "key.revoke": "key" };
 
+const FIRST = 5;
+const TYPE_NAME: Record<string, string> = { "registry.genesis": "Registry start", "issuer.register": "Issuer added", "message.sign": "Signed message", "message.revoke": "Revoked", "key.rotate": "Key changed", "key.revoke": "Key revoked" };
+
 type State = "idle" | "checking" | "ok" | "bad";
 
 function short(h: string | undefined, a = 10, b = 6) {
@@ -91,6 +94,7 @@ export function RegistryClient() {
   const [running, setRunning] = useState(false);
   const [tamper, setTamper] = useState(false);
   const [done, setDone] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const { copied, copy } = useCopy();
 
   useEffect(() => {
@@ -127,7 +131,6 @@ export function RegistryClient() {
   const noSig = [...checks.values()].some((c) => c.sig === null);
   const issuerName = (id: string) => data?.issuers.find((i) => i.id === id)?.shortName ?? id;
   const total = entries.length;
-  const pct = total ? Math.round((checks.size / total) * 100) : 0;
   const head = data?.entries.at(-1);
   const signedCount = data?.entries.filter((e) => e.type === "message.sign").length ?? 0;
   const revokeCount = data?.entries.filter((e) => e.type === "message.revoke" || e.type === "key.revoke").length ?? 0;
@@ -157,107 +160,89 @@ export function RegistryClient() {
     URL.revokeObjectURL(a.href);
   }
 
+  /** Opens an entry, showing the full list first when it is folded away. */
   function jumpTo(seq: number) {
-    document.getElementById(`reg-entry-${seq}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setShowAll(true);
+    setTimeout(() => {
+      const el = document.getElementById(`reg-entry-${seq}`);
+      const d = el?.querySelector("details");
+      if (d) d.open = true;
+      el?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    }, 60);
   }
 
   const status = running
-    ? `Checking entry ${Math.min(checks.size + 1, total)} of ${total}`
+    ? "Checking"
     : done
-      ? bad.length ? "Tampering detected" : "Chain intact"
-      : tamper ? "Tamper armed: run the check" : "Ready to verify";
+      ? bad.length ? "Broken" : "Intact"
+      : tamper ? "Edited. Now verify" : "Not checked";
+
+  // Newest first. Folded, the list still keeps any entry that was edited or failed its check.
+  const newest = entries.slice().reverse();
+  const visible = showAll ? newest : newest.filter((e, i) => i < FIRST || (tamper && e.seq === tamperedSeq) || checks.get(e.seq)?.ok === false);
 
   return (
     <div className="reg">
-      <header className="reg-hero">
-        <div className="tile reg-hero-copy">
-          <div className="tile-label"><b>00</b> Public record · Append-only</div>
-          <h1 className="display reg-title">A history no one can <span className="grad-text">quietly rewrite</span>.</h1>
-          <p className="callout secondary">Every signed message, revocation and key change, in an append-only chain. Each entry holds the hash of the one before, so any edit to history is detectable. Check it yourself, right here in your browser.</p>
-        </div>
-        <div className="tile tile-lime reg-head" aria-live="polite">
-          <div className="hstack" style={{ gap: 8 }}>
-            <span className="tile-label">01 Live head</span>
-          </div>
-          {head ? (
-            <>
-              <div className="tile-num reg-head-seq">#{head.seq}</div>
-              <div className="reg-head-hash mono" title={head.hash}>{short(head.hash, 12, 8)}</div>
-              <div className="hstack" style={{ gap: 8 }}>
-                <span className="footnote">Updated {fmtDate(head.ts)}</span>
-                <span className="spacer" />
-                <button className="btn btn-sm reg-copy" onClick={() => copy(head.hash)} aria-label="Copy head hash">
-                  <Icon name={copied ? "check" : "copy"} size={15} />{copied ? "Copied" : "Copy"}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="skeleton" style={{ height: 26, width: "86%" }} />
-              <div className="skeleton" style={{ height: 14, width: "40%" }} />
-            </>
-          )}
-        </div>
-      </header>
-
-      <div className="reg-stats stagger">
-        <Stat n="02" icon="chain" label="Entries" value={data?.entries.length} />
-        <Stat n="03" icon="person" label="Registered issuers" value={data?.issuers.length} />
-        <Stat n="04" icon="seal" label="Signed messages" value={data ? signedCount : undefined} />
-        <Stat n="05" icon="xmark" label="Revocations" value={data ? revokeCount : undefined} />
-      </div>
-
-      {/* ---------------------------------------------------------- Verify console */}
-      <section className={`reg-console${running ? " is-running" : ""}${done ? (bad.length ? " is-bad" : " is-ok") : ""}`} aria-label="Verify the chain">
+      <section className={`reg-console${running ? " is-running" : ""}${done ? (bad.length ? " is-bad" : " is-ok") : ""}`} aria-label="Verify the registry">
         <div className="tile reg-verify">
-        <div className="reg-console-top">
-          <div style={{ minWidth: 0 }}>
-            <div className="tile-label"><b>06</b> In-browser verification</div>
-            <h2 className="reg-h2">Don&apos;t trust us. <span className="grad-text">Check the maths.</span></h2>
-            <p className="subhead secondary" style={{ margin: "12px 0 0", maxWidth: "52ch" }}>
-              Recomputes every SHA-256 hash, link and Ed25519 signature on this device. Nothing is sent to a server.
-            </p>
+          <div>
+            <h1 className="display reg-title">Every <span className="grad-text">signed</span> message</h1>
+            <p className="callout secondary">Check on your device that nothing was changed.</p>
           </div>
           <div className="reg-actions">
             <button className="btn btn-filled btn-lg reg-run" onClick={run} disabled={running || !data}>
               {running ? <span className="spinner" /> : <Icon name="shield" size={20} />}
-              {running ? "Verifying…" : done ? "Verify Again" : "Verify Chain in Browser"}
+              {running ? "Verifying…" : done ? "Verify again" : "Verify"}
             </button>
-            <button className="btn btn-gray reg-dl" onClick={download} disabled={!data}><Icon name="doc" size={18} />Download JSON</button>
+            <button className="btn btn-gray reg-dl" onClick={download} disabled={!data}><Icon name="doc" size={18} />Download</button>
+          </div>
+          <div className="reg-progress">
+            <div className="reg-progress-head">
+              <span className={`reg-status reg-status-${running ? "run" : done ? (bad.length ? "bad" : "ok") : "idle"}`}>
+                <i aria-hidden />{status}
+              </span>
+              <span className="spacer" />
+              <span className="footnote tertiary tabular">{checks.size} / {total || "…"}</span>
+            </div>
+            <div className="reg-strip" role="img" aria-label={`${checks.size} of ${total} entries checked${bad.length ? `, ${bad.length} failed` : ""}`}>
+              {data
+                ? entries.map((e) => {
+                    const s = blockState(e.seq);
+                    return <button key={e.seq} type="button" tabIndex={-1} className="reg-cell" data-state={s} title={`#${e.seq} ${e.type}`} onClick={() => jumpTo(e.seq)} aria-hidden />;
+                  })
+                : Array.from({ length: 12 }, (_, i) => <span key={i} className="reg-cell skeleton" />)}
+            </div>
           </div>
         </div>
 
-        <div className="reg-progress">
-          <div className="reg-progress-head">
-            <span className={`reg-status reg-status-${running ? "run" : done ? (bad.length ? "bad" : "ok") : "idle"}`}>
-              <i aria-hidden />{status}
-            </span>
-            <span className="spacer" />
-            <span className="footnote tertiary tabular">{checks.size} / {total || "…"} · {pct}%</span>
+        <div className="reg-side">
+          <div className="tile tile-lime reg-head" aria-live="polite">
+            <span className="tile-label">Entries</span>
+            {head ? (
+              <>
+                <div className="tile-num reg-head-seq">{total}</div>
+                <div className="reg-head-foot">
+                  <span className="reg-head-hash mono" title={head.hash}>{short(head.hash, 6, 4)}</span>
+                  <span className="footnote">{fmtDate(head.ts)}</span>
+                  <span className="spacer" />
+                  <button className="btn btn-sm reg-copy" onClick={() => copy(head.hash)} aria-label={copied ? "Copied" : "Copy newest hash"} title="Copy newest hash">
+                    <Icon name={copied ? "check" : "copy"} size={15} />
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="skeleton" style={{ height: 26, width: "86%" }} />
+                <div className="skeleton" style={{ height: 14, width: "40%" }} />
+              </>
+            )}
           </div>
-          <div className="reg-strip" role="img" aria-label={`${checks.size} of ${total} entries checked${bad.length ? `, ${bad.length} failed` : ""}`}>
-            {data
-              ? entries.map((e) => {
-                  const s = blockState(e.seq);
-                  return <button key={e.seq} type="button" tabIndex={-1} className="reg-cell" data-state={s} title={`#${e.seq} ${e.type}`} onClick={() => jumpTo(e.seq)} aria-hidden />;
-                })
-              : Array.from({ length: 12 }, (_, i) => <span key={i} className="reg-cell skeleton" />)}
-          </div>
-        </div>
-        </div>
-
-        <div className={`tile reg-tamper${tamper ? " on" : ""}`}>
-          <div className="reg-tamper-top">
-            <div className="tile-label"><b>07</b> Try to break it</div>
-            <Switch checked={tamper} onChange={setTamper} label="Simulate tampering" />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div className="reg-tamper-title">Simulate tampering</div>
-            <p className="subhead secondary" style={{ margin: "8px 0 0" }}>
-              {tamper
-                ? "Changes the election date in one stored entry, locally in your browser only, the way an attacker editing the database would."
-                : "See what happens when someone edits a stored entry. Only your local copy changes."}
-            </p>
+          <div className={`tile reg-tamper${tamper ? " on" : ""}`}>
+            <div className="reg-tamper-top">
+              <div className="reg-tamper-title">Simulate tampering</div>
+              <Switch checked={tamper} onChange={setTamper} label="Simulate tampering" />
+            </div>
+            <p className="footnote secondary">Only your copy changes.</p>
             {tamper && tamperedSeq !== null && (
               <div className="reg-tamper-diff">
                 <span className="mono tertiary">#{tamperedSeq}</span>
@@ -279,50 +264,41 @@ export function RegistryClient() {
               <div className="reg-result-title">{bad.length ? "Chain broken" : "Chain intact"}</div>
               <p className="subhead" style={{ margin: "6px 0 0" }}>
                 {bad.length
-                  ? `Tampering detected at entry #${bad[0].seq}: ${bad[0].problems.join(", ")}.`
-                  : `All ${checks.size} entries verified: hashes, links, fingerprints${noSig ? "" : " and Ed25519 signatures"} match.`}
-                {noSig && " This browser cannot check Ed25519 signatures; hashes and links were checked."}
+                  ? `${tamper ? "Simulated. " : ""}Entry #${bad[0].seq}: ${bad[0].problems.join(", ")}.${bad.length > 1 ? ` ${bad.length} entries failed.` : ""}`
+                  : `All ${checks.size} entries match.`}
+                {noSig && " This browser cannot check signatures. Only hashes and links were checked."}
               </p>
             </div>
             {bad.length > 0 && (
-              <button className="btn btn-destructive btn-sm" onClick={() => jumpTo(bad[0].seq)}>Show entry #{bad[0].seq}<Icon name="chevron" size={14} /></button>
+              <button className="btn btn-destructive btn-sm" onClick={() => jumpTo(bad[0].seq)}>Show #{bad[0].seq}<Icon name="chevron" size={14} /></button>
             )}
           </div>
         )}
       </section>
 
-      {/* ---------------------------------------------------------- Chain */}
-      <div className="reg-chain-head">
-        <div>
-          <div className="tile-label"><b>08</b> The chain</div>
-          <h2 className="reg-h2">Newest first, linked to genesis</h2>
-        </div>
-        <div className="reg-legend footnote tertiary">
-          <span><i className="ok" />Verified</span>
-          <span><i className="bad" />Broken</span>
-          <span><i />Not yet checked</span>
-        </div>
+      <div className="reg-stats stagger">
+        <Stat icon="person" label="Issuers" value={data?.issuers.length} />
+        <Stat icon="seal" label="Messages" value={data ? signedCount : undefined} />
+        <Stat icon="xmark" label="Revoked" value={data ? revokeCount : undefined} />
       </div>
+
+      <h2 className="reg-h2 reg-list-title">Newest</h2>
 
       {loadError && (
         <div className="tile reg-error">
           <Icon name="warning" size={28} />
-          <div className="headline">Couldn&apos;t load the registry</div>
-          <p className="footnote secondary" style={{ margin: 0 }}>Check your connection and reload the page.</p>
+          <div className="headline">Registry not loaded</div>
+          <p className="footnote secondary" style={{ margin: 0 }}>Check your connection and reload.</p>
         </div>
       )}
 
       <ol className="reg-chain">
         {!data && !loadError && Array.from({ length: 4 }, (_, i) => (
           <li key={i} className="reg-block" data-state="idle" data-link="idle">
-            <div className="tile reg-card">
-              <div className="skeleton" style={{ width: "40%", height: 16 }} />
-              <div className="skeleton" style={{ width: "75%", height: 14, marginTop: 12 }} />
-              <div className="skeleton" style={{ width: "90%", height: 12, marginTop: 14 }} />
-            </div>
+            <div className="tile reg-card"><div className="skeleton" style={{ width: "60%", height: 18, margin: 20 }} /></div>
           </li>
         ))}
-        {entries.slice().reverse().map((e, idx) => {
+        {visible.map((e, idx) => {
           const c = checks.get(e.seq);
           const b = e.body as Record<string, string>;
           const s = blockState(e.seq);
@@ -330,53 +306,63 @@ export function RegistryClient() {
           const isTampered = tamper && e.seq === tamperedSeq;
           return (
             <li key={e.seq} id={`reg-entry-${e.seq}`} className={`reg-block${isTampered ? " tampered" : ""}`} data-state={s} data-link={link} style={{ animationDelay: `${Math.min(idx, 8) * 45}ms` }}>
-              <div className="tile reg-card spotlight" onPointerMove={spotlight}>
-                <div className="reg-card-top">
-                <span className="reg-seq">#{e.seq}</span>
-                <span className="reg-node" aria-label={c ? (c.ok ? "verified" : "failed") : undefined}>
-                  {c ? <Icon name={c.ok ? "check" : "xmark"} size={16} stroke={2.6} /> : <Icon name={TYPE_ICON[e.type] ?? "cube"} size={15} />}
-                </span>
-                </div>
-                <div className="reg-card-head">
+              <details className="tile reg-card">
+                <summary className="reg-row">
+                  <span className="reg-seq">#{e.seq}</span>
+                  <span className="reg-node" role="img" aria-label={`${TYPE_NAME[e.type] ?? e.type}${c ? (c.ok ? ", verified" : ", failed") : ""}`} title={TYPE_NAME[e.type] ?? e.type}>
+                    {c ? <Icon name={c.ok ? "check" : "xmark"} size={16} stroke={2.6} /> : <Icon name={TYPE_ICON[e.type] ?? "cube"} size={15} />}
+                  </span>
+                  <span className="reg-summary">
+                    {e.type === "message.sign" ? b.title : e.type === "issuer.register" ? b.name : e.type === "message.revoke" ? `Revoked: ${b.reason}` : e.type === "key.rotate" ? "Key changed" : e.type === "key.revoke" ? "Key revoked" : String(b.name ?? "")}
+                  </span>
+                  <span className="reg-meta">
+                    <span className="reg-actor">{e.actor === "registry" ? "Registry" : issuerName(e.actor)}</span>
+                    {b.checkCode && <span className="mono">{b.checkCode}</span>}
+                    <span className="reg-date">{fmtDate(e.ts)}</span>
+                  </span>
+                  <Icon name="chevron" size={16} className="reg-chev" />
+                  {(isTampered || (c && !c.ok)) && (
+                    <span className="reg-flags">
+                      {isTampered && <span className="pill pill-red">Edited locally</span>}
+                      {c && !c.ok && <span className="reg-problems"><Icon name="warning" size={14} />{c.problems.join(" · ")}</span>}
+                    </span>
+                  )}
+                </summary>
+                <div className="reg-body">
                   <span className={`pill ${TYPE_PILL[e.type] ?? ""}`}>{e.type}</span>
-                  <span className="subhead reg-actor"><strong>{e.actor === "registry" ? "Registry operator" : issuerName(e.actor)}</strong></span>
-                  <span className="footnote tertiary">{fmtDate(e.ts)}</span>
-                  {b.checkCode && <span className="pill mono reg-code">{b.checkCode}</span>}
-                  {isTampered && <span className="pill pill-red">Edited locally</span>}
-                </div>
-                <div className="reg-summary">
-                  {e.type === "message.sign" ? b.title : e.type === "issuer.register" ? `${b.name} registered with key ${b.keyId}` : e.type === "message.revoke" ? `Revoked: ${b.reason}` : e.type === "key.rotate" ? `Key ${b.oldKeyId} → ${b.newKeyId}` : e.type === "key.revoke" ? `Key ${b.keyId} revoked` : String(b.name ?? "")}
-                </div>
-                {e.type === "message.sign" && <div className="footnote secondary reg-text">{isTampered ? highlight(String(b.text), TAMPER_TO) : b.text}</div>}
-                {c && !c.ok && (
-                  <div className="reg-problems">
-                    <Icon name="warning" size={14} />
-                    {c.problems.join(" · ")}
+                  {e.type === "message.revoke" && <p className="reg-text">{b.reason}</p>}
+                  {e.type === "issuer.register" && <p className="reg-text">{b.name} registered with key {b.keyId}</p>}
+                  {e.type === "key.rotate" && <p className="reg-text">Key {b.oldKeyId} → {b.newKeyId}</p>}
+                  {e.type === "key.revoke" && <p className="reg-text">Key {b.keyId} revoked</p>}
+                  {e.type === "message.sign" && <p className="reg-text">{isTampered ? highlight(String(b.text), TAMPER_TO) : b.text}</p>}
+                  <div className="reg-hashes">
+                    <div className="reg-hash"><span>hash</span><code>{e.hash}</code></div>
+                    <div className="reg-hash"><span>prev</span><code>{e.prevHash}</code></div>
                   </div>
-                )}
-                <div className="reg-hashes">
-                  <div className="reg-hash"><span>hash</span><code title={e.hash}>{e.hash}</code></div>
-                  <div className="reg-hash"><span>prev</span><code title={e.prevHash}>{e.prevHash}</code></div>
                 </div>
-              </div>
-              {link !== "none" && <span className="reg-link" title={link === "bad" ? "Broken link" : `Linked to entry #${e.seq - 1}`} aria-hidden><Icon name={link === "bad" ? "xmark" : "chain"} size={13} stroke={2.2} /></span>}
+              </details>
+              {link === "bad" && <span className="reg-link" title="Broken link to the entry before" role="img" aria-label="Broken link to the entry before"><Icon name="xmark" size={13} stroke={2.2} /></span>}
             </li>
           );
         })}
       </ol>
+      {total > FIRST && (
+        <button className="btn btn-gray reg-more" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>{showAll ? "Show fewer" : `Show all ${total}`}</button>
+      )}
       {data && (
-        <div className="reg-genesis footnote tertiary">
-          <Icon name="cube" size={14} />Genesis · prev {short(GENESIS, 8, 4)}
-        </div>
+        <details className="tile reg-how">
+          <summary>How it works<Icon name="chevron" size={16} className="reg-chev" /></summary>
+          <p className="subhead secondary">Each entry holds the hash of the one before it, back to the first entry, so any edit to history is detectable. Verify recomputes every SHA-256 hash, link, message fingerprint and Ed25519 signature on this device. Nothing is sent to a server. The tampering test changes the election date in one entry, only in your browser.</p>
+        </details>
       )}
     </div>
   );
 }
 
-function Stat({ n, icon, label, value }: { n: string; icon: IconName; label: string; value: number | undefined }) {
+function Stat({ icon, label, value }: { icon: IconName; label: string; value: number | undefined }) {
   return (
     <div className="tile reg-stat spotlight" onPointerMove={spotlight}>
-      <div className="reg-stat-top"><span className="tile-label"><b>{n}</b> {label}</span><Icon name={icon} size={18} /></div>
+      <div className="reg-stat-top"><span className="tile-label">{label}</span><Icon name={icon} size={18} /></div>
       <div className="reg-stat-value tabular">{value === undefined ? <span className="skeleton" style={{ display: "inline-block", width: 48, height: 30 }} /> : <CountUp value={value} />}</div>
     </div>
   );

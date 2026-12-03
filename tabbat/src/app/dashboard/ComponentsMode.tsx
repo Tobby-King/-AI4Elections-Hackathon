@@ -11,15 +11,15 @@ import { loadPins, planKey, savePins } from "./pins";
 const REFRESH_MS = 30_000;
 
 // The same catalogue the AI plans from, chosen by hand.
-const DATASETS: { id: WidgetPlan["dataset"]; label: string; hint: string; icon: IconName; dims: { id: string; label: string }[] }[] = [
-  { id: "checks", label: "Messages checked", hint: "Every answer Tabbat gave", icon: "bubble", dims: [{ id: "outcome", label: "Answer" }, { id: "channel", label: "Channel" }, { id: "lang", label: "Language" }] },
-  { id: "queue", label: "Review queue", hint: "Claims waiting for people", icon: "tray", dims: [{ id: "risk", label: "Risk" }, { id: "region", label: "State" }, { id: "lang", label: "Language" }, { id: "channel", label: "Channel" }, { id: "status", label: "Status" }] },
-  { id: "registry", label: "Signed notices", hint: "The public registry", icon: "seal", dims: [{ id: "status", label: "Status" }, { id: "issuer", label: "Issuer" }] },
-  { id: "factchecks", label: "Published fact-checks", hint: "Verdicts already out", icon: "search", dims: [{ id: "rating", label: "Rating" }, { id: "origin", label: "Source" }] },
-  { id: "trends", label: "Claims spreading now", hint: "Fastest-moving claims", icon: "flame", dims: [] },
-  { id: "chain", label: "Registry integrity", hint: "Tamper-evident chain", icon: "chain", dims: [] },
-  { id: "evaluation", label: "Measured performance", hint: "Accuracy on test sets", icon: "chart", dims: [] },
-  { id: "connections", label: "Connections", hint: "Channels and models", icon: "link", dims: [] },
+const DATASETS: { id: WidgetPlan["dataset"]; label: string; icon: IconName; dims: { id: string; label: string }[] }[] = [
+  { id: "checks", label: "Messages checked", icon: "bubble", dims: [{ id: "outcome", label: "Answer" }, { id: "channel", label: "Channel" }, { id: "lang", label: "Language" }] },
+  { id: "queue", label: "Review queue", icon: "tray", dims: [{ id: "risk", label: "Risk" }, { id: "region", label: "State" }, { id: "lang", label: "Language" }, { id: "channel", label: "Channel" }, { id: "status", label: "Status" }] },
+  { id: "registry", label: "Signed notices", icon: "seal", dims: [{ id: "status", label: "Status" }, { id: "issuer", label: "Issuer" }] },
+  { id: "factchecks", label: "Published fact-checks", icon: "search", dims: [{ id: "rating", label: "Rating" }, { id: "origin", label: "Source" }] },
+  { id: "trends", label: "Claims spreading now", icon: "flame", dims: [] },
+  { id: "chain", label: "Registry integrity", icon: "chain", dims: [] },
+  { id: "evaluation", label: "Measured performance", icon: "chart", dims: [] },
+  { id: "connections", label: "Connections", icon: "link", dims: [] },
 ];
 const OUTCOMES = [["any", "Any answer"], ["verified", "Verified"], ["altered", "Altered"], ["outdated", "Outdated"], ["factcheck", "Fact-checked"], ["unverified", "To fact-checkers"]];
 const CHANNELS = [["any", "Any channel"], ["web", "Web chat"], ["whatsapp", "WhatsApp"], ["telegram", "Telegram"], ["sms", "SMS"], ["ussd", "USSD"], ["x", "X"]];
@@ -33,7 +33,7 @@ function LiveStamp({ at }: { at: number | null }) {
   }, []);
   if (!at) return <span className="dash-stamp">Connecting…</span>;
   const s = Math.max(0, Math.round((now - at) / 1000));
-  return <span className="dash-stamp" aria-live="off">Updated {s < 3 ? "just now" : s < 60 ? `${s}s ago` : `${Math.floor(s / 60)}m ago`}</span>;
+  return <span className="dash-stamp" aria-live="off">{s < 3 ? "Just now" : s < 60 ? `${s}s ago` : `${Math.floor(s / 60)}m ago`}</span>;
 }
 
 export function ComponentsMode() {
@@ -100,6 +100,7 @@ export function ComponentsMode() {
     savePins(next);
   }
 
+  const synthetic = widgets.some((w) => w.subtitle.includes("synthetic demo traffic"));
   const kpiCount = pins.filter((p) => p.kind === "kpi").length || 3;
 
   return (
@@ -109,12 +110,8 @@ export function ComponentsMode() {
           <span className="pill pill-green pill-live">Live</span>
           <LiveStamp at={updatedAt} />
         </div>
-        <div className="dash-count">
-          <span className="dash-count-num">{pins.length}</span>
-          <span className="dash-views">{pins.length === 1 ? "view" : "views"}</span>
-        </div>
         {updatedAt && <span key={updatedAt} className="dash-countdown" style={{ ["--dur" as string]: `${REFRESH_MS}ms` }} aria-hidden><i /></span>}
-        <p className="dash-privacy"><Icon name="lock" size={13} stroke={2.2} />Your views, refreshed every 30 seconds. Counts about people&rsquo;s activity under 5 are hidden.</p>
+        <p className="dash-privacy"><Icon name="lock" size={13} stroke={2.2} />{synthetic && "Includes synthetic data. "}People counts under 5 are hidden.</p>
         <div className="dash-actions">
           <button className={`btn btn-gray btn-sm btn-icon dash-sync${syncing ? " is-syncing" : ""}`} onClick={() => refresh()} aria-label="Refresh now" title="Refresh now"><Icon name="refresh" size={15} stroke={2.2} /></button>
           <button className="btn btn-gray btn-sm" onClick={() => { setPins(defaults); savePins(defaults); }}>Reset</button>
@@ -147,14 +144,14 @@ export function ComponentsMode() {
         <div className="tile dash-empty dot-grid">
           <div className="dash-empty-orb" aria-hidden><Icon name="chart" size={30} stroke={1.8} /></div>
           <p className="title-3" style={{ margin: 0 }}>No views yet</p>
-          <p className="subhead secondary" style={{ margin: "8px auto 20px", maxWidth: "38ch" }}>Add a view, or pin answers in AI mode.</p>
+          <p className="subhead secondary" style={{ margin: "8px auto 20px", maxWidth: "38ch" }}>Add one, or pin an AI answer.</p>
           <div className="hstack" style={{ justifyContent: "center", flexWrap: "wrap", gap: 8 }}>
             <button className="btn btn-filled btn-sm" onClick={() => setOpen(true)}><Icon name="plus" size={16} stroke={2.4} />Add view</button>
             {defaults.length > 0 && <button className="btn btn-gray btn-sm" onClick={() => { setPins(defaults); savePins(defaults); }}>Restore defaults</button>}
           </div>
         </div>
       ) : (
-        <WidgetGrid widgets={widgets} action={(w, i) => (
+        <WidgetGrid brief widgets={widgets} action={(w, i) => (
           <button className="btn btn-plain btn-icon dash-remove" onClick={() => remove(i)} aria-label={`Remove ${w.title}`} title="Remove view"><Icon name="xmark" size={15} stroke={2.2} /></button>
         )} />
       )}
@@ -167,7 +164,6 @@ export function ComponentsMode() {
               <span className="dash-ds-icon" aria-hidden><Icon name={d.icon} size={16} stroke={2} /></span>
               <span className="dash-ds-text">
                 <span className="dash-ds-label">{d.label}</span>
-                <span className="dash-ds-hint">{d.hint}</span>
               </span>
               {draft.dataset === d.id && <Icon name="check" size={16} stroke={2.6} className="dash-ds-check" />}
             </button>
@@ -175,9 +171,9 @@ export function ComponentsMode() {
         </div>
         {ds.dims.length > 0 && (
           <>
-            <div className="section-title">Break down by (up to two)</div>
+            <div className="section-title">Split by (max 2)</div>
             <div className="chips" style={{ flexWrap: "wrap" }}>
-              <button className="chip" aria-pressed={draft.groupBy.length === 0} onClick={() => set({ groupBy: [] })}>{draft.groupBy.length === 0 && <Icon name="check" size={14} stroke={2.4} />}Single number</button>
+              <button className="chip" aria-pressed={draft.groupBy.length === 0} onClick={() => set({ groupBy: [] })}>{draft.groupBy.length === 0 && <Icon name="check" size={14} stroke={2.4} />}Total only</button>
               {ds.dims.map((dm) => {
                 const on = draft.groupBy.includes(dm.id as never);
                 return <button key={dm.id} className="chip" aria-pressed={on} onClick={() => toggleDim(dm.id)}>{on && <Icon name="check" size={14} stroke={2.4} />}{dm.label}</button>;
@@ -187,7 +183,7 @@ export function ComponentsMode() {
         )}
         {draft.dataset === "checks" && (
           <>
-            <div className="section-title">Only include</div>
+            <div className="section-title">Filter</div>
             <div className="dash-filters">
               <select className="select" aria-label="Answer filter" value={draft.outcome} onChange={(e) => set({ outcome: e.target.value as WidgetPlan["outcome"] })}>{OUTCOMES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               <select className="select" aria-label="Channel filter" value={draft.channel} onChange={(e) => set({ channel: e.target.value as WidgetPlan["channel"] })}>{CHANNELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
@@ -195,7 +191,7 @@ export function ComponentsMode() {
             </div>
           </>
         )}
-        <div className="section-title dash-preview-title">Preview <span className="pill pill-green pill-live">Live data</span></div>
+        <div className="section-title dash-preview-title">Preview</div>
         {preview ? <Widget w={preview} full /> : <div className="tile dash-skel dash-skel-chart"><span className="skeleton" style={{ width: "40%", height: 14 }} /><span className="skeleton" style={{ width: "70%", height: 10 }} /><span className="skeleton" style={{ width: "55%", height: 10 }} /></div>}
       </Sheet>
       {toast.node}

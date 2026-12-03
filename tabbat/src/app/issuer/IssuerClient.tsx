@@ -9,9 +9,9 @@ import { LANG_NAMES, LANGS, type Issuer, type Lang, type PublicMessage } from "@
 const STATUS_PILL: Record<string, string> = { current: "pill-green", expired: "pill-orange", superseded: "pill-orange", revoked: "pill-red", "not-yet-valid": "pill-blue" };
 
 const SIGN_STEPS = [
-  { label: "Fingerprinting the exact words", sub: "SHA-256 over the normalised text" },
-  { label: "Signing with your Ed25519 key", sub: "Private key never leaves the server" },
-  { label: "Appending to the public registry", sub: "Hash-chained, tamper-evident" },
+  { label: "Fingerprint the words" },
+  { label: "Sign with your key" },
+  { label: "Add to public registry" },
 ];
 
 function today(offsetDays = 0) {
@@ -52,6 +52,7 @@ export function IssuerClient() {
   const [revoking, setRevoking] = useState<PublicMessage | null>(null);
   const [reason, setReason] = useState("");
   const [keySheet, setKeySheet] = useState(false);
+  const [all, setAll] = useState(false);
   const [step, setStep] = useState(0);
   const [hash, setHash] = useState("");
   const [fresh, setFresh] = useState<string | null>(null);
@@ -103,14 +104,14 @@ export function IssuerClient() {
     await api("/api/issuer/revoke", { json: { messageId: revoking.messageId, reason } });
     setRevoking(null);
     setReason("");
-    toast.show(`${revoking.checkCode} revoked. Every copy now shows as withdrawn.`);
+    toast.show(`${revoking.checkCode} revoked`);
     await load();
   }
 
   async function rotate(compromised: boolean) {
     const r = await api<{ keyId: string }>("/api/issuer/rotate", { json: { compromised } });
     setKeySheet(false);
-    toast.show(compromised ? `Key revoked. New key ${r.keyId}. Messages signed with the old key now show as withdrawn.` : `Key rotated to ${r.keyId}`);
+    toast.show(compromised ? `Key revoked. New key ${r.keyId}. Notices signed with the old key now show as withdrawn.` : `Key rotated to ${r.keyId}`);
     await load();
   }
 
@@ -121,11 +122,11 @@ export function IssuerClient() {
         eyebrow="Issuer console"
         title="Make every notice"
         accent="provable"
-        sub="Make your real messages provable. Each signed broadcast gets a short check code and a public registry entry."
+        sub="Sign a notice. Voters can check it."
         points={[
-          { icon: "seal", title: "Ed25519 signatures", text: "Any change to the words is caught." },
-          { icon: "chain", title: "Public registry", text: "Hash-chained, verifiable in any browser." },
-          { icon: "refresh", title: "Revoke or replace", text: "Withdraw a notice at any time." },
+          { icon: "seal", title: "Changes are caught", text: "" },
+          { icon: "chain", title: "Public registry", text: "" },
+          { icon: "refresh", title: "Revoke or replace", text: "" },
         ]}
       >
         <SignIn role="issuer" info={info!} onDone={refresh} />
@@ -142,24 +143,23 @@ export function IssuerClient() {
   return (
     <div className="is">
       <div className="is-top">
-      <StaffHero eyebrow="Issuer console" title="Signing" accent="studio" sub="Sign a broadcast, and any voter can prove it came from you. Revoke or replace it at any time.">
+      <StaffHero eyebrow="Issuer console" title="Sign a" accent="notice">
         <StaffUser name={session.name} role="issuer" onSignOut={signOut} />
       </StaffHero>
           <div className="tile tile-lime is-keycard">
             <div className="is-key-top">
-              <span className="tile-label"><b aria-hidden>01</b>Signing key · Ed25519</span>
+              <span className="tile-label">Signing key</span>
               <span className="pill pill-live">Active</span>
             </div>
             {activeKey ? <div className="is-key-id mono">{activeKey.keyId}</div> : <div className="skeleton" style={{ height: 26, width: "60%", marginTop: 6 }} />}
-            {activeKey?.publicKey && <div className="is-key-pub mono caption tertiary" title={activeKey.publicKey}>{activeKey.publicKey}</div>}
             <div className="is-key-foot">
-              <span className="footnote secondary">Active since {activeKey ? fmtDate(activeKey.addedAt) : "…"}</span>
+              <span className="footnote secondary">Since {activeKey ? fmtDate(activeKey.addedAt) : "…"}</span>
               <button className="btn btn-gray btn-sm" onClick={() => setKeySheet(true)}><Icon name="gear" size={15} />Manage</button>
             </div>
           </div>
-        {([["Current", current.length, "seal", "var(--brand)"], ["Signed", messages.length, "pen", "var(--label-2)"], ["Revoked", messages.filter((m) => m.status === "revoked").length, "trash", "var(--red)"]] as const).map(([l, v, icon, c], i) => (
+        {([["Current", current.length, "seal", "var(--brand)"], ["Signed", messages.length, "pen", "var(--label-2)"], ["Revoked", messages.filter((m) => m.status === "revoked").length, "trash", "var(--red)"]] as const).map(([l, v, icon, c]) => (
           <div key={l} className="tile is-stat" style={{ "--kc": c } as CSSProperties}>
-            <div className="is-stat-top"><span className="tile-label"><b aria-hidden>0{i + 2}</b>{l}</span><Icon name={icon} size={20} stroke={1.8} /></div>
+            <div className="is-stat-top"><span className="tile-label">{l}</span><Icon name={icon} size={20} stroke={1.8} /></div>
             <div className="tile-num">{data ? <CountUp value={v} /> : "–"}</div>
           </div>
         ))}
@@ -171,18 +171,15 @@ export function IssuerClient() {
             <form className="is-form" onSubmit={(e) => { e.preventDefault(); sign(); }} aria-busy={busy}>
               <div className="is-compose-head">
                 <span className="is-orb"><Icon name="pen" size={18} stroke={2} /></span>
-                <div>
-                  <div className="tile-label"><b aria-hidden>05</b>Compose</div>
-                  <h2 className="is-h">New signed broadcast</h2>
-                </div>
+                <h2 className="is-h">New notice</h2>
               </div>
-              <label className="field"><span>Title (shown to voters)</span><input className="input" required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Polling unit relocation, Ikeja Ward 4" /></label>
+              <label className="field"><span>Title</span><input className="input" required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Polling unit relocation, Ikeja Ward 4" /></label>
               <label className="field">
-                <span>Message text, exactly as it will be broadcast</span>
+                <span>Message, sent exactly</span>
                 <textarea className="textarea" required maxLength={1500} value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 150 }} placeholder="INEC Lagos: …" />
               </label>
               <div className="is-meter">
-                <span className="footnote secondary tabular">{text.length} characters · about {smsParts} SMS with the check code</span>
+                <span className="footnote secondary tabular">{text.length} characters · ~{smsParts} SMS</span>
                 <span className="is-sms" aria-hidden>{Array.from({ length: Math.min(Math.max(smsParts, 1), 10) }, (_, i) => <i key={i} data-on={text.length > 0} />)}</span>
               </div>
               <div className="is-grid-2">
@@ -193,7 +190,7 @@ export function IssuerClient() {
                 <label className="field"><span>Language</span>
                   <select className="select" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{LANGS.map((l) => <option key={l} value={l}>{LANG_NAMES[l]}</option>)}</select>
                 </label>
-                <label className="field"><span>Replaces an earlier notice</span>
+                <label className="field"><span>Replaces</span>
                   <select className="select" value={supersedes} onChange={(e) => setSupersedes(e.target.value)}>
                     <option value="">None</option>
                     {current.map((m) => <option key={m.messageId} value={m.messageId}>{m.checkCode} · {m.title}</option>)}
@@ -201,20 +198,20 @@ export function IssuerClient() {
                 </label>
               </div>
 
-              <div className="is-preview" aria-label="Broadcast preview">
-                <div className="is-preview-head"><span className="tile-label">Voter preview</span><span className="caption tertiary">SMS · WhatsApp · Telegram</span></div>
+              {(title.trim() || text.trim()) && <div className="is-preview" aria-label="Broadcast preview">
+                <div className="is-preview-head"><span className="tile-label">Preview</span></div>
                 <div className="is-bubble">
                   {title.trim() && <strong className="is-bubble-title">{title}</strong>}
-                  <span className={text.trim() ? "" : "tertiary"}>{text.trim() || "Your message appears here exactly as voters will receive it."}</span>
+                  <span className={text.trim() ? "" : "tertiary"}>{text.trim() || "Your message"}</span>
                   <span className="is-bubble-code">Check: <span className="is-code-slot">••••••</span> at tabbat.ng or SMS it to 32082</span>
                 </div>
-              </div>
+              </div>}
 
               {err && <p className="is-err footnote" role="alert"><Icon name="warning" size={15} />{err}</p>}
               <button className="btn btn-filled btn-lg is-sign" disabled={busy || !canSign}>
-                {busy ? <span className="is-spin" aria-hidden /> : <Icon name="seal" size={20} />} Sign &amp; Publish
+                {busy ? <span className="is-spin" aria-hidden /> : <Icon name="seal" size={20} />} Sign &amp; publish
               </button>
-              <p className="footnote secondary is-fine"><Icon name="lock" size={13} />Signing writes the message fingerprint, your Ed25519 signature and the validity window to the public, hash-chained registry. It cannot be edited afterwards, only revoked or replaced.</p>
+              <p className="footnote secondary is-fine"><Icon name="lock" size={13} />Cannot be edited after signing, only revoked or replaced.</p>
             </form>
 
             {busy && (
@@ -224,13 +221,13 @@ export function IssuerClient() {
                   <span className="is-seal-ring is-seal-ring-2" />
                   <span className="is-seal-core"><Icon name={step >= 3 ? "check" : "seal"} size={34} stroke={2.2} /></span>
                 </div>
-                <div className="tile-label">Cryptographic signing</div>
+                <div className="tile-label">Signing</div>
                 <div className="is-hash mono" aria-hidden>{hash ? hash.match(/.{1,8}/g)?.join(" ") : "········ ········ ········ ········"}</div>
                 <ol className="is-steps">
                   {SIGN_STEPS.map((s, i) => (
                     <li key={s.label} data-state={step > i ? "done" : step === i ? "active" : "todo"}>
                       <span className="is-step-dot">{step > i ? <Icon name="check" size={13} stroke={3} /> : i + 1}</span>
-                      <span><span className="is-step-label">{s.label}</span><span className="caption tertiary">{s.sub}</span></span>
+                      <span><span className="is-step-label">{s.label}</span></span>
                     </li>
                   ))}
                 </ol>
@@ -241,17 +238,16 @@ export function IssuerClient() {
 
         <aside className="is-side">
           <div className="tile is-msgs-tile">
-            <div className="is-msgs-title"><span className="tile-label"><b aria-hidden>06</b>Your messages</span></div>
+            <div className="is-msgs-title"><span className="tile-label">Your notices</span></div>
             <div className="is-msgs stagger">
               {!data && [0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 92, borderRadius: 18 }} />)}
               {data && messages.length === 0 && (
                 <div className="is-empty">
                   <span className="is-orb is-orb-muted"><Icon name="doc" size={20} /></span>
-                  <p className="headline">No signed messages yet</p>
-                  <p className="footnote secondary">Your first signed broadcast will appear here with its check code.</p>
+                  <p className="headline">No notices yet</p>
                 </div>
               )}
-              {messages.map((m) => (
+              {(all ? messages : messages.slice(0, 4)).map((m) => (
                 <div key={m.messageId} className={`is-msg${fresh === m.messageId ? " is-new" : ""}`} data-status={m.status}>
                   <div className="is-msg-main">
                     <div className="is-msg-top">
@@ -267,6 +263,7 @@ export function IssuerClient() {
                   </div>
                 </div>
               ))}
+              {messages.length > 4 && <button className="btn btn-gray is-more" aria-expanded={all} onClick={() => setAll((v) => !v)}>{all ? "Show fewer" : `Show all ${messages.length}`}</button>}
             </div>
           </div>
           {oldKeys.length > 0 && (
@@ -280,8 +277,6 @@ export function IssuerClient() {
               ))}
             </div>
           )}
-          <p className="section-foot" style={{ margin: "0 6px" }}>Demo keys are held server-side. Production keys move to an HSM or hardware security key.</p>
-
         </aside>
       </div>
 
@@ -298,11 +293,11 @@ export function IssuerClient() {
             <div className="is-code" aria-label={`Check code ${signed.checkCode}`}>
               {signed.checkCode.split("").map((ch, i) => <span key={i} style={{ animationDelay: `${0.25 + i * 0.08}s` }} aria-hidden>{ch}</span>)}
             </div>
-            <p className="subhead secondary" style={{ margin: 0 }}>Registry entry #{signed.seq} · valid until {fmtDate(signed.validUntil)}</p>
-            <div className="tile-label is-reveal-label">Broadcast this text</div>
+            <p className="subhead secondary" style={{ margin: 0 }}>#{signed.seq} · valid until {fmtDate(signed.validUntil)}</p>
+            <div className="tile-label is-reveal-label">Send this text</div>
             <div className="is-broadcast">{broadcastText(signed)}</div>
-            <button className="btn btn-filled btn-block" onClick={() => copy(broadcastText(signed))}><Icon name={copied ? "check" : "copy"} size={18} />{copied ? "Copied" : "Copy Broadcast Text"}</button>
-            <p className="footnote secondary" style={{ margin: 0 }}>Voters can forward the message, send the code by SMS, or dial *347*82#. Any change to the words will be shown to them.</p>
+            <button className="btn btn-filled btn-block" onClick={() => copy(broadcastText(signed))}><Icon name={copied ? "check" : "copy"} size={18} />{copied ? "Copied" : "Copy text"}</button>
+            <p className="footnote secondary" style={{ margin: 0 }}>Voters check by forwarding it, texting the code, or dialling *347*82#.</p>
           </div>
         )}
       </Sheet>
@@ -312,7 +307,7 @@ export function IssuerClient() {
           <div className="stack">
             <div className="is-warn">
               <span className="is-warn-icon"><Icon name="warning" size={20} stroke={2} /></span>
-              <p className="callout" style={{ margin: 0 }}>Voters who check <strong className="mono">{revoking.checkCode}</strong> will be told the issuer has withdrawn it. This is logged publicly and cannot be undone.</p>
+              <p className="callout" style={{ margin: 0 }}>Voters will see <strong className="mono">{revoking.checkCode}</strong> was withdrawn. Logged publicly. Cannot be undone.</p>
             </div>
             <label className="field"><span>Reason (public)</span><input className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Published with the wrong date" /></label>
             <button className="btn btn-destructive btn-lg" onClick={revoke}><Icon name="trash" size={18} />Revoke {revoking.checkCode}</button>
@@ -325,16 +320,24 @@ export function IssuerClient() {
           <div className="is-keyopts">
             <button className="is-keyopt" onClick={() => rotate(false)}>
               <span className="icon-tile" style={{ background: "var(--tint)" }}><Icon name="repost" size={18} /></span>
-              <span className="is-keyopt-main"><span className="headline">Rotate key</span><span className="footnote secondary">Routine replacement. Messages you already signed stay valid.</span></span>
+              <span className="is-keyopt-main"><span className="headline">Rotate key</span><span className="footnote secondary">Signed notices stay valid.</span></span>
               <Icon name="chevron" size={16} className="is-keyopt-chev" />
             </button>
             <button className="is-keyopt is-keyopt-danger" onClick={() => rotate(true)}>
               <span className="icon-tile" style={{ background: "var(--red)" }}><Icon name="warning" size={18} /></span>
-              <span className="is-keyopt-main"><span className="headline" style={{ color: "var(--red-text)" }}>Report key compromised</span><span className="footnote secondary">Revokes the key. Everything it signed shows as withdrawn; re-sign what is still current.</span></span>
+              <span className="is-keyopt-main"><span className="headline" style={{ color: "var(--red-text)" }}>Key compromised</span><span className="footnote secondary">Everything it signed shows as withdrawn. Re-sign what is current.</span></span>
               <Icon name="chevron" size={16} className="is-keyopt-chev" />
             </button>
           </div>
-          <p className="section-foot">Both actions are signed by the registry operator and written to the public chain. In production they need out-of-band confirmation.</p>
+          <p className="section-foot">Both actions are public.</p>
+          {activeKey?.publicKey && (
+            <details className="rv-fold is-keydetails">
+              <summary>Key details<Icon name="chevron" size={16} stroke={2.2} className="rv-spread-chev" /></summary>
+              <p className="mono caption">Ed25519 · {activeKey.publicKey}</p>
+              <p className="footnote secondary">Both actions are signed by the registry operator and written to the public chain. In production they need out-of-band confirmation.</p>
+              <p className="footnote secondary">Demo keys are held on the server. Production keys move to an HSM or hardware security key.</p>
+            </details>
+          )}
         </div>
       </Sheet>
       {toast.node}

@@ -6,12 +6,11 @@
 @media (min-width: 1040px) { .is-top > .si-hero { grid-column: span 4; } .is-keycard { grid-column: span 2; } }
 
 /* Lime key tile */
-.is-keycard { display: flex; flex-direction: column; min-height: 230px; }
+.is-keycard { display: flex; flex-direction: column; min-height: 200px; }
 .is-key-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: auto; padding-bottom: 28px; }
 .is-keycard .pill { color: var(--on-lime); background: none; box-shadow: inset 0 0 0 1px rgba(11, 15, 0, 0.45); font-family: var(--font-mono); font-weight: 500; }
 .is-key-id { font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
-.is-key-pub { margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.is-keycard .is-key-pub, .is-keycard .footnote { color: rgba(11, 15, 0, 0.8); }
+.is-keycard .footnote { color: rgba(11, 15, 0, 0.8); }
 .is-key-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(11, 15, 0, 0.25); flex-wrap: wrap; }
 .is-keycard .btn-gray { min-height: 40px; background: var(--on-lime); color: var(--lime); box-shadow: none; }
 .is-keycard .btn-gray:hover:not(:disabled) { background: #1c2500; }
@@ -39,7 +38,7 @@
 .is-form > * { min-width: 0; }
 .is-busy .is-form { opacity: 0.15; pointer-events: none; }
 .is-compose-head { display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
-.is-h { margin: 12px 0 0; font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.05em; }
+.is-h { margin: 0; font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.05em; }
 .is-orb { width: 44px; height: 44px; border-radius: 14px; flex: none; display: grid; place-items: center; color: var(--on-lime); background: var(--lime); }
 .is-orb-muted { background: var(--fill-2); color: var(--label-2); }
 .is-grid-2 { display: grid; gap: 18px 12px; grid-template-columns: minmax(0, 1fr); }
@@ -130,3 +129,7 @@
 .is-keyopt-danger:hover { border-color: var(--red); }
 .is-keyopt-main { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .is-keyopt-chev { color: var(--label-3); flex: none; }
+
+.is-more { display: block; width: calc(100% - 44px); margin: 14px 22px 16px; min-height: 44px; }
+.is-keydetails p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.is-msgs-title .tile-label { color: var(--label); }

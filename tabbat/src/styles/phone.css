@@ -3,27 +3,28 @@
    details in both themes, so its colours are fixed. Tiles around it use tokens. */
 
 .ph-bento > * { grid-column: 1 / -1; }
-.ph-hero { padding: 30px 32px; background-color: var(--bg-2); }
-.ph-h1 { margin: 22px 0 18px; font-size: clamp(2.5rem, 5vw, 4.4rem); max-width: 13ch; line-height: 1.1; }
-.ph-hero p { margin: 0; max-width: 54ch; }
-.ph-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-.ph-badges .pill { height: 28px; padding: 0 12px; font-family: var(--font-mono); font-size: 0.72rem; }
-.ph-dialtile { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 26px; container-type: inline-size; }
-.ph-dialnum { font-size: clamp(2.6rem, 21cqi, 5.5rem); white-space: nowrap; }
-.ph-dialtile p { margin: 16px 0 0; font-weight: 600; }
+.ph-hero { padding: 26px 28px; background-color: var(--bg-2); }
+.ph-pill { font-family: var(--font-mono); }
+.ph-h1 { margin: 18px 0 0; font-size: clamp(2.3rem, 4.4vw, 3.9rem); line-height: 1.05; }
+.ph-dialtile { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 22px; container-type: inline-size; }
+.ph-dialnum { font-size: clamp(2.4rem, 19cqi, 5.5rem); white-space: nowrap; }
 
 /* Stage */
 .ph-stage { display: flex; flex-direction: column; align-items: center; background-color: var(--bg-2); }
-.ph-stage-label { align-self: stretch; }
-.ph-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 24px; max-width: 100%; }
+.ph-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 20px; max-width: 100%; }
 
 @media (min-width: 1100px) {
-  .ph-hero { grid-column: span 8; }
-  .ph-dialtile { grid-column: span 4; }
-  .ph-stage { grid-column: span 6; }
   .ph-bento > .ph-side { grid-column: span 6; }
+  .ph-stage { grid-column: span 6; order: 2; }
+  .ph-codetile { flex: 1; }
 }
-@media (min-width: 700px) and (max-width: 1099px) { .ph-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* One column: title and dial code, then the handset, then the codes. */
+@media (max-width: 1099px) {
+  .ph-bento > .ph-side { display: contents; }
+  .ph-side > * { grid-column: 1 / -1; }
+  .ph-stage { order: 1; }
+  .ph-codetile, .ph-how { order: 2; }
+}
 
 /* Device */
 .ph-device {
@@ -154,8 +155,8 @@
 .ph-end { color: #ff6b6b; }
 
 /* Side tiles */
-.ph-side { display: grid; gap: var(--gap); align-content: start; min-width: 0; }
-.ph-side-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.ph-side { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.ph-codetile .tile-label { margin-bottom: 10px; }
 .ph-codes { display: grid; }
 .ph-code {
   display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; text-align: left; cursor: pointer; color: var(--label);
@@ -171,16 +172,22 @@
   box-shadow: inset 0 0 0 1px var(--border-strong); transition: background 0.2s var(--ease), color 0.2s var(--ease);
 }
 .ph-code:hover .ph-code-go, .ph-code:focus-visible .ph-code-go { background: var(--lime); color: var(--on-lime); box-shadow: none; }
-.ph-side .section-foot { margin: 12px 0 0; }
-
-.ph-steps { display: grid; gap: var(--gap); }
-.ph-step-top { justify-content: space-between; }
-.ph-step-top svg { color: var(--brand); }
-.ph-step-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; margin: 12px 0 6px; overflow-wrap: anywhere; }
+.ph-more { width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--separator); background: none; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
+.ph-how { padding: 0; flex: none; }
+.ph-how summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 22px; font-weight: 600; cursor: pointer; }
+.ph-how summary::-webkit-details-marker { display: none; }
+.ph-how summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; border-radius: 18px; }
+.ph-how summary svg { color: var(--brand); transition: transform 0.2s var(--ease); }
+.ph-how[open] summary svg { transform: rotate(90deg); }
+.ph-steps { display: grid; gap: 14px; margin: 4px 22px 0; }
+.ph-steps dt { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.ph-steps dt svg { color: var(--brand); }
+.ph-steps dd { margin: 3px 0 0; font-size: 0.9rem; line-height: 1.45; color: var(--label-2); }
+.ph-how .section-foot { margin: 14px 22px 20px; }
 
 @media (max-width: 520px) {
-  .ph-hero { padding: 24px 20px; }
+  .ph-hero { padding: 18px 20px; }
+  .ph-dialtile { padding: 16px 20px; gap: 8px; }
   .ph-stage { padding: 20px 12px; }
-  .ph-stage-label { padding-left: 8px; }
   .ph-device { padding: 14px 14px 22px; border-radius: 38px; }
 }

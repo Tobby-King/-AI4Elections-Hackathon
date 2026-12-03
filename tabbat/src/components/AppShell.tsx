@@ -28,7 +28,7 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/monitor", label: "Monitoring", short: "Monitor", icon: "radar", tint: "var(--red)" },
       { href: "/review", label: "Fact-Checkers", short: "Review", icon: "tray", tint: "var(--indigo)" },
-      { href: "/issuer", label: "Issuer Console", short: "Issuers", icon: "pen", tint: "var(--orange)" },
+      { href: "/issuer", label: "Issuers", short: "Issuers", icon: "pen", tint: "var(--orange)" },
     ],
   },
   {
@@ -137,7 +137,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href="/" className="brand">
           <span className="brand-logo"><TabbatMark size={22} color="#0b0f00" accent="#4e6e00" /></span>
           <span className="brand-name">Tabbat</span>
-          <span className="brand-tag">Beta</span>
         </Link>
         {SECTIONS.map((s) => (
           <div key={s.title}>
@@ -154,16 +153,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         ))}
         <div className="side-foot">
-          <button className="side-link row-button" onClick={() => setDisplayOpen(true)}>
+          <button className="side-link row-button" aria-label="Display and accessibility" onClick={() => setDisplayOpen(true)}>
             <Icon name="textSize" size={21} />
-            Display &amp; Accessibility
+            Display
           </button>
-          <div className="side-card">
-            <div className="hstack" style={{ gap: 8, marginBottom: 4 }}>
-              <span className="pill pill-green pill-live">Live demo</span>
-            </div>
-            Hackathon prototype. All messages, issuers and posts are synthetic.
-          </div>
+          <div className="side-card">Demo. Synthetic data.</div>
         </div>
       </nav>
 
@@ -237,7 +231,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SwitchInline checked={display.contrast === "more"} onChange={(v) => setDisplay({ contrast: v ? "more" : "standard" })} />
           </div>
         </div>
-        <p className="section-foot">Tabbat also follows your device settings for dark mode, reduced motion and increased contrast.</p>
+        <p className="section-foot">Also follows your device settings.</p>
       </Sheet>
     </div>
   );

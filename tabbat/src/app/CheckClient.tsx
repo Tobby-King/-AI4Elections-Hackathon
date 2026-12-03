@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon, TabbatMark, type IconName } from "@/components/Icon";
 import { VerdictCard } from "@/components/Verdict";
-import { api, spotlight } from "@/components/ui";
+import { api } from "@/components/ui";
 import { identifyLanguage } from "@/lib/langid";
 import { LANG_NAMES, LANGS, type Lang, type Outcome, type VerifyResult } from "@/lib/types";
 
@@ -16,10 +16,10 @@ export interface Sample {
 type Turn = { id: number; text: string; result?: VerifyResult; error?: string };
 
 /* The three layers every check runs through, in order. */
-const LAYERS: { key: string; name: string; icon: IconName; doing: string; promise: string }[] = [
-  { key: "provenance", name: "Provenance", icon: "seal", doing: "Matching signatures in the public registry", promise: "Was it signed by an official issuer? Matched against the tamper-evident registry." },
-  { key: "factcheck", name: "Fact-check", icon: "search", doing: "Searching published fact-checks in five languages", promise: "Already debunked? Matched even when reworded or translated." },
-  { key: "review", name: "Human review", icon: "people", doing: "Ranking by potential harm for fact-checkers", promise: "Neither? A trained fact-checker decides. The AI never says false." },
+const LAYERS: { key: string; name: string; icon: IconName; promise: string }[] = [
+  { key: "provenance", name: "Provenance", icon: "seal", promise: "Was it signed by an official issuer? Matched against the tamper-evident registry." },
+  { key: "factcheck", name: "Fact-check", icon: "search", promise: "Already debunked? Matched even when reworded or translated." },
+  { key: "review", name: "Human review", icon: "people", promise: "Neither? A trained fact-checker decides. The AI never says false." },
 ];
 
 /** Which layer settled each outcome. */
@@ -27,20 +27,14 @@ const RESOLVED_AT: Record<Outcome, 1 | 2 | 3> = { verified: 1, altered: 1, outda
 const STEP_MS = 420;
 
 const ANSWERS: { icon: IconName; t: string; s: string }[] = [
-  { icon: "seal", t: "Verified official", s: "Exact match to a signed, current notice." },
-  { icon: "warning", t: "Altered or outdated", s: "A real notice that was edited, expired, replaced or withdrawn. Tabbat shows what changed." },
-  { icon: "search", t: "Matches a fact-check", s: "A known rumour, even when reworded or in another language." },
-  { icon: "tray", t: "Sent to fact-checkers", s: "Tabbat cannot prove it either way, so a person will review it. You get a ticket." },
+  { icon: "seal", t: "Official", s: "Exact match to a signed, current notice." },
+  { icon: "warning", t: "Altered or old", s: "A real notice that was edited, expired, replaced or withdrawn. Tabbat shows what changed." },
+  { icon: "search", t: "Fact-checked", s: "A known rumour, even when reworded or in another language." },
+  { icon: "tray", t: "In review", s: "Tabbat cannot prove it either way, so a person will review it. You get a ticket." },
 ];
 
 function reducedMotion() {
   return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-}
-
-/** First meaningful line of a sample, for the scenario tiles. */
-function preview(text: string) {
-  const lines = text.split("\n").map((l) => l.replace(/[*]/g, "").trim()).filter((l) => l && !/^forwarded/i.test(l));
-  return lines.join(" ").replace(/\s+/g, " ");
 }
 
 /** Layered scan shown while a message is being checked. */
@@ -58,7 +52,6 @@ function ScanCard({ startedAt, final, outcome }: { startedAt: number; final?: 1 
       <div className="chk-scan-head">
         <span className="chk-scan-orb" aria-hidden><TabbatMark size={18} color="var(--on-lime)" accent="var(--on-lime)" /></span>
         <span className="chk-scan-title">{final ? "Answer found" : "Checking"}</span>
-        <span className="chk-scan-sub">{LAYERS[active].doing}</span>
       </div>
       <ol className="chk-scan-steps">
         {LAYERS.map((l, i) => {
@@ -95,10 +88,12 @@ function TurnView({ t, onShown }: { t: Turn; onShown: () => void }) {
 
   return (
     <div className="chk-turn">
-      <div className="tile chk-me">
-        <div className="tile-label">Message checked</div>
-        <div className="chk-bubble">{t.text}</div>
-      </div>
+      <details className="tile chk-me">
+        <summary>
+          <span className="tile-label">Message <Icon name="chevron" size={13} className="chk-chev" /></span>
+          <span className="chk-bubble">{t.text}</span>
+        </summary>
+      </details>
       {shown && t.result ? (
         <VerdictCard r={t.result} />
       ) : shown && t.error ? (
@@ -123,6 +118,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState("");
   const [ticketResult, setTicketResult] = useState<string | null>(null);
+  const [allSamples, setAllSamples] = useState(false);
   const [ticketBusy, setTicketBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -234,66 +230,27 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
   const ticketTone = !ticketResult ? "" : ticketResult.startsWith("Fact-checked") ? "indigo" : ticketResult.startsWith("Still with") ? "orange" : ticketResult.startsWith("Reviewed") ? "green" : "gray";
   const detected = !override && live?.certain && text.trim() ? LANG_NAMES[live.lang] : null;
 
-  const sampleChips = (
-    <div className="chk-samples-row">
-      <div className="tile-label">Try a sample</div>
-      <div className="chk-chips" role="group" aria-label="Sample messages">
-        {samples.map((s) => (
-          <button key={s.label} type="button" className="chk-chip" onClick={() => send(s.text)} disabled={busy} style={{ ["--sc" as string]: s.dot }}>
-            <span className="chk-chip-dot" aria-hidden />
-            {s.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+  // One sample per kind of answer; the rest wait behind "More".
+  const few = samples.filter((s, i) => samples.findIndex((x) => x.dot === s.dot) === i).slice(0, 5);
+  const shownSamples = allSamples ? [...few, ...samples.filter((s) => !few.includes(s))] : few;
+  const started = turns.length > 0;
 
   return (
     <div className="chk">
-      <section className="chk-hero bento" aria-labelledby="chk-title">
-        <div className="tile chk-hero-copy">
-          <span className="chk-hero-dots dot-grid" aria-hidden />
-          <div className="tile-label chk-kicker">
-            <span className="chk-num">00</span>
-            <span className="chk-live"><i aria-hidden />Live</span>
-            <span>Election message verifier</span>
-            <span className="chk-kicker-year">· Nigeria 2027</span>
-          </div>
+      <div className="chk-grid bento" data-started={started || undefined}>
+        <section className="tile chk-composer" aria-labelledby="chk-title">
           <h1 id="chk-title" className="display chk-title">
             Did INEC <span className="grad-text">really</span> send this?
           </h1>
-          <p className="chk-lede">
-            Paste or forward any election message. Tabbat tells you in seconds whether it is <strong>official</strong>, <strong>altered</strong>, <strong>outdated</strong>, already <strong>fact-checked</strong>, or with human fact-checkers.
-          </p>
-          <ul className="chk-trust" aria-label="Promises">
-            <li><Icon name="lock" size={13} stroke={2.2} />Only a signature can say official</li>
-            <li><Icon name="people" size={13} stroke={2.2} />Only a person can say false</li>
-          </ul>
-        </div>
-
-        <div className="tile tile-lime chk-stat">
-          <div className="tile-label"><span>01</span> Languages</div>
-          <div className="tile-num chk-stat-num">{LANGS.length}</div>
-          <p className="chk-stat-cap">languages, detected automatically</p>
-          <ul className="chk-stat-langs" aria-label="Supported languages">
-            {LANGS.map((l) => <li key={l}>{LANG_NAMES[l]}</li>)}
-          </ul>
-        </div>
-      </section>
-
-      <div className="chk-grid bento" data-started={turns.length > 0 || undefined}>
-        <section className="tile chk-composer" aria-label="Check a message">
-          <div className="tile-label"><span className="chk-num">02</span> Check a message</div>
-          <h2 className="chk-h2">Paste it. Know in seconds.</h2>
           <form className="chk-form" onSubmit={(e) => { e.preventDefault(); send(text); }}>
             <div className="chk-box">
               <label htmlFor="msg" className="sr-only">Message to check</label>
               <textarea
                 id="msg"
                 ref={taRef}
-                rows={4}
+                rows={3}
                 value={text}
-                placeholder="Paste a message or a check code like TB-7K3Q"
+                placeholder="Paste message or code"
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
@@ -304,11 +261,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
               />
               <div className="chk-box-bar">
                 <span className="chk-hint" aria-hidden>
-                  {detected ? (
-                    <span className="chk-hint-lang"><Icon name="globe" size={13} stroke={2.2} />{detected} detected</span>
-                  ) : (
-                    <span><Icon name="lock" size={13} stroke={2.2} />Checked against the signed public registry</span>
-                  )}
+                  {detected && <span className="chk-hint-lang"><Icon name="globe" size={13} stroke={2.2} />{detected}</span>}
                 </span>
                 <div className="chk-lang" ref={menuRef}>
                   {override ? (
@@ -322,7 +275,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
                   ) : null}
                   {menuOpen && (
                     <div className="chk-lang-menu" role="menu" aria-label="Answer language">
-                      <div className="chk-lang-head">Not sure of the language. Answer in:</div>
+                      <div className="chk-lang-head">Answer in:</div>
                       {options.map((l, i) => (
                         <button key={l} type="button" role="menuitem" className="chk-lang-item" onClick={() => choose(l)}>
                           <span>{LANG_NAMES[l]}</span>
@@ -335,42 +288,33 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
               </div>
             </div>
             <button className="chk-send" type="submit" disabled={!text.trim() || busy} aria-label="Check message" onPointerMove={magnet} onPointerLeave={unmagnet}>
-              {busy ? <><span className="chk-spin" aria-hidden />Checking</> : <>Check message <Icon name="arrowUp" size={18} stroke={2.6} className="chk-send-arrow" /></>}
+              {busy ? <><span className="chk-spin" aria-hidden />Checking</> : <>Check <Icon name="arrowUp" size={18} stroke={2.6} className="chk-send-arrow" /></>}
             </button>
-            <div className="chk-keys" aria-hidden><span className="kbd">Enter</span> to check · <span className="kbd">Shift</span> + <span className="kbd">Enter</span> new line</div>
           </form>
-          {turns.length > 0 && sampleChips}
-          <ol className="chk-pipe" data-busy={busy || undefined} aria-label="How every check runs">
-            {LAYERS.map((l, i) => (
-              <li key={l.key} className="chk-pipe-step" style={{ ["--d" as string]: `${i * 0.4}s` }}>
-                <span className="chk-pipe-num"><span className="sr-only">Layer 0{i + 1}</span><span aria-hidden>L{i + 1}</span></span>
-                <span className="chk-pipe-name"><Icon name={l.icon} size={14} stroke={2.2} />{l.name}</span>
-                <span className="chk-pipe-desc">{l.promise}</span>
-              </li>
+          <div className="chk-chips" role="group" aria-label="Sample messages">
+            <span className="tile-label">Samples</span>
+            {shownSamples.map((s) => (
+              <button key={s.label} type="button" className="chk-chip" onClick={() => send(s.text)} disabled={busy} style={{ ["--sc" as string]: s.dot }}>
+                <span className="chk-chip-dot" aria-hidden />
+                {s.label}
+              </button>
             ))}
-          </ol>
+            {samples.length > few.length && (
+              <button type="button" className="chk-chip chk-chip-more" aria-expanded={allSamples} onClick={() => setAllSamples((x) => !x)}>{allSamples ? "Less" : "More"}</button>
+            )}
+          </div>
         </section>
 
         <section className="chk-main" aria-label="Conversation">
           <div ref={endRef} className="chk-end" />
           <div className="chk-thread">
-            {turns.length === 0 && (
-              <div className="tile chk-empty">
-                <div className="tile-label"><span className="chk-num">03</span> Verdict</div>
-                <h2 className="chk-empty-word">Paste a message to begin<span aria-hidden>.</span></h2>
-                <p className="chk-empty-sub">WhatsApp forwards, SMS, posts or a check code like <span className="mono">TB-7K3Q</span>. Or try a real-world scenario:</p>
-                <div className="chk-samples" role="group" aria-label="Sample messages">
-                  {samples.map((s) => (
-                    <button key={s.label} type="button" className="chk-sample spotlight" onPointerMove={spotlight} onClick={() => send(s.text)} disabled={busy} style={{ ["--sc" as string]: s.dot }}>
-                      <span className="chk-sample-top">
-                        <span className="chk-sample-dot" aria-hidden />
-                        <span className="chk-sample-label">{s.label}</span>
-                        <Icon name="arrowUp" size={14} stroke={2.4} className="chk-sample-go" />
-                      </span>
-                      <span className="chk-sample-text" aria-hidden>{preview(s.text)}</span>
-                    </button>
-                  ))}
-                </div>
+            {!started && (
+              <div className="tile tile-lime chk-promise">
+                <Icon name="people" size={40} stroke={1.9} />
+                <p className="chk-promise-word">Only people can say false</p>
+                <ul className="chk-langs" aria-label="Supported languages">
+                  {LANGS.map((l) => <li key={l}>{LANG_NAMES[l]}</li>)}
+                </ul>
               </div>
             )}
             {/* Newest first, so the latest answer always sits next to the composer. */}
@@ -380,30 +324,14 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
       </div>
 
       <aside className="chk-side bento" aria-label="About the answers">
-        <div className="tile chk-answers-tile">
-          <div className="chk-block-head">
-            <div>
-              <div className="tile-label"><span className="chk-num">04</span> The four answers</div>
-              <h2 className="chk-h2">Tabbat only ever says one of these.</h2>
-            </div>
-            <p className="chk-label-note">No automatic “fake” label</p>
-          </div>
-          <div className="chk-answers">
-            {ANSWERS.map((x, i) => (
-              <div className="chk-answer spotlight" key={x.t} onPointerMove={spotlight}>
-                <span className="chk-answer-icon" data-n={i + 1} aria-hidden><Icon name={x.icon} size={19} stroke={2.1} /></span>
-                <div className="chk-answer-title">{x.t}</div>
-                <div className="chk-answer-sub">{x.s}</div>
-              </div>
-            ))}
-          </div>
-          <p className="chk-foot">There is no automatic “fake” label. Tabbat never guesses.</p>
-        </div>
+        <ul className="tile chk-answers" aria-label="The four answers">
+          {ANSWERS.map((x, i) => (
+            <li key={x.t}><span className="chk-answer-icon" data-n={i + 1} aria-hidden><Icon name={x.icon} size={17} stroke={2.1} /></span>{x.t}</li>
+          ))}
+        </ul>
 
         <form className="tile chk-ticket" onSubmit={(e) => { e.preventDefault(); checkTicket(); }}>
-          <div className="tile-label"><span className="chk-num">05</span> Track a review</div>
           <h2 className="chk-h2">Check a ticket</h2>
-          <p className="chk-ticket-sub">Got a ticket from an earlier check? See if a fact-checker has answered.</p>
           <div className="chk-ticket-row">
             <label htmlFor="ticket" className="sr-only">Ticket code</label>
             <input id="ticket" className="input mono chk-ticket-input" placeholder="TQ-4M9X" value={ticket} onChange={(e) => setTicket(e.target.value.toUpperCase())} />
@@ -417,31 +345,33 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
               <span>{ticketResult}</span>
             </p>
           )}
-          <p className="chk-foot">When a fact-checker publishes a verdict, your ticket shows it, and every future copy of the message is answered instantly.</p>
         </form>
 
-        <div className="tile chk-rule">
-          <div className="tile-label"><span className="chk-num">06</span> Our rule</div>
-          <div className="tile-num chk-rule-num">0</div>
-          <p className="chk-rule-cap"><strong>Zero automatic “fake” labels.</strong> Only a person can say false.</p>
+        <div className="chk-channels">
+          <a className="tile chk-channel" href="/phone">
+            <span className="chk-channel-icon" aria-hidden><Icon name="phone" size={18} /></span>
+            <span className="chk-channel-title">SMS, USSD</span>
+            <Icon name="chevron" size={16} className="chk-channel-go" />
+          </a>
+          <a className="tile chk-channel" href="/social">
+            <span className="chk-channel-icon" aria-hidden><Icon name="at" size={18} /></span>
+            <span className="chk-channel-title">Simulated X</span>
+            <Icon name="chevron" size={16} className="chk-channel-go" />
+          </a>
         </div>
 
-        <div className="tile chk-channels-tile">
-          <div className="tile-label"><span className="chk-num">07</span> Also on</div>
-          <h2 className="chk-h2">Check anywhere.</h2>
-          <div className="chk-channels">
-            <a className="chk-channel spotlight" href="/phone" onPointerMove={spotlight}>
-                <span className="chk-channel-icon" aria-hidden><Icon name="phone" size={18} /></span>
-                <span className="chk-channel-main"><span className="chk-channel-title">SMS and USSD</span><span className="chk-channel-sub">Any phone, no data needed</span></span>
-                <Icon name="chevron" size={16} className="chk-channel-go" />
-              </a>
-            <a className="chk-channel spotlight" href="/social" onPointerMove={spotlight}>
-                <span className="chk-channel-icon" aria-hidden><Icon name="at" size={18} /></span>
-                <span className="chk-channel-main"><span className="chk-channel-title">Ask @TabbatCheck on X</span><span className="chk-channel-sub">Answers in the thread, with proof</span></span>
-                <Icon name="chevron" size={16} className="chk-channel-go" />
-              </a>
-          </div>
-        </div>
+        <details className="tile chk-how">
+          <summary>How it works <Icon name="chevron" size={15} className="chk-chev" /></summary>
+          <ol className="chk-pipe" aria-label="How every check runs">
+            {LAYERS.map((l, i) => (
+              <li key={l.key}><strong>{i + 1}. {l.name}</strong><span>{l.promise}</span></li>
+            ))}
+          </ol>
+          <ul className="chk-pipe chk-pipe-4" aria-label="What each answer means">
+            {ANSWERS.map((x) => <li key={x.t}><strong>{x.t}</strong><span>{x.s}</span></li>)}
+          </ul>
+          <p className="chk-foot">Only a signature can say official. Tabbat never adds a “fake” label by itself.</p>
+        </details>
       </aside>
     </div>
   );
