@@ -217,7 +217,7 @@ export function resolveWidget(plan: WidgetPlan): ResolvedWidget {
       statuses: [
         { label: "Web chat", ok: true, note: "Built in" },
         { label: "SMS and USSD", ok: true, note: "Africa's Talking callbacks" },
-        { label: "Telegram", ok: true, note: "Webhook ready" },
+        { label: "Telegram", ok: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET), note: process.env.TELEGRAM_WEBHOOK_SECRET ? "Webhook ready" : "Not set up" },
         { label: "WhatsApp", ok: wa.ready, note: wa.ready ? "Cloud API connected" : "Needs Meta keys" },
         { label: "X (live)", ok: xl.ready, note: xl.ready ? "Answering mentions" : "Off" },
         { label: "Tabbat model", ok: llm.ready, note: llm.ready ? `${llm.model ?? "online"}` : "Not connected; built-in rules in use" },
