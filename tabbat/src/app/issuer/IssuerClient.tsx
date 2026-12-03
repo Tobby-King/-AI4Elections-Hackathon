@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/Icon";
 import { BodyPortal, SignIn, StaffGate, StaffHero, StaffSkeleton, StaffUser, useSession } from "@/components/SignIn";
-import { CountUp, Sheet, api, fmtDate, spotlight, useCopy, useToast } from "@/components/ui";
+import { CountUp, Sheet, api, fmtDate, useCopy, useToast } from "@/components/ui";
 import { LANG_NAMES, LANGS, type Issuer, type Lang, type PublicMessage } from "@/lib/types";
 
 const STATUS_PILL: Record<string, string> = { current: "pill-green", expired: "pill-orange", superseded: "pill-orange", revoked: "pill-red", "not-yet-valid": "pill-blue" };
@@ -141,19 +141,39 @@ export function IssuerClient() {
 
   return (
     <div className="is">
+      <div className="is-top">
       <StaffHero eyebrow="Issuer console" title="Signing" accent="studio" sub="Sign a broadcast, and any voter can prove it came from you. Revoke or replace it at any time.">
         <StaffUser name={session.name} role="issuer" onSignOut={signOut} />
       </StaffHero>
+          <div className="tile tile-lime is-keycard">
+            <div className="is-key-top">
+              <span className="tile-label"><b aria-hidden>01</b>Signing key · Ed25519</span>
+              <span className="pill pill-live">Active</span>
+            </div>
+            {activeKey ? <div className="is-key-id mono">{activeKey.keyId}</div> : <div className="skeleton" style={{ height: 26, width: "60%", marginTop: 6 }} />}
+            {activeKey?.publicKey && <div className="is-key-pub mono caption tertiary" title={activeKey.publicKey}>{activeKey.publicKey}</div>}
+            <div className="is-key-foot">
+              <span className="footnote secondary">Active since {activeKey ? fmtDate(activeKey.addedAt) : "…"}</span>
+              <button className="btn btn-gray btn-sm" onClick={() => setKeySheet(true)}><Icon name="gear" size={15} />Manage</button>
+            </div>
+          </div>
+        {([["Current", current.length, "seal", "var(--brand)"], ["Signed", messages.length, "pen", "var(--label-2)"], ["Revoked", messages.filter((m) => m.status === "revoked").length, "trash", "var(--red)"]] as const).map(([l, v, icon, c], i) => (
+          <div key={l} className="tile is-stat" style={{ "--kc": c } as CSSProperties}>
+            <div className="is-stat-top"><span className="tile-label"><b aria-hidden>0{i + 2}</b>{l}</span><Icon name={icon} size={20} stroke={1.8} /></div>
+            <div className="tile-num">{data ? <CountUp value={v} /> : "–"}</div>
+          </div>
+        ))}
+      </div>
 
       <div className="is-studio">
         <section className="is-main">
-          <div className={`card card-grad is-compose${busy ? " is-busy" : ""}`}>
+          <div className={`tile is-compose${busy ? " is-busy" : ""}`}>
             <form className="is-form" onSubmit={(e) => { e.preventDefault(); sign(); }} aria-busy={busy}>
               <div className="is-compose-head">
                 <span className="is-orb"><Icon name="pen" size={18} stroke={2} /></span>
                 <div>
-                  <div className="eyebrow">Compose</div>
-                  <h2 className="title-3">New signed broadcast</h2>
+                  <div className="tile-label"><b aria-hidden>05</b>Compose</div>
+                  <h2 className="is-h">New signed broadcast</h2>
                 </div>
               </div>
               <label className="field"><span>Title (shown to voters)</span><input className="input" required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Polling unit relocation, Ikeja Ward 4" /></label>
@@ -182,7 +202,7 @@ export function IssuerClient() {
               </div>
 
               <div className="is-preview" aria-label="Broadcast preview">
-                <div className="is-preview-head"><span className="eyebrow">Voter preview</span><span className="caption tertiary">SMS · WhatsApp · Telegram</span></div>
+                <div className="is-preview-head"><span className="tile-label">Voter preview</span><span className="caption tertiary">SMS · WhatsApp · Telegram</span></div>
                 <div className="is-bubble">
                   {title.trim() && <strong className="is-bubble-title">{title}</strong>}
                   <span className={text.trim() ? "" : "tertiary"}>{text.trim() || "Your message appears here exactly as voters will receive it."}</span>
@@ -204,7 +224,7 @@ export function IssuerClient() {
                   <span className="is-seal-ring is-seal-ring-2" />
                   <span className="is-seal-core"><Icon name={step >= 3 ? "check" : "seal"} size={34} stroke={2.2} /></span>
                 </div>
-                <div className="eyebrow">Cryptographic signing</div>
+                <div className="tile-label">Cryptographic signing</div>
                 <div className="is-hash mono" aria-hidden>{hash ? hash.match(/.{1,8}/g)?.join(" ") : "········ ········ ········ ········"}</div>
                 <ol className="is-steps">
                   {SIGN_STEPS.map((s, i) => (
@@ -220,54 +240,19 @@ export function IssuerClient() {
         </section>
 
         <aside className="is-side">
-          <div className="is-keycard spotlight" onPointerMove={spotlight}>
-            <div className="is-key-top">
-              <span className="is-chip" aria-hidden><i /><i /><i /><i /></span>
-              <span className="pill pill-green pill-live">Active</span>
-            </div>
-            <div className="eyebrow">Signing key · Ed25519</div>
-            {activeKey ? <div className="is-key-id mono">{activeKey.keyId}</div> : <div className="skeleton" style={{ height: 26, width: "60%", marginTop: 6 }} />}
-            {activeKey?.publicKey && <div className="is-key-pub mono caption tertiary" title={activeKey.publicKey}>{activeKey.publicKey}</div>}
-            <div className="is-key-foot">
-              <span className="footnote secondary">Active since {activeKey ? fmtDate(activeKey.addedAt) : "…"}</span>
-              <button className="btn btn-gray btn-sm" onClick={() => setKeySheet(true)}><Icon name="gear" size={15} />Manage</button>
-            </div>
-          </div>
-          {oldKeys.length > 0 && (
-            <div className="is-oldkeys">
-              {oldKeys.map((k) => (
-                <div key={k.keyId} className="is-oldkey">
-                  <Icon name="key" size={14} />
-                  <span className="mono caption">{k.keyId}</span>
-                  <span className={`pill ${k.status === "revoked" ? "pill-red" : ""}`}>{k.status}</span>
-                </div>
-              ))}
-            </div>
-          )}
-          <p className="section-foot" style={{ marginTop: -4 }}>Demo keys are held server-side. Production keys move to an HSM or hardware security key.</p>
-
-          <div className="is-stats stagger">
-            {([["Current", current.length, "var(--green)"], ["Signed", messages.length, "var(--brand-2)"], ["Revoked", messages.filter((m) => m.status === "revoked").length, "var(--red)"]] as const).map(([l, v, c]) => (
-              <div key={l} className="card is-stat" style={{ "--kc": c } as CSSProperties}>
-                <div className="stat-label">{l}</div>
-                <div className="is-stat-value tabular">{data ? <CountUp value={v} /> : "–"}</div>
-              </div>
-            ))}
-          </div>
-
-          <div>
-            <div className="section-title is-msgs-title">Your messages</div>
+          <div className="tile is-msgs-tile">
+            <div className="is-msgs-title"><span className="tile-label"><b aria-hidden>06</b>Your messages</span></div>
             <div className="is-msgs stagger">
               {!data && [0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 92, borderRadius: 18 }} />)}
               {data && messages.length === 0 && (
-                <div className="card is-empty">
+                <div className="is-empty">
                   <span className="is-orb is-orb-muted"><Icon name="doc" size={20} /></span>
                   <p className="headline">No signed messages yet</p>
                   <p className="footnote secondary">Your first signed broadcast will appear here with its check code.</p>
                 </div>
               )}
               {messages.map((m) => (
-                <div key={m.messageId} className={`card is-msg${fresh === m.messageId ? " is-new" : ""}`} data-status={m.status}>
+                <div key={m.messageId} className={`is-msg${fresh === m.messageId ? " is-new" : ""}`} data-status={m.status}>
                   <div className="is-msg-main">
                     <div className="is-msg-top">
                       <span className="is-msg-code mono">{m.checkCode}</span>
@@ -284,6 +269,19 @@ export function IssuerClient() {
               ))}
             </div>
           </div>
+          {oldKeys.length > 0 && (
+            <div className="is-oldkeys">
+              {oldKeys.map((k) => (
+                <div key={k.keyId} className="is-oldkey">
+                  <Icon name="key" size={14} />
+                  <span className="mono caption">{k.keyId}</span>
+                  <span className={`pill ${k.status === "revoked" ? "pill-red" : ""}`}>{k.status}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="section-foot" style={{ margin: "0 6px" }}>Demo keys are held server-side. Production keys move to an HSM or hardware security key.</p>
+
         </aside>
       </div>
 
@@ -296,12 +294,12 @@ export function IssuerClient() {
               <span className="is-seal-ring is-seal-ring-2" />
               <span className="is-reveal-core"><Icon name="check" size={36} stroke={2.6} /></span>
             </div>
-            <div className="eyebrow">Signed and published</div>
+            <div className="tile-label">Signed and published</div>
             <div className="is-code" aria-label={`Check code ${signed.checkCode}`}>
               {signed.checkCode.split("").map((ch, i) => <span key={i} style={{ animationDelay: `${0.25 + i * 0.08}s` }} aria-hidden>{ch}</span>)}
             </div>
             <p className="subhead secondary" style={{ margin: 0 }}>Registry entry #{signed.seq} · valid until {fmtDate(signed.validUntil)}</p>
-            <div className="is-reveal-label">Broadcast this text</div>
+            <div className="tile-label is-reveal-label">Broadcast this text</div>
             <div className="is-broadcast">{broadcastText(signed)}</div>
             <button className="btn btn-filled btn-block" onClick={() => copy(broadcastText(signed))}><Icon name={copied ? "check" : "copy"} size={18} />{copied ? "Copied" : "Copy Broadcast Text"}</button>
             <p className="footnote secondary" style={{ margin: 0 }}>Voters can forward the message, send the code by SMS, or dial *347*82#. Any change to the words will be shown to them.</p>

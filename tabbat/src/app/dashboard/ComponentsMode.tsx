@@ -104,27 +104,29 @@ export function ComponentsMode() {
 
   return (
     <>
-      <div className="dash-toolbar card">
+      <div className="dash-toolbar tile">
         <div className="dash-live">
           <span className="pill pill-green pill-live">Live</span>
           <LiveStamp at={updatedAt} />
-          {updatedAt && <span key={updatedAt} className="dash-countdown" style={{ ["--dur" as string]: `${REFRESH_MS}ms` }} aria-hidden><i /></span>}
-          <span className="dash-views">{pins.length} {pins.length === 1 ? "view" : "views"}</span>
         </div>
+        <div className="dash-count">
+          <span className="dash-count-num">{pins.length}</span>
+          <span className="dash-views">{pins.length === 1 ? "view" : "views"}</span>
+        </div>
+        {updatedAt && <span key={updatedAt} className="dash-countdown" style={{ ["--dur" as string]: `${REFRESH_MS}ms` }} aria-hidden><i /></span>}
+        <p className="dash-privacy"><Icon name="lock" size={13} stroke={2.2} />Your views, refreshed every 30 seconds. Counts about people&rsquo;s activity under 5 are hidden.</p>
         <div className="dash-actions">
           <button className={`btn btn-gray btn-sm btn-icon dash-sync${syncing ? " is-syncing" : ""}`} onClick={() => refresh()} aria-label="Refresh now" title="Refresh now"><Icon name="refresh" size={15} stroke={2.2} /></button>
           <button className="btn btn-gray btn-sm" onClick={() => { setPins(defaults); savePins(defaults); }}>Reset</button>
           <button className="btn btn-filled btn-sm" onClick={() => setOpen(true)}><Icon name="plus" size={16} stroke={2.4} />Add view</button>
         </div>
       </div>
-      <p className="dash-privacy"><Icon name="lock" size={13} stroke={2.2} />Your views, refreshed every 30 seconds. Counts about people&rsquo;s activity under 5 are hidden.</p>
 
       {!loaded ? (
-        <div className="stack" style={{ gap: 18 }} aria-busy="true" aria-label="Loading views">
+        <div className="wg-grid" aria-busy="true" aria-label="Loading views">
           <div className="kpi-row wg-kpis" data-cols={Math.min(kpiCount, 4)}>
             {Array.from({ length: Math.min(kpiCount, 4) }, (_, i) => (
-              <div key={i} className="card dash-skel dash-skel-kpi">
-                <span className="skeleton" style={{ width: 34, height: 34, borderRadius: 11 }} />
+              <div key={i} className="tile dash-skel dash-skel-kpi">
                 <span className="skeleton" style={{ width: "48%", height: 12 }} />
                 <span className="skeleton" style={{ width: "34%", height: 34 }} />
                 <span className="skeleton" style={{ width: "70%", height: 11 }} />
@@ -133,7 +135,7 @@ export function ComponentsMode() {
           </div>
           <div className="chart-grid wg-charts">
             {[0, 1].map((i) => (
-              <div key={i} className="card dash-skel dash-skel-chart">
+              <div key={i} className={`wg-cell tile dash-skel dash-skel-chart ${i ? "is-slim" : "is-wide"}`}>
                 <span className="skeleton" style={{ width: "40%", height: 14 }} />
                 <span className="skeleton" style={{ width: "28%", height: 11, marginBottom: 8 }} />
                 {[82, 54, 66, 30, 45].map((w, j) => <span key={j} className="skeleton" style={{ width: `${w}%`, height: 10 }} />)}
@@ -142,7 +144,7 @@ export function ComponentsMode() {
           </div>
         </div>
       ) : widgets.length === 0 ? (
-        <div className="card dash-empty">
+        <div className="tile dash-empty dot-grid">
           <div className="dash-empty-orb" aria-hidden><Icon name="chart" size={30} stroke={1.8} /></div>
           <p className="title-3" style={{ margin: 0 }}>No views yet</p>
           <p className="subhead secondary" style={{ margin: "8px auto 20px", maxWidth: "38ch" }}>Add a view, or pin answers in AI mode.</p>
@@ -194,7 +196,7 @@ export function ComponentsMode() {
           </>
         )}
         <div className="section-title dash-preview-title">Preview <span className="pill pill-green pill-live">Live data</span></div>
-        {preview ? <Widget w={preview} full /> : <div className="card dash-skel dash-skel-chart"><span className="skeleton" style={{ width: "40%", height: 14 }} /><span className="skeleton" style={{ width: "70%", height: 10 }} /><span className="skeleton" style={{ width: "55%", height: 10 }} /></div>}
+        {preview ? <Widget w={preview} full /> : <div className="tile dash-skel dash-skel-chart"><span className="skeleton" style={{ width: "40%", height: 14 }} /><span className="skeleton" style={{ width: "70%", height: 10 }} /><span className="skeleton" style={{ width: "55%", height: 10 }} /></div>}
       </Sheet>
       {toast.node}
     </>

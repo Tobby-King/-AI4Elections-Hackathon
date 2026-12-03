@@ -169,25 +169,24 @@ export function RegistryClient() {
 
   return (
     <div className="reg">
-      <header className="page-header reg-hero">
-        <div className="reg-hero-copy">
-          <div className="eyebrow">Public record · Append-only</div>
-          <h1 className="large-title reg-title">A history no one can <span className="grad-text">quietly rewrite</span>.</h1>
+      <header className="reg-hero">
+        <div className="tile reg-hero-copy">
+          <div className="tile-label"><b>00</b> Public record · Append-only</div>
+          <h1 className="display reg-title">A history no one can <span className="grad-text">quietly rewrite</span>.</h1>
           <p className="callout secondary">Every signed message, revocation and key change, in an append-only chain. Each entry holds the hash of the one before, so any edit to history is detectable. Check it yourself, right here in your browser.</p>
         </div>
-        <div className="card card-grad reg-head" aria-live="polite">
+        <div className="tile tile-lime reg-head" aria-live="polite">
           <div className="hstack" style={{ gap: 8 }}>
-            <span className="pill pill-green pill-live">Live head</span>
-            <span className="spacer" />
-            {head && <span className="footnote tertiary mono">#{head.seq}</span>}
+            <span className="tile-label">01 Live head</span>
           </div>
           {head ? (
             <>
+              <div className="tile-num reg-head-seq">#{head.seq}</div>
               <div className="reg-head-hash mono" title={head.hash}>{short(head.hash, 12, 8)}</div>
               <div className="hstack" style={{ gap: 8 }}>
-                <span className="footnote tertiary">Updated {fmtDate(head.ts)}</span>
+                <span className="footnote">Updated {fmtDate(head.ts)}</span>
                 <span className="spacer" />
-                <button className="btn btn-gray btn-sm reg-copy" onClick={() => copy(head.hash)} aria-label="Copy head hash">
+                <button className="btn btn-sm reg-copy" onClick={() => copy(head.hash)} aria-label="Copy head hash">
                   <Icon name={copied ? "check" : "copy"} size={15} />{copied ? "Copied" : "Copy"}
                 </button>
               </div>
@@ -202,25 +201,26 @@ export function RegistryClient() {
       </header>
 
       <div className="reg-stats stagger">
-        <Stat icon="chain" label="Entries" value={data?.entries.length} />
-        <Stat icon="person" label="Registered issuers" value={data?.issuers.length} />
-        <Stat icon="seal" label="Signed messages" value={data ? signedCount : undefined} />
-        <Stat icon="xmark" label="Revocations" value={data ? revokeCount : undefined} />
+        <Stat n="02" icon="chain" label="Entries" value={data?.entries.length} />
+        <Stat n="03" icon="person" label="Registered issuers" value={data?.issuers.length} />
+        <Stat n="04" icon="seal" label="Signed messages" value={data ? signedCount : undefined} />
+        <Stat n="05" icon="xmark" label="Revocations" value={data ? revokeCount : undefined} />
       </div>
 
       {/* ---------------------------------------------------------- Verify console */}
-      <section className={`card reg-console${running ? " is-running" : ""}${done ? (bad.length ? " is-bad" : " is-ok") : ""}`} aria-label="Verify the chain">
+      <section className={`reg-console${running ? " is-running" : ""}${done ? (bad.length ? " is-bad" : " is-ok") : ""}`} aria-label="Verify the chain">
+        <div className="tile reg-verify">
         <div className="reg-console-top">
           <div style={{ minWidth: 0 }}>
-            <div className="eyebrow">In-browser verification</div>
-            <h2 className="title-2" style={{ marginTop: 6 }}>Don&apos;t trust us. <span className="grad-text">Check the maths.</span></h2>
-            <p className="footnote secondary" style={{ margin: "6px 0 0", maxWidth: "58ch" }}>
+            <div className="tile-label"><b>06</b> In-browser verification</div>
+            <h2 className="reg-h2">Don&apos;t trust us. <span className="grad-text">Check the maths.</span></h2>
+            <p className="subhead secondary" style={{ margin: "12px 0 0", maxWidth: "52ch" }}>
               Recomputes every SHA-256 hash, link and Ed25519 signature on this device. Nothing is sent to a server.
             </p>
           </div>
           <div className="reg-actions">
             <button className="btn btn-filled btn-lg reg-run" onClick={run} disabled={running || !data}>
-              {running ? <span className="spinner" style={{ borderColor: "rgba(255,255,255,0.35)", borderTopColor: "#fff" }} /> : <Icon name="shield" size={20} />}
+              {running ? <span className="spinner" /> : <Icon name="shield" size={20} />}
               {running ? "Verifying…" : done ? "Verify Again" : "Verify Chain in Browser"}
             </button>
             <button className="btn btn-gray reg-dl" onClick={download} disabled={!data}><Icon name="doc" size={18} />Download JSON</button>
@@ -244,12 +244,16 @@ export function RegistryClient() {
               : Array.from({ length: 12 }, (_, i) => <span key={i} className="reg-cell skeleton" />)}
           </div>
         </div>
+        </div>
 
-        <div className={`reg-tamper${tamper ? " on" : ""}`}>
-          <div className="reg-tamper-icon"><Icon name="warning" size={18} /></div>
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div className="headline">Simulate tampering</div>
-            <p className="footnote secondary" style={{ margin: "2px 0 0" }}>
+        <div className={`tile reg-tamper${tamper ? " on" : ""}`}>
+          <div className="reg-tamper-top">
+            <div className="tile-label"><b>07</b> Try to break it</div>
+            <Switch checked={tamper} onChange={setTamper} label="Simulate tampering" />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="reg-tamper-title">Simulate tampering</div>
+            <p className="subhead secondary" style={{ margin: "8px 0 0" }}>
               {tamper
                 ? "Changes the election date in one stored entry, locally in your browser only, the way an attacker editing the database would."
                 : "See what happens when someone edits a stored entry. Only your local copy changes."}
@@ -263,7 +267,6 @@ export function RegistryClient() {
               </div>
             )}
           </div>
-          <Switch checked={tamper} onChange={setTamper} label="Simulate tampering" />
         </div>
 
         {done && (
@@ -273,8 +276,8 @@ export function RegistryClient() {
               <Icon name={bad.length ? "warning" : "seal"} size={26} stroke={2} />
             </div>
             <div className="reg-result-body">
-              <div className="title-3">{bad.length ? "Chain broken" : "Chain intact"}</div>
-              <p className="subhead secondary" style={{ margin: "4px 0 0" }}>
+              <div className="reg-result-title">{bad.length ? "Chain broken" : "Chain intact"}</div>
+              <p className="subhead" style={{ margin: "6px 0 0" }}>
                 {bad.length
                   ? `Tampering detected at entry #${bad[0].seq}: ${bad[0].problems.join(", ")}.`
                   : `All ${checks.size} entries verified: hashes, links, fingerprints${noSig ? "" : " and Ed25519 signatures"} match.`}
@@ -291,8 +294,8 @@ export function RegistryClient() {
       {/* ---------------------------------------------------------- Chain */}
       <div className="reg-chain-head">
         <div>
-          <div className="eyebrow">The chain</div>
-          <h2 className="title-2" style={{ marginTop: 6 }}>Newest first, linked to genesis</h2>
+          <div className="tile-label"><b>08</b> The chain</div>
+          <h2 className="reg-h2">Newest first, linked to genesis</h2>
         </div>
         <div className="reg-legend footnote tertiary">
           <span><i className="ok" />Verified</span>
@@ -302,7 +305,7 @@ export function RegistryClient() {
       </div>
 
       {loadError && (
-        <div className="card reg-error">
+        <div className="tile reg-error">
           <Icon name="warning" size={28} />
           <div className="headline">Couldn&apos;t load the registry</div>
           <p className="footnote secondary" style={{ margin: 0 }}>Check your connection and reload the page.</p>
@@ -312,8 +315,7 @@ export function RegistryClient() {
       <ol className="reg-chain">
         {!data && !loadError && Array.from({ length: 4 }, (_, i) => (
           <li key={i} className="reg-block" data-state="idle" data-link="idle">
-            <div className="reg-rail"><span className="reg-node skeleton" /></div>
-            <div className="card reg-card">
+            <div className="tile reg-card">
               <div className="skeleton" style={{ width: "40%", height: 16 }} />
               <div className="skeleton" style={{ width: "75%", height: 14, marginTop: 12 }} />
               <div className="skeleton" style={{ width: "90%", height: 12, marginTop: 14 }} />
@@ -328,15 +330,14 @@ export function RegistryClient() {
           const isTampered = tamper && e.seq === tamperedSeq;
           return (
             <li key={e.seq} id={`reg-entry-${e.seq}`} className={`reg-block${isTampered ? " tampered" : ""}`} data-state={s} data-link={link} style={{ animationDelay: `${Math.min(idx, 8) * 45}ms` }}>
-              <div className="reg-rail">
+              <div className="tile reg-card spotlight" onPointerMove={spotlight}>
+                <div className="reg-card-top">
+                <span className="reg-seq">#{e.seq}</span>
                 <span className="reg-node" aria-label={c ? (c.ok ? "verified" : "failed") : undefined}>
                   {c ? <Icon name={c.ok ? "check" : "xmark"} size={16} stroke={2.6} /> : <Icon name={TYPE_ICON[e.type] ?? "cube"} size={15} />}
                 </span>
-                {link === "bad" && <span className="reg-break" title="Broken link"><Icon name="chain" size={12} /></span>}
-              </div>
-              <div className="card reg-card spotlight" onPointerMove={spotlight}>
+                </div>
                 <div className="reg-card-head">
-                  <span className="reg-seq mono">#{e.seq}</span>
                   <span className={`pill ${TYPE_PILL[e.type] ?? ""}`}>{e.type}</span>
                   <span className="subhead reg-actor"><strong>{e.actor === "registry" ? "Registry operator" : issuerName(e.actor)}</strong></span>
                   <span className="footnote tertiary">{fmtDate(e.ts)}</span>
@@ -358,6 +359,7 @@ export function RegistryClient() {
                   <div className="reg-hash"><span>prev</span><code title={e.prevHash}>{e.prevHash}</code></div>
                 </div>
               </div>
+              {link !== "none" && <span className="reg-link" title={link === "bad" ? "Broken link" : `Linked to entry #${e.seq - 1}`} aria-hidden><Icon name={link === "bad" ? "xmark" : "chain"} size={13} stroke={2.2} /></span>}
             </li>
           );
         })}
@@ -371,12 +373,11 @@ export function RegistryClient() {
   );
 }
 
-function Stat({ icon, label, value }: { icon: IconName; label: string; value: number | undefined }) {
+function Stat({ n, icon, label, value }: { n: string; icon: IconName; label: string; value: number | undefined }) {
   return (
-    <div className="card reg-stat spotlight card-hover" onPointerMove={spotlight}>
-      <div className="reg-stat-icon"><Icon name={icon} size={18} /></div>
+    <div className="tile reg-stat spotlight" onPointerMove={spotlight}>
+      <div className="reg-stat-top"><span className="tile-label"><b>{n}</b> {label}</span><Icon name={icon} size={18} /></div>
       <div className="reg-stat-value tabular">{value === undefined ? <span className="skeleton" style={{ display: "inline-block", width: 48, height: 30 }} /> : <CountUp value={value} />}</div>
-      <div className="reg-stat-label">{label}</div>
     </div>
   );
 }

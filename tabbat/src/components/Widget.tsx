@@ -36,25 +36,25 @@ const viewKey = (w: ResolvedWidget) => JSON.stringify([w.kind, w.dataset, w.grou
 
 // Outcomes are status: icon + label, never colour alone. Other bars use one hue for magnitude.
 const OUTCOME_ICON: Record<string, { icon: IconName; tile: string }> = {
-  verified: { icon: "seal", tile: "var(--green)" },
+  verified: { icon: "seal", tile: "var(--lime)" },
   altered: { icon: "warning", tile: "var(--red)" },
   outdated: { icon: "clock", tile: "var(--orange)" },
-  factcheck: { icon: "search", tile: "var(--indigo)" },
+  factcheck: { icon: "search", tile: "var(--label)" },
   unverified: { icon: "tray", tile: "var(--gray)" },
 };
 
-// Each dataset gets an icon and an accent so tiles are recognisable at a glance.
+// Each dataset gets its own icon; every dataset shares the one accent.
 const ACCENT: Record<string, { icon: IconName; c: string }> = {
-  checks: { icon: "bubble", c: "var(--brand)" },
-  queue: { icon: "tray", c: "var(--orange)" },
-  registry: { icon: "seal", c: "var(--brand-3)" },
-  factchecks: { icon: "search", c: "var(--brand-2)" },
-  trends: { icon: "flame", c: "var(--red)" },
-  chain: { icon: "chain", c: "var(--green)" },
-  evaluation: { icon: "chart", c: "var(--tint)" },
-  connections: { icon: "link", c: "var(--teal)" },
+  checks: { icon: "bubble", c: "var(--lime)" },
+  queue: { icon: "tray", c: "var(--lime)" },
+  registry: { icon: "seal", c: "var(--lime)" },
+  factchecks: { icon: "search", c: "var(--lime)" },
+  trends: { icon: "flame", c: "var(--lime)" },
+  chain: { icon: "chain", c: "var(--lime)" },
+  evaluation: { icon: "chart", c: "var(--lime)" },
+  connections: { icon: "link", c: "var(--lime)" },
 };
-const accentOf = (w: ResolvedWidget) => ACCENT[w.dataset] ?? { icon: "chart" as IconName, c: "var(--tint)" };
+const accentOf = (w: ResolvedWidget) => ACCENT[w.dataset] ?? { icon: "chart" as IconName, c: "var(--lime)" };
 
 // First value seen per view in this browser session, so live tiles can show a real change (never an invented trend).
 const firstSeen = new Map<string, { v: number; at: number }>();
@@ -73,13 +73,25 @@ function useSessionDelta(key: string, value: number | null | undefined) {
 }
 const clock = (t: number) => new Date(t).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
 
-/** Lays out widgets: headline numbers share one row; charts fill a two-column grid, an odd last one spans full width. */
+/** Column width of each chart: neighbours pair up as 7+5 then 5+7; heatmaps and unpaired charts take the full row. */
+function chartSpans(kinds: string[]): ("full" | "wide" | "slim")[] {
+  const out: ("full" | "wide" | "slim")[] = [];
+  let row = 0;
+  for (let i = 0; i < kinds.length; ) {
+    if (kinds[i] === "matrix" || i + 1 >= kinds.length || kinds[i + 1] === "matrix") { out.push("full"); i += 1; }
+    else { out.push(...(row % 2 ? (["slim", "wide"] as const) : (["wide", "slim"] as const))); i += 2; row += 1; }
+  }
+  return out;
+}
+
+/** Lays out widgets as a bento: headline numbers first (the lead one is the lime tile), then charts of mixed widths. */
 export function WidgetGrid<T extends ResolvedWidget>({ widgets, action }: { widgets: T[]; action: (w: T, index: number) => React.ReactNode }) {
   const kpis = widgets.map((w, i) => ({ w, i })).filter((x) => x.w.kind === "kpi");
   const rest = widgets.map((w, i) => ({ w, i })).filter((x) => x.w.kind !== "kpi");
+  const spans = chartSpans(rest.map((x) => x.w.kind));
   // Rendered widgets get a fresh id on every refresh; key by the view itself so live updates tween instead of remounting.
   return (
-    <div className="stack wg-grid" style={{ gap: 18 }}>
+    <div className="wg-grid">
       {kpis.length > 0 && (
         <div className="kpi-row wg-kpis stagger" data-cols={Math.min(kpis.length, 4)}>
           {kpis.map(({ w, i }) => <Widget key={viewKey(w)} w={w} action={action(w, i)} />)}
@@ -88,7 +100,7 @@ export function WidgetGrid<T extends ResolvedWidget>({ widgets, action }: { widg
       {rest.length > 0 && (
         <div className="chart-grid wg-charts stagger">
           {rest.map(({ w, i }, j) => (
-            <Widget key={viewKey(w)} w={w} action={action(w, i)} full={w.kind === "matrix" || (rest.length % 2 === 1 && j === rest.length - 1)} />
+            <div key={viewKey(w)} className={`wg-cell is-${spans[j]}`}><Widget w={w} action={action(w, i)} full={spans[j] === "full"} /></div>
           ))}
         </div>
       )}
@@ -151,8 +163,7 @@ function KpiTile({ w, action, cls, style, icon }: { w: ResolvedWidget; action?: 
         )}
         <span className="wg-kpi-sub">{w.subtitle}</span>
       </div>
-      <span className="wg-kpi-mark" aria-hidden><Icon name={icon} size={120} stroke={1.2} /></span>
-      <span className="wg-kpi-line" aria-hidden />
+      <span className="wg-kpi-mark" aria-hidden><Icon name={icon} size={150} stroke={1.4} /></span>
     </section>
   );
 }
@@ -182,7 +193,7 @@ function Body({ w }: { w: ResolvedWidget }) {
               <div key={r.key} className={`hbar wg-bar${v === null ? " is-hidden" : v === 0 ? " is-zero" : ""}`} role="row" style={{ ["--i" as string]: ri, ["--bc" as string]: o?.tile ?? "var(--wa)" }}
                 data-tip={v === null ? `${r.label}: fewer than 5` : w.suppressed ? `${r.label}: ${fmt(v)}` : `${r.label}: ${fmt(v)} (${pct(v, total)})`}>
                 <span className="hbar-label" role="rowheader">
-                  {o ? <span className="mini-icon wg-mini" style={{ background: o.tile }}><Icon name={o.icon} size={13} stroke={2.3} /></span> : <span className="wg-dot" aria-hidden />}
+                  {o ? <span className="mini-icon wg-mini" style={{ background: o.tile, color: r.key === "verified" ? "var(--on-lime)" : undefined }}><Icon name={o.icon} size={13} stroke={2.3} /></span> : <span className="wg-dot" aria-hidden />}
                   <span className="wg-bar-name">{r.label}</span>
                 </span>
                 <span className="hbar-track wg-track" aria-hidden>
@@ -214,7 +225,7 @@ function Body({ w }: { w: ResolvedWidget }) {
                 {w.matrix!.cells[i].map((v, j) => (
                   <td key={j} title={`${r.label} · ${w.matrix!.cols[j].label}: ${v === null ? "fewer than 5" : fmt(v)}`}
                     className={v === null ? "is-hidden" : v ? (v / max > 0.55 ? "is-hot" : undefined) : "is-zero"}
-                    style={v ? { background: `color-mix(in srgb, var(--wa) ${Math.round(10 + (v / max) * 62)}%, transparent)` } : undefined}>
+                    style={v ? { background: `color-mix(in srgb, var(--lime) ${Math.round(v / max > 0.55 ? 58 + (v / max) * 42 : 10 + (v / max) * 40)}%, transparent)` } : undefined}>
                     {v === null ? "<5" : v ? fmt(v) : "–"}
                   </td>
                 ))}
@@ -223,7 +234,7 @@ function Body({ w }: { w: ResolvedWidget }) {
           </tbody>
         </table>
         <div className="wg-legend" aria-hidden><span>Fewer</span><i /><span>More</span></div>
-        <p className="wg-note"><Icon name="lock" size={13} stroke={2.2} />Darker cells mean more messages. Cells under 5 are hidden.</p>
+        <p className="wg-note"><Icon name="lock" size={13} stroke={2.2} />Stronger cells mean more messages. Cells under 5 are hidden.</p>
       </div>
     );
   }

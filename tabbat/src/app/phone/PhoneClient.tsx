@@ -124,10 +124,10 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
 
   return (
     <>
-      <header className="page-header ph-hero">
-        <div>
-          <div className="eyebrow">Basic Phone · SMS + USSD</div>
-          <h1 className="large-title">Check a message from <span className="grad-text">any phone</span></h1>
+      <div className="bento ph-bento">
+        <header className="tile ph-hero dot-grid">
+          <div className="tile-label">00 Basic phone · SMS + USSD</div>
+          <h1 className="display ph-h1">Check a message from <span className="grad-text">any phone</span></h1>
           <p className="callout secondary">Tabbat works on any phone. Send a check code or a message by SMS, or dial a USSD menu. No smartphone or data needed.</p>
           <div className="ph-badges stagger">
             <span className="pill pill-green pill-live">Sandbox online</span>
@@ -135,17 +135,23 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
             <span className="pill"><Icon name="signal" size={13} />Works on 2G</span>
             <span className="pill"><Icon name="lock" size={13} />No number stored</span>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <div className="split ph-split">
-        <section aria-label="Phone simulator" className="ph-stage">
+        <div className="tile tile-lime ph-dialtile">
+          <div className="tile-label">01 Dial</div>
+          <div>
+            <div className="tile-num ph-dialnum">{SHORTCODE}</div>
+            <p>One USSD menu, five languages.</p>
+          </div>
+        </div>
+
+        <section aria-label="Phone simulator" className="tile ph-stage dot-grid">
+          <div className="tile-label ph-stage-label">02 Try it on the handset</div>
           <div className="ph-controls">
             <Segmented label="Channel" value={mode} onChange={(m) => { setMode(m); setUssdPath(null); setUssdScreen(""); setInput(""); }} options={[{ value: "sms", label: "SMS" }, { value: "ussd", label: "USSD" }]} />
             <Segmented label="Language" value={lang} onChange={setLang} options={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} />
           </div>
 
-          <div className="ph-glow" aria-hidden />
           <div className="ph-device" data-mode={mode}>
             <div className="ph-top" aria-hidden>
               <span className="ph-speaker" />
@@ -165,7 +171,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
                 {mode === "sms" ? (
                   <div className="ph-thread">
                     <div className="ph-contact">
-                      <span className="ph-contact-av"><TabbatMark size={14} color="#fff" accent="#a7f3d0" /></span>
+                      <span className="ph-contact-av"><TabbatMark size={14} color="#0b0f00" accent="#0b0f00" /></span>
                       <span><b>Tabbat</b><small>32082 · {LANG_NAMES[lang]}</small></span>
                     </div>
                     {sms.length === 0 ? (
@@ -249,20 +255,20 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
         </section>
 
         <aside className="ph-side">
-          <div>
+          <div className="tile">
             <div className="ph-side-head">
-              <div className="section-title" style={{ margin: 0 }}>Try a code</div>
+              <div className="tile-label">03 Try a code</div>
               <span className="footnote tertiary">{mode === "sms" ? "Tap to send by SMS" : "Tap to type into USSD"}</span>
             </div>
             <div className="ph-codes stagger">
               {codes.map((c) => (
-                <button key={c.code} className="ph-code card spotlight" onPointerMove={spotlight} onClick={() => (mode === "sms" ? sendSms(c.code) : setInput(c.code.replace("-", "")))}>
+                <button key={c.code} className="ph-code spotlight" onPointerMove={spotlight} onClick={() => (mode === "sms" ? sendSms(c.code) : setInput(c.code.replace("-", "")))}>
                   <span className="ph-code-tag mono">{c.code}</span>
                   <span className="ph-code-title">{c.title}</span>
                   <span className="ph-code-go" aria-hidden><Icon name={mode === "sms" ? "arrowUp" : "chevron"} size={15} stroke={2.2} /></span>
                 </button>
               ))}
-              <button className="ph-code card spotlight is-fake" onPointerMove={spotlight} onClick={() => (mode === "sms" ? sendSms("TB-ZZZZ") : setInput("TBZZZZ"))}>
+              <button className="ph-code spotlight is-unknown" onPointerMove={spotlight} onClick={() => (mode === "sms" ? sendSms("TB-ZZZZ") : setInput("TBZZZZ"))}>
                 <span className="ph-code-tag mono">TB-ZZZZ</span>
                 <span className="ph-code-title">A code that does not exist</span>
                 <span className="ph-code-go" aria-hidden><Icon name={mode === "sms" ? "arrowUp" : "chevron"} size={15} stroke={2.2} /></span>
@@ -271,19 +277,15 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
             <p className="section-foot">Every signed broadcast ends with a short check code. A forged code never matches the registry.</p>
           </div>
 
-          <div>
-            <div className="section-title">How it works</div>
-            <div className="ph-steps">
-              {steps.map((s, i) => (
-                <div key={s.title} className="ph-step card card-hover spotlight" onPointerMove={spotlight}>
-                  <span className="ph-step-icon"><Icon name={s.icon} size={18} stroke={2} /></span>
-                  <div className="row-main">
-                    <div className="ph-step-title"><span className="ph-step-n tabular">0{i + 1}</span>{s.title}</div>
-                    <div className="row-sub">{s.body}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <h2 className="sr-only">How it works</h2>
+          <div className="ph-steps">
+            {steps.map((s, i) => (
+              <div key={s.title} className="tile ph-step spotlight" onPointerMove={spotlight}>
+                <div className="tile-label ph-step-top"><span>0{i + 4} How it works</span><Icon name={s.icon} size={20} stroke={2} /></div>
+                <div className="ph-step-title">{s.title}</div>
+                <div className="row-sub">{s.body}</div>
+              </div>
+            ))}
           </div>
         </aside>
       </div>

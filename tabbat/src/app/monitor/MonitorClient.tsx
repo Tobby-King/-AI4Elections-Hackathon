@@ -76,10 +76,10 @@ function Radar({ size = 220, blips = true }: { size?: number; blips?: boolean })
 
 function Hero({ live, children }: { live?: boolean; children?: React.ReactNode }) {
   return (
-    <header className="mon-hero">
+    <header className="tile mon-hero">
       <div className="mon-hero-text">
-        <div className="eyebrow mon-eyebrow">Monitoring{live !== undefined && <span className={`mon-live${live ? " on" : ""}`} title={live ? "Receiving live updates" : "Reconnecting…"}><i />{live ? "Live" : "Connecting"}</span>}</div>
-        <h1 className="large-title">Situation <span className="grad-text">room</span></h1>
+        <div className="tile-label mon-eyebrow"><b>00</b> Monitoring{live !== undefined && <span className={`mon-live${live ? " on" : ""}`} title={live ? "Receiving live updates" : "Reconnecting…"}><i />{live ? "Live" : "Connecting"}</span>}</div>
+        <h1 className="display">Situation <span className="grad-text">room</span></h1>
         <p className="callout secondary">False claims about your campaign or topic, found across news, X, Telegram and the web, ranked by harm. AI recommends; people decide.</p>
       </div>
       {children}
@@ -216,21 +216,20 @@ export function MonitorClient() {
     return (
       <div className="mon">
         <Hero />
-        <div className="mon-kpis" aria-busy="true">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="card mon-kpi"><div className="skeleton" style={{ width: "50%" }} /><div className="skeleton" style={{ width: 54, height: 34, marginTop: 14 }} /></div>)}</div>
+        <div className="mon-kpis" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="tile mon-kpi"><div className="skeleton" style={{ width: "50%" }} /><div className="skeleton" style={{ width: 54, height: 34, marginTop: 14 }} /></div>)}</div>
       </div>
     );
   if (!session)
     return (
       <div className="mon">
-        <Hero />
+        <Hero><Radar size={240} /></Hero>
         <div className="mon-gate">
           <SignIn role="reviewer" info={info!} onDone={refresh} />
-          <aside className="mon-gate-art card card-grad">
-            <Radar size={200} />
+          <aside className="mon-gate-art">
             <ul className="mon-gate-list stagger">
-              <li><span><Icon name="radar" size={16} stroke={2} /></span><div><strong>Always watching</strong>News sites, X, Telegram and the open web, searched every few minutes.</div></li>
-              <li><span><Icon name="graph" size={16} stroke={2} /></span><div><strong>See how it spread</strong>A replayable map of every post, copy and cross-post.</div></li>
-              <li><span><Icon name="sparkles" size={16} stroke={2} /></span><div><strong>Respond with evidence</strong>AI drafts the reply; a person approves every word.</div></li>
+              <li className="tile tile-lime"><em className="tile-label">01 Watch</em><span><Icon name="radar" size={16} stroke={2} /></span><div><strong>Always watching</strong>News sites, X, Telegram and the open web, searched every few minutes.</div></li>
+              <li className="tile"><em className="tile-label">02 Trace</em><span><Icon name="graph" size={16} stroke={2} /></span><div><strong>See how it spread</strong>A replayable map of every post, copy and cross-post.</div></li>
+              <li className="tile"><em className="tile-label">03 Respond</em><span><Icon name="sparkles" size={16} stroke={2} /></span><div><strong>Respond with evidence</strong>AI drafts the reply; a person approves every word.</div></li>
             </ul>
           </aside>
         </div>
@@ -243,13 +242,13 @@ export function MonitorClient() {
   const tiles: [key: string, label: string, v: number | undefined, icon: IconName, foot: string][] = [
     ["critical", "Critical", k?.critical, "warning", k ? (k.critical ? "Act on these first" : "All clear") : ""],
     ["high", "High", k?.high, "flame", k ? (k.high ? "Needs a response" : "None open") : ""],
-    ["rumours", "Rumours tracked", k?.rumours, "radar", data ? `${data.dismissed} dismissed` : ""],
     ["posts", "Posts today", k?.postsToday, "search", k ? (k.notTracked ? `${k.notTracked} opinion posts skipped` : "Last 24 hours") : ""],
     ["platforms", "Platforms", k?.platforms, "graph", "Reporting today"],
   ];
 
   return (
     <div className="mon">
+      <div className="mon-top">
       <Hero live={live}>
         <div className="mon-cmd" role="toolbar" aria-label="Monitoring actions">
           <button className="mon-iconbtn mon-bell" onClick={() => setAlertsOpen(true)} aria-label={`Alerts${data?.unread ? `, ${data.unread} unread` : ""}`}>
@@ -261,6 +260,8 @@ export function MonitorClient() {
           <button className="btn btn-plain btn-sm mon-signout" onClick={signOut}><Icon name="logout" size={15} stroke={2} /><span className="mon-signout-t">Sign Out</span></button>
         </div>
       </Hero>
+      <LeadTile n={k?.rumours} dismissed={data?.dismissed} rumours={data?.rumours ?? []} />
+      </div>
 
       {banner && (
         <div className={`mon-banner sev-${banner.severity}`} role="alert">
@@ -272,16 +273,18 @@ export function MonitorClient() {
       )}
 
       <div className="mon-kpis stagger">
-        {tiles.map(([key, label, v, icon, foot]) => (
-          <div key={key} className={`card mon-kpi spotlight k-${key}${key === "critical" && v ? " hot" : ""}`} onPointerMove={spotlight}>
-            <div className="mon-kpi-top"><span className="mon-kpi-label">{label}</span><span className="mon-kpi-icon"><Icon name={icon} size={16} stroke={2.1} /></span></div>
+        {tiles.map(([key, label, v, icon, foot], i) => (
+          <div key={key} className={`tile mon-kpi spotlight k-${key}${key === "critical" && v ? " hot" : ""}`} onPointerMove={spotlight}>
+            <div className="mon-kpi-top"><span className="tile-label mon-kpi-label"><b>{`0${i + 2}`}</b> {label}</span><span className="mon-kpi-icon"><Icon name={icon} size={16} stroke={2.1} /></span></div>
             <div className="mon-kpi-value">{v === undefined ? <span className="skeleton" style={{ display: "block", width: 54, height: 34 }} /> : <CountUp value={v} />}</div>
             <div className="mon-kpi-foot">{foot || " "}</div>
           </div>
         ))}
       </div>
 
-      <div className="mon-bar">
+      <div className="mon-ctl">
+      <div className="tile mon-bar">
+        <div className="tile-label mon-bar-label"><b>06</b> Watchlists</div>
         <div className="mon-wls" role="tablist" aria-label="Watchlists">
           <button role="tab" aria-selected={!wl} className={`mon-wl${!wl ? " on" : ""}`} onClick={() => { setWl(null); setSel(null); }}><Icon name="globe" size={14} stroke={2.2} />All watchlists</button>
           {data?.watchlists.map((w) => (
@@ -297,12 +300,13 @@ export function MonitorClient() {
       </div>
 
       {data && <SourcesStrip s={data.sources} notTracked={k?.notTracked ?? 0} lastRun={data.lastRun} running={running} />}
+      </div>
       {sampleOnly && <p className="mon-sample"><Icon name="info" size={15} stroke={2.2} />Sample data: the candidate, accounts, channels and outlets shown are fictional. Add a watchlist to monitor real sources.</p>}
 
       <div className="mon-split">
         <section aria-label="Rumours" className="mon-list">
           <div className="mon-list-head">
-            <span className="eyebrow">Ranked by harm</span>
+            <span className="tile-label"><b>08</b> Ranked by harm</span>
             {data && <span className="caption tertiary tabular">{data.rumours.length} open</span>}
           </div>
           {!data && [0, 1, 2, 3].map((i) => <div key={i} className="card mon-card-skel" aria-hidden><div className="skeleton" style={{ width: "38%" }} /><div className="skeleton" style={{ width: "92%", marginTop: 14 }} /><div className="skeleton" style={{ width: "70%", marginTop: 8 }} /><div className="skeleton" style={{ width: "55%", marginTop: 16 }} /></div>)}
@@ -345,6 +349,24 @@ export function MonitorClient() {
   );
 }
 
+/** Lime headline tile: how many rumours are open, with one bar per rumour showing its harm score. */
+function LeadTile({ n, dismissed, rumours }: { n?: number; dismissed?: number; rumours: Summary[] }) {
+  const bars = rumours.slice(0, 16);
+  return (
+    <div className="tile tile-lime mon-lead">
+      <div className="tile-label">01 Rumours tracked</div>
+      <div className="tile-num mon-lead-num">{n === undefined ? "–" : <CountUp value={n} />}</div>
+      <div className="mon-lead-sub">{dismissed === undefined ? "Loading" : `${dismissed} dismissed`}</div>
+      {bars.length > 0 && (
+        <>
+          <div className="mon-lead-bars" aria-hidden>{bars.map((r) => <i key={r.id} style={{ height: `${Math.max(6, r.score)}%` }} />)}</div>
+          <div className="tile-label mon-lead-foot">Harm score, highest first</div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function SourcesStrip({ s, notTracked, lastRun, running }: { s: Overview["sources"]; notTracked: number; lastRun: Overview["lastRun"]; running: boolean }) {
   const items: [string, boolean, string, IconName][] = [
     ["News outlets", s.news.ready, s.news.note, "doc"],
@@ -353,8 +375,8 @@ function SourcesStrip({ s, notTracked, lastRun, running }: { s: Overview["source
     ["Browser", s.browser.ready, s.browser.note, "globe"],
   ];
   return (
-    <div className="mon-sources">
-      <span className={`mon-sources-k${running ? " on" : ""}`}><Icon name="radar" size={15} stroke={2} />Sensors</span>
+    <div className="tile mon-sources">
+      <span className={`tile-label mon-sources-k${running ? " on" : ""}`}><b>07</b> Sensors<Icon name="radar" size={15} stroke={2} /></span>
       <div className="mon-sources-list">
         {items.map(([n, ok, note]) => <span key={n} className={`mon-src${ok ? " ok" : ""}`} title={note}><i />{n}</span>)}
       </div>

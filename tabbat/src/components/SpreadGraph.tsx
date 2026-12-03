@@ -18,23 +18,23 @@ const WIDE: Dims = { W: 960, H: 580, CX: 480, CY: 296, RX: 300, RY: 175 };
 const TALL: Dims = { W: 520, H: 700, CX: 260, CY: 360, RX: 150, RY: 235 };
 
 export const PLATFORM: Record<SourceKind, { name: string; color: string; glyph: string }> = {
-  x: { name: "X", color: "#e2e8f0", glyph: "𝕏" },
-  telegram: { name: "Telegram", color: "#38bdf8", glyph: "✈" },
-  news: { name: "News", color: "#fbbf24", glyph: "▤" },
-  web: { name: "Web", color: "#a78bfa", glyph: "◍" },
-  tip: { name: "Tips", color: "#34d399", glyph: "✉" },
-  sample: { name: "Sample", color: "#94a3b8", glyph: "◇" },
+  x: { name: "X", color: "#f4f4f2", glyph: "𝕏" },
+  telegram: { name: "Telegram", color: "#8ecbff", glyph: "✈" },
+  news: { name: "News", color: "#ffd9a0", glyph: "▤" },
+  web: { name: "Web", color: "#b3a6ff", glyph: "◍" },
+  tip: { name: "Tips", color: "#5eead4", glyph: "✉" },
+  sample: { name: "Sample", color: "#8b8b92", glyph: "◇" },
 };
 
 export const EDGE: Record<EdgeKind, { name: string; color: string; dash?: string }> = {
-  origin: { name: "First sighting", color: "#94a3b8", dash: "2 6" },
-  copy: { name: "Copied text", color: "#60a5fa" },
-  link: { name: "Links to post", color: "#f472b6", dash: "7 5" },
-  account: { name: "Same account", color: "#facc15", dash: "1 5" },
-  debunk: { name: "Correction", color: "#34d399" },
+  origin: { name: "First sighting", color: "#8b8b92", dash: "2 6" },
+  copy: { name: "Copied text", color: "#f4f4f2" },
+  link: { name: "Links to post", color: "#b3a6ff", dash: "7 5" },
+  account: { name: "Same account", color: "#ffb340", dash: "1 5" },
+  debunk: { name: "Correction", color: "#c6ff3d" },
 };
 
-const SEV: Record<Severity, string> = { critical: "#ef4444", high: "#f97316", medium: "#eab308", low: "#22c55e" };
+const SEV: Record<Severity, string> = { critical: "#ff6b6b", high: "#ff9d4d", medium: "#f5d033", low: "#c6ff3d" };
 
 interface P { x: number; y: number; r: number }
 
@@ -170,6 +170,7 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
   }, [total]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!reduce) play(0);
+    else { setPlaying(false); setClock(total); }
     return () => cancelAnimationFrame(raf.current);
   }, [key, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -189,7 +190,7 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
     <div className="sg" ref={wrap}>
       <div className="sg-top">
         <div className="sg-hud">
-          <span className="sg-hud-k"><i />Spread map<span className="sg-hud-n">{graph.nodes.length} posts · {graph.platforms.length} platform{graph.platforms.length === 1 ? "" : "s"} · {graph.edges.filter((e) => e.kind !== "origin").length} links</span></span>
+          <span className="sg-hud-k"><i />09 Spread map<span className="sg-hud-n">{graph.nodes.length} posts · {graph.platforms.length} platform{graph.platforms.length === 1 ? "" : "s"} · {graph.edges.filter((e) => e.kind !== "origin").length} links</span></span>
           <p className="sg-path">{graph.path}</p>
         </div>
         <div className="sg-tools">
@@ -221,30 +222,29 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
         <div className="sg-stage">
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className={reduce ? "reduce" : undefined}>
             <defs>
-              <pattern id="sg-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="rgba(148,163,184,.07)" strokeWidth="1" /></pattern>
+              <pattern id="sg-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r=".9" fill="rgba(255,255,255,.12)" /></pattern>
               <radialGradient id="sg-core" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor={SEV[severity]} stopOpacity=".95" />
                 <stop offset="55%" stopColor={SEV[severity]} stopOpacity=".35" />
                 <stop offset="100%" stopColor={SEV[severity]} stopOpacity="0" />
               </radialGradient>
               <linearGradient id="sg-sweep-g" gradientUnits="userSpaceOnUse" x1={CX + Math.cos(-0.7) * 300} y1={CY + Math.sin(-0.7) * 300} x2={CX + 300} y2={CY}>
-                <stop offset="0%" stopColor="#22d3ee" stopOpacity="0" />
-                <stop offset="100%" stopColor="#22d3ee" stopOpacity=".16" />
+                <stop offset="0%" stopColor="#c6ff3d" stopOpacity="0" />
+                <stop offset="100%" stopColor="#c6ff3d" stopOpacity=".09" />
               </linearGradient>
-              <radialGradient id="sg-vignette" cx="50%" cy="50%" r="70%"><stop offset="60%" stopColor="#020617" stopOpacity="0" /><stop offset="100%" stopColor="#020617" stopOpacity=".75" /></radialGradient>
-              <filter id="sg-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+              <radialGradient id="sg-vignette" cx="50%" cy="50%" r="70%"><stop offset="60%" stopColor="#0a0a0b" stopOpacity="0" /><stop offset="100%" stopColor="#0a0a0b" stopOpacity=".75" /></radialGradient>
               {graph.nodes.map((n) => { const p = pos.get(n.id)!; return <clipPath key={n.id} id={`sg-c-${n.id}`}><circle cx={p.x} cy={p.y} r={p.r - 2.5} /></clipPath>; })}
             </defs>
             <rect width={W} height={H} fill="url(#sg-grid)" />
 
             {/* Radar scope: range rings, crosshair and a slow sweep */}
             <g className="sg-scope" aria-hidden>
-              {[0.5, 1, 1.5].map((k) => <ellipse key={k} cx={CX} cy={CY} rx={D.RX * k} ry={D.RY * k} fill="none" stroke="rgba(148,163,184,.09)" strokeDasharray={k === 1 ? undefined : "2 6"} />)}
-              <path d={`M0 ${CY}H${W}M${CX} 0V${H}`} stroke="rgba(148,163,184,.06)" />
+              {[0.5, 1, 1.5].map((k) => <ellipse key={k} cx={CX} cy={CY} rx={D.RX * k} ry={D.RY * k} fill="none" stroke="rgba(255,255,255,.09)" strokeDasharray={k === 1 ? undefined : "2 6"} />)}
+              <path d={`M0 ${CY}H${W}M${CX} 0V${H}`} stroke="rgba(255,255,255,.06)" />
               {!reduce && (
                 <g className="sg-sweep" style={{ transformOrigin: `${CX}px ${CY}px` }}>
                   <path d={`M${CX},${CY} L${CX + Math.cos(-0.7) * Math.hypot(W, H)} ${CY + Math.sin(-0.7) * Math.hypot(W, H)} A${Math.hypot(W, H)} ${Math.hypot(W, H)} 0 0 1 ${CX + Math.hypot(W, H)} ${CY} Z`} fill="url(#sg-sweep-g)" />
-                  <path d={`M${CX},${CY} L${CX + Math.hypot(W, H)} ${CY}`} stroke="#22d3ee" strokeOpacity=".35" strokeWidth="1.2" />
+                  <path d={`M${CX},${CY} L${CX + Math.hypot(W, H)} ${CY}`} stroke="#c6ff3d" strokeOpacity=".35" strokeWidth="1.2" />
                 </g>
               )}
             </g>
@@ -268,10 +268,10 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
               const c = EDGE[e.kind];
               return (
                 <g key={`${e.from}-${e.to}`} className={`sg-edge k-${e.kind}${dim ? " dim" : ""}`}>
-                  <path d={d} fill="none" stroke={c.color} strokeOpacity={e.kind === "origin" ? 0.35 : 0.22} strokeWidth={e.kind === "origin" ? 1 : 5} filter={e.kind === "origin" ? undefined : "url(#sg-glow)"} />
+                  <path d={d} fill="none" stroke={c.color} strokeOpacity={e.kind === "origin" ? 0.35 : 0.14} strokeWidth={e.kind === "origin" ? 1 : 5} />
                   <path d={d} fill="none" stroke={c.color} strokeOpacity={e.kind === "origin" ? 0.55 : 0.9} strokeWidth={e.kind === "origin" ? 1.2 : 1.8} strokeDasharray={c.dash} className="sg-line" pathLength={100} />
                   {!reduce && e.kind !== "origin" && (
-                    <circle r="3" fill={c.color} filter="url(#sg-glow)">
+                    <circle r="3" fill={c.color}>
                       <animateMotion dur={`${2.4 + (i % 4) * 0.4}s`} repeatCount="indefinite" path={d} begin={`${(i % 5) * 0.35}s`} />
                     </circle>
                   )}
@@ -282,19 +282,19 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
 
             {/* Core */}
             <g className="sg-core">
-              <circle cx={CX} cy={CY} r="78" fill="url(#sg-core)" opacity=".55" />
+              <circle cx={CX} cy={CY} r="78" fill="url(#sg-core)" opacity=".3" />
               {!reduce && [0, 1, 2].map((k) => <circle key={k} cx={CX} cy={CY} r="44" fill="none" stroke={SEV[severity]} strokeOpacity=".6" className="sg-pulse" style={{ animationDelay: `${k * 1}s`, transformOrigin: `${CX}px ${CY}px` }} />)}
-              <circle cx={CX} cy={CY} r="44" fill="#0b1220" stroke={SEV[severity]} strokeWidth="2" />
+              <circle cx={CX} cy={CY} r="44" fill="#0a0a0b" stroke={SEV[severity]} strokeWidth="2" />
               <circle cx={CX} cy={CY} r="36" fill="none" stroke={SEV[severity]} strokeOpacity=".35" strokeDasharray="2 4" className="sg-spin" style={{ transformOrigin: `${CX}px ${CY}px` }} />
-              <text x={CX} y={CY - 6} textAnchor="middle" className="sg-core-k">RUMOUR</text>
-              <text x={CX} y={CY + 16} textAnchor="middle" className="sg-core-v" fill={SEV[severity]}>{score}</text>
+              <text x={CX} y={CY - 13} textAnchor="middle" className="sg-core-k">RUMOUR</text>
+              <text x={CX} y={CY + 15} textAnchor="middle" className="sg-core-v" fill={SEV[severity]}>{score}</text>
             </g>
 
             {/* Posts */}
             {graph.nodes.map((n) => {
               if (!visible(n.id)) return null;
               const p = pos.get(n.id)!;
-              const color = n.stance === "debunking" ? "#34d399" : PLATFORM[n.platform].color;
+              const color = n.stance === "debunking" ? "#c6ff3d" : PLATFORM[n.platform].color;
               const on = selected === n.id || hover === n.id;
               const dim = focus && !on && !touching.has(n.id);
               return (
@@ -312,14 +312,14 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
                   onClick={() => onSelect?.(n.findingId)}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect?.(n.findingId); } }}
                 >
-                  <circle cx={p.x} cy={p.y} r={p.r + 6} fill={color} opacity={on ? 0.28 : 0.1} filter="url(#sg-glow)" />
-                  <circle cx={p.x} cy={p.y} r={p.r} fill="#0f172a" stroke={color} strokeWidth={on ? 3 : 2} />
+                  <circle cx={p.x} cy={p.y} r={p.r + 6} fill={color} opacity={on ? 0.28 : 0.1} />
+                  <circle cx={p.x} cy={p.y} r={p.r} fill="#18181b" stroke={color} strokeWidth={on ? 3 : 2} />
                   {n.avatar ? (
                     <image href={n.avatar} x={p.x - p.r} y={p.y - p.r} width={p.r * 2} height={p.r * 2} clipPath={`url(#sg-c-${n.id})`} preserveAspectRatio="xMidYMid slice" />
                   ) : (
                     <text x={p.x} y={p.y + 4} textAnchor="middle" className="sg-initial">{n.label.slice(0, 1).toUpperCase()}</text>
                   )}
-                  <circle cx={p.x + p.r * 0.72} cy={p.y + p.r * 0.72} r="7.5" fill="#0b1220" stroke={color} strokeWidth="1.5" />
+                  <circle cx={p.x + p.r * 0.72} cy={p.y + p.r * 0.72} r="7.5" fill="#0a0a0b" stroke={color} strokeWidth="1.5" />
                   <text x={p.x + p.r * 0.72} y={p.y + p.r * 0.72 + 3.4} textAnchor="middle" className="sg-badge" fill={color}>{n.stance === "debunking" ? "✓" : PLATFORM[n.platform].glyph}</text>
                 </g>
               );
@@ -345,7 +345,7 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
 
       <div className="sg-foot">
         <div className="sg-legend" aria-label="Legend">
-          {kinds.map((k) => <span key={k}><i style={{ background: EDGE[k].color }} />{EDGE[k].name}</span>)}
+          {kinds.map((k) => <span key={k}><svg viewBox="0 0 22 4" aria-hidden><path d="M1 2H21" stroke={EDGE[k].color} strokeWidth="2.4" strokeDasharray={EDGE[k].dash} /></svg>{EDGE[k].name}</span>)}
         </div>
         {!list && (
           <label className="sg-scrub">

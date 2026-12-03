@@ -5,13 +5,6 @@ import { Icon, TabbatMark, type IconName } from "@/components/Icon";
 import { api, spotlight, timeAgo, useToast } from "@/components/ui";
 import type { XPost } from "@/lib/types";
 
-const COLORS = ["#ff9500", "#5856d6", "#ff2d55", "#34c759", "#007aff", "#af52de", "#30b0c7"];
-function color(handle: string) {
-  let h = 0;
-  for (const c of handle) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return COLORS[h % COLORS.length];
-}
-
 function compact(n: number) {
   if (n < 1000) return String(n);
   return `${(n / 1000).toFixed(n < 10000 ? 1 : 0).replace(/\.0$/, "")}K`;
@@ -33,9 +26,8 @@ function stripLead(text: string) {
 }
 
 function Avatar({ p }: { p: XPost }) {
-  if (p.bot) return <span className="soc-av soc-av-bot" aria-hidden><TabbatMark size={22} color="#FFFFFF" accent="#a7f3d0" /></span>;
-  const c = color(p.handle);
-  return <span className="soc-av" style={{ background: `linear-gradient(135deg, ${c}, color-mix(in srgb, ${c} 55%, #000))` }} aria-hidden>{p.author[0]}</span>;
+  if (p.bot) return <span className="soc-av soc-av-bot" aria-hidden><TabbatMark size={22} color="var(--on-lime)" accent="var(--on-lime)" /></span>;
+  return <span className="soc-av" aria-hidden>{p.author[0]}</span>;
 }
 
 function Post({ p, onCheck, onReply, checking, isReply, hasNext, liked, reposted, onLike, onRepost, replyCount, delay }: {
@@ -207,27 +199,28 @@ export function SocialClient() {
 
   return (
     <>
-      <header className="page-header soc-hero">
-        <div>
-          <div className="eyebrow">Social Feed · Simulated X</div>
-          <h1 className="large-title">Ask <span className="grad-text">@TabbatCheck</span> right in the thread.</h1>
+      <div className="bento soc-bento">
+        <header className="tile soc-hero dot-grid">
+          <div className="tile-label">00 Social feed · Simulated X</div>
+          <h1 className="display soc-h1">Ask <span className="grad-text">@TabbatCheck</span> right in the thread.</h1>
           <p className="callout secondary">A simulated X feed. Reply to any post with @TabbatCheck, like you would ask Grok. Tabbat answers in the thread only with proof, otherwise it says the post has gone to fact-checkers.</p>
+        </header>
+        <div className="tile tile-lime soc-stats">
+          <div className="soc-stats-top"><span className="tile-label">01 Proof replies</span><span className="pill pill-live soc-live">Live · 8s</span></div>
+          <div>
+            <div className="tile-num">{loaded ? botCount : "–"}</div>
+            <div className="soc-stats-foot"><span>Posts in the feed</span><b className="tabular">{loaded ? posts.length : "–"}</b></div>
+          </div>
         </div>
-        <div className="soc-hero-stats">
-          <div className="soc-mini"><span className="soc-mini-v tabular">{loaded ? posts.length : "–"}</span><span className="soc-mini-l">Posts</span></div>
-          <div className="soc-mini"><span className="soc-mini-v tabular grad-text">{loaded ? botCount : "–"}</span><span className="soc-mini-l">Proof replies</span></div>
-          <span className="pill pill-green pill-live">Live · 8s</span>
-        </div>
-      </header>
 
-      <div className="split soc-split">
         <section className="soc-main" aria-label="Feed">
           <div className="soc-notice">
             <Icon name="info" size={18} />
             <span>Simulated feed and test account. Every post here is synthetic and labelled; Tabbat does not touch any live platform during the hackathon.</span>
           </div>
 
-          <div className="soc-feed card">
+          <div className="soc-feed tile">
+            <div className="tile-label soc-feed-label">02 Feed</div>
             <form className="soc-compose" onSubmit={(e) => { e.preventDefault(); post(); }}>
               <div className="soc-rail"><span className="soc-av soc-av-me" aria-hidden>D</span></div>
               <div className="soc-compose-main">
@@ -284,30 +277,29 @@ export function SocialClient() {
         </section>
 
         <aside className="soc-side">
-          <div className="soc-howto card card-grad">
-            <div className="eyebrow">How to ask</div>
+          <div className="soc-howto tile">
+            <div className="tile-label">03 How to ask</div>
             <div className="soc-howto-demo">
               <div className="soc-howto-q"><span className="soc-av soc-av-me sm" aria-hidden>D</span><span><b className="grad-text">@TabbatCheck</b> is this true?</span></div>
-              <div className="soc-howto-a"><span className="soc-av soc-av-bot sm" aria-hidden><TabbatMark size={14} color="#fff" accent="#a7f3d0" /></span><span>Replies in the thread with a signature, a published fact-check, or a fact-checker ticket.</span></div>
+              <div className="soc-howto-a"><span className="soc-av soc-av-bot sm" aria-hidden><TabbatMark size={14} color="var(--on-lime)" accent="var(--on-lime)" /></span><span>Replies in the thread with a signature, a published fact-check, or a fact-checker ticket.</span></div>
             </div>
           </div>
 
           <div>
-            <div className="section-title" style={{ marginTop: 0 }}>One rule for public replies</div>
+            <div className="tile soc-rules-head"><div className="tile-label">04 Replies</div><h2>One rule for public replies</h2><p>Trend alerts follow claims, never accounts. Tabbat does not profile who posts.</p></div>
             <div className="soc-rules stagger">
               {([
-                ["seal", "green", "Signed proof", "A signed notice, or the changed words of an altered one."],
-                ["search", "indigo", "Published fact-check", "With its source and date."],
-                ["tray", "gray", "Otherwise: sent to fact-checkers", "Never “false”, never “fake”."],
-                ["people", "orange", "Approved debunks", "AI drafts; a person edits and approves before anything posts."],
-              ] as [IconName, string, string, string][]).map(([i, c, t, s]) => (
-                <div className="soc-rule card spotlight" key={t} onPointerMove={spotlight} style={{ ["--rc" as string]: `var(--${c})` }}>
+                ["seal", "Signed proof", "A signed notice, or the changed words of an altered one."],
+                ["search", "Published fact-check", "With its source and date."],
+                ["tray", "Otherwise: sent to fact-checkers", "Never “false”, never “fake”."],
+                ["people", "Approved debunks", "AI drafts; a person edits and approves before anything posts."],
+              ] as [IconName, string, string][]).map(([i, t, s]) => (
+                <div className="soc-rule tile spotlight" key={t} onPointerMove={spotlight}>
                   <span className="soc-rule-ic"><Icon name={i} size={17} stroke={2} /></span>
                   <div className="row-main"><div className="soc-rule-t">{t}</div><div className="row-sub">{s}</div></div>
                 </div>
               ))}
             </div>
-            <p className="section-foot">Trend alerts follow claims, never accounts. Tabbat does not profile who posts.</p>
           </div>
         </aside>
       </div>
