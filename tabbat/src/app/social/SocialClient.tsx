@@ -34,10 +34,12 @@ function stripLead(text: string) {
 export function codeNotes(chain: Pick<XPost, "text" | "bot">[]): { askedCode?: string; bareCode?: boolean } {
   const [ask, ...rest] = chain;
   if (!ask) return {};
-  const askOnly = (t: string) => mentionOnly(t).length < 15;
-  const checked = rest.find((x) => !x.bot && !(/@TabbatCheck\b/i.test(x.text) && askOnly(x.text))) ?? (askOnly(ask.text) ? undefined : ask);
+  const start = chain[chain.length - 1];
+  // A new post with only a code asks about that code. A reply with only a code asks about the post above.
+  const askOnly = (x: (typeof chain)[number], own: boolean) => mentionOnly(x.text).length < 15 && !(own && isBareCheckCode(mentionOnly(x.text)));
+  const checked = rest.find((x) => !x.bot && !(/@TabbatCheck\b/i.test(x.text) && askOnly(x, x === start))) ?? (askOnly(ask, true) ? undefined : ask);
   if (!checked) return {};
-  if (isBareCheckCode(checked.text)) return { bareCode: true };
+  if (isBareCheckCode(mentionOnly(checked.text))) return { bareCode: true };
   const code = extractCheckCode(ask.text);
   return code && checked !== ask && extractCheckCode(checked.text) !== code ? { askedCode: code } : {};
 }

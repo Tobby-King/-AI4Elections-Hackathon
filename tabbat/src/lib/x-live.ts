@@ -16,7 +16,9 @@
  * access token/secret). Reading mentions needs a paid X API tier.
  */
 import { createHmac, randomBytes } from "node:crypto";
+import { LABELS, fill } from "./i18n";
 import { extractCheckCode, isBareCheckCode } from "./normalize";
+import type { Lang } from "./types";
 import { botReplyText, db, verify, BOT_HANDLE } from "./tabbat";
 
 const API = process.env.X_API_BASE ?? "https://api.x.com/2";
@@ -108,10 +110,10 @@ async function xRequest<T>(method: "GET" | "POST", path: string, query: Record<s
  * A check code proves only the original notice. Say so when the checked post is
  * just a code, or when the person asking added a code that was not the thing checked.
  */
-export function codeNote(checked: string, ask?: string): string {
-  if (isBareCheckCode(checked)) return " A code proves only the original notice, not other text.";
+export function codeNote(checked: string, ask?: string, lang: Lang = "en"): string {
+  if (isBareCheckCode(checked)) return LABELS[lang].xCodeOnly;
   const code = ask ? extractCheckCode(ask) : null;
-  return code && extractCheckCode(checked) !== code ? ` This is about the post above, not code ${code}.` : "";
+  return code && extractCheckCode(checked) !== code ? fill(LABELS[lang].xOtherCode, { code }) : "";
 }
 
 /** X counts some characters double; stay safely under the limit. */
@@ -166,8 +168,10 @@ export async function pollMentions(): Promise<PollReport> {
       const parentRef = m.referenced_tweets?.find((r) => r.type === "replied_to") ?? m.referenced_tweets?.find((r) => r.type === "quoted");
       const parent = parentRef ? included.get(parentRef.id) : undefined;
       if (parent?.author_id === cfg.botUserId) { report.skipped.push({ id: m.id, reason: "reply to Tabbat itself" }); continue; }
-      const ownText = m.text.replace(/@\w+/g, " ").replace(/\b(?:is this (?:true|real|fake)|true or false|check this|abeg check|confirm)\b\??/gi, " ").trim();
-      const target = parent?.text ?? (ownText.length >= 15 ? ownText : null);
+      const strip = (t: string) => t.replace(/@\w+/g, " ").replace(/\b(?:is this (?:true|real|fake)|true or false|check this|abeg check|confirm)\b\??/gi, " ").trim();
+      const ownText = strip(m.text);
+      const parentText = parent && (isBareCheckCode(strip(parent.text)) ? strip(parent.text) : parent.text);
+      const target = parentText ?? (ownText.length >= 15 || isBareCheckCode(ownText) ? ownText : null);
       const targetId = parent?.id ?? m.id;
       let text: string;
       let note = "";
@@ -176,7 +180,7 @@ export async function pollMentions(): Promise<PollReport> {
       } else {
         const result = await verify(target, { channel: "x", xPostId: `live:${targetId}` });
         text = botReplyText(result);
-        note = codeNote(target, parent ? m.text : undefined);
+        note = codeNote(target, parent ? m.text : undefined, result.lang);
       }
       await replyTo(m.id, text, note);
       st.replies++;

@@ -4,7 +4,7 @@
  */
 import { generateEd25519, randomId, sha256Hex, shortCode, type KeyPair } from "./crypto";
 import { draftDebunk } from "./debunk";
-import { STRINGS, fill, formatDate } from "./i18n";
+import { LABELS, STRINGS, fill, formatDate } from "./i18n";
 import { identifyLanguage } from "./langid";
 import { ClaimMatcher, HINT_THRESHOLD, embeddingMatch } from "./matcher";
 import { allCheckCodes, exactForm, extractCheckCode, isBareCheckCode, isHarmlessCopy, normalize } from "./normalize";
@@ -273,6 +273,7 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
   const lang: Lang = opts.lang ?? guess.lang;
   const detected = { lang: guess.lang, confidence: guess.confidence, certain: guess.certain, chosen: Boolean(opts.lang) };
   const S = STRINGS[lang];
+  const L = LABELS[lang];
   const idx = index();
   const trace: TraceStep[] = [];
   let t = performance.now();
@@ -295,7 +296,7 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
   const code = extractCheckCode(text);
   if (isBareCheckCode(rawText) && code) {
     const m = idx.byCode.get(code);
-    step(1, "check-code lookup", m ? `found ${code}` : `no entry for ${code}`);
+    step(1, L.tCode, fill(m ? L.tCodeFound : L.tCodeNone, { code }));
     if (!m) {
       return finish({
         outcome: "unverified",
@@ -321,19 +322,19 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
   // Words past the limit are never read, so such a message cannot be called official.
   const cutOff = rawText.trimEnd().length > text.length;
   const exact = cutOff ? undefined : found.find((m) => isHarmlessCopy(m.text, rawText, m.checkCode));
-  step(1, "fingerprint lookup", exact ? `exact match ${exact.checkCode}` : found.length ? `nearly ${found[0].checkCode}, but something was changed or added` : "no exact match");
+  step(1, L.tExact, exact ? fill(L.tExactFound, { code: exact.checkCode }) : found.length ? fill(L.tNearly, { code: found[0].checkCode }) : L.tExactNone);
   if (exact) return finish(provenAnswer(exact, idx, lang, trace));
 
   const codeMsg = code ? idx.byCode.get(code) : undefined;
   const near = idx.near.query(norm, ALTERED_THRESHOLD);
-  step(1, "near-duplicate search", near.length ? `closest ${near[0].item.checkCode} (similarity ${near[0].score.toFixed(2)})` : "no signed message is close");
+  step(1, L.tNear, near.length ? fill(L.tNearFound, { code: near[0].item.checkCode }) : L.tNearNone);
   const candidate = found[0] ?? near[0]?.item ?? (codeMsg && idx.near.query(norm, 0.25).find((x) => x.item.messageId === codeMsg.messageId)?.item);
   if (candidate) {
     const diff = wordDiff(candidate.text, cutOff ? rawText.slice(0, 4000).trimEnd() + " " + rawText.slice(4000).trim().slice(0, 500) : text);
     const wrongCode = allCheckCodes(rawText).find((c) => c !== candidate.checkCode && !allCheckCodes(candidate.text).includes(c));
     if (wrongCode && !diff.some((x) => x.op === "added" && x.text.includes(wrongCode))) diff.push({ op: "added", text: wrongCode });
     const { removed, added } = changedWords(diff);
-    step(1, "word diff", `removed: ${removed.join(" | ") || "none"}; added: ${added.join(" | ") || "none"}`);
+    step(1, L.tDiff, fill(L.tDiffFound, { a: removed.join(" | ") || L.tNone, b: added.join(" | ") || L.tNone }));
     const original = toPublic(candidate, idx);
     const cur = original.status === "current" ? undefined : currentVersion(candidate, idx);
     const vars = { issuer: issuerLabel(original) };
@@ -353,7 +354,7 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
     });
   }
   const claimed = claimsIssuer(text);
-  step(1, "issuer claim", claimed ? `names ${claimed}, no matching signature` : "names no issuer");
+  step(1, L.tIssuer, claimed ? fill(L.tIssuerFound, { x: claimed }) : L.tIssuerNone);
 
   // ---- Layer 2: claim matching ---------------------------------------------
   const ranked = matcher().rank(text, 3);
@@ -364,7 +365,10 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
     const c = matcher().candidate(text, emb.factCheckId);
     if (c) best = { ...c, engine: "embeddings" };
   }
-  step(2, `claim match (${best?.engine ?? "tfidf"})`, best ? `best “${best.factCheck.claim.slice(0, 60)}” score ${best.score.toFixed(2)}: ${best.same ? best.reason : `not the same claim, ${best.reason}`}` : "archive empty");
+  // The matcher writes its reason in English only, so other languages get the result without it.
+  const claim = best?.factCheck.claim.slice(0, 60);
+  if (lang === "en") step(2, `claim match (${best?.engine ?? "tfidf"})`, best ? `best “${claim}”: ${best.same ? best.reason : `not the same claim, ${best.reason}`}` : L.tClaimEmpty);
+  else step(2, L.tClaim, best ? fill(best.same ? L.tClaimSame : L.tClaimOther, { claim }) : L.tClaimEmpty);
   const claimNote = claimed ? ` ${fill(S.unverified.claims, { claimed })}` : "";
   if (best?.same) {
     const fc = best.factCheck;
@@ -382,19 +386,19 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
       disclaimer: S.disclaimer,
     });
   }
-  step(2, "abstain", "no archived claim clearly says the same thing, Tabbat will not guess");
+  step(2, L.tAbstain, L.tAbstainWhy);
 
   // ---- Layer 3: triage to humans --------------------------------------------
   let ticket = opts.rerender?.ticket ?? "TQ-PREVIEW";
   let triage = triageScore(extractFeatures(text, [opts.channel], 1));
   if (opts.rerender) {
-    step(3, "already queued", ticket);
+    step(3, L.tAlready, ticket);
   } else if (opts.enqueue !== false) {
     const item = enqueue(text, lang, opts.channel, opts.xPostId);
     ticket = item.ticket;
     triage = { score: item.score, reasons: item.reasons, floor: false };
-    step(3, "queued for fact-checkers", `${ticket}, risk ${item.score.toFixed(2)}, ${item.copies} cop${item.copies === 1 ? "y" : "ies"}`);
-  } else step(3, "triage preview", `risk ${triage.score.toFixed(2)}`);
+    step(3, L.tQueued, fill(item.copies === 1 ? L.tQueuedCopy : L.tQueuedCopies, { ticket, score: item.score.toFixed(2), n: String(item.copies) }));
+  } else step(3, L.tPreview, fill(L.tRisk, { score: triage.score.toFixed(2) }));
   const body = fill(S.unverified.body, { ticket }) + claimNote;
   return finish({
     outcome: "unverified",
@@ -512,6 +516,11 @@ export function ticketStatus(ticket: string, lang: Lang = "en"): { found: boolea
   return { found: true, status: item.status, text: item.text };
 }
 
+/** The language of the message a ticket was given for, or English if there is no such ticket. */
+export function ticketLang(ticket: string): Lang {
+  return db().state.queue.find((q) => q.ticket.toUpperCase() === ticket.trim().toUpperCase())?.lang ?? "en";
+}
+
 /** Evidence for a draft: current signed notices most related to the claim. */
 export function relatedNotices(text: string, limit = 3): PublicMessage[] {
   const idx = index();
@@ -626,11 +635,14 @@ export function xFeed(): XPost[] {
 
 export const MENTION_RE = new RegExp(`@${BOT_HANDLE}\\b`, "i");
 
+/** The post without the mention and the usual question words. */
+const withoutMention = (text: string) => text.replace(new RegExp(`@${BOT_HANDLE}\\b`, "gi"), " ").replace(/\b(?:is this (?:true|real|fake)|true or false|check this|abeg check|confirm)\b\??/gi, " ").trim();
+
 /** Text Tabbat checks when someone mentions it: the post being replied to, or the mention post itself. */
 export function mentionTarget(text: string, parentText?: string): string | null {
-  if (parentText) return parentText;
-  const own = text.replace(new RegExp(`@${BOT_HANDLE}\\b`, "gi"), " ").replace(/\b(?:is this (?:true|real|fake)|true or false|check this|abeg check|confirm)\b\??/gi, " ").trim();
-  return own.length >= 15 ? own : null;
+  if (parentText) return isBareCheckCode(withoutMention(parentText)) ? withoutMention(parentText) : parentText;
+  const own = withoutMention(text);
+  return own.length >= 15 || isBareCheckCode(own) ? own : null;
 }
 
 /**
@@ -639,25 +651,27 @@ export function mentionTarget(text: string, parentText?: string): string | null 
  */
 export function botReplyText(result: VerifyResult, subject = "post"): string {
   const S = STRINGS[result.lang];
+  const L = LABELS[result.lang];
   let text: string;
   switch (result.outcome) {
     case "verified":
-      text = `✅ ${S.verified.headline}. Signed by ${result.message!.issuer.shortName}, code ${result.checkCode}. Valid until ${result.message!.validUntil.slice(0, 10)}.`;
+      text = `✅ ${S.verified.headline}. ${fill(L.xVerified, { issuer: result.message!.issuer.shortName, code: result.checkCode, until: result.lang === "en" ? result.message!.validUntil.slice(0, 10) : formatDate(result.message!.validUntil, result.lang) })}`;
       break;
     case "altered": {
       const { removed, added } = changedWords(result.diff ?? []);
-      text = `⛔ ${S.altered.headline}. The signed ${result.message!.issuer.shortName} notice ${result.checkCode} says “${removed.join(" … ").slice(0, 70)}”, this ${subject} says “${added.join(" … ").slice(0, 70)}”.`;
+      const cut = result.lang === "en" ? 70 : 60; // the words around the quotes are longer
+      text = `⛔ ${S.altered.headline}. ${fill(L.xAltered, { issuer: result.message!.issuer.shortName, code: result.checkCode, subject, a: removed.join(" … ").slice(0, cut), b: added.join(" … ").slice(0, cut) })}`;
       break;
     }
     case "outdated":
-      text = `⚠️ ${S.outdated.headline}. ${result.message!.issuer.shortName} ${result.checkCode} is ${result.outdatedReason}.${result.current ? ` Current notice: ${result.current.checkCode}.` : ""}`;
+      text = `⚠️ ${S.outdated.headline}. ${fill(L.xOutdated, { issuer: result.message!.issuer.shortName, code: result.checkCode, reason: result.lang === "en" ? result.outdatedReason : L[result.outdatedReason!] })}${result.current ? ` ${fill(L.xCurrent, { code: result.current.checkCode })}` : ""}`;
       break;
     case "factcheck":
-      text = `🔎 ${S.factcheck.headline}: ${result.factCheck!.source.name.replace(/\s*\(synthetic\)/, "")} rated this ${S.ratings[result.factCheck!.rating]}. ${result.factCheck!.summary}`;
+      text = `🔎 ${S.factcheck.headline}: ${fill(L.xFactcheck, { source: result.factCheck!.source.name.replace(/\s*\(synthetic\)/, ""), rating: S.ratings[result.factCheck!.rating], summary: result.factCheck!.summary })}`;
       break;
     default:
       text = result.ticket
-        ? `⏳ Tabbat cannot confirm this ${subject} yet. It has gone to human fact-checkers (${result.ticket}). Rely on official INEC channels until then.`
+        ? `⏳ ${fill(L.xUnverified, { subject, ticket: result.ticket })}`
         : `⏳ ${result.body}`;
   }
   return text;
@@ -694,7 +708,8 @@ export async function xCreatePost(
   // A mention under Tabbat's own reply means "check the original post" again.
   let target = parent;
   // Walk up past Tabbat's replies and other mention-only posts to the post being asked about.
-  const isAsk = (p: XPost) => p.bot || (MENTION_RE.test(p.text) && !mentionTarget(p.text));
+  // A reply with only a code is also a question about the post above it; a new post with only a code is not.
+  const isAsk = (p: XPost) => p.bot || (MENTION_RE.test(p.text) && (!mentionTarget(p.text) || Boolean(p.replyTo && isBareCheckCode(withoutMention(p.text)))));
   while (target && isAsk(target) && target.replyTo) target = d.state.xPosts.find((p) => p.id === target!.replyTo);
   const toCheck = mentionTarget(post.text, target && !isAsk(target) ? target.text : undefined);
   if (!toCheck) {

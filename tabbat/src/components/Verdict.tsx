@@ -2,16 +2,17 @@
 
 import { Icon, type IconName } from "./Icon";
 import { CountUp, fmtDate } from "./ui";
-import { BIG_WORDS, REVIEWED_LANGS, STRINGS, fill, type BigWord } from "@/lib/i18n";
+import { BIG_WORDS, LABELS, REVIEWED_LANGS, STRINGS, fill, nameText, reasonText, type BigWord, type Label } from "@/lib/i18n";
+import { identifyLanguage } from "@/lib/langid";
 import type { DiffOp } from "@/lib/similarity";
-import { LANG_NAMES, type Outcome, type PublicMessage, type VerifyResult } from "@/lib/types";
+import { LANG_NAMES, type Lang, type Outcome, type PublicMessage, type VerifyResult } from "@/lib/types";
 
-const META: Record<Outcome, { icon: IconName; label: string }> = {
-  verified: { icon: "seal", label: "Proven by signature" },
-  altered: { icon: "warning", label: "Only the original is signed" },
-  outdated: { icon: "clock", label: "Signed, not current" },
-  factcheck: { icon: "search", label: "Published fact-check" },
-  unverified: { icon: "tray", label: "Not yet reviewed" },
+const META: Record<Outcome, { icon: IconName; label: Label }> = {
+  verified: { icon: "seal", label: "proofVerified" },
+  altered: { icon: "warning", label: "proofAltered" },
+  outdated: { icon: "clock", label: "proofOutdated" },
+  factcheck: { icon: "search", label: "proofFactcheck" },
+  unverified: { icon: "tray", label: "proofUnverified" },
 };
 
 const STATUS_PILL: Record<string, string> = {
@@ -22,23 +23,27 @@ const STATUS_PILL: Record<string, string> = {
   "not-yet-valid": "pill-blue",
 };
 
-export function NoticeCard({ m, label }: { m: PublicMessage; label?: string }) {
+/** The notice keeps its own language, so a screen reader reads it with the right voice. */
+const langOf = (text: string) => identifyLanguage(text).lang;
+
+export function NoticeCard({ m, label, lang = "en" }: { m: PublicMessage; label?: string; lang?: Lang }) {
+  const L = LABELS[lang];
   return (
     <div className="notice vd-notice">
       <div className="notice-head">
         <span className="icon-tile vd-notice-tile" style={{ background: "var(--lime)", color: "var(--on-lime)", width: 26, height: 26, borderRadius: 8 }}>
           <Icon name="seal" size={15} stroke={2.2} />
         </span>
-        <strong className="subhead">{m.issuer.name}</strong>
-        <span className={`pill ${STATUS_PILL[m.status] ?? ""}`}>{m.status.replace(/-/g, " ")}</span>
+        <strong className="subhead">{nameText(m.issuer.name, lang)}</strong>
+        <span className={`pill ${STATUS_PILL[m.status] ?? ""}`}>{L[m.status]}</span>
         <span className="pill mono">{m.checkCode}</span>
       </div>
       {label && <div className="vd-label">{label}</div>}
-      <div className="headline" style={{ marginBottom: 4 }}>{m.title}</div>
-      <div className="notice-text">{m.text}</div>
+      <div className="headline" lang={langOf(m.title)} style={{ marginBottom: 4 }}>{m.title}</div>
+      <div className="notice-text" lang={langOf(m.text)}>{m.text}</div>
       <div className="footnote secondary vd-notice-foot">
         <Icon name="lock" size={12} stroke={2.2} />
-        <span>Signed {fmtDate(m.signedAt)} · valid {fmtDate(m.validFrom)} to {fmtDate(m.validUntil)} · registry entry #{m.seq}</span>
+        <span>{fill(L.noticeFoot, { date: fmtDate(m.signedAt, lang), a: fmtDate(m.validFrom, lang), b: fmtDate(m.validUntil, lang), n: String(m.seq) })}</span>
       </div>
     </div>
   );
@@ -70,33 +75,36 @@ function changes(diff: DiffOp[]) {
 
 const MAX_CHANGES = 4;
 
-export function DiffView({ diff }: { diff: DiffOp[] }) {
+export function DiffView({ diff, lang = "en" }: { diff: DiffOp[]; lang?: Lang }) {
+  const L = LABELS[lang];
   const list = changes(diff);
+  const n = String(list.length);
+  const wordsLang = langOf(diff.map((d) => d.text).join(" "));
   return (
-    <div className="vd-diff" role="group" aria-label="Comparison of the signed original and the message you received">
+    <div className="vd-diff" role="group" aria-label={L.comparison}>
       <div className="vd-diff-head">
-        <span className="tile-label"><span className="vd-strong">{list.length} {list.length === 1 ? "change" : "changes"}</span></span>
+        <span className="tile-label"><span className="vd-strong">{fill(list.length === 1 ? L.change : L.changes, { n })}</span></span>
         <span className="vd-legend">
-          <span><i className="vd-sw-orig" aria-hidden />Signed</span>
-          <span><i className="vd-sw-recv" aria-hidden />Received</span>
+          <span><i className="vd-sw-orig" aria-hidden />{L.signed}</span>
+          <span><i className="vd-sw-recv" aria-hidden />{L.received}</span>
         </span>
       </div>
-      <ol className="vd-changes" aria-label="Changes">
+      <ol className="vd-changes" aria-label={L.changesList}>
         {list.slice(0, MAX_CHANGES).map((c, i) => (
-          <li key={i}>
+          <li key={i} lang={wordsLang}>
             {c.before && <span>{c.before} </span>}
-            {c.from && <><del className="vd-del"><span className="sr-only">signed: </span>{c.from}</del> </>}
-            {c.to && <><ins className="vd-ins"><span className="sr-only">received: </span>{c.to}</ins> </>}
+            {c.from && <><del className="vd-del"><span className="sr-only" lang={lang}>{fill(L.signedWord, { x: "" })}</span>{c.from}</del> </>}
+            {c.to && <><ins className="vd-ins"><span className="sr-only" lang={lang}>{fill(L.receivedWord, { x: "" })}</span>{c.to}</ins> </>}
             {c.after}
           </li>
         ))}
       </ol>
-      <Fold title={list.length > MAX_CHANGES ? `All ${list.length} changes` : "Full comparison"}>
-        <div className="vd-diff-body">
+      <Fold title={list.length > MAX_CHANGES ? fill(L.allChanges, { n }) : L.fullComparison}>
+        <div className="vd-diff-body" lang={wordsLang}>
           {diff.map((d, i) => (
             <span key={i}>
               {i > 0 && " "}
-              {d.op === "removed" ? <del className="vd-del" aria-label={`original: ${d.text}`}>{d.text}</del> : d.op === "added" ? <ins className="vd-ins" aria-label={`changed to: ${d.text}`}>{d.text}</ins> : d.text}
+              {d.op === "removed" ? <del className="vd-del" aria-label={fill(L.originalWord, { x: d.text })}>{d.text}</del> : d.op === "added" ? <ins className="vd-ins" aria-label={fill(L.changedToWord, { x: d.text })}>{d.text}</ins> : d.text}
             </span>
           ))}
         </div>
@@ -114,36 +122,38 @@ function Fold({ title, side, open, children }: { title: React.ReactNode; side?: 
   );
 }
 
-function NoticeFold({ m, title, open }: { m: PublicMessage; title: string; open?: boolean }) {
+function NoticeFold({ m, title, open, lang }: { m: PublicMessage; title: string; open?: boolean; lang: Lang }) {
+  const L = LABELS[lang];
   return (
-    <Fold title={title} open={open} side={<><span className={`pill ${STATUS_PILL[m.status] ?? ""}`}>{m.status.replace(/-/g, " ")}</span><span className="pill mono">{m.checkCode}</span></>}>
-      <NoticeCard m={m} />
+    <Fold title={title} open={open} side={<><span className={`pill ${STATUS_PILL[m.status] ?? ""}`}>{L[m.status]}</span><span className="pill mono">{m.checkCode}</span></>}>
+      <NoticeCard m={m} lang={lang} />
     </Fold>
   );
 }
 
-const LAYER_NAMES = { 1: "Provenance", 2: "Claim matching", 3: "Human review" } as const;
+const LAYER_NAMES = { 1: "layer1", 2: "layer2", 3: "layer3" } as const;
 const LAYER_COLORS = { 1: "var(--brand)", 2: "var(--label)", 3: "var(--label-3)" } as const;
 
 
 /** Key facts shown under the giant word. Only what the result really holds. */
 function facts(r: VerifyResult): { k: string; v: string; code?: boolean; tick?: boolean }[] {
+  const L = LABELS[r.lang];
   if (r.message)
     return [
-      { k: r.outcome === "altered" ? "Original issuer" : "Issuer", v: r.message.issuer.name, tick: r.outcome !== "altered" },
-      { k: "Check code", v: r.message.checkCode, code: true },
-      { k: "Signed", v: fmtDate(r.message.signedAt) },
+      { k: r.outcome === "altered" ? L.originalIssuer : L.issuer, v: nameText(r.message.issuer.name, r.lang), tick: r.outcome !== "altered" },
+      { k: L.checkCode, v: r.message.checkCode, code: true },
+      { k: L.signed, v: fmtDate(r.message.signedAt, r.lang) },
     ];
   if (r.factCheck)
     return [
-      { k: "Fact-checker", v: r.factCheck.source.name },
-      { k: "Rating", v: STRINGS[r.lang].ratings[r.factCheck.rating] },
-      { k: "Published", v: fmtDate(r.factCheck.publishedAt) },
+      { k: L.factChecker, v: nameText(r.factCheck.source.name, r.lang) },
+      { k: L.rating, v: STRINGS[r.lang].ratings[r.factCheck.rating] },
+      { k: L.published, v: fmtDate(r.factCheck.publishedAt, r.lang) },
     ];
   const out: { k: string; v: string; code?: boolean }[] = [];
-  if (r.claimedIssuer) out.push({ k: "Claims to be", v: r.claimedIssuer });
-  if (r.ticket) out.push({ k: "Ticket", v: r.ticket, code: true });
-  if (r.triage) out.push({ k: "Priority", v: `${Math.round(r.triage.score * 100)} / 100` });
+  if (r.claimedIssuer) out.push({ k: L.claimsToBeKey, v: r.claimedIssuer });
+  if (r.ticket) out.push({ k: L.ticketKey, v: r.ticket, code: true });
+  if (r.triage) out.push({ k: L.priority, v: `${Math.round(r.triage.score * 100)} / 100` });
   return out;
 }
 
@@ -170,6 +180,7 @@ function pick(text: string, how: "start" | "ends" | "most") {
 
 export function VerdictCard({ r }: { r: VerifyResult }) {
   const meta = META[r.outcome];
+  const L = LABELS[r.lang];
   const total = r.trace.reduce((a, s) => a + s.ms, 0);
   // An unknown code gets no ticket, so it is not waiting for anyone.
   const unknownCode = r.outcome === "unverified" && !r.ticket;
@@ -184,25 +195,25 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
   const guess = r.detected && !r.detected.chosen && !r.detected.certain;
   const pills = Boolean((r.checkCode && !inStrip(r.checkCode)) || (r.ticket && !inStrip(r.ticket)) || (r.claimedIssuer && !inStrip(r.claimedIssuer)) || guess);
   return (
-    <article className={`tile vd v-${r.outcome}`} aria-live="polite">
+    <article className={`tile vd v-${r.outcome}`} lang={r.lang} aria-live="polite">
       <div className="vd-hero">
         <div className="vd-word" lang={r.lang} style={{ ["--len" as string]: len }}>{word}<span aria-hidden>.</span></div>
         <div className="vd-hero-row">
           <div className="vd-head-main">
-            <span className="vd-proof"><Icon name={meta.icon} size={13} stroke={2.2} />{unknownCode ? "Code not found" : meta.label}</span>
+            <span className="vd-proof"><Icon name={meta.icon} size={13} stroke={2.2} />{L[unknownCode ? "codeNotFound" : meta.label]}</span>
             {/* Other languages also show their full headline while translations await review. */}
             <h2 lang={r.lang} className={r.lang === "en" ? "sr-only" : "vd-title"}>{r.headline}</h2>
             <p className="vd-lead" lang={r.lang}>{lead(r)}</p>
           </div>
           <div className="vd-seal" aria-hidden><Icon name={meta.icon} size={34} stroke={2} /></div>
         </div>
-        {draft && <p className="footnote secondary vd-draft">Draft translation, not yet reviewed</p>}
+        {draft && <p className="footnote secondary vd-draft">{L.draft}</p>}
         {pills && (
           <div className="vd-pills">
             {r.checkCode && !inStrip(r.checkCode) && <span className="pill mono">{r.checkCode}</span>}
-            {r.ticket && !inStrip(r.ticket) && <span className="pill pill-blue mono">Ticket {r.ticket}</span>}
-            {r.claimedIssuer && !inStrip(r.claimedIssuer) && <span className="pill pill-orange">Claims to be {r.claimedIssuer}</span>}
-            {guess && <span className="pill"><Icon name="globe" size={12} stroke={2.2} />{LANG_NAMES[r.lang]} · best guess</span>}
+            {r.ticket && !inStrip(r.ticket) && <span className="pill pill-blue mono">{fill(L.ticket, { x: r.ticket })}</span>}
+            {r.claimedIssuer && !inStrip(r.claimedIssuer) && <span className="pill pill-orange">{fill(L.claimsToBe, { x: r.claimedIssuer })}</span>}
+            {guess && <span className="pill"><Icon name="globe" size={12} stroke={2.2} />{LANG_NAMES[r.lang]} · {L.bestGuess}</span>}
           </div>
         )}
       </div>
@@ -217,35 +228,29 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
         </dl>
       )}
       <div className="vd-body">
-        {r.outcome === "altered" && r.diff && <DiffView diff={r.diff} />}
-        {r.message && <NoticeFold m={r.message} open={codeOnly} title={r.outcome === "outdated" ? "Old notice" : "Signed notice"} />}
-        {r.current && <NoticeFold m={r.current} title="Current notice" />}
+        {r.outcome === "altered" && r.diff && <DiffView diff={r.diff} lang={r.lang} />}
+        {r.message && <NoticeFold m={r.message} open={codeOnly} lang={r.lang} title={r.outcome === "outdated" ? L.oldNotice : L.signedNotice} />}
+        {r.current && <NoticeFold m={r.current} lang={r.lang} title={L.currentNotice} />}
 
         {r.factCheck && (
-          <Fold title={<>“{r.factCheck.claim}”</>}>
+          <Fold title={<span lang={langOf(r.factCheck.claim)}>“{r.factCheck.claim}”</span>}>
             <div className="notice vd-notice vd-fc">
               <div className="notice-text">{r.factCheck.summary}</div>
-              <div className="vd-match">
-                <span className="vd-match-score">
-                  <span className="vd-match-bar" aria-hidden><i style={{ width: `${Math.min(1, r.factCheck.score) * 100}%` }} /></span>
-                  <span className="footnote tabular">match score {r.factCheck.score.toFixed(2)}</span>
-                </span>
-              </div>
             </div>
           </Fold>
         )}
 
         {r.triage && (
-          <Fold title="Why this priority">
+          <Fold title={L.whyPriority}>
             <div className="vd-triage">
               <div className="vd-triage-top">
-                <span className="vd-label" style={{ margin: 0 }}>Queue priority</span>
+                <span className="vd-label" style={{ margin: 0 }}>{L.queuePriority}</span>
                 <span className="vd-triage-score tabular"><CountUp value={Math.round(r.triage.score * 100)} /><small> / 100</small></span>
               </div>
               <div className="vd-meter">
                 <i style={{ width: `${r.triage.score * 100}%`, background: r.triage.score >= 0.7 ? "var(--red)" : r.triage.score >= 0.4 ? "var(--orange)" : "var(--green)" }} />
               </div>
-              {r.triage.reasons.length > 0 && <p className="footnote secondary" style={{ margin: "10px 0 0" }}>Ranked by: {r.triage.reasons.join("; ")}.</p>}
+              {r.triage.reasons.length > 0 && <p className="footnote secondary" style={{ margin: "10px 0 0" }}>{fill(L.rankedBy, { x: r.triage.reasons.map((x) => reasonText(x, r.lang)).join("; ") })}</p>}
             </div>
           </Fold>
         )}
@@ -254,16 +259,16 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
       <details className="trace vd-trace">
         <summary>
           <Icon name="chevron" size={14} className="chev" />
-          Why
+          {L.why}
         </summary>
         <div className="layers vd-layers">
           <p className="vd-full" lang={r.lang}>{r.body}</p>
-          <p className="footnote secondary" style={{ margin: 0 }}>{LANG_NAMES[r.lang]}{r.detected ? (r.detected.chosen ? " · chosen by you" : r.detected.certain ? " · detected" : " · best guess") : ""} · checked in {total.toFixed(1)} ms</p>
+          <p className="footnote secondary" style={{ margin: 0 }}>{LANG_NAMES[r.lang]}{r.detected ? (r.detected.chosen ? ` · ${L.chosenByYou}` : r.detected.certain ? ` · ${L.detected}` : ` · ${L.bestGuess}`) : ""} · {fill(L.checkedIn, { n: total.toFixed(1) })}</p>
           {r.trace.map((s, i) => (
             <div className="layer" key={i}>
-              <span className="layer-dot" style={{ background: LAYER_COLORS[s.layer] }} title={LAYER_NAMES[s.layer]}>{s.layer}</span>
+              <span className="layer-dot" style={{ background: LAYER_COLORS[s.layer] }} title={L[LAYER_NAMES[s.layer]]}>{s.layer}</span>
               <span>
-                <strong>{LAYER_NAMES[s.layer]}</strong> · {s.step}
+                <strong>{L[LAYER_NAMES[s.layer]]}</strong> · {s.step}
                 <br />
                 <span className="secondary">{s.result}</span>
               </span>

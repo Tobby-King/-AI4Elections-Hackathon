@@ -25,3 +25,5 @@ The big answer words (`BIG_WORDS` in `src/lib/i18n.ts`) were drafted on 3 Decemb
 | Igbo | ✓ | ✓ | ✓ | | needs review |
 
 Checklist per string: plain words a first-time voter understands; never says "fake"; names the issuer and dates correctly; consistent words for "signed", "official", "fact-checker", "ticket"; tone marks correct (Yorùbá, Igbo); readable on a basic phone in under 160 characters where possible.
+
+On 3 December 2026 the answer-card labels, SMS, WhatsApp and X replies (`LABELS` in `src/lib/i18n.ts`) were also translated. They are **AI drafts that no native speaker has reviewed**.

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
+import { formatDate } from "@/lib/i18n";
+import type { Lang } from "@/lib/types";
 
 export async function api<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const req: RequestInit = {
@@ -140,7 +142,8 @@ export function timeAgo(iso: string): string {
   return new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short" });
 }
 
-export function fmtDate(iso: string): string {
+export function fmtDate(iso: string, lang: Lang = "en"): string {
+  if (lang !== "en") return formatDate(iso, lang);
   return new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
 }
 

@@ -245,8 +245,8 @@ export const SEED_FACTCHECKS: FactCheck[] = [
     summary: {
       en: "This is a scam. No official transport scheme asks for your BVN or PVC number. Do not share them.",
       pcm: "Na scam be this. No official transport programme dey ask for your BVN or PVC number. No give anybody.",
-      ha: "Wannan zamba ne. Babu shirin sufuri na hukuma da ke neman lambar BVN ko PVC ɗinku. Kada ku ba kowa.",
-      yo: "Jìbìtì ni èyí. Kò sí ètò ìrìnnà osise tó ń béèrè nọ́ńbà BVN tàbí PVC yín. Ẹ má ṣe fún ẹnikẹ́ni.",
+      ha: "Wannan zamba ne. Babu sahihin shirin sufuri da ke neman lambar BVN ko PVC ɗinku. Kada ku ba kowa.",
+      yo: "Jìbìtì ni èyí. Kò sí ojúlówó ètò ìrìnnà tó ń béèrè nọ́ńbà BVN tàbí PVC yín. Ẹ má ṣe fún ẹnikẹ́ni.",
       ig: "Nke a bụ wayo. Ọ dịghị usoro njem ziri ezi na-ajụ nọmba BVN ma ọ bụ PVC gị. Enyela ya onye ọ bụla.",
     },
     source: { name: "Daily Ledger Fact Desk (synthetic)" },

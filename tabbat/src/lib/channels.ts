@@ -3,7 +3,7 @@
  * the sender's phone number or chat id beyond replying to the request.
  */
 import * as T from "./tabbat";
-import { BIG_WORDS, STRINGS, fill } from "./i18n";
+import { BIG_WORDS, LABELS, STRINGS, fill } from "./i18n";
 import { isBareCheckCode } from "./normalize";
 import { LANGS, type Lang, type VerifyResult } from "./types";
 
@@ -33,25 +33,28 @@ export function codeReply(r: VerifyResult, max: number): string {
 export async function smsReply(text: string, lang?: Lang): Promise<string> {
   const t = text.trim();
   const status = t.match(/^(?:status|ticket)\s+(TQ[-\s]?[0-9A-Z]{4})$/i) ?? t.match(/^(TQ[-\s]?[0-9A-Z]{4})$/i);
-  if (status) return clip(ticketLine(status[1].replace(/\s/, "-").toUpperCase().replace(/^TQ(?!-)/, "TQ-"), lang ?? "en"), SMS_MAX);
+  if (status) return clip(ticketLine(status[1].replace(/\s/, "-").toUpperCase().replace(/^TQ(?!-)/, "TQ-"), lang), SMS_MAX);
   if (!t || /^(help|start|menu)$/i.test(t))
-    return "Tabbat: send a check code (e.g. TB-7K3Q) or paste a message to check it. Send STATUS and your ticket (e.g. STATUS TQ-4M9X) for updates.";
+    return LABELS[lang ?? "en"].smsHelp;
   const r = await T.verify(t, { channel: "sms", lang });
   return isBareCheckCode(t) ? codeReply(r, SMS_MAX) : clip(r.short, SMS_MAX);
 }
 
-function ticketLine(ticket: string, lang: Lang): string {
+/** Without a chosen language, a ticket is answered in the language of the message it was given for. */
+function ticketLine(ticket: string, chosen?: Lang): string {
+  const lang = chosen ?? T.ticketLang(ticket);
   const s = T.ticketStatus(ticket, lang);
-  if (!s.found) return `Tabbat: no ticket ${ticket}.`;
+  const L = LABELS[lang];
+  if (!s.found) return fill(L.smsTicketNone, { ticket });
   if (s.answer) return `🔎 ${STRINGS[lang].factcheck.headline}: ${s.answer.summary}`;
-  return s.status === "dismissed" ? `Tabbat ${ticket}: reviewed, no verdict published.` : `Tabbat ${ticket}: still with fact-checkers. Rely on official INEC channels until then.`;
+  return fill(s.status === "dismissed" ? L.smsTicketDismissed : L.smsTicketOpen, { ticket });
 }
 
 const MENU: Record<Lang, { main: string; code: string; ticket: string; lang: string }> = {
   en: { main: "Tabbat election check\n1. Check a code\n2. Ticket status\n3. Language", code: "Enter the check code at the end of the message (e.g. TB7K3Q):", ticket: "Enter your ticket (e.g. TQ4M9X):", lang: "Choose language\n1. English\n2. Pidgin\n3. Hausa\n4. Yoruba\n5. Igbo" },
-  pcm: { main: "Tabbat election check\n1. Check code\n2. Ticket status\n3. Language", code: "Put the check code wey dey end of the message (e.g. TB7K3Q):", ticket: "Put your ticket (e.g. TQ4M9X):", lang: "Choose language\n1. English\n2. Pidgin\n3. Hausa\n4. Yoruba\n5. Igbo" },
-  ha: { main: "Tabbat binciken zaɓe\n1. Duba lamba\n2. Matsayin tikiti\n3. Harshe", code: "Shigar da lambar tantancewa a ƙarshen sakon (misali TB7K3Q):", ticket: "Shigar da tikitinku (misali TQ4M9X):", lang: "Zaɓi harshe\n1. English\n2. Pidgin\n3. Hausa\n4. Yoruba\n5. Igbo" },
-  yo: { main: "Tabbat àyẹ̀wò ìdìbò\n1. Ṣàyẹ̀wò kóòdù\n2. Ipò tíkẹ́ẹ̀tì\n3. Èdè", code: "Tẹ kóòdù tó wà ní ìparí ifiranṣẹ (àpẹẹrẹ TB7K3Q):", ticket: "Tẹ tíkẹ́ẹ̀tì rẹ (àpẹẹrẹ TQ4M9X):", lang: "Yan èdè\n1. English\n2. Pidgin\n3. Hausa\n4. Yoruba\n5. Igbo" },
+  pcm: { main: "Tabbat election check\n1. Check code\n2. How ticket dey go\n3. Language", code: "Put the check code wey dey end of the message (e.g. TB7K3Q):", ticket: "Put your ticket (e.g. TQ4M9X):", lang: "Choose your language\n1. English\n2. Pidgin\n3. Hausa\n4. Yoruba\n5. Igbo" },
+  ha: { main: "Tabbat binciken zaɓe\n1. Duba lamba\n2. Matsayin tikiti\n3. Harshe", code: "Shigar da lambar dubawa a ƙarshen saƙon (misali TB7K3Q):", ticket: "Shigar da tikitinku (misali TQ4M9X):", lang: "Zaɓi harshe\n1. English\n2. Pidgin\n3. Hausa\n4. Yoruba\n5. Igbo" },
+  yo: { main: "Tabbat àyẹ̀wò ìdìbò\n1. Ṣàyẹ̀wò kóòdù\n2. Ipò tíkẹ́ẹ̀tì\n3. Èdè", code: "Tẹ kóòdù tó wà ní ìparí ìfiránṣẹ́ (àpẹẹrẹ TB7K3Q):", ticket: "Tẹ tíkẹ́ẹ̀tì rẹ (àpẹẹrẹ TQ4M9X):", lang: "Yan èdè\n1. English\n2. Pidgin\n3. Hausa\n4. Yoruba\n5. Igbo" },
   ig: { main: "Tabbat nyocha ntuli aka\n1. Lelee koodu\n2. Ọnọdụ tiketi\n3. Asụsụ", code: "Tinye koodu dị na njedebe ozi ahụ (dịka TB7K3Q):", ticket: "Tinye tiketi gị (dịka TQ4M9X):", lang: "Họrọ asụsụ\n1. English\n2. Pidgin\n3. Hausa\n4. Yoruba\n5. Igbo" },
 };
 

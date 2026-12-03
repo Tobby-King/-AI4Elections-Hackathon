@@ -42,7 +42,7 @@ function templateDraft(input: DraftInput): DebunkDraft {
   const reply: Partial<Record<Lang, string>> = {
     en: `This claim is not supported by any signed official notice. Check any notice at tabbat.ng.`,
     pcm: `No official signed notice talk this thing. Check any notice for tabbat.ng.`,
-    ha: `Babu sanarwar hukuma da aka sanya wa hannu da ke goyon bayan wannan. Duba kowace sanarwa a tabbat.ng.`,
+    ha: `Babu wata sanarwa da aka sanya wa hannu da ke goyon bayan wannan. Duba kowace sanarwa a tabbat.ng.`,
   };
   return {
     claim,
