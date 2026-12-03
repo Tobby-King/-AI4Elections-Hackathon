@@ -57,7 +57,7 @@ On 3 December 2026 we found edits that were wrongly called official, such as a c
 This is fixed for the tested cases, **not proven for all**:
 
 - The fix was written while seeing these cases.
-- Adding or removing a comma, or removing a full stop, still returned "verified" when we ran it.
+- Comma and full stop edits inside a notice are now caught. A full stop after a time, brackets, colons and quote marks are still ignored.
 - The test has 7 English notices, 1 Hausa notice and none in Pidgin, Yorùbá or Igbo.
 - False alarms rose from 88 to 103 of 1,006 harmless changes.
 

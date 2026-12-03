@@ -249,6 +249,8 @@ export function exactForm(raw: string): string {
   s = s.replace(/\bno\.\s*(\d)/g, "number $1").replace(/\bpu\b/g, "polling unit");
   // Keep . , / - : _ when they join letters or digits ("9.5", "3/4", "8-12", "inec-gov.ng").
   s = s.replace(/(?<=[\p{L}\p{M}\p{N}])[./_\-](?=[\p{L}\p{N}])|(?<=\d)[:,](?=\d)/gu, (c) => String.fromCharCode(0xe000 + c.charCodeAt(0)));
+  // Commas and sentence ends can change the meaning, so they must match ("No, voting is on"). Only the last one is free.
+  s = s.replace(/[.!…]+(?=[\s"')\]]|$)/g, " \uf8f0 ").replace(/(\d{2}[:\ue03a]\d{2}) \uf8f0/g, "$1").replace(/[,;]/g, " \uf8f1 ").replace(/[\s\uf8f0\uf8f1"')\]]+$/u, "");
   s = s.replace(/\?/g, " ? ").replace(/[\p{Zs}\p{Zl}\p{Zp}\s]+/gu, " ");
   s = s.replace(/[!"'(),.:;*_\-/\[\]{}…·•«»]/g, " ");
   s = s.replace(/[]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xe000));
