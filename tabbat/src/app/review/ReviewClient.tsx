@@ -29,7 +29,7 @@ const FEATURE_LABELS: Record<keyof TriageFeatures, string> = {
 const RATINGS: { value: Rating; label: string; hint: string; color: string }[] = [
   { value: "false", label: "False", hint: "Contradicted by signed notices", color: "var(--red)" },
   { value: "misleading", label: "Misleading", hint: "Real facts, wrong conclusion", color: "var(--orange)" },
-  { value: "missing-context", label: "Missing context", hint: "True but incomplete", color: "var(--indigo)" },
+  { value: "missing-context", label: "Missing context", hint: "True but incomplete", color: "var(--label-2)" },
   { value: "true", label: "True", hint: "Confirmed by evidence", color: "var(--green)" },
 ];
 
@@ -40,16 +40,11 @@ function riskLabel(s: number) {
   return s >= 0.7 ? "High" : s >= 0.4 ? "Medium" : "Low";
 }
 
-function ScoreRing({ score, size = 46 }: { score: number; size?: number }) {
-  const r = 15.5;
-  const c = 2 * Math.PI * r;
+function ScoreRing({ score, large = false }: { score: number; large?: boolean }) {
   return (
-    <span className="rv-ring" style={{ width: size, height: size, "--rc": riskColor(score) } as CSSProperties} role="img" aria-label={`Risk ${Math.round(score * 100)} of 100`}>
-      <svg viewBox="0 0 36 36" width={size} height={size} aria-hidden>
-        <circle cx="18" cy="18" r={r} className="rv-ring-track" />
-        <circle cx="18" cy="18" r={r} className="rv-ring-val" strokeDasharray={c} strokeDashoffset={c * (1 - score)} />
-      </svg>
-      <span className="rv-ring-num tabular" style={{ fontSize: size * 0.3 }}>{Math.round(score * 100)}</span>
+    <span className={`rv-score${large ? " rv-score-lg" : ""}`} style={{ "--rc": riskColor(score) } as CSSProperties} role="img" aria-label={`Risk ${Math.round(score * 100)} of 100`}>
+      <span className="rv-score-num tabular">{Math.round(score * 100)}</span>
+      <span className="rv-score-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(1, score)) * 100}%` }} /></span>
     </span>
   );
 }
@@ -106,14 +101,15 @@ export function ReviewClient() {
 
   const high = items.filter((q) => q.score >= 0.7).length;
   const kpis: { icon: IconName; label: string; value: number; foot: string; color: string }[] = [
-    { icon: "tray", label: "Open", value: items.length, foot: "Waiting for a person", color: "var(--brand-2)" },
+    { icon: "tray", label: "Open", value: items.length, foot: "Waiting for a person", color: "var(--on-lime)" },
     { icon: "warning", label: "High risk", value: high, foot: "Score 70 or more", color: "var(--red)" },
     { icon: "flame", label: "Spreading", value: data?.trends.length ?? 0, foot: "3+ reports in the last hour", color: "var(--orange)" },
-    { icon: "people", label: "Copies grouped", value: items.reduce((a, q) => a + q.copies, 0), foot: "Reports across all open claims", color: "var(--indigo)" },
+    { icon: "people", label: "Copies grouped", value: items.reduce((a, q) => a + q.copies, 0), foot: "Reports across all open claims", color: "var(--label-2)" },
   ];
 
   return (
     <div className="rv">
+      <div className={`rv-top${status === "open" ? "" : " rv-top-solo"}`}>
       <StaffHero eyebrow="Fact-check desk" title="Triage" accent="workspace" sub="AI ranks, people decide. One approved verdict answers every future copy on every channel.">
         <div className="rv-hero-actions">
           <span className="pill pill-green pill-live">Live</span>
@@ -121,19 +117,18 @@ export function ReviewClient() {
         </div>
       </StaffHero>
 
-      {status === "open" && (
-        <div className="rv-kpis stagger">
-          {data
-            ? kpis.map((k) => (
-                <div key={k.label} className="card spotlight rv-kpi" onPointerMove={spotlight} style={{ "--kc": k.color } as CSSProperties}>
-                  <div className="rv-kpi-top"><span className="stat-label">{k.label}</span><span className="rv-kpi-icon"><Icon name={k.icon} size={17} stroke={2} /></span></div>
-                  <div className="stat-value"><CountUp value={k.value} /></div>
-                  <div className="footnote tertiary">{k.foot}</div>
-                </div>
-              ))
-            : [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 118, borderRadius: 20 }} />)}
-        </div>
-      )}
+      {status === "open" && (data
+        ? kpis.map((k, i) => (
+            <div key={k.label} className={`tile rv-kpi${i === 0 ? " tile-lime rv-kpi-main" : " spotlight"}`} onPointerMove={spotlight} style={{ "--kc": k.color } as CSSProperties}>
+              <div className="rv-kpi-top"><span className="tile-label"><b aria-hidden>0{i + 1}</b>{k.label}</span><span className="rv-kpi-icon"><Icon name={k.icon} size={20} stroke={1.8} /></span></div>
+              <div className="rv-kpi-body">
+                <div className="tile-num"><CountUp value={k.value} /></div>
+                <div className="rv-kpi-foot">{k.foot}</div>
+              </div>
+            </div>
+          ))
+        : [0, 1, 2, 3].map((i) => <div key={i} className={`skeleton rv-kpi-skel${i === 0 ? " rv-kpi-main" : ""}`} />))}
+      </div>
 
       {data && data.trends.length > 0 && (
         <div className="rv-alerts stagger">
@@ -163,9 +158,10 @@ export function ReviewClient() {
 
       <div className="rv-work">
         <section aria-label="Queue" className="rv-queue">
-          {!data && [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 112, borderRadius: 18 }} />)}
+          <div className="tile-label rv-col-label" aria-hidden><b>05</b>Queue</div>
+          {!data && [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 112, borderRadius: 22 }} />)}
           {data && items.length === 0 && (
-            <div className="card rv-empty">
+            <div className="tile rv-empty">
               <span className="rv-empty-orb"><Icon name={status === "open" ? "check" : "tray"} size={28} stroke={2.2} /></span>
               <p className="title-3">{status === "open" ? "Queue is clear" : "Nothing here yet"}</p>
               <p className="subhead secondary">{status === "open" ? "Unverified messages from any channel land here, ranked by likely harm." : "Items you publish or dismiss will appear here."}</p>
@@ -175,8 +171,7 @@ export function ReviewClient() {
             {items.map((q) => {
               const on = selected?.id === q.id;
               return (
-                <button key={q.id} className="rv-item spotlight" onClick={() => pick(q.id)} onPointerMove={spotlight} aria-current={on} style={{ "--rc": riskColor(q.score) } as CSSProperties}>
-                  <span className="rv-bar" aria-hidden />
+                <button key={q.id} className="rv-item" onClick={() => pick(q.id)} aria-current={on} style={{ "--rc": riskColor(q.score) } as CSSProperties}>
                   <ScoreRing score={q.score} />
                   <span className="rv-item-main">
                     <span className="rv-item-text subhead">{q.text}</span>
@@ -197,8 +192,9 @@ export function ReviewClient() {
         </section>
 
         <section aria-label="Selected item" ref={detailRef} className="rv-detail-col">
+          <div className="tile-label rv-col-label" aria-hidden><b>06</b>Review</div>
           {selected ? <Detail key={selected.id} item={selected} onDone={(msg) => { toast.show(msg); setSel(null); load(); }} /> : (
-            <div className="card rv-empty rv-empty-detail">
+            <div className="tile rv-empty rv-empty-detail">
               <span className="rv-empty-orb rv-empty-orb-muted"><Icon name="doc" size={26} stroke={2} /></span>
               <p className="title-3">Select a message</p>
               <p className="subhead secondary">Pick an item from the queue to review it.</p>
@@ -207,8 +203,8 @@ export function ReviewClient() {
         </section>
       </div>
 
-      <div className="section-title rv-section">Audit log</div>
-      <div className="card rv-audit">
+      <div className="tile-label rv-section"><b aria-hidden>07</b>Audit log</div>
+      <div className="tile rv-audit">
         {!data && [0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 18, margin: "14px 20px" }} />)}
         {data && data.audit.length === 0 && <p className="subhead secondary" style={{ margin: 0, padding: "18px 20px" }}>No activity yet.</p>}
         {(data?.audit ?? []).slice(0, 8).map((a, i) => (
@@ -292,12 +288,12 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
   const ready = !!claim.trim() && !!summary.en?.trim();
 
   return (
-    <article className="card card-grad rv-detail" style={{ "--rc": riskColor(item.score) } as CSSProperties}>
-      <div className="rv-detail-head">
-        <ScoreRing score={item.score} size={68} />
+    <article className="rv-detail" style={{ "--rc": riskColor(item.score) } as CSSProperties}>
+      <div className="tile rv-detail-head">
+        <ScoreRing score={item.score} large />
         <div className="rv-detail-id">
-          <div className="eyebrow">{riskLabel(item.score)} risk · {item.copies} {item.copies === 1 ? "report" : "reports"}</div>
-          <div className="title-2 mono">{item.ticket}</div>
+          <div className="tile-label">{riskLabel(item.score)} risk · {item.copies} {item.copies === 1 ? "report" : "reports"}</div>
+          <div className="rv-ticket mono">{item.ticket}</div>
           <div className="rv-meta">
             {item.claimedIssuer && <span className="pill pill-orange">Claims {item.claimedIssuer}</span>}
             {item.xPostIds.length > 0 && <span className="pill pill-blue">On X · {item.xPostIds.length} thread{item.xPostIds.length > 1 ? "s" : ""}</span>}
@@ -309,12 +305,15 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
       </div>
 
       <div className="rv-detail-body">
+        <div className="tile rv-quote-tile">
+        <div className="tile-label">The message</div>
         <blockquote className="rv-quote">{item.text}</blockquote>
         <p className="caption tertiary rv-privacy"><Icon name="lock" size={12} />Sender details removed before storage. Deleted automatically after the retention period.</p>
+        </div>
 
         {(item.reasons.length > 0 || features.length > 0) && (
-          <div className="rv-why">
-            <div className="rv-sub-title">Why it is ranked here</div>
+          <div className="tile rv-why">
+            <div className="tile-label">Why it is ranked here</div>
             {item.reasons.length > 0 && (
               <ul className="rv-reasons">{item.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
             )}
@@ -337,19 +336,19 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
           </div>
         )}
         {item.evidence.length > 0 && (
-          <div className="stack" style={{ gap: 8 }}>
-            <div className="rv-sub-title">Related signed notices</div>
+          <div className="tile rv-evidence">
+            <div className="tile-label">Related signed notices</div>
             {item.evidence.map((m) => <NoticeCard key={m.messageId} m={m} />)}
           </div>
         )}
       </div>
 
       {open && (
-        <div className="rv-editor">
+        <div className="tile rv-editor">
           <div className="rv-editor-head">
             <div>
-              <div className="eyebrow">Verdict</div>
-              <h3 className="title-3">Write what voters will see</h3>
+              <div className="tile-label">Verdict</div>
+              <h3 className="rv-h">Write what voters will see</h3>
             </div>
             <button className={`rv-ai${drafting ? " is-busy" : ""}`} onClick={makeDraft} disabled={drafting}>
               <Icon name="sparkles" size={16} stroke={2} className="rv-ai-icon" />
@@ -406,7 +405,7 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
         </div>
       )}
       {!open && item.resolution && (
-        <div className={`rv-resolved rv-resolved-${item.status}`}>
+        <div className={`tile rv-resolved rv-resolved-${item.status}`}>
           <span className="rv-resolved-icon"><Icon name={item.status === "resolved" ? "seal" : "xmark"} size={18} stroke={2} /></span>
           <p className="subhead secondary" style={{ margin: 0 }}>{item.status === "resolved" ? "Published" : "Dismissed"} by {item.resolution.reviewerId} · {timeAgo(item.resolution.at)}{item.resolution.note ? ` · ${item.resolution.note}` : ""}</p>
         </div>
@@ -420,8 +419,8 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
             {Array.from({ length: 12 }, (_, i) => <i key={i} style={{ "--a": `${i * 30}deg` } as CSSProperties} />)}
             <span className="rv-burst-core"><Icon name="check" size={38} stroke={2.8} /></span>
           </div>
-          <div className="eyebrow">Verdict published</div>
-          <p className="title-2">{item.ticket} is <span className="grad-text">answered</span></p>
+          <div className="tile-label">Verdict published</div>
+          <p className="rv-success-title">{item.ticket} is <span className="grad-text">answered</span></p>
           <p className="subhead secondary" style={{ margin: 0, maxWidth: "36ch" }}>Every future copy, on every channel, now gets this verdict automatically.</p>
         </div>
       )}

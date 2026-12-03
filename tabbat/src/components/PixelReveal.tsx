@@ -69,24 +69,9 @@ export function PixelReveal({
       g.fillRect(0, 0, W, H);
       const ink = kind === "base" ? v("--hero-grid-ink", "255,255,255") : v("--hero-reveal-ink", "17,24,39");
       const strong = Number(v("--hero-grid-strength", "1"));
-      for (let x = 0; x <= W; x += 32) {
-        g.strokeStyle = `rgba(${ink},${(x % 128 === 0 ? 0.11 : 0.05) * strong})`;
-        g.lineWidth = 1;
-        g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke();
-      }
-      for (let y = 0; y <= H; y += 32) {
-        g.strokeStyle = `rgba(${ink},${(y % 128 === 0 ? 0.11 : 0.05) * strong})`;
-        g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke();
-      }
-      if (kind === "base") {
-        // Soft vignette: the grid fades out toward the edges, leaving a lit stage in the middle.
-        const vg = g.createRadialGradient(cx, H * 0.38, Math.min(W, H) * 0.18, cx, H * 0.45, Math.max(W, H) * 0.75);
-        const edge = v("--hero-vignette", "rgba(5,7,13,0.9)");
-        vg.addColorStop(0, "rgba(0,0,0,0)");
-        vg.addColorStop(1, edge);
-        g.fillStyle = vg;
-        g.fillRect(0, 0, W, H);
-      }
+      // The bento dot grid.
+      g.fillStyle = `rgba(${ink},${0.16 * strong})`;
+      for (let x = 8; x <= W; x += 16) for (let y = 8; y <= H; y += 16) g.fillRect(x, y, 1.2, 1.2);
       return c;
     }
 

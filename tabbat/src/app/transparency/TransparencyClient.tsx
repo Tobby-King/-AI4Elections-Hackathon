@@ -29,8 +29,8 @@ const OUTCOME: Record<string, { label: string; c: string }> = {
   verified: { label: "Verified official", c: "var(--green)" },
   altered: { label: "Altered", c: "var(--red)" },
   outdated: { label: "Genuine but outdated", c: "var(--orange)" },
-  factcheck: { label: "Matched a fact-check", c: "var(--indigo)" },
-  unverified: { label: "Sent to fact-checkers", c: "var(--teal)" },
+  factcheck: { label: "Matched a fact-check", c: "var(--label)" },
+  unverified: { label: "Sent to fact-checkers", c: "var(--label-3)" },
 };
 const CHANNEL: Record<string, string> = { web: "Web", sms: "SMS", ussd: "USSD", x: "X (Twitter)", whatsapp: "WhatsApp", telegram: "Telegram" };
 const LANG: Record<string, string> = { en: "English", ha: "Hausa", pcm: "Nigerian Pidgin", yo: "Yoruba", ig: "Igbo" };
@@ -61,25 +61,30 @@ export function TransparencyClient() {
 
   return (
     <div className="tr">
-      <header className="page-header tr-hero">
-        <div style={{ minWidth: 0, flex: "1 1 480px" }}>
-          <div className="eyebrow">Transparency report</div>
-          <h1 className="large-title">Open by <span className="grad-text">default</span>.</h1>
+      <header className="tr-hero">
+        <div className="tile tr-hero-main dot-grid">
+          <div className="tile-label"><b>00</b> Transparency report</div>
+          <h1 className="display">Open by <span className="grad-text">default</span>.</h1>
           <p className="callout secondary">What Tabbat has checked, how it decided, and how well it performs. Published in aggregate only: any group smaller than {r?.minGroup ?? 5} is withheld so no one can be singled out.</p>
           <div className="tr-meta">
             <span className="pill pill-green pill-live">Live figures</span>
             {ev && <span className="pill">Evaluation run {fmtDate(ev.generatedAt)}</span>}
             <span className="pill">Synthetic demo data</span>
           </div>
-        </div>
         <div className="tr-hero-actions">
           <Link href="/registry" className="btn btn-gray"><Icon name="chain" size={18} />Open Registry</Link>
           <button className="btn btn-filled" onClick={download} disabled={!r}><Icon name="doc" size={18} />Download Report</button>
         </div>
+        </div>
+        <div className="tile tile-lime tr-lead">
+          <div className="tile-label">A Messages checked</div>
+          <div className="tile-num">{r ? <CountUp value={r.checks.total} /> : "–"}</div>
+          {r && <LeadBars data={r.checks.byOutcome} />}
+        </div>
       </header>
 
       {err && (
-        <div className="card reg-error">
+        <div className="tile reg-error">
           <Icon name="warning" size={28} />
           <div className="headline">Couldn&apos;t load the report</div>
           <p className="footnote secondary" style={{ margin: 0 }}>Check your connection and reload the page.</p>
@@ -87,23 +92,22 @@ export function TransparencyClient() {
       )}
 
       <div className="tr-kpis stagger">
-        <Kpi icon="search" label="Messages checked" value={r?.checks.total} />
-        <Kpi icon="chain" label="Registry entries" value={r?.registry.entries} />
-        <Kpi icon="seal" label="Fact-checks published" value={r?.factChecks} />
-        <Kpi icon="people" label="Awaiting reviewers" value={r?.queue.open} />
+        <Kpi n="B" icon="chain" label="Registry entries" value={r?.registry.entries} />
+        <Kpi n="C" icon="seal" label="Fact-checks published" value={r?.factChecks} />
+        <Kpi n="D" icon="people" label="Awaiting reviewers" value={r?.queue.open} />
       </div>
 
       <Section n={1} title="What people checked" sub="Every check is counted once, by its outcome, the channel it came through and its language.">
         <div className="tr-grid-3">
           <Breakdown title="By outcome" data={r?.checks.byOutcome} labels={(k) => OUTCOME[k]?.label ?? k} color={(k) => OUTCOME[k]?.c ?? "var(--brand)"} min={r?.minGroup} />
           <Breakdown title="By channel" data={r?.checks.byChannel} labels={(k) => CHANNEL[k] ?? k} color={() => "var(--brand-2)"} min={r?.minGroup} />
-          <Breakdown title="By language" data={r?.checks.byLang} labels={(k) => LANG[k] ?? k} color={() => "var(--brand-3)"} min={r?.minGroup} />
+          <Breakdown title="By language" data={r?.checks.byLang} labels={(k) => LANG[k] ?? k} color={() => "var(--label-2)"} min={r?.minGroup} />
         </div>
       </Section>
 
       <Section n={2} title="Humans stay in charge" sub="The AI never declares a message false by itself. Anything it cannot prove goes to a person, who edits and approves the answer.">
         <div className="tr-grid-2">
-          <div className="card tr-card spotlight" onPointerMove={spotlight}>
+          <div className="tile tr-card spotlight" onPointerMove={spotlight}>
             <h3 className="headline">Review queue</h3>
             <div className="tr-queue">
               {([["Open", r?.queue.open], ["Resolved", r?.queue.resolved], ["Dismissed", r?.queue.dismissed]] as const).map(([l, v]) => (
@@ -115,7 +119,7 @@ export function TransparencyClient() {
             </div>
             <p className="footnote secondary" style={{ margin: "14px 0 0" }}>Claims are ranked by how harmful they could be, with voting-logistics claims first.</p>
           </div>
-          <div className="card tr-card spotlight" onPointerMove={spotlight}>
+          <div className="tile tr-card spotlight" onPointerMove={spotlight}>
             <h3 className="headline">Reviewer verdicts</h3>
             <div className="tr-queue" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
               <div>
@@ -134,14 +138,14 @@ export function TransparencyClient() {
 
       {ev && (
         <Section n={3} title="How accurate it is" sub={`Measured on a held-out evaluation set on ${fmtDate(ev.generatedAt)}.`}>
-          <div className="tr-gauges stagger" style={{ marginBottom: 18 }}>
+          <div className="tr-gauges stagger">
             <Gauge value={ev.altered.detection} label="Altered messages caught" note={`${ev.altered.n} tampered samples · ${ev.altered.falseVerified} wrongly verified`} />
             <Gauge value={ev.matching.precision} label="Fact-check match precision" note={`Threshold ${ev.matching.threshold}`} />
             <Gauge value={ev.matching.recall} label="Fact-check match recall" note="Share of known claims found" />
             {ev.language ? <Gauge value={ev.language.accuracy} label="Language detection" note={`${ev.language.n} samples`} /> : <Gauge value={ev.normalisation} label="Text normalisation" note="Consistent fingerprints" />}
           </div>
           <div className="tr-grid-2">
-            <div className="card tr-card">
+            <div className="tile tr-card">
               <h3 className="headline">Matching by language</h3>
               <Revealed>
                 <table className="tr-table">
@@ -159,7 +163,7 @@ export function TransparencyClient() {
                 </table>
               </Revealed>
             </div>
-            <div className="card tr-card">
+            <div className="tile tr-card">
               <h3 className="headline">Triage priorities</h3>
               <p className="footnote secondary" style={{ margin: "-8px 0 16px" }}>How much each signal raises (or lowers) a claim&apos;s place in the review queue. Trained on {r?.triageModel.trainedOn} labelled claims.</p>
               <Revealed>
@@ -182,7 +186,7 @@ export function TransparencyClient() {
       )}
 
       <Section n={ev ? 4 : 3} title="Registry integrity" sub="Every official broadcast is signed and appended to a public, tamper-evident chain.">
-        <div className="card card-grad tr-integrity spotlight" onPointerMove={spotlight}>
+        <div className="tile tr-integrity spotlight" onPointerMove={spotlight}>
           <div className="tr-integrity-icon"><Icon name="shield" size={26} /></div>
           <div style={{ flex: "1 1 280px", minWidth: 0 }}>
             <div className="headline">{r ? `${r.registry.entries} entries · ${r.registry.issuers} issuers · ${r.registry.messages} signed messages` : <span className="skeleton" style={{ display: "inline-block", width: 260, height: 18 }} />}</div>
@@ -209,7 +213,7 @@ function Section({ n, title, sub, children }: { n: number; title: string; sub?: 
     <section className="tr-section reveal" ref={ref}>
       <div className="tr-section-head">
         <div>
-          <h2 className="title-2"><span className="tr-num">{String(n).padStart(2, "0")}</span>{title}</h2>
+          <h2 className="tr-h2"><span className="tr-num">{String(n).padStart(2, "0")}</span>{title}</h2>
           {sub && <p className="subhead secondary">{sub}</p>}
         </div>
       </div>
@@ -233,12 +237,22 @@ function Revealed({ children }: { children: React.ReactNode }) {
   return <div ref={ref} className={inView ? "tr-in" : undefined}>{children}</div>;
 }
 
-function Kpi({ icon, label, value }: { icon: IconName; label: string; value: number | undefined }) {
+/** The same outcome counts as section 1, as plain bars for the lime tile. Withheld groups are left out. */
+function LeadBars({ data }: { data: Counts }) {
+  const rows = Object.entries(data).filter((x): x is [string, number] => x[1] !== null).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...rows.map(([, v]) => v));
   return (
-    <div className="card reg-stat spotlight card-hover" onPointerMove={spotlight}>
-      <div className="reg-stat-icon"><Icon name={icon} size={18} /></div>
+    <div className="tr-lead-bars">
+      {rows.map(([k, v]) => <div key={k}><span>{OUTCOME[k]?.label ?? k}</span><i style={{ width: `${(v / max) * 100}%` }} aria-hidden /><b>{v.toLocaleString("en-NG")}</b></div>)}
+    </div>
+  );
+}
+
+function Kpi({ n, icon, label, value }: { n: string; icon: IconName; label: string; value: number | undefined }) {
+  return (
+    <div className="tile reg-stat spotlight" onPointerMove={spotlight}>
+      <div className="reg-stat-top"><span className="tile-label"><b>{n}</b> {label}</span><Icon name={icon} size={18} /></div>
       <div className="reg-stat-value tabular">{value === undefined ? <span className="skeleton" style={{ display: "inline-block", width: 48, height: 30 }} /> : <CountUp value={value} />}</div>
-      <div className="reg-stat-label">{label}</div>
     </div>
   );
 }
@@ -247,7 +261,7 @@ function Breakdown({ title, data, labels, color, min }: { title: string; data: C
   const rows = data ? Object.entries(data).sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1)) : [];
   const shown = rows.reduce((s, [, v]) => s + (v ?? 0), 0) || 1;
   return (
-    <div className="card tr-card spotlight" onPointerMove={spotlight}>
+    <div className="tile tr-card spotlight" onPointerMove={spotlight}>
       <h3 className="headline">{title}</h3>
       <Revealed>
         <div className="tr-bars">
@@ -281,23 +295,11 @@ function Gauge({ value, label, note }: { value: number; label: string; note?: st
     mo.observe(el, { attributes: true, attributeFilter: ["data-in"] });
     return () => mo.disconnect();
   }, [ref, value]);
-  const R = 44;
-  const C = 2 * Math.PI * R;
   return (
-    <div className="card tr-gauge spotlight card-hover" onPointerMove={spotlight} ref={ref}>
-      <div className="tr-ring" role="img" aria-label={`${label}: ${pc(value)}`}>
-        <svg viewBox="0 0 104 104" aria-hidden>
-          <defs>
-            <linearGradient id="tr-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" style={{ stopColor: "var(--brand)" }} />
-              <stop offset="55%" style={{ stopColor: "var(--brand-2)" }} />
-              <stop offset="100%" style={{ stopColor: "var(--brand-3)" }} />
-            </linearGradient>
-          </defs>
-          <circle className="bg" cx="52" cy="52" r={R} />
-          <circle className="fg" cx="52" cy="52" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - shown)} />
-        </svg>
-        <b><CountUp value={shown * 100} decimals={shown < 1 && shown > 0 ? 1 : 0} suffix="%" /></b>
+    <div className="tile tr-gauge spotlight" onPointerMove={spotlight} ref={ref}>
+      <div className="tr-gauge-v" role="img" aria-label={`${label}: ${pc(value)}`}>
+        <b aria-hidden><CountUp value={shown * 100} decimals={shown < 1 && shown > 0 ? 1 : 0} /><small>%</small></b>
+        <div className="tr-ticks" aria-hidden>{Array.from({ length: 20 }, (_, i) => <i key={i} className={shown * 20 >= i + 0.5 ? "on" : undefined} />)}</div>
       </div>
       <div className="headline">{label}</div>
       {note && <div className="footnote tertiary">{note}</div>}
@@ -307,7 +309,7 @@ function Gauge({ value, label, note }: { value: number; label: string; note?: st
 
 function Principle({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
   return (
-    <div className="card tr-principle spotlight card-hover" onPointerMove={spotlight}>
+    <div className="tile tr-principle spotlight" onPointerMove={spotlight}>
       <div className="reg-stat-icon"><Icon name={icon} size={18} /></div>
       <div className="headline">{title}</div>
       <p className="footnote secondary">{children}</p>
@@ -318,7 +320,7 @@ function Principle({ icon, title, children }: { icon: IconName; title: string; c
 function CellBar({ v }: { v: number }) {
   return (
     <div className="tr-cellbar">
-      <div className="tr-track"><i style={{ ["--w" as string]: `${v * 100}%`, ["--c" as string]: v >= 0.9 ? "var(--green)" : v >= 0.7 ? "var(--brand-2)" : "var(--orange)" }} /></div>
+      <div className="tr-track"><i style={{ ["--w" as string]: `${v * 100}%`, ["--c" as string]: v >= 0.9 ? "var(--green)" : v >= 0.7 ? "var(--label-2)" : "var(--orange)" }} /></div>
       <span>{Math.round(v * 100)}%</span>
     </div>
   );

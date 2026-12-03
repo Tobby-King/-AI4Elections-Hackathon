@@ -37,6 +37,7 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
       { href: "/ai", label: "Ask Tabbat", short: "Ask", icon: "sparkles", tint: "var(--tint)" },
       { href: "/dashboard", label: "Dashboard", short: "Dashboard", icon: "chart", tint: "var(--tint)" },
       { href: "/registry", label: "Registry", short: "Registry", icon: "chain", tint: "var(--gray)" },
+      { href: "/transparency", label: "Transparency", short: "Transparency", icon: "doc", tint: "var(--gray)" },
     ],
   },
 ];
@@ -134,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="shell">
       <nav className="sidebar" aria-label="Main">
         <Link href="/" className="brand">
-          <span className="brand-logo"><TabbatMark size={22} color="#fff" accent="rgba(255,255,255,0.7)" /></span>
+          <span className="brand-logo"><TabbatMark size={22} color="#0b0f00" accent="#4e6e00" /></span>
           <span className="brand-name">Tabbat</span>
           <span className="brand-tag">Beta</span>
         </Link>
@@ -170,7 +171,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="navbar" data-scrolled={scrolled}>
           <div className="navbar-inner">
             <Link href="/" className="navbar-mobile-brand" aria-label="Tabbat home">
-              <span className="brand-logo" style={{ width: 32, height: 32, borderRadius: 10 }}><TabbatMark size={19} color="#fff" accent="rgba(255,255,255,0.7)" /></span>
+              <span className="brand-logo" style={{ width: 32, height: 32, borderRadius: 10 }}><TabbatMark size={19} color="#0b0f00" accent="#4e6e00" /></span>
               <span className="brand-name" style={{ color: "var(--label)", fontSize: "1.15rem" }}>Tabbat</span>
             </Link>
             <span className="navbar-title" aria-hidden>{current?.label}</span>

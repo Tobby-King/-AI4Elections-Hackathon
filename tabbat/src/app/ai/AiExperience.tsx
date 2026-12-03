@@ -53,8 +53,8 @@ const SUGGESTIONS: { q: string; icon: IconName; tag: string }[] = [
 
 /** Who planned the answer, for the small badge on each reply. */
 function engineLabel(engine: Engine, model?: string): { text: string; title: string; icon: IconName; cls: string } {
-  if (engine === "claude") return { text: model ? `Claude · ${model}` : "Claude", title: "Planned by Claude", icon: "sparkles", cls: "pill-indigo" };
-  if (engine === "model") return { text: `Tabbat model${model ? ` · ${model}` : ""}`, title: "Planned by Tabbat's own model", icon: "sparkles", cls: "pill-blue" };
+  if (engine === "claude") return { text: model ? `Claude · ${model}` : "Claude", title: "Planned by Claude", icon: "sparkles", cls: "" };
+  if (engine === "model") return { text: `Tabbat model${model ? ` · ${model}` : ""}`, title: "Planned by Tabbat's own model", icon: "sparkles", cls: "" };
   return { text: "Built-in planner", title: "Planned by built-in rules", icon: "list", cls: "" };
 }
 
@@ -87,13 +87,6 @@ function useNarrow(px = 640): boolean {
     return () => mq.removeEventListener("change", read);
   }, [px]);
   return narrow;
-}
-
-/** Cursor-follow glow on the suggestion cards. */
-function glow(e: React.PointerEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
 }
 
 /** Greeting by the visitor's local time of day. */
@@ -223,7 +216,7 @@ export function AiExperience() {
     if (speech.error) toast.show(speech.error, "warning");
   }, [speech.error, toast]);
   useEffect(() => {
-    threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
+    if (turns.length) threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
   }, [turns]);
 
   const orbState: VoiceOrbState = phase === "listening" ? "listening" : phase === "thinking" ? "processing" : phase === "answering" || phase === "speaking" ? "speaking" : "idle";
@@ -385,9 +378,8 @@ export function AiExperience() {
   const busy = phase === "thinking" || phase === "answering";
   const orbButton = (
     <button type="button" className={`ai-orb phase-${phase}`} onClick={toggleListening} aria-label={speech.listening ? "Stop listening" : "Start voice question"} aria-pressed={speech.listening}>
-      <span className="ai-orb-halo" aria-hidden />
       <div ref={orbRef} className="ai-orb-inner">
-        <VoiceOrb type={orbType} state={orbState} level={orbLevel} size={compact ? 48 : narrow ? 176 : 208} theme="auto" aria-label="Tabbat voice orb" />
+        <VoiceOrb type={orbType} state={orbState} level={orbLevel} size={compact ? 60 : narrow ? 150 : 310} theme="light" color="#0b0f00" aria-label="Tabbat voice orb" />
       </div>
     </button>
   );
@@ -395,11 +387,10 @@ export function AiExperience() {
   return (
     <div className={`ai-full ${compact ? "is-compact" : ""} ai-phase-${phase}`}>
       <PixelReveal levelRef={mic.levelRef} orbRef={orbRef} className="ai-bg" />
-      <div className="ai-aurora" aria-hidden><i /><i /><i /></div>
 
       <header className="ai-top">
         <Link href="/" className="ai-brand" aria-label="Tabbat home">
-          <span className="ai-brand-tile"><TabbatMark size={20} color="#FFFFFF" accent="rgba(255,255,255,0.72)" /></span>
+          <span className="ai-brand-tile"><TabbatMark size={20} color="#0b0f00" accent="rgba(11,15,0,0.72)" /></span>
           <span className="ai-brand-name">Tabbat</span>
           <span className="ai-brand-tag">AI</span>
         </Link>
@@ -420,27 +411,29 @@ export function AiExperience() {
       <main className="ai-main" ref={threadRef}>
         <section className="ai-center" aria-label="Ask Tabbat">
           {!compact && (
-            <div className="ai-hero-copy">
-              <span className="ai-eyebrow"><span className="ai-live-dot" aria-hidden />Ask Tabbat · live election intelligence</span>
+            <div className="ai-hero-copy tile dot-grid">
+              <span className="ai-eyebrow tile-label"><b>00</b> Ask Tabbat · live election intelligence</span>
               <h1 className="ai-greeting">
                 <span className="ai-greet-hello">{hello}.</span>
                 <span className="ai-greet-q">What would you like to <span className="grad-text">know</span>?</span>
               </h1>
             </div>
           )}
-          {!compact && orbButton}
-          <p className="ai-caption" aria-live="polite">{caption}</p>
-          {speech.listening && <p className="ai-interim">{speech.interim || " "}</p>}
-          {mic.error && <p className="ai-error">{mic.error}</p>}
+          <div className="ai-orb-tile tile">
+            {!compact && orbButton}
+            <div className="ai-orb-text">
+              <p className="ai-caption" aria-live="polite">{caption}</p>
+              {speech.listening && <p className="ai-interim">{speech.interim || " "}</p>}
+              {mic.error && <p className="ai-error">{mic.error}</p>}
+            </div>
+          </div>
           {!compact && (
             <div className="ai-suggest" role="group" aria-label="Suggested questions">
               {SUGGESTIONS.map((s, i) => (
-                <button key={s.q} type="button" className="ai-chip" style={{ "--i": i } as React.CSSProperties} onClick={() => ask(s.q)} onPointerMove={glow}>
-                  <span className="ai-chip-icon"><Icon name={s.icon} size={16} stroke={2.1} /></span>
-                  <span className="ai-chip-text">
-                    <span className="ai-chip-tag">{s.tag}</span>
-                    <span className="ai-chip-q">{s.q}</span>
-                  </span>
+                <button key={s.q} type="button" className="ai-chip" style={{ "--i": i } as React.CSSProperties} onClick={() => ask(s.q)}>
+                  <span className="ai-chip-tag tile-label"><b aria-hidden>{String(i + 1).padStart(2, "0")}</b> {s.tag}</span>
+                  <span className="ai-chip-icon" aria-hidden><Icon name={s.icon} size={18} stroke={2} /></span>
+                  <span className="ai-chip-q">{s.q}</span>
                   <span className="ai-chip-go" aria-hidden><Icon name="arrowUp" size={14} stroke={2.6} /></span>
                 </button>
               ))}
@@ -458,7 +451,7 @@ export function AiExperience() {
                   <div className="ai-q"><div className="ai-q-bubble">{t.question}</div></div>
                   <article className={`ai-card${working ? " is-working" : ""}${t.error ? " is-error" : ""}`}>
                     <div className="ai-answer-head">
-                      <span className="ai-avatar" aria-hidden><TabbatMark size={18} color="#FFFFFF" accent="rgba(255,255,255,0.72)" /></span>
+                      <span className="ai-avatar" aria-hidden><TabbatMark size={18} color="#0b0f00" accent="rgba(11,15,0,0.72)" /></span>
                       <div className="ai-head-main">
                         <div className="ai-head-meta">
                           <span className="ai-who">Tabbat</span>

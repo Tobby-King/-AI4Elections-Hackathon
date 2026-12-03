@@ -43,16 +43,18 @@ export function initials(name: string) {
   return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "?";
 }
 
-/** Page hero used by the staff screens: eyebrow, big title with a gradient word, subtitle, actions. */
+/** Page hero used by the staff screens: a dotted tile with a label, a huge title, a subtitle and actions. */
 export function StaffHero({ eyebrow, title, accent, sub, children }: { eyebrow: string; title: string; accent: string; sub?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="page-header si-hero">
-      <div>
-        <div className="eyebrow">{eyebrow}</div>
-        <h1 className="large-title">{title} <span className="grad-text">{accent}</span></h1>
+    <header className="tile si-hero">
+      <div className="si-hero-top">
+        <div className="tile-label"><b aria-hidden>00</b>{eyebrow}</div>
+        {children}
+      </div>
+      <div className="si-hero-main">
+        <h1 className="si-display">{title} <span className="grad-text">{accent}</span></h1>
         {sub && <p className="callout secondary">{sub}</p>}
       </div>
-      {children}
     </header>
   );
 }
@@ -71,21 +73,21 @@ export function StaffUser({ name, role, onSignOut }: { name: string; role: Sessi
   );
 }
 
-/** Centered signed-out layout: hero, the sign-in card, and three short reassurance points. */
+/** Signed-out bento: hero tile, the sign-in tile, and three short numbered points. */
 export function StaffGate({ eyebrow, title, accent, sub, points, children }: { eyebrow: string; title: string; accent: string; sub: ReactNode; points: { icon: IconName; title: string; text: string }[]; children: ReactNode }) {
   return (
     <div className="si-gate">
-      <header className="si-gate-head">
-        <div className="eyebrow">{eyebrow}</div>
-        <h1 className="large-title">{title} <span className="grad-text">{accent}</span></h1>
+      <header className="tile si-gate-head">
+        <div className="tile-label"><b aria-hidden>00</b>{eyebrow}</div>
+        <h1 className="si-display">{title} <span className="grad-text">{accent}</span></h1>
         <p className="callout secondary">{sub}</p>
       </header>
       {children}
       <ul className="si-points stagger">
-        {points.map((p) => (
-          <li key={p.title}>
-            <span className="si-point-icon"><Icon name={p.icon} size={18} stroke={2} /></span>
-            <span><strong>{p.title}</strong><span className="footnote secondary">{p.text}</span></span>
+        {points.map((p, i) => (
+          <li key={p.title} className={i === 0 ? "tile tile-lime" : "tile"}>
+            <span className="si-point-top"><span className="tile-label" aria-hidden><b>0{i + 1}</b></span><Icon name={p.icon} size={22} stroke={1.8} /></span>
+            <span className="si-point-text"><strong>{p.title}</strong><span className="footnote">{p.text}</span></span>
           </li>
         ))}
       </ul>
@@ -101,7 +103,7 @@ export function StaffSkeleton() {
       <div className="skeleton" style={{ width: "min(420px, 80%)", height: 40, marginTop: 14 }} />
       <div className="skeleton" style={{ width: "min(560px, 95%)", height: 14, marginTop: 14 }} />
       <div className="si-skel-grid">
-        {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 104, borderRadius: 20 }} />)}
+        {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 132, borderRadius: 22 }} />)}
       </div>
     </div>
   );
@@ -135,15 +137,13 @@ export function SignIn({ role, info, onDone }: { role: Session["role"]; info: Se
 
   const issuer = role === "issuer";
   return (
-    <div className={`card card-grad si-card${shake ? (shake % 2 ? " si-shake-a" : " si-shake-b") : ""}`} data-role={role}>
-      <div className="si-glow" aria-hidden />
-      <div className="si-mark" aria-hidden>
-        <span className="si-ring" />
-        <span className="si-orb"><Icon name={issuer ? "key" : "people"} size={28} stroke={2} /></span>
+    <div className={`tile si-card${shake ? (shake % 2 ? " si-shake-a" : " si-shake-b") : ""}`} data-role={role}>
+      <div className="si-mark">
+        <span className="tile-label si-role"><Icon name="lock" size={13} stroke={2.2} />Staff access</span>
+        <span className="si-orb" aria-hidden><Icon name={issuer ? "key" : "people"} size={24} stroke={2} /></span>
       </div>
       <div className="si-head">
-        <span className="pill si-role"><Icon name="lock" size={12} stroke={2.2} />Staff access</span>
-        <h2 className="title-1">{issuer ? <>Sign in as an <span className="grad-text">issuer</span></> : <>Sign in as a <span className="grad-text">fact-checker</span></>}</h2>
+        <h2 className="si-title">{issuer ? <>Sign in as an <span className="grad-text">issuer</span></> : <>Sign in as a <span className="grad-text">fact-checker</span></>}</h2>
         <p className="subhead secondary">
           {issuer ? "Issuers sign their broadcasts so any voter can prove where they came from." : "Fact-checkers review the riskiest unverified messages first and publish verdicts."}
         </p>
