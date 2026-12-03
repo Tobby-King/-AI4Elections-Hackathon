@@ -21,7 +21,7 @@ interface Report {
     matching: { threshold: number; precision: number; recall: number; perLang: { lang: string; precision: number; recall: number; n: number }[] };
     triage: { topShare: number; baseRate: number; reviewed: number; randomReviewed: number };
     language?: { accuracy: number; certainAccuracy: number; asked: number; n: number };
-    planner?: { accuracy: number; engine: string; n: number };
+    planner?: { accuracy: number; engine: string; n: number }; fresh?: { organisers: { claims: number; answered: number; close: number }; heldOut: { n: number; precision: number; recall: number; answered: number; positives: number } };
   } | null;
 }
 
@@ -89,8 +89,8 @@ export function TransparencyClient() {
         {ev ? (
           <>
             <Gauge value={ev.altered.detection} label="Altered messages caught" note={`Synthetic · ${ev.altered.n} samples · ${ev.altered.falseVerified} wrongly verified`} />
-            <Gauge value={ev.matching.precision} label="Fact-check matches right" note={`Synthetic · ${matchN} tuning samples`} />
-            <Gauge value={ev.matching.recall} label="Known claims found" note={`Synthetic · ${matchN} tuning samples`} />
+            <Gauge value={ev.matching.precision} label="Fact-check matches right: tuning set" note={`Synthetic · ${matchN} samples that set the limit, so too hopeful`} />
+            {ev.fresh && <Gauge value={ev.fresh.organisers.answered ? ev.fresh.organisers.close / ev.fresh.organisers.answered : 0} label="Fact-check matches close: organisers' claims" note={`${ev.fresh.organisers.close} of ${ev.fresh.organisers.answered} answers, none exact · ${ev.fresh.organisers.claims} synthetic claims · our judgement`} />}
           </>
         ) : (
           <>
@@ -125,6 +125,12 @@ export function TransparencyClient() {
         <Fold icon="chart" title="Accuracy" stat="Synthetic">
           <div className="tr-gauges">
             {ev.language && <Gauge value={ev.language.accuracy} label="Language detection" note={`Synthetic · ${ev.language.n} samples`} />}
+            {ev.fresh && (
+              <>
+                <Gauge value={ev.fresh.heldOut.precision} label="Fresh test: matches right" note={`AI-drafted, unreviewed · ${ev.fresh.heldOut.answered} answers from ${ev.fresh.heldOut.n} messages`} />
+                <Gauge value={ev.fresh.heldOut.recall} label="Fresh test: known claims found" note={`AI-drafted, unreviewed · ${ev.fresh.heldOut.positives} known claims`} />
+              </>
+            )}
             <Gauge value={ev.normalisation} label="Text clean-up" note="Synthetic · same fingerprint" />
           </div>
           <div className="tr-grid-2">
@@ -145,7 +151,7 @@ export function TransparencyClient() {
                   </tbody>
                 </table>
               </Revealed>
-              <p className="footnote secondary tr-note">Precision: matches that were right. Recall: known claims found. Threshold {ev.matching.threshold}, chosen on this same test set, so real results may be lower.</p>
+              <p className="footnote secondary tr-note">Precision: matches that were right. Recall: known claims found. Threshold {ev.matching.threshold}, chosen on this same set. Fresh tests are much lower.</p>
             </div>
             <div className="tr-card">
               <h3 className="headline">What raises priority</h3>

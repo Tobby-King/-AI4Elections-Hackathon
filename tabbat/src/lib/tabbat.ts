@@ -761,12 +761,25 @@ export interface EvaluationSummary {
   triage: { topShare: number; baseRate: number; reviewed: number; randomReviewed: number };
   language?: { accuracy: number; certainAccuracy: number; asked: number; n: number };
   planner?: { accuracy: number; engine: string; n: number };
+  /** Results on data that did not choose the threshold (docs/evaluation-claims.json). */
+  fresh?: { organisers: { claims: number; answered: number; close: number }; heldOut: { n: number; precision: number; recall: number; answered: number; positives: number } };
+}
+
+/** Never shows the tuning-set result without the weaker, fresh one. */
+function freshResults(): EvaluationSummary["fresh"] {
+  try {
+    const j = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-claims.json"), "utf8"));
+    const o = j.organiserClaims, m = j.matching.systems[0];
+    return { organisers: { claims: o.n, answered: o.answered, close: o.close }, heldOut: { n: m.n, precision: m.precision, recall: m.recall, answered: m.tp + m.fp, positives: m.tp + m.fn } };
+  } catch {
+    return undefined;
+  }
 }
 
 export function evaluationSummary(): EvaluationSummary | null {
   const f = _path.join(process.cwd(), "docs", "evaluation.json");
   try {
-    return _exists(f) ? (JSON.parse(_read(f, "utf8")) as EvaluationSummary) : null;
+    return _exists(f) ? { ...(JSON.parse(_read(f, "utf8")) as EvaluationSummary), fresh: freshResults() } : null;
   } catch {
     return null;
   }

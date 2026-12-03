@@ -195,7 +195,11 @@ export function resolveWidget(plan: WidgetPlan): ResolvedWidget {
         ? [
             { label: "Forwarded notices still matched", value: pct(ev.normalisation) },
             { label: "Tampered notices caught", value: pct(ev.altered.detection), foot: `${ev.altered.falseVerified} falsely verified` },
-            { label: "Fact-check match precision", value: pct(ev.matching.precision), foot: `recall ${pct(ev.matching.recall)}` },
+            { label: "Match precision, tuning set", value: pct(ev.matching.precision), foot: `recall ${pct(ev.matching.recall)}, ${ev.matching.perLang.reduce((a, l) => a + l.n, 0)} samples` },
+            ...(ev.fresh ? [
+              { label: "Match precision, fresh test", value: pct(ev.fresh.heldOut.precision), foot: `recall ${pct(ev.fresh.heldOut.recall)}, ${ev.fresh.heldOut.n} messages` },
+              { label: "Organisers' claims, close matches", value: `${ev.fresh.organisers.close} of ${ev.fresh.organisers.answered}`, foot: `${ev.fresh.organisers.claims} claims, none exact` },
+            ] : []),
             { label: "Less reviewer reading", value: pct(1 - ev.triage.reviewed / ev.triage.randomReviewed), foot: "to find 80% of harmful items" },
             ...(ev.language ? [{ label: "Language detected correctly", value: pct(ev.language.accuracy), foot: `asked ${ev.language.asked} of ${ev.language.n} times` }] : []),
             ...(ev.planner ? [{ label: "Dashboard questions planned right", value: pct(ev.planner.accuracy), foot: `${ev.planner.engine} planner` }] : []),
