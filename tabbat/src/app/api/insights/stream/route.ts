@@ -1,17 +1,22 @@
 import { streamAnswer } from "@/lib/insights";
-import { rateLimit } from "@/lib/http";
+import { body, checkOrigin, globalLimit, rateLimit, safeError, str } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
 /** Generative answer as newline-delimited JSON, streamed while it is planned and computed. */
 export async function POST(req: Request) {
+  let b: { question?: string; lang?: string; regenerate?: boolean };
   try {
+    checkOrigin(req);
     rateLimit(req, 20);
-  } catch {
-    return Response.json({ error: "You're asking very quickly. Please wait a moment and try again." }, { status: 429 });
+    globalLimit("insights", 120);
+    b = await body(req);
+  } catch (e) {
+    const { status, message } = safeError(e);
+    return Response.json({ error: status === 429 ? "You're asking very quickly. Please wait a moment and try again." : message }, { status });
   }
-  const { question, lang, regenerate } = (await req.json().catch(() => ({}))) as { question?: string; lang?: string; regenerate?: boolean };
-  const q = String(question ?? "").trim();
+  const { lang, regenerate } = b;
+  const q = str(b.question, 2000).trim();
   if (!q) return Response.json({ error: "Type or say a question first." }, { status: 400 });
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -21,7 +26,7 @@ export async function POST(req: Request) {
         const safeLang = ["en", "pcm", "ha", "yo", "ig"].includes(String(lang)) ? String(lang) : undefined;
         await streamAnswer(q, emit, safeLang, { regenerate: regenerate === true });
       } catch (e) {
-        console.error("insights stream failed", e);
+        console.error("insights stream failed:", e instanceof Error ? e.name : typeof e);
         emit({ type: "error", text: "Something went wrong while building this answer. Please try again." });
       }
       controller.close();

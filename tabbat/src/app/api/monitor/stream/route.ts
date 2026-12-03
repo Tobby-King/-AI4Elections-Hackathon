@@ -1,19 +1,33 @@
-import { requireRole } from "@/lib/auth";
+import { requireRole, stillOpen, type Session } from "@/lib/auth";
 import { subscribe } from "@/lib/monitor/bus";
 import { ensureMonitor } from "@/lib/monitor";
 
 export const dynamic = "force-dynamic";
 
+const MAX_CONNECTED = 50;
+let connected = 0;
+
 /** Live updates over Server-Sent Events: new posts, rumour changes, alerts and runs. */
 export async function GET(req: Request) {
+  let s: Session;
   try {
-    await requireRole("reviewer");
+    s = await requireRole("reviewer");
   } catch {
     return new Response("sign in as a fact-checker", { status: 401 });
   }
-  await ensureMonitor();
+  if (connected >= MAX_CONNECTED) return new Response("too many live connections", { status: 503 });
+  connected++;
+  try {
+    await ensureMonitor();
+  } catch {
+    connected--;
+    return new Response("not available", { status: 503 });
+  }
   const enc = new TextEncoder();
-  let stop = () => undefined as void;
+  let stop: () => void = () => {
+    connected--;
+    stop = () => undefined;
+  };
   const stream = new ReadableStream({
     start(controller) {
       const send = (event: string, data: unknown) => {
@@ -24,16 +38,20 @@ export async function GET(req: Request) {
         }
       };
       send("ready", { at: new Date().toISOString() });
-      const off = subscribe((e) => send(e.type, e));
-      const ping = setInterval(() => send("ping", { at: Date.now() }), 20_000);
+      const off = subscribe((e) => stillOpen(s) && send(e.type, e));
+      const end = () => {
+        stop();
+        try { controller.close(); } catch { /* closed */ }
+      };
+      // Signing out, or the session ending, also ends the live updates.
+      const ping = setInterval(() => (stillOpen(s) ? send("ping", { at: Date.now() }) : end()), 20_000);
       stop = () => {
         off();
         clearInterval(ping);
+        connected--;
+        stop = () => undefined;
       };
-      req.signal.addEventListener("abort", () => {
-        stop();
-        try { controller.close(); } catch { /* closed */ }
-      });
+      req.signal.addEventListener("abort", end);
     },
     cancel() {
       stop();

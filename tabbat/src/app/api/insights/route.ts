@@ -1,5 +1,5 @@
 import { answer, DEFAULT_PINS, SUGGESTIONS } from "@/lib/insights";
-import { body, rateLimit, route } from "@/lib/http";
+import { body, globalLimit, rateLimit, str, route } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,8 @@ export const GET = route(async () => ({ suggestions: SUGGESTIONS, defaultPins: D
 export const POST = route(async (req: Request) => {
   rateLimit(req, 20);
   const b = await body<{ question?: string }>(req);
-  const q = String(b.question ?? "").trim();
+  const q = str(b.question, 2000).trim();
   if (!q) throw new Error("ask a question about Tabbat's numbers");
+  globalLimit("insights", 120);
   return answer(q);
 });

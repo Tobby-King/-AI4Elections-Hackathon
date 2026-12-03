@@ -12,6 +12,25 @@
  * null on any failure, so callers always have a non-AI fallback.
  */
 
+/**
+ * Public demo mode: TABBAT_PUBLIC_DEMO=true. Strangers can check messages but
+ * cannot sign in, sign, publish, see staff data or spend AI or voice credit.
+ * Off by default for local work; on by default in the Docker image. Any value
+ * other than false, 0, no, off or empty turns it on, so a typo fails safe.
+ */
+export function publicDemo(): boolean {
+  return !["", "false", "0", "no", "off"].includes((process.env.TABBAT_PUBLIC_DEMO ?? "").trim().toLowerCase());
+}
+
+/** Settings that let the app spend money or reach other services. */
+const PAID = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "TABBAT_LLM_URL", "TABBAT_TTS_URL", "TABBAT_EMBEDDINGS_URL", "X_LIVE_ENABLED", "MONITOR_LIVE_SEARCH", "MONITOR_WORKER_SECRET"];
+
+/** In the public demo these are removed from the process, so no code path can use them. */
+export function dropPaidServices(): void {
+  if (publicDemo()) for (const k of PAID) delete process.env[k];
+}
+dropPaidServices();
+
 export interface LlmConfig {
   url?: string;
   model: string;
@@ -19,6 +38,7 @@ export interface LlmConfig {
 }
 
 export function llmConfig(): LlmConfig {
+  dropPaidServices();
   const url = process.env.TABBAT_LLM_URL?.replace(/\/$/, "");
   return { url, model: process.env.TABBAT_LLM_MODEL ?? "qwen3-4b", ready: Boolean(url) };
 }

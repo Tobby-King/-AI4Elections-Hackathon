@@ -11,5 +11,5 @@ export const POST = route(async (req: Request) => {
   const b = await body<{ plans?: Partial<WidgetPlan>[] }>(req);
   await T.refreshLlmStatus();
   await ensureDemoTraffic();
-  return (b.plans ?? []).slice(0, 16).map((p) => normalizePlan(p)).filter((p): p is WidgetPlan => p !== null).map(resolveWidget);
+  return (Array.isArray(b.plans) ? b.plans : []).slice(0, 16).filter((p) => p && typeof p === "object").map((p) => normalizePlan({ ...p, groupBy: Array.isArray(p.groupBy) ? p.groupBy : [] })).filter((p): p is WidgetPlan => p !== null).map(resolveWidget);
 });

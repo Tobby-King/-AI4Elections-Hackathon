@@ -1,20 +1,37 @@
 import * as T from "@/lib/tabbat";
 import { safeEqual } from "@/lib/crypto";
+import { body, safeError, str, takeToken } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Telegram bot webhook. Replies inline using the webhook-response method so
  * no bot token is needed on the reply path. Set TELEGRAM_WEBHOOK_SECRET and
- * pass it as secret_token when calling setWebhook.
+ * pass it as secret_token when calling setWebhook. In production the webhook
+ * stays closed until it is set. A repeated update is answered with nothing.
  */
+let lastIds: number[] = [];
+
 export async function POST(req: Request) {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (!secret && process.env.NODE_ENV === "production") return new Response("not set up", { status: 503 });
   if (secret && !safeEqual(req.headers.get("x-telegram-bot-api-secret-token") ?? "", secret)) return new Response("forbidden", { status: 403 });
-  const update = (await req.json().catch(() => null)) as { message?: { chat?: { id?: number }; text?: string; caption?: string } } | null;
-  const chatId = update?.message?.chat?.id;
-  const text = update?.message?.text ?? update?.message?.caption ?? "";
-  if (!chatId) return Response.json({});
+  let update: { update_id?: number; message?: { chat?: { id?: number }; text?: string; caption?: string } };
+  try {
+    update = await body(req);
+  } catch (e) {
+    const { status, message } = safeError(e);
+    return Response.json({ error: message }, { status });
+  }
+  const chatId = update.message?.chat?.id;
+  const text = str(update.message?.text) || str(update.message?.caption);
+  if (typeof chatId !== "number") return Response.json({});
+  if (typeof update.update_id === "number") {
+    if (lastIds.includes(update.update_id)) return Response.json({});
+    lastIds = [...lastIds.slice(-999), update.update_id];
+  }
+  // One chat cannot flood the queue, and all chats together have a limit. The id is only hashed, in memory.
+  if (!takeToken(`telegram|${chatId}`, 20) || !takeToken("all|telegram", 600)) return Response.json({});
   const reply = /^\/start/.test(text) || !text.trim()
     ? "Welcome to Tabbat. Forward me any election message, or send a check code like TB-7K3Q, and I will tell you whether it is official, altered, outdated, already fact-checked, or not yet verified."
     : (await T.verify(text, { channel: "telegram" })).short;

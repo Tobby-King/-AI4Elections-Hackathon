@@ -3,14 +3,14 @@
 # Build:  docker build -t tabbat .
 # Run:    see docker-compose.yml
 
-FROM node:22.15.0-alpine AS deps
+FROM node:22.23.5-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 # Optional: behind a corporate proxy, pass its CA as a build secret:
 #   docker build --secret id=npm_ca,src=/path/to/ca.crt .
 RUN --mount=type=secret,id=npm_ca,required=false sh -c '[ -f /run/secrets/npm_ca ] && export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; npm ci --no-audit --no-fund'
 
-FROM node:22.15.0-alpine AS build
+FROM node:22.23.5-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
@@ -18,9 +18,12 @@ COPY . .
 # Bake the evaluation numbers shown on the dashboard into the image.
 RUN npm run eval > /dev/null && npm run build
 
-FROM node:22.15.0-alpine AS run
+FROM node:22.23.5-alpine AS run
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 TABBAT_DATA_DIR=/app/data
+# Safe for the internet unless the operator decides otherwise (docs/security-check.md):
+# public demo mode is on, and the well-known demo passcode never works.
+ENV TABBAT_PUBLIC_DEMO=true TABBAT_REQUIRE_STRONG_PASSCODE=true
 RUN addgroup -S tabbat && adduser -S tabbat -G tabbat && mkdir -p /app/data && chown tabbat:tabbat /app/data
 COPY --from=build --chown=tabbat:tabbat /app/.next/standalone ./
 COPY --from=build --chown=tabbat:tabbat /app/.next/static ./.next/static
