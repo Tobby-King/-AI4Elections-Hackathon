@@ -47,7 +47,7 @@ The final test is synthetic. An AI agent drafted its text and labels on 3 Decemb
 
 The organisers' claims come from their data pack. Their README gives documentation and synthetic data the CC BY 4.0 licence.
 
-**Labels.** Triage labels: **Independent review has not been confirmed.** Matching labels follow the claim each text was written for. No independent labelling of those is recorded either. Whether an archive answer was "close" on the organisers' claims was judged by us.
+**Labels.** Triage labels: **Independent review has not been confirmed.** An AI check on 3 December 2026 found no label that looked wrong. It is not a human review. Matching labels follow the claim each text was written for. No independent labelling of those is recorded either. Whether an archive answer was "close" on the organisers' claims was judged by us.
 
 ## 4. Preprocessing
 
