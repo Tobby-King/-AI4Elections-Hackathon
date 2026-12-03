@@ -773,7 +773,7 @@ export interface EvaluationSummary {
   triage: { topShare: number; baseRate: number; reviewed: number; randomReviewed: number };
   language?: { accuracy: number; certainAccuracy: number; asked: number; n: number };
   planner?: { accuracy: number; engine: string; n: number };
-  /** Results on data that did not choose the threshold (docs/evaluation-claims.json). */
+  /** Results on data that did not choose the threshold (docs/evaluation-claims.json and evaluation-final.json). */
   fresh?: { organisers: { claims: number; answered: number; close: number }; heldOut: { n: number; precision: number; recall: number; answered: number; positives: number } };
 }
 
@@ -781,7 +781,8 @@ export interface EvaluationSummary {
 function freshResults(): EvaluationSummary["fresh"] {
   try {
     const j = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-claims.json"), "utf8"));
-    const o = j.organiserClaims, m = j.matching.systems[0];
+    const final = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-final.json"), "utf8"));
+    const o = j.organiserClaims, m = final.matching.systems[0];
     return { organisers: { claims: o.n, answered: o.answered, close: o.close }, heldOut: { n: m.n, precision: m.precision, recall: m.recall, answered: m.tp + m.fp, positives: m.tp + m.fn } };
   } catch {
     return undefined;

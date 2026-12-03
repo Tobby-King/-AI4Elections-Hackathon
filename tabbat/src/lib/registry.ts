@@ -182,7 +182,7 @@ export interface SignRequest {
 }
 
 // ---------------------------------------------------------------------------
-// Verification (mirrors public/verify.js used by the browser)
+// Verification
 
 export interface ChainReport {
   ok: boolean;

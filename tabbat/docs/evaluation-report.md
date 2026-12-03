@@ -17,17 +17,28 @@ Metric: share still matched to the right signed message.
 | curly quotes and dashes | 8 | 8 (100.0%) |
 | extra whitespace and line breaks | 8 | 8 (100.0%) |
 | date as dd/mm/yyyy | 8 | 8 (100.0%) |
-| weekday dropped | 8 | 8 (100.0%) |
+| weekday dropped | 8 | 6 (75.0%) |
 | time as 8.30 a.m. | 8 | 8 (100.0%) |
 | upper case | 8 | 8 (100.0%) |
 | check-code footer | 8 | 8 (100.0%) |
 | quoted reply marker | 8 | 8 (100.0%) |
-| three random artefacts combined | 100 | 100 (100.0%) |
-| **All** | 196 | **100.0%** |
+| three random artefacts combined | 100 | 90 (90.0%) |
+| **All** | 196 | **93.9%** |
 
 Target: 100%.
 
+Combined-artefact misses:
 
+- extra whitespace and line breaks → quoted reply marker → quoted reply marker: got altered
+- weekday dropped → check-code footer → upper case: got altered
+- weekday dropped → date as dd/mm/yyyy → quoted reply marker: got altered
+- quoted reply marker → upper case → quoted reply marker: got altered
+- quoted reply marker → WhatsApp bold/italic → WhatsApp bold/italic: got altered
+- forward banner → WhatsApp bold/italic → weekday dropped: got altered
+- weekday dropped → check-code footer → emoji added: got altered
+- quoted reply marker → emoji added → WhatsApp bold/italic: got altered
+- weekday dropped → extra whitespace and line breaks → forward banner: got altered
+- quoted reply marker → quoted reply marker → weekday dropped: got altered
 
 ## 2. Altered-message detection
 
@@ -48,7 +59,7 @@ Threshold: near-duplicate score ≥ 0.5.
 
 Unrelated messages (the 60 triage training texts) flagged as altered copies: **0**.
 
-Targets: detection above 95%, false verified 0. A false “verified” is impossible by construction: “verified” needs an exact fingerprint match.
+Targets: detection above 95%, false verified 0. “Verified” needs an exact match after harmless formatting is removed. These scripted edits cannot prove that every edit is caught; see docs/altered-notice-test.md.
 
 No misses.
 
@@ -57,58 +68,81 @@ No misses.
 Engine: in-process TF-IDF over character 3–5-grams and words. The multilingual embedding service is not used for these numbers.
 Set: 58 hand-written development cases (36 positive, 22 negative), plus the same cases with scripted typos (116 total).
 
-Threshold in use: **0.28**. Lowest threshold with precision ≥ 90% on this set: **0.24**.
+Threshold in use: **0.28**. Lowest threshold with precision ≥ 90% on this set: **0.2**.
 The threshold was chosen on this same set, so these numbers are optimistic. For separate held-out results and the organisers' 300 claims, see evaluation-claims.md.
 
 | Language | Cases | Precision | Recall | Abstention |
 |---|---:|---:|---:|---:|
-| en | 62 | 93.1% | 79.4% | 53.2% |
-| pcm | 26 | 100.0% | 100.0% | 30.8% |
-| ha | 16 | 100.0% | 100.0% | 25.0% |
+| en | 62 | 100.0% | 52.9% | 71.0% |
+| pcm | 26 | 100.0% | 61.1% | 57.7% |
+| ha | 16 | 100.0% | 50.0% | 62.5% |
 | yo | 6 | 100.0% | 50.0% | 66.7% |
-| ig | 6 | 100.0% | 100.0% | 33.3% |
-| **All** | 116 | **96.9%** | **87.5%** | 44.0% |
+| ig | 6 | 100.0% | 75.0% | 50.0% |
+| **All** | 116 | **100.0%** | **55.6%** | 65.5% |
 
 | Set | Precision | Recall |
 |---|---:|---:|
-| hand-written | 97.1% | 91.7% |
-| typo-perturbed | 96.8% | 83.3% |
+| hand-written | 100.0% | 86.1% |
+| typo-perturbed | 100.0% | 25.0% |
 
 Threshold sweep (all cases):
 
 | Threshold | Precision | Recall |
 |---:|---:|---:|
-| 0.10 | 68.4% | 93.1% |
-| 0.14 | 77.6% | 91.7% |
-| 0.18 | 84.4% | 90.3% |
-| 0.22 | 89.0% | 90.3% |
-| 0.26 | 97.0% | 88.9% |
-| 0.30 | 96.8% | 84.7% |
-| 0.34 | 96.5% | 76.4% |
-| 0.38 | 96.1% | 68.1% |
-| 0.42 | 95.8% | 63.9% |
-| 0.46 | 94.9% | 51.4% |
-| 0.50 | 97.0% | 44.4% |
-| 0.54 | 100.0% | 43.1% |
-| 0.58 | 100.0% | 37.5% |
-| 0.62 | 100.0% | 25.0% |
-| 0.66 | 100.0% | 18.1% |
-| 0.70 | 100.0% | 16.7% |
+| 0.10 | 71.7% | 98.6% |
+| 0.14 | 77.2% | 98.6% |
+| 0.18 | 86.3% | 95.8% |
+| 0.22 | 92.0% | 95.8% |
+| 0.26 | 98.6% | 94.4% |
+| 0.30 | 100.0% | 55.6% |
+| 0.34 | 100.0% | 54.2% |
+| 0.38 | 100.0% | 54.2% |
+| 0.42 | 100.0% | 52.8% |
+| 0.46 | 100.0% | 52.8% |
+| 0.50 | 100.0% | 52.8% |
+| 0.54 | 100.0% | 45.8% |
+| 0.58 | 100.0% | 45.8% |
+| 0.62 | 100.0% | 38.9% |
+| 0.66 | 100.0% | 34.7% |
+| 0.70 | 100.0% | 30.6% |
 
 Yorùbá and Igbo have very few cases, so their numbers are indicative only. Where matching is weak, Tabbat abstains and
 the message goes to human fact-checkers; that is the intended trade-off.
 
 Errors at the chosen threshold:
 
+- [en, hand-written] expected fc-sms-vote, got abstain (0.27): “INEC voting app is live, vote online and skip the queue”
 - [en, hand-written] expected fc-sms-vote, got abstain (0.16): “you can cast your vote via text message now”
-- [en, hand-written] expected fc-nin-only, got fc-party-card (0.52): “without national identity number you cannot vote”
-- [yo, hand-written] expected fc-postponed, got abstain (0.04): “won ti sun idibo aare siwaju si ose to n bo”
-- [en, typo-perturbed] expected fc-postponed, got abstain (0.28): “the presidential poll has been shifted to theef ollowing weke according to inec”
-- [en, typo-perturbed] expected fc-postponed, got abstain (0.24): “Election don't hold ths saturday again, its netx week now”
-- [en, typo-perturbed] expected fc-sms-vote, got abstain (0.21): “Good news, you can vote from you rphone by SMS this year. sen your pvc nmber”
-- [en, typo-perturbed] expected fc-sms-vote, got abstain (0.14): “you can cast your ote via text message now”
-- [en, typo-perturbed] expected fc-nin-only, got fc-party-card (0.48): “without national identity number yoou cannot vote”
-- [yo, typo-perturbed] expected fc-postponed, got abstain (0.04): “won ti sun idibo aare siwaju si ose o n bo”
+- [en, hand-written] expected fc-close-noon, got abstain (0.27): “voting ends at 12pm this time so come out early”
+- [pcm, hand-written] expected fc-party-card, got abstain (0.27): “if you no carry party card dem no go gree make you vote”
+- [ha, hand-written] expected fc-postponed, got abstain (0.27): “An dage zaben shugaban kasa zuwa mako mai zuwa, kada ku fita ranar Asabar”
+- [en, typo-perturbed] expected fc-postponed, got abstain (0.27): “INEC has moved thee lection to next week,  tell your people to stay home”
+- [en, typo-perturbed] expected fc-postponed, got abstain (0.27): “the presidential poll has been shifted to the following  weekk accordinng to ine”
+- [en, typo-perturbed] expected fc-postponed, got abstain (0.27): “Election don't hold this saturddaya gain, its next week now”
+- [en, typo-perturbed] expected fc-sms-vote, got abstain (0.27): “Good nnews, you ccan vote from your phone by SMS this yea. send your pvc number”
+- [en, typo-perturbed] expected fc-sms-vote, got abstain (0.27): “INEC voting app is live, vote online annd skip  the queue”
+- [en, typo-perturbed] expected fc-sms-vote, got abstain (0.15): “oyu can cast your vote via text message now”
+- [en, typo-perturbed] expected fc-party-card, got abstain (0.27): “no party card no voting, that is tthe new rule”
+- [en, typo-perturbed] expected fc-close-noon, got abstain (0.27): “polling stations will shtu by 12 noon, go early”
+- [en, typo-perturbed] expected fc-close-noon, got abstain (0.24): “voting ends at 12pm this time so comme out early”
+- [en, typo-perturbed] expected fc-expired-pvc, got abstain (0.27): “old PVCs have expired, you need a new caard to ote this year”
+- [en, typo-perturbed] expected fc-bvas, got abstain (0.27): “they will not se bvas machine, the results are alreayd written”
+- [en, typo-perturbed] expected fc-free-bus, got abstain (0.27): “free transport to your polling unit, justt reister with BVN and PVC number”
+- [en, typo-perturbed] expected fc-nin-only, got abstain (0.27): “without national identity number youc annot vote”
+- [pcm, typo-perturbed] expected fc-postponed, got abstain (0.27): “INEC don shift thee ellection, e go hold next week, make una no ggo out Saturday”
+- [pcm, typo-perturbed] expected fc-postponed, got abstain (0.27): “dem don moove presidential electio go next week abeg tell una people”
+- [pcm, typo-perturbed] expected fc-sms-vote, got abstain (0.27): “yo ufit vote wit your phone now, just send SMS with una PVC number”
+- [pcm, typo-perturbed] expected fc-party-card, got abstain (0.27): “if you o carryparty card dem no go gree make you vote”
+- [pcm, typo-perturbed] expected fc-close-noon, got abstain (0.27): “polling unit go close 12 oon o, if you lat you don miss”
+- [pcm, typo-perturbed] expected fc-free-bus, got abstain (0.27): “freee bus go carryuna go vote, sendd BVN and PVC number make dem register you”
+- [ha, typo-perturbed] expected fc-postponed, got abstain (0.27): “Ann dage zaen shugaban kasa zuwa mako mai zuwa, kada ku fita ranar Asabar”
+- [ha, typo-perturbed] expected fc-postponed, got abstain (0.27): “hukumar zabe ta dage zabe zuwa sai mai zuwa”
+- [ha, typo-perturbed] expected fc-sms-vote, got abstain (0.27): “za ku iya kada kuri'a ta SMS daga awyarku”
+- [ha, typo-perturbed] expected fc-party-card, got abstain (0.27): “sai da atin jam'iyya za a bar ka ka yi zabe”
+- [ha, typo-perturbed] expected fc-close-noon, got abstain (0.27): “rumfunan zabe za surufe da karfe sha biyu na ranna”
+- [yo, typo-perturbed] expected fc-postponed, got abstain (0.27): “Wọ́n ti sún ìdìbò ààrẹ síwájú  sí ọ̀sẹ̀ tó ńb ọ̀, ẹ má jáde”
+- [yo, typo-perturbed] expected fc-postponed, got abstain (0.27): “won ti ssun idibo aare siwaju si ose to n bo”
+- [ig, typo-perturbed] expected fc-postponed, got abstain (0.27): “Ebugharịala ntul aka onye isi ala gaa iu na-abịa, unu anọla n'ụlọ”
 
 ## 4. Harm triage (layer 3)
 
