@@ -31,7 +31,7 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ## 3. Configure
 
 ```bash
-git clone <your-repo-url> tabbat && cd tabbat
+git clone <your-repo-url> ai4e && cd ai4e/tabbat
 cp .env.example .env
 ```
 
