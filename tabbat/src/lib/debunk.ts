@@ -37,13 +37,12 @@ function templateDraft(input: DraftInput): DebunkDraft {
   const ev = input.evidence[0];
   const claim = neutralClaim(input.claim);
   const summaryEn = ev
-    ? `No signed notice supports this claim. The current signed notice from ${ev.issuer.shortName} (${ev.checkCode}) says: “${ev.text.slice(0, 180)}${ev.text.length > 180 ? "…" : ""}”`
+    ? `No signed notice supports this claim. A possibly related notice, which a checker must read, from ${ev.issuer.shortName} (${ev.checkCode}) says: “${ev.text.slice(0, 180)}${ev.text.length > 180 ? "…" : ""}”`
     : "No signed notice supports this claim, and fact-checkers found no official source for it.";
-  const code = ev ? ` ${ev.checkCode}` : "";
   const reply: Partial<Record<Lang, string>> = {
-    en: `This claim is not supported by any signed official notice.${ev ? ` The current ${ev.issuer.shortName} notice${code} says otherwise.` : ""} Check any notice at tabbat.ng.`,
-    pcm: `No official signed notice talk this thing.${ev ? ` The current ${ev.issuer.shortName} notice${code} talk different thing.` : ""} Check any notice for tabbat.ng.`,
-    ha: `Babu sanarwar hukuma da aka sanya wa hannu da ke goyon bayan wannan.${ev ? ` Sanarwar ${ev.issuer.shortName} ta yanzu${code} ta faɗi akasin haka.` : ""} Duba kowace sanarwa a tabbat.ng.`,
+    en: `This claim is not supported by any signed official notice. Check any notice at tabbat.ng.`,
+    pcm: `No official signed notice talk this thing. Check any notice for tabbat.ng.`,
+    ha: `Babu sanarwar hukuma da aka sanya wa hannu da ke goyon bayan wannan. Duba kowace sanarwa a tabbat.ng.`,
   };
   return {
     claim,
