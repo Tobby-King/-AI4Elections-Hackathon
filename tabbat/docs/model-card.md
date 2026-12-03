@@ -69,7 +69,7 @@ Source: [evaluation-final.md](evaluation-final.md). The older test now finds 0 o
 | Pidgin or Igbo rumour missed | None found in the final test | Speakers of those languages |
 | Typo hides a rumour | Recall fell from 7.6% to 2.1% | Voters |
 | Genuine notice called altered | 103 of 1,006 harmless changes | Voters and issuers |
-| Edit called "official" | A comma or full stop added or removed | Voters |
+| Edit called "official" | A full stop after a time, brackets, colons or quote marks changed | Voters |
 | Harmless item ranked high, or harmful item low | Cash-for-ballot claim scored 0.15 and was not marked "look first" | Fact-checkers and voters |
 
 More failures: [matching-errors.md](matching-errors.md), [evaluation-claims.md](evaluation-claims.md). Wrong "official" details: [safety-and-limitations.md](safety-and-limitations.md).

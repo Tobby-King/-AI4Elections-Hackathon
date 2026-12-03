@@ -61,7 +61,7 @@ Precision is how many answers were right. Recall is how many known claims were f
 | Reading order on organisers' claims | Tabbat reads 184 to find 80% of false claims; **a keyword list reads 136 and wins** | same |
 | Triage, our messages | 27 messages read instead of 48 to find 80% of harmful ones | evaluation-report.md, section 4 |
 
-**Our own check, 3 December 2026.** We called `verify()` with throwaway data. Three edits that used to pass as official now return "altered". Adding or removing a comma, or removing a full stop, still returned "verified".
+**Our own check, 3 December 2026.** We called `verify()` with throwaway data. Three edits that used to pass as official now return "altered". Comma and full stop edits that first passed are now caught too (`tests/punctuation.test.ts`). A full stop after a time, brackets, colons and quote marks are still ignored.
 
 ## 5. Limits of the method
 

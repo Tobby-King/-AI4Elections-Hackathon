@@ -70,7 +70,7 @@ Sources: [final matching](docs/evaluation-final.md), [older and organisers' test
 ## Main limits
 
 - Recall is far too low. Eleven right answers are too few to promise high precision.
-- "0 of 4,470" does not prove every edit is caught. Adding or removing a comma or full stop can still pass as official.
+- "0 of 4,470" does not prove every edit is caught. A full stop after a time, brackets, colons and quote marks are still ignored.
 - There is no record that a native speaker checked the Pidgin, Hausa, Yorùbá or Igbo text. The older test texts were AI-drafted.
 - No test by a voter, fact-checker or outside security expert is recorded.
 - Staff share one passcode. One person can publish. Keys are in a file on the server.
