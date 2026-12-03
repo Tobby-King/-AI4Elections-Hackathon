@@ -22,7 +22,7 @@ Open http://localhost:3000. Demo data seeds itself on first start into `data/`. 
 
 ```bash
 npm test          # 35 tests: normalisation, registry, all three layers, channels, X mentions, OAuth, WhatsApp, language detection, live monitor, speech text
-npm run eval      # regenerates docs/evaluation-report.md and docs/evaluation.json
+npm run eval      # regenerates docs/evaluation*.md and docs/evaluation*.json
 npm run build     # production build
 npm run reset     # wipe data/ and re-seed on next start
 ```
@@ -74,10 +74,12 @@ Optional environment variables are listed in `.env.example`. With `ANTHROPIC_API
 |---|---|---|
 | Normalisation under forwarding artefacts | 100% of 196 cases | 100% |
 | Altered-message detection | 100% of 120 tampered notices, 0 falsely verified, 0 unrelated messages flagged | >95%, 0 |
-| Claim matching | 96.9% precision, 87.5% recall at threshold 0.28 (116 cases, 5 languages) | >90% precision |
+| Claim matching, held-out test | **59.5% precision, 13.8% recall** at threshold 0.28 (220 new cases, 5 languages, AI-drafted, not yet checked by native speakers) | >90% precision (not met) |
+| Claim matching, development set | 96.9% precision, 87.5% recall (116 cases, also used to choose the threshold, so optimistic) | none |
+| Organisers' 300 claims | 0 wrongly called official or altered; 82.3% sent to people; 53 answered from the archive, of which 31 used the wrong fact-check | see report |
 | Triage | Top 20% of the queue is 100% harmful (random: 50%); 44% less reading to find 80% of harmful items | Beat random |
 
-The matching threshold was chosen on the same set it is reported on, so these numbers are optimistic; Yorùbá and Igbo have few cases and unaccented Yorùbá fails. Every miss is listed in [docs/evaluation-report.md](docs/evaluation-report.md).
+The matcher mostly recognises wording close to its archive. It also matched 9 of 20 messages that correctly deny a false claim, which could make a true correction look false; this must be fixed before any real use. Full results: [docs/evaluation-claims.md](docs/evaluation-claims.md) (organisers' claims and held-out test) and [docs/evaluation-report.md](docs/evaluation-report.md) (development sets).
 
 ## Repository map
 

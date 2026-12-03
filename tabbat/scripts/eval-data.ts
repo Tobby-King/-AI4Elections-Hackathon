@@ -1,5 +1,5 @@
 /**
- * Held-out claim-matching test set. None of these strings appear in the
+ * Development claim-matching set (it chose the 0.28 threshold; the held-out test is scripts/eval-sets/test.jsonl). None of these strings appear in the
  * fact-check archive; they are paraphrases written by hand, with typos and
  * code-switching, labelled with the fact-check they should match. Negatives
  * should match nothing. Non-English items need native-speaker review before

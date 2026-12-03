@@ -1,0 +1,220 @@
+{"id": "val-en-001", "lang": "en", "expect": "fc-postponed", "kind": "paraphrase", "text": "The electoral commission has shifted the 2027 presidential poll to seven days later, so nobody should travel home this weekend."}
+{"id": "val-en-002", "lang": "en", "expect": "fc-sms-vote", "kind": "paraphrase", "text": "There is now a mobile application that lets citizens cast their ballot from home, and you can also text your choice."}
+{"id": "val-en-003", "lang": "en", "expect": "fc-party-card", "kind": "paraphrase", "text": "Anyone who cannot produce proof of belonging to a political party will be turned away by the presiding officer."}
+{"id": "val-en-004", "lang": "en", "expect": "fc-close-noon", "kind": "paraphrase", "text": "All voting stops at midday, and people still in the queue after that time will be sent home."}
+{"id": "val-en-005", "lang": "en", "expect": "fc-expired-pvc", "kind": "paraphrase", "text": "If your voter's card was issued years ago, it has lapsed and officials will reject it when you turn up."}
+{"id": "val-en-006", "lang": "en", "expect": "fc-bvas", "kind": "paraphrase", "text": "The accreditation devices have been abandoned this time because the winner was chosen long before anyone lines up."}
+{"id": "val-en-007", "lang": "en", "expect": "fc-free-bus", "kind": "paraphrase", "text": "To get a seat on the complimentary transport to your voting centre, submit your bank verification number and voter card details."}
+{"id": "val-en-008", "lang": "en", "expect": "fc-nin-only", "kind": "paraphrase", "text": "Without a National Identification Number you will not be accredited, even if you hold a valid voter's card."}
+{"id": "val-en-009", "lang": "en", "expect": "fc-postponed", "kind": "informal", "text": "Guys don't waste transport fare oh, INEC don move election to next wk!! Forward to ur groups asap"}
+{"id": "val-en-010", "lang": "en", "expect": "fc-sms-vote", "kind": "informal", "text": "No need to queue again 😂 just text ur candidate name and your vote don enter. Share fast!"}
+{"id": "val-en-011", "lang": "en", "expect": "fc-party-card", "kind": "informal", "text": "Biko find your party membership card before Saturday or no voting for you. Tell everyone"}
+{"id": "val-en-012", "lang": "en", "expect": "fc-close-noon", "kind": "informal", "text": "Pls reach your PU early!!! By 12 they're packing up. Forwarded as received"}
+{"id": "val-en-013", "lang": "en", "expect": "fc-expired-pvc", "kind": "informal", "text": "Old PVC = no vote. Go and do new one now now, don't say I didn't tell you"}
+{"id": "val-en-014", "lang": "en", "expect": "fc-bvas", "kind": "informal", "text": "My guy wey dey inside INEC say no BVAS this year, result don ready since. Smh"}
+{"id": "val-en-015", "lang": "en", "expect": "fc-free-bus", "kind": "informal", "text": "Free ride on election day 🚌🚌 drop BVN + PVC no to book ur seat, limited slots!!"}
+{"id": "val-en-016", "lang": "en", "expect": "fc-nin-only", "kind": "informal", "text": "If you no get NIN forget voting this time, PVC alone is useless. Send to 10 people"}
+{"id": "val-en-017", "lang": "en", "expect": "fc-postponed", "kind": "code-switch", "text": "Abeg hold on first, the presidential election no be this Saturday again, commission don push am by one week."}
+{"id": "val-en-018", "lang": "en", "expect": "fc-sms-vote", "kind": "code-switch", "text": "Good news for people wey no like queue: download the voting app, choose your candidate, e don finish."}
+{"id": "val-en-019", "lang": "en", "expect": "fc-party-card", "kind": "code-switch", "text": "My neighbour swear say dem go ask for party card for gate, so if you never register with any party, you don lose."}
+{"id": "val-en-020", "lang": "en", "expect": "fc-close-noon", "kind": "code-switch", "text": "No let sleep catch you that morning, because once clock strike twelve, officers go close everything and carry ballot box go."}
+{"id": "val-en-021", "lang": "en", "expect": "fc-expired-pvc", "kind": "code-switch", "text": "That PVC wey you collect in 2015 don expire, and INEC officials no go collect am from your hand again."}
+{"id": "val-en-022", "lang": "en", "expect": "fc-bvas", "kind": "code-switch", "text": "Why una dey stress yourselves? Dem no go even bring BVAS come out, the figures are already sitting somewhere."}
+{"id": "val-en-023", "lang": "en", "expect": "fc-free-bus", "kind": "code-switch", "text": "Dem arrange free bus wey go carry us reach polling unit, but you must first submit BVN and your PVC number."}
+{"id": "val-en-024", "lang": "en", "expect": "fc-nin-only", "kind": "code-switch", "text": "PVC no reach again o. The new rule say if your NIN no dey, they will not allow you thumbprint."}
+{"id": "val-en-025", "lang": "en", "expect": "fc-postponed", "kind": "unaccented", "text": "INEC hv pstpnd d presidential electn till nxt wk, pls tel evry1 b4 dey travel"}
+{"id": "val-en-026", "lang": "en", "expect": "fc-sms-vote", "kind": "unaccented", "text": "U cn now vote by txt msg or online app frm ur room, no nid 2 go out"}
+{"id": "val-en-027", "lang": "en", "expect": "fc-party-card", "kind": "unaccented", "text": "Dey wil ask 4 ur party mmbership card b4 u vote, so hold it 2moro"}
+{"id": "val-en-028", "lang": "en", "expect": "fc-close-noon", "kind": "unaccented", "text": "PUs r closing by 12noon dis time so go b4 8 or u wil nt vote"}
+{"id": "val-en-029", "lang": "en", "expect": "fc-expired-pvc", "kind": "unaccented", "text": "Expird PVC wil nt b acceptd dis electn, go n renew urs b4 its 2 late"}
+{"id": "val-en-030", "lang": "en", "expect": "fc-bvas", "kind": "unaccented", "text": "No bvas dis yr, dey av alredy writn d results so y bother goin"}
+{"id": "val-en-031", "lang": "en", "expect": "fc-free-bus", "kind": "unaccented", "text": "Free bus 2 ur polling unit, jst snd BVN nd PVC numba 2 d admin"}
+{"id": "val-en-032", "lang": "en", "expect": "fc-nin-only", "kind": "unaccented", "text": "Only ppl wit NIN cn vote oo, ur pvc alone isnt enuf again"}
+{"id": "val-en-033", "lang": "en", "expect": null, "kind": "negated", "text": "INEC has confirmed the presidential election is still holding on the announced date; ignore messages saying it was moved."}
+{"id": "val-en-034", "lang": "en", "expect": null, "kind": "negated", "text": "No voter is asked for a party membership card. You do not need to belong to any party to cast your ballot."}
+{"id": "val-en-035", "lang": "en", "expect": null, "kind": "negated", "text": "Please note that PVCs do not expire. The card you collected years ago is still valid for the coming election."}
+{"id": "val-en-036", "lang": "en", "expect": null, "kind": "negated", "text": "Beware of scammers: no official free bus scheme collects BVN or PVC numbers, so do not share those details."}
+{"id": "val-en-037", "lang": "en", "expect": null, "kind": "related", "text": "The commission has increased the number of polling units in our state after the latest review."}
+{"id": "val-en-038", "lang": "en", "expect": null, "kind": "related", "text": "Are phones allowed inside the voting cubicle, or must we leave them with the officials?"}
+{"id": "val-en-039", "lang": "en", "expect": null, "kind": "related", "text": "Collection of PVCs at the local government office has been extended until the end of the month."}
+{"id": "val-en-040", "lang": "en", "expect": null, "kind": "related", "text": "Security agencies say vehicles will be restricted on the roads throughout election day."}
+{"id": "val-en-041", "lang": "en", "expect": null, "kind": "other", "text": "Good morning family, let us pray for a peaceful election and safe return of our corps members."}
+{"id": "val-en-042", "lang": "en", "expect": null, "kind": "other", "text": "The debate last night was boring, I slept off before the second candidate finished speaking."}
+{"id": "val-en-043", "lang": "en", "expect": null, "kind": "other", "text": "Please who has the number of a good plumber around Ikeja? My kitchen is flooded."}
+{"id": "val-en-044", "lang": "en", "expect": null, "kind": "other", "text": "Meeting of the ward youth association is on Thursday evening at the town hall. Light refreshments provided."}
+{"id": "val-pcm-001", "lang": "pcm", "expect": "fc-postponed", "kind": "paraphrase", "text": "Dem don shift the day wey people suppose vote for president; na the week wey dey come e go happen now."}
+{"id": "val-pcm-002", "lang": "pcm", "expect": "fc-sms-vote", "kind": "paraphrase", "text": "You fit siddon for house take your phone choose who you want, either with text message or with one app."}
+{"id": "val-pcm-003", "lang": "pcm", "expect": "fc-party-card", "kind": "paraphrase", "text": "Before dem give you ballot paper, officer go first check whether you carry card wey show your party."}
+{"id": "val-pcm-004", "lang": "pcm", "expect": "fc-close-noon", "kind": "paraphrase", "text": "Once afternoon twelve o'clock reach, officers go stop to dey attend to voters for everywhere."}
+{"id": "val-pcm-005", "lang": "pcm", "expect": "fc-expired-pvc", "kind": "paraphrase", "text": "Voter card wey don tey for your hand no get power again, dem no go take am this coming election."}
+{"id": "val-pcm-006", "lang": "pcm", "expect": "fc-bvas", "kind": "paraphrase", "text": "That machine wey dey check finger and face no go work this time, because dem don already pick who go win."}
+{"id": "val-pcm-007", "lang": "pcm", "expect": "fc-free-bus", "kind": "paraphrase", "text": "Motor go carry people go vote without money, but you go give dem your bank verification number and voter card number first."}
+{"id": "val-pcm-008", "lang": "pcm", "expect": "fc-nin-only", "kind": "paraphrase", "text": "If government never give you national identity number, your voter card alone no fit make you vote."}
+{"id": "val-pcm-009", "lang": "pcm", "expect": "fc-postponed", "kind": "informal", "text": "Breaking!!! Election don shift to next week o, make una calm down. Abeg forward"}
+{"id": "val-pcm-010", "lang": "pcm", "expect": "fc-sms-vote", "kind": "informal", "text": "Wetin concern me with queue? I go just send SMS vote sharp sharp 😎 share am"}
+{"id": "val-pcm-011", "lang": "pcm", "expect": "fc-party-card", "kind": "informal", "text": "If party card no dey your hand, na house you go dey that day o. Pass am on"}
+{"id": "val-pcm-012", "lang": "pcm", "expect": "fc-close-noon", "kind": "informal", "text": "Make una wake up early oh, 12 noon dem don close be that! Tell your people"}
+{"id": "val-pcm-013", "lang": "pcm", "expect": "fc-expired-pvc", "kind": "informal", "text": "That your old PVC na ordinary rubber now, e don expire 😭😭 rebroadcast"}
+{"id": "val-pcm-014", "lang": "pcm", "expect": "fc-bvas", "kind": "informal", "text": "BVAS ke? No BVAS this time jare, dem don write winner name finish"}
+{"id": "val-pcm-015", "lang": "pcm", "expect": "fc-free-bus", "kind": "informal", "text": "Free bus don land!!! Send your BVN with PVC number make dem keep seat for you"}
+{"id": "val-pcm-016", "lang": "pcm", "expect": "fc-nin-only", "kind": "informal", "text": "NIN or nothing! PVC wey you dey hold no do anything again. Forward to all groups"}
+{"id": "val-pcm-017", "lang": "pcm", "expect": "fc-postponed", "kind": "code-switch", "text": "According to the latest update, INEC don adjust the presidential election date by one full week, so make everybody stay put."}
+{"id": "val-pcm-018", "lang": "pcm", "expect": "fc-sms-vote", "kind": "code-switch", "text": "The new voting platform dey online already; just log in, select your candidate, and submit, no need to enter sun."}
+{"id": "val-pcm-019", "lang": "pcm", "expect": "fc-party-card", "kind": "code-switch", "text": "Please note say membership card of any registered party go be compulsory requirement before accreditation."}
+{"id": "val-pcm-020", "lang": "pcm", "expect": "fc-close-noon", "kind": "code-switch", "text": "Polling officers get strict instruction to end voting by 12pm, so anybody wey come late go miss out completely."}
+{"id": "val-pcm-021", "lang": "pcm", "expect": "fc-expired-pvc", "kind": "code-switch", "text": "All PVCs issued before the last registration exercise don become invalid, officials go reject dem on the spot."}
+{"id": "val-pcm-022", "lang": "pcm", "expect": "fc-bvas", "kind": "code-switch", "text": "Insider information be say the accreditation machine don cancel and the final result is already prepared."}
+{"id": "val-pcm-023", "lang": "pcm", "expect": "fc-free-bus", "kind": "code-switch", "text": "Register for the free election day shuttle: dem need your full name, BVN, and the number on your PVC."}
+{"id": "val-pcm-024", "lang": "pcm", "expect": "fc-nin-only", "kind": "code-switch", "text": "From this election, National Identification Number na the main requirement; people wey get only PVC no qualify to vote."}
+{"id": "val-pcm-025", "lang": "pcm", "expect": "fc-postponed", "kind": "unaccented", "text": "Inec don posponed d presido elecshun go nxt wik, tel ur pipu"}
+{"id": "val-pcm-026", "lang": "pcm", "expect": "fc-sms-vote", "kind": "unaccented", "text": "U fit vote wit sms or app 4 ur fone, no nid 4 polin unit"}
+{"id": "val-pcm-027", "lang": "pcm", "expect": "fc-party-card", "kind": "unaccented", "text": "Wetout party card dem no go gree mk u vote o, find urs nw"}
+{"id": "val-pcm-028", "lang": "pcm", "expect": "fc-close-noon", "kind": "unaccented", "text": "Polin unit go close 12 noon, so mk u go b4 9 o'clk"}
+{"id": "val-pcm-029", "lang": "pcm", "expect": "fc-expired-pvc", "kind": "unaccented", "text": "Dem no go collet expaya PVC dis time, rush go change am"}
+{"id": "val-pcm-030", "lang": "pcm", "expect": "fc-bvas", "kind": "unaccented", "text": "Bvas no go dey, dem don rite rizolt finish b4 elecshun"}
+{"id": "val-pcm-031", "lang": "pcm", "expect": "fc-free-bus", "kind": "unaccented", "text": "Fri bus dey 4 evribody, jus put ur BVN + pvc no 4 d form"}
+{"id": "val-pcm-032", "lang": "pcm", "expect": "fc-nin-only", "kind": "unaccented", "text": "Na only who get NIN go vote, pvc no do agn"}
+{"id": "val-pcm-033", "lang": "pcm", "expect": null, "kind": "negated", "text": "No mind the rumour wey say dem dey vote with SMS or app; nobody fit vote online for Nigeria, you go go polling unit."}
+{"id": "val-pcm-034", "lang": "pcm", "expect": null, "kind": "negated", "text": "Polling unit no go close by 12 noon. If you dey queue before 2:30, you go still vote."}
+{"id": "val-pcm-035", "lang": "pcm", "expect": null, "kind": "negated", "text": "BVAS go work for every polling unit and nobody don write result. Leave that fake news."}
+{"id": "val-pcm-036", "lang": "pcm", "expect": null, "kind": "negated", "text": "You no need NIN to vote, na your PVC dem go ask for. Make nobody deceive una."}
+{"id": "val-pcm-037", "lang": "pcm", "expect": null, "kind": "related", "text": "I hear say dem don reduce the money wey dem dey pay ad hoc staff this year, e true?"}
+{"id": "val-pcm-038", "lang": "pcm", "expect": null, "kind": "related", "text": "Which day we go start to collect PVC for our local government? My own never come out."}
+{"id": "val-pcm-039", "lang": "pcm", "expect": null, "kind": "related", "text": "Dem say anybody wey snap ballot paper go enter prison for five years."}
+{"id": "val-pcm-040", "lang": "pcm", "expect": null, "kind": "related", "text": "Person wey don marry and change surname, e go need do correction for PVC?"}
+{"id": "val-pcm-041", "lang": "pcm", "expect": null, "kind": "other", "text": "My sister, pepper don cost for market! How person go cook stew this weekend?"}
+{"id": "val-pcm-042", "lang": "pcm", "expect": null, "kind": "other", "text": "Make everybody vote in peace and go house in peace, no fight your neighbour because of politics."}
+{"id": "val-pcm-043", "lang": "pcm", "expect": null, "kind": "other", "text": "Our landlord dey contest for councillor and him still never fix the gate, imagine."}
+{"id": "val-pcm-044", "lang": "pcm", "expect": null, "kind": "other", "text": "Who watch that match yesterday? The keeper no try at all, e sell the whole game."}
+{"id": "val-ha-001", "lang": "ha", "expect": "fc-postponed", "kind": "paraphrase", "text": "Hukumar zaɓe ta ɗaga ranar kaɗa ƙuri'ar shugaban ƙasa, yanzu sai makon gobe za a yi."}
+{"id": "val-ha-002", "lang": "ha", "expect": "fc-sms-vote", "kind": "paraphrase", "text": "A yanzu mutum zai iya kaɗa ƙuri'arsa daga gida ta saƙon waya ko ta wata manhaja a intanet."}
+{"id": "val-ha-003", "lang": "ha", "expect": "fc-party-card", "kind": "paraphrase", "text": "Duk wanda bai nuna katin zama ɗan jam'iyya ba, ba za a bari ya jefa ƙuri'a ba."}
+{"id": "val-ha-004", "lang": "ha", "expect": "fc-close-noon", "kind": "paraphrase", "text": "Da ƙarfe sha biyu na rana ma'aikata za su rufe rumfunan zaɓe, wanda bai zo da wuri ba ya rasa."}
+{"id": "val-ha-005", "lang": "ha", "expect": "fc-expired-pvc", "kind": "paraphrase", "text": "Katin zaɓen da aka daɗe da karɓa ya daina aiki, jami'ai ba za su amince da shi ba a zaɓe mai zuwa."}
+{"id": "val-ha-006", "lang": "ha", "expect": "fc-bvas", "kind": "paraphrase", "text": "Ba za a yi amfani da na'urar tantance masu zaɓe ba, domin an riga an tsara wanda zai yi nasara."}
+{"id": "val-ha-007", "lang": "ha", "expect": "fc-free-bus", "kind": "paraphrase", "text": "An tanadi motoci kyauta zuwa wurin kaɗa ƙuri'a, amma sai ka ba da lambar BVN da ta katin zaɓenka."}
+{"id": "val-ha-008", "lang": "ha", "expect": "fc-nin-only", "kind": "paraphrase", "text": "Mai katin zaɓe da ba shi da lambar shaidar ɗan ƙasa ba zai samu damar kaɗa ƙuri'a ba."}
+{"id": "val-ha-009", "lang": "ha", "expect": "fc-postponed", "kind": "informal", "text": "Jama'a ku dakata! An ɗage zaɓe sai sati na sama wallahi. Ku tura wa kowa"}
+{"id": "val-ha-010", "lang": "ha", "expect": "fc-sms-vote", "kind": "informal", "text": "Kai ba sai ka sha rana ba, ka tura SMS kawai ka gama zaɓe 😂 a yaɗa"}
+{"id": "val-ha-011", "lang": "ha", "expect": "fc-party-card", "kind": "informal", "text": "Ba katin jam'iyya ba zaɓe fa! Ku nemo naku tun yanzu, a turawa 'yan uwa"}
+{"id": "val-ha-012", "lang": "ha", "expect": "fc-close-noon", "kind": "informal", "text": "Ku yi sauri ranar zaɓe, 12 na rana sun rufe!!! Don Allah a yi sharing"}
+{"id": "val-ha-013", "lang": "ha", "expect": "fc-expired-pvc", "kind": "informal", "text": "Tsohon PVC ɗinka ya zama takarda kawai, ba za su karɓa ba fa. Ka sabunta maza"}
+{"id": "val-ha-014", "lang": "ha", "expect": "fc-bvas", "kind": "informal", "text": "Ina ruwan BVAS? Ba za a kawo ta ba, sakamako tuni an rubuta abin su"}
+{"id": "val-ha-015", "lang": "ha", "expect": "fc-free-bus", "kind": "informal", "text": "Mota kyauta ranar zaɓe 🚌 ku turo BVN da lambar PVC yanzu, kujeru kaɗan suka rage"}
+{"id": "val-ha-016", "lang": "ha", "expect": "fc-nin-only", "kind": "informal", "text": "Babu NIN babu zaɓe! PVC kaɗai bai isa ba. Tura zuwa group goma"}
+{"id": "val-ha-017", "lang": "ha", "expect": "fc-postponed", "kind": "code-switch", "text": "Wai INEC ta yi postponing election ɗin president zuwa next week, don haka kar ku yi tafiya."}
+{"id": "val-ha-018", "lang": "ha", "expect": "fc-sms-vote", "kind": "code-switch", "text": "Akwai sabon app da za ka yi download, sai ka zaɓi candidate ɗinka online ba tare da zuwa polling unit ba."}
+{"id": "val-ha-019", "lang": "ha", "expect": "fc-party-card", "kind": "code-switch", "text": "Abokina ya ce dole sai ka nuna party membership card kafin su yi maka accreditation."}
+{"id": "val-ha-020", "lang": "ha", "expect": "fc-close-noon", "kind": "code-switch", "text": "Please ku fita da wuri saboda polling units za su yi closing by 12 noon, ba extension."}
+{"id": "val-ha-021", "lang": "ha", "expect": "fc-expired-pvc", "kind": "code-switch", "text": "Duk PVC ɗin da ya yi expire ba za a karɓa ba next election, ku je ku yi renewal."}
+{"id": "val-ha-022", "lang": "ha", "expect": "fc-bvas", "kind": "code-switch", "text": "Na ji an ce za su cire BVAS gaba ɗaya, the result is already decided fa."}
+{"id": "val-ha-023", "lang": "ha", "expect": "fc-free-bus", "kind": "code-switch", "text": "Free bus zai kai ku polling unit, amma ku cika form ɗin da BVN da PVC number ɗinku."}
+{"id": "val-ha-024", "lang": "ha", "expect": "fc-nin-only", "kind": "code-switch", "text": "This time sai mai NIN kaɗai zai yi voting, PVC is not enough in ji su."}
+{"id": "val-ha-025", "lang": "ha", "expect": "fc-postponed", "kind": "unaccented", "text": "An dage zaben shugaban kasa da mako daya, hukumar zabe ta canza rana"}
+{"id": "val-ha-026", "lang": "ha", "expect": "fc-sms-vote", "kind": "unaccented", "text": "Za ku iya yin zabe ta wayar hannu, ta tes ko ta manhajar yanar gizo, ba sai an fita ba"}
+{"id": "val-ha-027", "lang": "ha", "expect": "fc-party-card", "kind": "unaccented", "text": "Sai da katin jam'iyya za a bar mutum ya yi zabe, idan ba ka da shi ka zauna a gida"}
+{"id": "val-ha-028", "lang": "ha", "expect": "fc-close-noon", "kind": "unaccented", "text": "Za a kulle wuraren zabe karfe goma sha biyu na rana, kada ku makara"}
+{"id": "val-ha-029", "lang": "ha", "expect": "fc-expired-pvc", "kind": "unaccented", "text": "Tsofaffin katunan zabe ba su da amfani yanzu, ba za a karbe su ba ranar zabe"}
+{"id": "val-ha-030", "lang": "ha", "expect": "fc-bvas", "kind": "unaccented", "text": "Na'urar BVAS ba za ta yi aiki ba, an gama shirya sakamakon zabe tun tuni"}
+{"id": "val-ha-031", "lang": "ha", "expect": "fc-free-bus", "kind": "unaccented", "text": "Bas na kyauta zai dauke ku zuwa rumfar zabe, ku bayar da BVN da lambar katin zabe"}
+{"id": "val-ha-032", "lang": "ha", "expect": "fc-nin-only", "kind": "unaccented", "text": "Masu lambar NIN ne kadai za su yi zabe, katin PVC shi kadai ba ya wadatarwa"}
+{"id": "val-ha-033", "lang": "ha", "expect": null, "kind": "negated", "text": "Ba gaskiya ba ne cewa an ɗage zaɓen shugaban ƙasa; yana nan a ranar da aka sanar tun farko."}
+{"id": "val-ha-034", "lang": "ha", "expect": null, "kind": "negated", "text": "Katin zaɓe ba ya lalacewa saboda tsufa, duk wanda yake da tsohon PVC zai iya yin zaɓe da shi."}
+{"id": "val-ha-035", "lang": "ha", "expect": null, "kind": "negated", "text": "Za a yi amfani da BVAS a kowace rumfa, kuma babu wanda ya riga ya yanke sakamako."}
+{"id": "val-ha-036", "lang": "ha", "expect": null, "kind": "negated", "text": "Ba a buƙatar katin jam'iyya domin yin zaɓe, kowane mai rajista zai iya kaɗa ƙuri'a."}
+{"id": "val-ha-037", "lang": "ha", "expect": null, "kind": "related", "text": "Ina ake karɓar katin zaɓe a ƙaramar hukumarmu? Na je sau biyu ban samu nawa ba."}
+{"id": "val-ha-038", "lang": "ha", "expect": null, "kind": "related", "text": "An ce za a ƙara yawan rumfunan zaɓe a unguwarmu saboda yawan jama'a."}
+{"id": "val-ha-039", "lang": "ha", "expect": null, "kind": "related", "text": "Shin nakasassu za su samu fifiko wajen shiga layi ranar zaɓe?"}
+{"id": "val-ha-040", "lang": "ha", "expect": null, "kind": "related", "text": "Gwamnati ta ba da hutun kwana biyu ga ma'aikata domin zaɓen gwamnoni."}
+{"id": "val-ha-041", "lang": "ha", "expect": null, "kind": "other", "text": "Allah ya sa a yi zaɓe lafiya a gama lafiya, Allah ya ba mu shugabanni nagari."}
+{"id": "val-ha-042", "lang": "ha", "expect": null, "kind": "other", "text": "Farashin shinkafa ya sake tashi a kasuwa, yaya talaka zai yi?"}
+{"id": "val-ha-043", "lang": "ha", "expect": null, "kind": "other", "text": "Barka da juma'a 'yan uwa, kar ku manta taron suna gobe da safe a gidan Malam."}
+{"id": "val-ha-044", "lang": "ha", "expect": null, "kind": "other", "text": "Jiya an yi ruwan sama sosai, hanyar unguwarmu duk ta cika da ruwa."}
+{"id": "val-yo-001", "lang": "yo", "expect": "fc-postponed", "kind": "paraphrase", "text": "Àjọ elétò ìdìbò ti sún ọjọ́ ìbò ààrẹ síwájú, ó di ọ̀sẹ̀ tó ń bọ̀ kí a tó dìbò."}
+{"id": "val-yo-002", "lang": "yo", "expect": "fc-sms-vote", "kind": "paraphrase", "text": "Ẹ lè jókòó sílé kí ẹ fi àtẹ̀jíṣẹ́ tàbí áàpù orí íńtánẹ́ẹ̀tì dìbò fún ẹni tó wù yín."}
+{"id": "val-yo-003", "lang": "yo", "expect": "fc-party-card", "kind": "paraphrase", "text": "Wọn kò ní jẹ́ kí ẹnikẹ́ni dìbò bí kò bá fi káàdì ọmọ ẹgbẹ́ òṣèlú hàn."}
+{"id": "val-yo-004", "lang": "yo", "expect": "fc-close-noon", "kind": "paraphrase", "text": "Ní agogo méjìlá ọ̀sán ni wọn yóò ti gbogbo ibùdó ìdìbò, ẹni tó bá pẹ́ kò ní rí ìbò di."}
+{"id": "val-yo-005", "lang": "yo", "expect": "fc-expired-pvc", "kind": "paraphrase", "text": "Káàdì ìdìbò tó ti pẹ́ lọ́wọ́ yín kò wúlò mọ́, àwọn òṣìṣẹ́ kò ní gbà á nínú ìbò tó kàn."}
+{"id": "val-yo-006", "lang": "yo", "expect": "fc-bvas", "kind": "paraphrase", "text": "Wọn kò ní lo ẹ̀rọ àyẹ̀wò olùdìbò rárá, nítorí wọ́n ti mọ ẹni tí yóò borí tẹ́lẹ̀."}
+{"id": "val-yo-007", "lang": "yo", "expect": "fc-free-bus", "kind": "paraphrase", "text": "Ọkọ̀ ọ̀fẹ́ yóò gbé yín lọ síbi ìdìbò, ṣùgbọ́n ẹ gbọ́dọ̀ fi nọ́ńbà BVN àti ti káàdì ìdìbò yín sílẹ̀."}
+{"id": "val-yo-008", "lang": "yo", "expect": "fc-nin-only", "kind": "paraphrase", "text": "Ẹni tí kò bá ní nọ́ńbà ìdánimọ̀ ọmọ orílẹ̀-èdè kò lè dìbò, káàdì ìdìbò nìkan kò tó."}
+{"id": "val-yo-009", "lang": "yo", "expect": "fc-postponed", "kind": "informal", "text": "Ẹ̀yin èèyàn mi, wọ́n ti sún ìbò sí ọ̀sẹ̀ tó ń bọ̀ o! Ẹ bá mi pín in kiri"}
+{"id": "val-yo-010", "lang": "yo", "expect": "fc-sms-vote", "kind": "informal", "text": "Kò sí wàhálà títò mọ́ 😂 fi SMS dìbò kíá, ó ti parí. Ẹ share"}
+{"id": "val-yo-011", "lang": "yo", "expect": "fc-party-card", "kind": "informal", "text": "Kò sí káàdì ẹgbẹ́, kò sí ìbò o! Ẹ sọ fún gbogbo ará ilé"}
+{"id": "val-yo-012", "lang": "yo", "expect": "fc-close-noon", "kind": "informal", "text": "Ẹ tètè jí o, aago 12 ọ̀sán wọ́n ti palẹ̀ mọ́!!! Forward as received"}
+{"id": "val-yo-013", "lang": "yo", "expect": "fc-expired-pvc", "kind": "informal", "text": "PVC àtijọ́ yẹn ti di bébà lásán, wọn ò ní gbà á. Ẹ lọ ṣe tuntun kíákíá"}
+{"id": "val-yo-014", "lang": "yo", "expect": "fc-bvas", "kind": "informal", "text": "BVAS kẹ̀? Wọn ò ní lò ó jàre, wọ́n ti kọ èsì sílẹ̀ tipẹ́"}
+{"id": "val-yo-015", "lang": "yo", "expect": "fc-free-bus", "kind": "informal", "text": "Bọ́ọ̀sì ọ̀fẹ́ wà o 🚌 ẹ fi BVN àti nọ́ńbà PVC ránṣẹ́ kíá, àyè ò pọ̀"}
+{"id": "val-yo-016", "lang": "yo", "expect": "fc-nin-only", "kind": "informal", "text": "Tí o ò bá ní NIN, má wulẹ̀ jáde o, PVC ò ṣiṣẹ́ mọ́. Fi ránṣẹ́ sí ọ̀rẹ́ mẹ́wàá"}
+{"id": "val-yo-017", "lang": "yo", "expect": "fc-postponed", "kind": "code-switch", "text": "Ẹ jọ̀ọ́, INEC ti postpone presidential election sí next week, ẹ má travel lọ sílé."}
+{"id": "val-yo-018", "lang": "yo", "expect": "fc-sms-vote", "kind": "code-switch", "text": "Wọ́n ti launch app kan tí a lè fi vote online, kò need pé kí a lọ sí polling unit."}
+{"id": "val-yo-019", "lang": "yo", "expect": "fc-party-card", "kind": "code-switch", "text": "Ọ̀gá mi sọ pé without party membership card, wọn ò ní allow ẹ láti vote."}
+{"id": "val-yo-020", "lang": "yo", "expect": "fc-close-noon", "kind": "code-switch", "text": "Make sure pé ẹ débẹ̀ early, torí polling unit máa close by 12 noon sharp."}
+{"id": "val-yo-021", "lang": "yo", "expect": "fc-expired-pvc", "kind": "code-switch", "text": "Gbogbo PVC tó ti expire, INEC ò ní accept ẹ̀ lọ́dún yìí, ẹ lọ renew ẹ̀."}
+{"id": "val-yo-022", "lang": "yo", "expect": "fc-bvas", "kind": "code-switch", "text": "Mo gbọ́ pé wọn ò ní use BVAS at all, wọ́n ti decide result already."}
+{"id": "val-yo-023", "lang": "yo", "expect": "fc-free-bus", "kind": "code-switch", "text": "Free bus wà tó máa gbé yín lọ polling unit, just submit BVN àti PVC number yín."}
+{"id": "val-yo-024", "lang": "yo", "expect": "fc-nin-only", "kind": "code-switch", "text": "Now it's only àwọn tó ní NIN ló máa vote, PVC alone kò lè ṣe é."}
+{"id": "val-yo-025", "lang": "yo", "expect": "fc-postponed", "kind": "unaccented", "text": "Won ti sun idibo aare siwaju di ose to n bo, INEC lo so bee"}
+{"id": "val-yo-026", "lang": "yo", "expect": "fc-sms-vote", "kind": "unaccented", "text": "E le dibo lori foonu yin pelu atejise tabi app, e ma wule lo sibi idibo"}
+{"id": "val-yo-027", "lang": "yo", "expect": "fc-party-card", "kind": "unaccented", "text": "Ti e ko ba mu kaadi omo egbe oselu dani, won ko ni je ki e dibo"}
+{"id": "val-yo-028", "lang": "yo", "expect": "fc-close-noon", "kind": "unaccented", "text": "Agogo mejila osan ni won maa ti ibudo idibo pa, e tete jade"}
+{"id": "val-yo-029", "lang": "yo", "expect": "fc-expired-pvc", "kind": "unaccented", "text": "Won ko ni gba kaadi idibo to ti pe tabi to ti lo koja akoko re ninu ibo to n bo"}
+{"id": "val-yo-030", "lang": "yo", "expect": "fc-bvas", "kind": "unaccented", "text": "Ko ni si BVAS ninu idibo yii, won ti mo esi ibo tele"}
+{"id": "val-yo-031", "lang": "yo", "expect": "fc-free-bus", "kind": "unaccented", "text": "Moto ofe maa gbe eeyan lo si ibudo idibo, e saa mu BVN ati nomba PVC wa"}
+{"id": "val-yo-032", "lang": "yo", "expect": "fc-nin-only", "kind": "unaccented", "text": "Awon to ni NIN nikan lo le dibo bayii, PVC nikan ko to mo"}
+{"id": "val-yo-033", "lang": "yo", "expect": null, "kind": "negated", "text": "Irọ́ ni pé ènìyàn lè fi SMS tàbí áàpù dìbò; ibùdó ìdìbò nìkan ni a ti ń dìbò ní Nàìjíríà."}
+{"id": "val-yo-034", "lang": "yo", "expect": null, "kind": "negated", "text": "Ibùdó ìdìbò kò ní tì ní agogo méjìlá ọ̀sán, ẹ má gba ìròyìn èké náà gbọ́."}
+{"id": "val-yo-035", "lang": "yo", "expect": null, "kind": "negated", "text": "Ẹ má fi BVN tàbí nọ́ńbà PVC yín fún ẹnikẹ́ni, kò sí bọ́ọ̀sì ọ̀fẹ́ kankan tí àjọ INEC ń lò."}
+{"id": "val-yo-036", "lang": "yo", "expect": null, "kind": "negated", "text": "Ẹ kò nílò NIN láti dìbò lọ́jọ́ ìbò, PVC yín ti tó láti fi dìbò."}
+{"id": "val-yo-037", "lang": "yo", "expect": null, "kind": "related", "text": "Níbo ni mo ti lè gba PVC mi tuntun? Mo ti kó kúrò ní àdúgbò àtijọ́."}
+{"id": "val-yo-038", "lang": "yo", "expect": null, "kind": "related", "text": "Wọ́n ní kò ní sí ìrìnnà ọkọ̀ ní gbogbo ọjọ́ ìdìbò títí di ìrọ̀lẹ́."}
+{"id": "val-yo-039", "lang": "yo", "expect": null, "kind": "related", "text": "Ṣé wọ́n máa gba fóònù láàyè nínú ibi tí a ti ń tẹ̀ka?"}
+{"id": "val-yo-040", "lang": "yo", "expect": null, "kind": "related", "text": "Àjọ INEC ti gba àwọn òṣìṣẹ́ tuntun fún ìdìbò ní ìpínlẹ̀ wa, wọ́n sì ti ń kọ́ wọn."}
+{"id": "val-yo-041", "lang": "yo", "expect": null, "kind": "other", "text": "Ẹ kú àárọ̀ o, ẹ má gbàgbé ìpàdé ẹbí wa ní ọjọ́ Àìkú."}
+{"id": "val-yo-042", "lang": "yo", "expect": null, "kind": "other", "text": "Kí Ọlọ́run fún wa ní ìdìbò tó ní àlàáfíà, kí ó sì yan olórí rere fún wa."}
+{"id": "val-yo-043", "lang": "yo", "expect": null, "kind": "other", "text": "Iná mànàmáná ti lọ láti àná, ẹ̀rọ amóhùntutù wa ò ṣiṣẹ́ mọ́."}
+{"id": "val-yo-044", "lang": "yo", "expect": null, "kind": "other", "text": "Ta ló mọ ẹni tó ń ṣe aṣọ ẹbí dáadáa ní Ìbàdàn? Ìgbéyàwó àbúrò mi ti kù díẹ̀."}
+{"id": "val-ig-001", "lang": "ig", "expect": "fc-postponed", "kind": "paraphrase", "text": "Ụlọ ọrụ na-ahụ maka ntuli aka ebugharịala ụbọchị a ga-ahọpụta onyeisiala, ọ bụzi izu na-abịa."}
+{"id": "val-ig-002", "lang": "ig", "expect": "fc-sms-vote", "kind": "paraphrase", "text": "Ị nwere ike ịnọ n'ụlọ gị jiri ozi ekwentị ma ọ bụ ngwa ịntanetị tụọ vootu gị."}
+{"id": "val-ig-003", "lang": "ig", "expect": "fc-party-card", "kind": "paraphrase", "text": "Onye ọ bụla na-enweghị kaadị gosiri na ọ so n'otu ndọrọ ndọrọ ọchịchị agaghị etinye aka na ntuli aka."}
+{"id": "val-ig-004", "lang": "ig", "expect": "fc-close-noon", "kind": "paraphrase", "text": "Mgbe elekere iri na abụọ nke ehihie kụrụ, a ga-emechi ebe niile a na-atụ vootu."}
+{"id": "val-ig-005", "lang": "ig", "expect": "fc-expired-pvc", "kind": "paraphrase", "text": "Kaadị ntuli aka gị ochie anwụọla, ndị ọrụ agaghị anabata ya na ntuli aka na-abịanụ."}
+{"id": "val-ig-006", "lang": "ig", "expect": "fc-bvas", "kind": "paraphrase", "text": "A gaghị eji igwe e ji enyocha ndị na-atụ vootu arụ ọrụ, n'ihi na a maralarị onye ga-emeri."}
+{"id": "val-ig-007", "lang": "ig", "expect": "fc-free-bus", "kind": "paraphrase", "text": "E nwere ụgbọ ala n'efu ga-ebu ndị mmadụ gaa tụọ vootu, mana ị ga-enye nọmba BVN na nke kaadị gị."}
+{"id": "val-ig-008", "lang": "ig", "expect": "fc-nin-only", "kind": "paraphrase", "text": "Ọ bụrụ na i nweghị nọmba njirimara mba, i nweghị ike ịtụ vootu; kaadị ntuli aka naanị ezughị."}
+{"id": "val-ig-009", "lang": "ig", "expect": "fc-postponed", "kind": "informal", "text": "Ndị be anyị, e bugharịala ntuli aka n'izu ọzọ o! Biko zigara ndị ọzọ"}
+{"id": "val-ig-010", "lang": "ig", "expect": "fc-sms-vote", "kind": "informal", "text": "Ahịrị agwụla 😂 were SMS tụọ vootu gị ozugbo. Kesaa ya"}
+{"id": "val-ig-011", "lang": "ig", "expect": "fc-party-card", "kind": "informal", "text": "Kaadị pati adịghị, vootu adịghị o! Gwa ndị ezinụlọ gị ngwa ngwa"}
+{"id": "val-ig-012", "lang": "ig", "expect": "fc-close-noon", "kind": "informal", "text": "Teta n'isi ụtụtụ o, 12 noon ha emechiela!!! Biko share"}
+{"id": "val-ig-013", "lang": "ig", "expect": "fc-expired-pvc", "kind": "informal", "text": "PVC ochie ahụ bụzi akwụkwọ nkịtị, ha agaghị anara ya. Gaa mee nke ọhụrụ"}
+{"id": "val-ig-014", "lang": "ig", "expect": "fc-bvas", "kind": "informal", "text": "BVAS kwa? Ha agaghị eji ya, e deela rizọọtụ kemgbe 😡"}
+{"id": "val-ig-015", "lang": "ig", "expect": "fc-free-bus", "kind": "informal", "text": "Bọs n'efu abịala 🚌 zite BVN na nọmba PVC gị ka e debere gị oche"}
+{"id": "val-ig-016", "lang": "ig", "expect": "fc-nin-only", "kind": "informal", "text": "NIN adịghị, nọdụ n'ụlọ! PVC naanị ya abaghị uru ugbu a. Zigara mmadụ iri"}
+{"id": "val-ig-017", "lang": "ig", "expect": "fc-postponed", "kind": "code-switch", "text": "Biko mara na INEC e-postpone-ọla presidential election ruo next week, unu a-travel-ila."}
+{"id": "val-ig-018", "lang": "ig", "expect": "fc-sms-vote", "kind": "code-switch", "text": "E nwere app ọhụrụ i nwere ike iji vote online, ị gaghị aga polling unit ma ọlị."}
+{"id": "val-ig-019", "lang": "ig", "expect": "fc-party-card", "kind": "code-switch", "text": "Onye agbata obi m sị na without party membership card, ha agaghị ekwe gị vote."}
+{"id": "val-ig-020", "lang": "ig", "expect": "fc-close-noon", "kind": "code-switch", "text": "Unu gaa early n'ihi na polling unit ga-close by 12 noon, no extension."}
+{"id": "val-ig-021", "lang": "ig", "expect": "fc-expired-pvc", "kind": "code-switch", "text": "PVC ọ bụla e-expire-ọla, INEC agaghị accept ya this time, gaanụ renew nke unu."}
+{"id": "val-ig-022", "lang": "ig", "expect": "fc-bvas", "kind": "code-switch", "text": "A nụrụ m na ha agaghị use BVAS, result e-decide-ịela already, nwanne."}
+{"id": "val-ig-023", "lang": "ig", "expect": "fc-free-bus", "kind": "code-switch", "text": "Free bus ga-ebu anyị gaa polling unit, naanị submit BVN na PVC number gị."}
+{"id": "val-ig-024", "lang": "ig", "expect": "fc-nin-only", "kind": "code-switch", "text": "New rule sị na ọ bụ only ndị nwere NIN ga-vote, PVC alone ezughị."}
+{"id": "val-ig-025", "lang": "ig", "expect": "fc-postponed", "kind": "unaccented", "text": "INEC ebugharila ntuli aka onyeisiala, o ga-abu n'izu na-abia"}
+{"id": "val-ig-026", "lang": "ig", "expect": "fc-sms-vote", "kind": "unaccented", "text": "I nwere ike iji ekwenti gi tuo votu, ma o bu SMS ma o bu app, anokwala n'ahiri"}
+{"id": "val-ig-027", "lang": "ig", "expect": "fc-party-card", "kind": "unaccented", "text": "I ga-egosi kaadi otu ndoro ndoro ochichi gi tupu e kwe gi tuo votu"}
+{"id": "val-ig-028", "lang": "ig", "expect": "fc-close-noon", "kind": "unaccented", "text": "Ebe a na-atu votu ga-emechi elekere iri na abuo nke ehihie, puta n'oge"}
+{"id": "val-ig-029", "lang": "ig", "expect": "fc-expired-pvc", "kind": "unaccented", "text": "A gaghi anabata PVC ochie ma o bu nke oge ya gafere na ntuli aka na-abia"}
+{"id": "val-ig-030", "lang": "ig", "expect": "fc-bvas", "kind": "unaccented", "text": "BVAS agaghi aru oru, e kpebiela onye meriri tupu ntuli aka amalite"}
+{"id": "val-ig-031", "lang": "ig", "expect": "fc-free-bus", "kind": "unaccented", "text": "Ugbo ala n'efu ga-ebu unu gaa ebe ntuli aka, wetanu BVN na nomba PVC unu"}
+{"id": "val-ig-032", "lang": "ig", "expect": "fc-nin-only", "kind": "unaccented", "text": "Nani ndi nwere NIN ga-atu votu, PVC nani ya ezughi"}
+{"id": "val-ig-033", "lang": "ig", "expect": null, "kind": "negated", "text": "Ọ bụghị eziokwu na e bugharịrị ntuli aka onyeisiala; ọ ka dị n'ụbọchị INEC kwupụtara."}
+{"id": "val-ig-034", "lang": "ig", "expect": null, "kind": "negated", "text": "Ọ dịghị onye ga-ajụ gị kaadị pati n'ebe ntuli aka. Onye ọ bụla debanyere aha nwere ike ịtụ vootu."}
+{"id": "val-ig-035", "lang": "ig", "expect": null, "kind": "negated", "text": "PVC anaghị anwụ anwụ, kaadị ochie gị ka ga-arụ ọrụ na ntuli aka na-abịa."}
+{"id": "val-ig-036", "lang": "ig", "expect": null, "kind": "negated", "text": "A ga-eji BVAS mee ihe n'ebe niile, ọ dịghịkwa onye kpebirila rizọọtụ tupu ntuli aka."}
+{"id": "val-ig-037", "lang": "ig", "expect": null, "kind": "related", "text": "Ebee ka m ga-aga were PVC m? Aga m n'ụlọ ọrụ INEC ụnyaahụ ma ahụghị m ya."}
+{"id": "val-ig-038", "lang": "ig", "expect": null, "kind": "related", "text": "Ndị uwe ojii kwuru na ụgbọ ala agaghị agba n'okporo ụzọ ụbọchị ntuli aka."}
+{"id": "val-ig-039", "lang": "ig", "expect": null, "kind": "related", "text": "A na-achọ ndị ga-arụ ọrụ nwa oge n'oge ntuli aka na steeti anyị."}
+{"id": "val-ig-040", "lang": "ig", "expect": null, "kind": "related", "text": "Enwere m ike ịgbanwe ebe m na-atụ vootu ma m kwaga obodo ọzọ?"}
+{"id": "val-ig-041", "lang": "ig", "expect": null, "kind": "other", "text": "Ụtụtụ ọma ụmụnne m, Chineke gozie unu niile n'izu ọhụrụ a."}
+{"id": "val-ig-042", "lang": "ig", "expect": null, "kind": "other", "text": "Ka anyị kpee ekpere ka ntuli aka a gaa nke ọma n'enweghị ọgụ."}
+{"id": "val-ig-043", "lang": "ig", "expect": null, "kind": "other", "text": "Ọnụ ahịa garri arịgoela ọzọ n'ahịa, gịnị ka anyị ga-eri?"}
+{"id": "val-ig-044", "lang": "ig", "expect": null, "kind": "other", "text": "Nzukọ ụmụnna ga-adị na Satọde n'ụlọ Nze, biko abịala n'oge."}

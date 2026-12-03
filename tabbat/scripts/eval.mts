@@ -269,10 +269,10 @@ ${misses.length ? `Misses:\n\n${misses.map((m) => `- ${m}`).join("\n")}` : "No m
 ## 3. Claim matching (layer 2)
 
 Engine: in-process TF-IDF over character 3–5-grams and words. The multilingual embedding service is not used for these numbers.
-Set: ${CLAIM_CASES.length} hand-written held-out cases (${CLAIM_CASES.filter((c) => c.expect).length} positive, ${CLAIM_CASES.filter((c) => !c.expect).length} negative), plus the same cases with scripted typos (${cases.length} total).
+Set: ${CLAIM_CASES.length} hand-written development cases (${CLAIM_CASES.filter((c) => c.expect).length} positive, ${CLAIM_CASES.filter((c) => !c.expect).length} negative), plus the same cases with scripted typos (${cases.length} total).
 
 Threshold in use: **${MATCH_THRESHOLD}**. Lowest threshold with precision ≥ 90% on this set: **${recommended}**.
-The threshold was chosen on this same set, so these numbers are optimistic; a separate held-out split (including the organisers' 300 records) is the next step.
+The threshold was chosen on this same set, so these numbers are optimistic. For separate held-out results and the organisers' 300 claims, see evaluation-claims.md.
 
 | Language | Cases | Precision | Recall | Abstention |
 |---|---:|---:|---:|---:|
