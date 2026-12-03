@@ -8,7 +8,7 @@ import { VoiceOrb, type VoiceOrbState } from "voice-ring";
 import { Icon, TabbatMark } from "@/components/Icon";
 import { PixelReveal } from "@/components/PixelReveal";
 import { Widget } from "@/components/Widget";
-import { Sheet, useToast } from "@/components/ui";
+import { Sheet, useToast, scrollStyle } from "@/components/ui";
 import { toSpeech } from "@/lib/speech-text";
 import { ModeSwitch } from "@/components/ModeSwitch";
 import type { Engine, ResolvedWidget, StreamEvent, WidgetPlan } from "@/lib/insights";
@@ -204,7 +204,7 @@ export function AiExperience() {
     if (speech.error) toast.show(speech.error, "warning");
   }, [speech.error, toast]);
   useEffect(() => {
-    if (turns.length) threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
+    if (turns.length) threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: scrollStyle() });
   }, [turns]);
 
   const orbState: VoiceOrbState = phase === "listening" ? "listening" : phase === "thinking" ? "processing" : phase === "answering" || phase === "speaking" ? "speaking" : "idle";
@@ -543,17 +543,17 @@ export function AiExperience() {
               {override ? (
                 <button type="button" className="lang-chip" onClick={() => setOverride(null)} title="Tap to go back to automatic detection">{LANG_NAMES[override]} <Icon name="xmark" size={12} stroke={2.6} /></button>
               ) : unsure ? (
-                <button type="button" className="lang-warn" onClick={() => setMenuOpen((o) => !o)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Not sure which language this is. Choose a language." title="Not sure which language this is">
+                <button type="button" className="lang-warn" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label="Not sure which language this is. Choose a language." title="Not sure which language this is">
                   <Icon name="warning" size={16} stroke={2.2} />
                 </button>
               ) : live ? (
                 <span className="ai-lang-pill" title="Detected automatically as you type or speak"><Icon name="globe" size={12} stroke={2.2} />{LANG_NAMES[live.lang]}</span>
               ) : null}
               {menuOpen && (
-                <div className="lang-menu" role="menu">
+                <div className="lang-menu" role="group" aria-label="Answer language">
                   <div className="lang-menu-head">Which language?</div>
                   {[...new Set([...(live?.ranked.map((r) => r.lang) ?? []), ...LANGS])].map((l, i) => (
-                    <button key={l} type="button" role="menuitem" className="lang-item" onClick={() => { setOverride(l); setVoiceLang(l); setMenuOpen(false); }}>
+                    <button key={l} type="button" className="lang-item" onClick={() => { setOverride(l); setVoiceLang(l); setMenuOpen(false); }}>
                       <span>{LANG_NAMES[l]}</span>{i === 0 && <span className="caption tertiary">Best guess</span>}
                     </button>
                   ))}

@@ -3,13 +3,31 @@
  * the sender's phone number or chat id beyond replying to the request.
  */
 import * as T from "./tabbat";
-import { STRINGS } from "./i18n";
-import { LANGS, type Lang } from "./types";
+import { BIG_WORDS, STRINGS, fill } from "./i18n";
+import { isBareCheckCode } from "./normalize";
+import { LANGS, type Lang, type VerifyResult } from "./types";
 
 const SMS_MAX = 459; // three concatenated SMS
 
 function clip(s: string, n: number) {
   return s.length <= n ? s : `${s.slice(0, n - 1)}…`;
+}
+
+/**
+ * A check code proves only the original notice, not the text someone received
+ * with it. The "compare" line always fits; the notice text is cut if needed.
+ */
+export function codeReply(r: VerifyResult, max: number): string {
+  if (!r.message) return clip(r.short, max);
+  const S = STRINGS[r.lang];
+  const long = r.short.replace(fill(S.codeOnly, { text: r.message.text.slice(0, 200) }), "").trim();
+  const mark = r.outcome === "outdated" ? "⚠️" : "✅";
+  const why = r.outcome === "outdated" ? r.outdatedReason : undefined;
+  const title = why === "revoked" || why === "not-yet-valid" ? BIG_WORDS[r.lang][why] : r.headline;
+  const brief = `${mark} ${title}: ${r.message.issuer.shortName}, ${r.message.checkCode}.${r.current ? ` → ${r.current.checkCode}.` : ""}`;
+  const frame = fill(S.codeOnly, { text: "" }).length;
+  const head = max - long.length - 1 - frame >= 100 ? long : brief;
+  return `${head} ${fill(S.codeOnly, { text: clip(r.message.text, Math.max(12, max - head.length - 1 - frame)) })}`;
 }
 
 export async function smsReply(text: string, lang?: Lang): Promise<string> {
@@ -19,7 +37,7 @@ export async function smsReply(text: string, lang?: Lang): Promise<string> {
   if (!t || /^(help|start|menu)$/i.test(t))
     return "Tabbat: send a check code (e.g. TB-7K3Q) or paste a message to check it. Send STATUS and your ticket (e.g. STATUS TQ-4M9X) for updates.";
   const r = await T.verify(t, { channel: "sms", lang });
-  return clip(r.short, SMS_MAX);
+  return isBareCheckCode(t) ? codeReply(r, SMS_MAX) : clip(r.short, SMS_MAX);
 }
 
 function ticketLine(ticket: string, lang: Lang): string {
@@ -54,7 +72,7 @@ export async function ussdReply(text: string): Promise<string> {
     const raw = parts[1].toUpperCase().replace(/[^0-9A-Z]/g, "");
     const code = `TB-${raw.replace(/^TB/, "")}`;
     const r = await T.verify(code, { channel: "ussd", lang });
-    return `END ${clip(r.short, 175)}`;
+    return `END ${codeReply(r, 175)}`;
   }
   if (parts[0] === "2") {
     if (parts.length === 1) return `CON ${M.ticket}`;

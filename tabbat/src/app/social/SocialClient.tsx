@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Icon, TabbatMark, type IconName } from "@/components/Icon";
 import { api, timeAgo, useToast } from "@/components/ui";
+import { extractCheckCode, isBareCheckCode } from "@/lib/normalize";
 import type { XPost } from "@/lib/types";
 
 function compact(n: number) {
@@ -25,13 +26,30 @@ function stripLead(text: string) {
   return text.replace(/^\s*(✅|⛔|❌|⚠️|⚠|🔎|⏳)\s*/u, "");
 }
 
+/**
+ * A check code proves only its own notice. When the person asking added a code,
+ * or the post checked is only a code, say what the answer is really about.
+ * `chain` is the posts above Tabbat's reply, nearest first.
+ */
+export function codeNotes(chain: Pick<XPost, "text" | "bot">[]): { askedCode?: string; bareCode?: boolean } {
+  const [ask, ...rest] = chain;
+  if (!ask) return {};
+  const askOnly = (t: string) => mentionOnly(t).length < 15;
+  const checked = rest.find((x) => !x.bot && !(/@TabbatCheck\b/i.test(x.text) && askOnly(x.text))) ?? (askOnly(ask.text) ? undefined : ask);
+  if (!checked) return {};
+  if (isBareCheckCode(checked.text)) return { bareCode: true };
+  const code = extractCheckCode(ask.text);
+  return code && checked !== ask && extractCheckCode(checked.text) !== code ? { askedCode: code } : {};
+}
+const mentionOnly = (t: string) => t.replace(/@TabbatCheck\b/gi, " ").replace(/\b(?:is this (?:true|real|fake)|true or false|check this|abeg check|confirm)\b\??/gi, " ").trim();
+
 function Avatar({ p }: { p: XPost }) {
   if (p.bot) return <span className="soc-av soc-av-bot" aria-hidden><TabbatMark size={22} color="var(--on-lime)" accent="var(--on-lime)" /></span>;
   return <span className="soc-av" aria-hidden>{p.author[0]}</span>;
 }
 
-function Post({ p, onCheck, onReply, checking, isReply, hasNext, liked, reposted, onLike, onRepost, replyCount, delay }: {
-  p: XPost; onCheck?: () => void; onReply?: () => void; checking?: boolean; isReply?: boolean; hasNext?: boolean;
+function Post({ p, chain = [], onCheck, onReply, checking, isReply, hasNext, liked, reposted, onLike, onRepost, replyCount, delay }: {
+  p: XPost; chain?: XPost[]; onCheck?: () => void; onReply?: () => void; checking?: boolean; isReply?: boolean; hasNext?: boolean;
   liked: boolean; reposted: boolean; onLike: () => void; onRepost: () => void; replyCount?: number; delay?: number;
 }) {
   const name = p.author.replace(/\s*\((synthetic|test account)\)\s*$/i, "");
@@ -39,6 +57,8 @@ function Post({ p, onCheck, onReply, checking, isReply, hasNext, liked, reposted
   const [open, setOpen] = useState(false);
   const long = p.text.length > 100;
   const proof = p.bot ? proofOf(p.text) : null;
+  const note = p.bot && proof?.key !== "help" ? codeNotes(chain) : {};
+  const { askedCode, bareCode } = note;
   const code = p.bot ? /\bTB-[A-Z0-9]{4}\b/.exec(p.text)?.[0] : undefined;
   const ticket = p.bot ? /\(([A-Z]{1,4}-[A-Z0-9-]{3,})\)/.exec(p.text)?.[1] : undefined;
   return (
@@ -60,11 +80,13 @@ function Post({ p, onCheck, onReply, checking, isReply, hasNext, liked, reposted
           <div className={`soc-proof soc-proof-${proof.key}`}>
             <div className="soc-proof-head">
               <span className="soc-proof-icon"><Icon name={proof.icon} size={16} stroke={2.2} /></span>
-              <span className="soc-proof-label">{proof.label}</span>
+              <span className="soc-proof-label">{bareCode && proof.key === "ok" ? "Code found" : proof.label}</span>
               {code && <span className="soc-proof-code mono">{code}</span>}
               {!code && ticket && <span className="soc-proof-code mono">{ticket}</span>}
             </div>
             <p className="soc-proof-text">{stripLead(p.text)}</p>
+            {askedCode && <p className="soc-proof-note">Checked the post above, not code {askedCode}. A code proves only the original notice.</p>}
+            {bareCode && <p className="soc-proof-note">A code proves only the original notice. Compare the text.</p>}
           </div>
         ) : (
           <>
@@ -74,7 +96,7 @@ function Post({ p, onCheck, onReply, checking, isReply, hasNext, liked, reposted
         )}
 
         <div className="soc-actions">
-          <button type="button" className="soc-act soc-act-reply" onClick={onReply} aria-label={`Reply to ${p.author}`}>
+          <button type="button" className="soc-act soc-act-reply" data-reply={p.id} onClick={onReply} aria-label={`Reply to ${p.author}`}>
             <span className="soc-act-ic"><Icon name="reply" size={17} /></span>
             {replyCount ? <span className="tabular">{compact(replyCount)}</span> : null}
           </button>
@@ -127,6 +149,7 @@ const RULES: [IconName, string, string][] = [
 export function SocialClient() {
   const [posts, setPosts] = useState<XPost[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [draft, setDraft] = useState("");
   const [checking] = useState<string | null>(null);
   const [replying, setReplying] = useState<string | null>(null);
@@ -135,6 +158,12 @@ export function SocialClient() {
   const [posting, setPosting] = useState(false);
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [reposted, setReposted] = useState<Record<string, boolean>>({});
+
+  function closeReply() {
+    const id = replying;
+    setReplying(null);
+    setTimeout(() => document.querySelector<HTMLElement>(`[data-reply="${id}"]`)?.focus(), 10);
+  }
 
   function openReply(id: string, prefill = "") {
     setReplying(id);
@@ -147,7 +176,7 @@ export function SocialClient() {
     setSending(true);
     try {
       const r = await api<{ reply?: XPost }>("/api/x", { json: { text: replyText, replyTo: id } });
-      setReplying(null);
+      closeReply();
       setReplyText("");
       await load();
       if (r.reply) toast.show("Tabbat replied in the thread");
@@ -162,8 +191,10 @@ export function SocialClient() {
   const load = useCallback(async () => {
     try {
       setPosts(await api<XPost[]>("/api/x"));
-    } finally {
       setLoaded(true);
+      setOffline(false);
+    } catch {
+      setOffline(true);
     }
   }, []);
   useEffect(() => {
@@ -175,6 +206,7 @@ export function SocialClient() {
   const roots = posts.filter((p) => !p.replyTo).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const replies = (id: string): XPost[] => posts.filter((p) => p.replyTo === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const thread = (id: string): XPost[] => replies(id).flatMap((r) => [r, ...thread(r.id)]);
+  const above = (p: XPost): XPost[] => { const q = posts.find((x) => x.id === p.replyTo); return q ? [q, ...above(q)] : []; };
   const botCount = posts.filter((p) => p.bot).length;
 
   async function post() {
@@ -197,6 +229,7 @@ export function SocialClient() {
     setTimeout(() => document.getElementById("new-post")?.focus(), 10);
   }
 
+  const replyCode = extractCheckCode(replyText);
   const left = MAX - draft.length;
   const ring = Math.min(1, draft.length / MAX);
   const C = 2 * Math.PI * 10;
@@ -234,6 +267,7 @@ export function SocialClient() {
               </div>
             </form>
 
+            {offline && <p className="soc-offline" role="status"><Icon name="warning" size={16} />No connection. Trying again.</p>}
             {!loaded && <><SkeletonPost /><SkeletonPost /><SkeletonPost /></>}
             {loaded && roots.length === 0 && (
               <div className="soc-empty">
@@ -249,17 +283,23 @@ export function SocialClient() {
                   <Post p={p} onCheck={p.bot ? undefined : () => openReply(p.id, "@TabbatCheck is this true?")} onReply={() => openReply(p.id)} checking={checking === p.id}
                     hasNext={th.length > 0} liked={!!liked[p.id]} reposted={!!reposted[p.id]} onLike={likeP(p.id)} onRepost={repostP(p.id)} replyCount={replies(p.id).length} delay={Math.min(i, 6) * 60} />
                   {th.map((r, j) => (
-                    <Post key={r.id} p={r} isReply hasNext={j < th.length - 1} onReply={() => openReply(r.id)} liked={!!liked[r.id]} reposted={!!reposted[r.id]} onLike={likeP(r.id)} onRepost={repostP(r.id)} replyCount={replies(r.id).length} />
+                    <Post key={r.id} p={r} chain={above(r)} isReply hasNext={j < th.length - 1} onReply={() => openReply(r.id)} liked={!!liked[r.id]} reposted={!!reposted[r.id]} onLike={likeP(r.id)} onRepost={repostP(r.id)} replyCount={replies(r.id).length} />
                   ))}
                   {replying && (replying === p.id || th.some((r) => r.id === replying)) && (
                     <form className="soc-replybox" onSubmit={(e) => { e.preventDefault(); sendReply(replying); }}>
                       <label htmlFor={`reply-${replying}`} className="sr-only">Reply</label>
                       <span className="soc-av soc-av-me sm" aria-hidden>D</span>
-                      <input id={`reply-${replying}`} className="input" maxLength={MAX} value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Reply…" />
+                      <input id={`reply-${replying}`} className="input" maxLength={MAX} value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Reply…" aria-describedby={replyCode ? "reply-code" : undefined} onKeyDown={(e) => { if (e.key === "Escape") closeReply(); }} />
                       <div className="soc-replybox-btns">
-                        <button type="button" className="btn btn-plain btn-sm" onClick={() => setReplying(null)}>Cancel</button>
+                        <button type="button" className="btn btn-plain btn-sm" onClick={closeReply}>Cancel</button>
                         <button className="btn btn-filled btn-sm" disabled={!replyText.trim() || sending}>{sending ? <span className="soc-spin light" /> : "Reply"}</button>
                       </div>
+                      {replyCode && (
+                        <p id="reply-code" className="soc-codehint" role="status">
+                          <Icon name="info" size={15} />
+                          <span>A code proves only the original notice. @TabbatCheck checks the post above. <a href={`/?text=${replyCode}`}>Check code {replyCode}</a></span>
+                        </p>
+                      )}
                     </form>
                   )}
                 </div>

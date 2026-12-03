@@ -16,6 +16,7 @@
  * access token/secret). Reading mentions needs a paid X API tier.
  */
 import { createHmac, randomBytes } from "node:crypto";
+import { extractCheckCode, isBareCheckCode } from "./normalize";
 import { botReplyText, db, verify, BOT_HANDLE } from "./tabbat";
 
 const API = process.env.X_API_BASE ?? "https://api.x.com/2";
@@ -103,14 +104,25 @@ async function xRequest<T>(method: "GET" | "POST", path: string, query: Record<s
   return (text ? JSON.parse(text) : {}) as T;
 }
 
-/** X counts some characters double; stay safely under the limit. */
-function fit(text: string): string {
-  return text.length <= 270 ? text : `${text.slice(0, 268)}…`;
+/**
+ * A check code proves only the original notice. Say so when the checked post is
+ * just a code, or when the person asking added a code that was not the thing checked.
+ */
+export function codeNote(checked: string, ask?: string): string {
+  if (isBareCheckCode(checked)) return " A code proves only the original notice, not other text.";
+  const code = ask ? extractCheckCode(ask) : null;
+  return code && extractCheckCode(checked) !== code ? ` This is about the post above, not code ${code}.` : "";
 }
 
-async function replyTo(tweetId: string, text: string): Promise<string> {
+/** X counts some characters double; stay safely under the limit. */
+function fit(text: string, end = ""): string {
+  const room = 270 - end.length;
+  return (text.length <= room ? text : `${text.slice(0, room - 2)}…`) + end;
+}
+
+async function replyTo(tweetId: string, text: string, note = ""): Promise<string> {
   const suffix = process.env.X_LIVE_REPLY_SUFFIX ?? "";
-  const r = await xRequest<{ data: { id: string } }>("POST", "/tweets", {}, { text: fit(text + suffix), reply: { in_reply_to_tweet_id: tweetId } });
+  const r = await xRequest<{ data: { id: string } }>("POST", "/tweets", {}, { text: fit(text, note + suffix), reply: { in_reply_to_tweet_id: tweetId } });
   return r.data.id;
 }
 
@@ -158,13 +170,15 @@ export async function pollMentions(): Promise<PollReport> {
       const target = parent?.text ?? (ownText.length >= 15 ? ownText : null);
       const targetId = parent?.id ?? m.id;
       let text: string;
+      let note = "";
       if (!target) {
         text = `Reply to an election post with @${BOT_HANDLE} and I will check it against signed official notices and published fact-checks.`;
       } else {
         const result = await verify(target, { channel: "x", xPostId: `live:${targetId}` });
         text = botReplyText(result);
+        note = codeNote(target, parent ? m.text : undefined);
       }
-      await replyTo(m.id, text);
+      await replyTo(m.id, text, note);
       st.replies++;
       report.answered++;
       audit(`x.live.reply`, m.id, target ? "checked" : "help");

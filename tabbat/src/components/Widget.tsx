@@ -125,7 +125,7 @@ export function Widget({ w: given, action, full, animate = false, brief = false 
       <div className="panel-head wg-head">
         <span className="wg-icon" aria-hidden><Icon name={a.icon} size={17} stroke={2} /></span>
         <div className="wg-head-text">
-          <h3 className="panel-title wg-title">{w.title}</h3>
+          <h2 className="panel-title wg-title">{w.title}</h2>
           {w.subtitle && <p className="panel-sub wg-sub">{w.subtitle}</p>}
         </div>
         {showTotal && (
@@ -150,7 +150,7 @@ function KpiTile({ w, action, cls, style, icon }: { w: ResolvedWidget; action?: 
         <span className="wg-icon" aria-hidden><Icon name={icon} size={17} stroke={2} /></span>
         {action && <div className="wg-action">{action}</div>}
       </div>
-      <h3 className="kpi-label wg-kpi-label">{w.title}</h3>
+      <h2 className="kpi-label wg-kpi-label">{w.title}</h2>
       <div className="kpi-value wg-kpi-value">
         {hidden ? (
           <span className="wg-kpi-hidden" title="Fewer than 5. Small counts are hidden to protect people's privacy.">&lt;5</span>

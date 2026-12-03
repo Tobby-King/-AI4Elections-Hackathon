@@ -58,12 +58,17 @@ export function IssuerClient() {
   const [fresh, setFresh] = useState<string | null>(null);
   const { copied, copy } = useCopy();
   const toast = useToast();
+  const showToast = toast.show;
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const load = useCallback(async () => {
     if (!session) return;
-    setData(await api("/api/issuer/messages"));
-  }, [session]);
+    try {
+      setData(await api("/api/issuer/messages"));
+    } catch (e) {
+      showToast((e as Error).message, "warning");
+    }
+  }, [session, showToast]);
   useEffect(() => {
     load();
   }, [load]);
@@ -101,7 +106,11 @@ export function IssuerClient() {
 
   async function revoke() {
     if (!revoking) return;
-    await api("/api/issuer/revoke", { json: { messageId: revoking.messageId, reason } });
+    try {
+      await api("/api/issuer/revoke", { json: { messageId: revoking.messageId, reason } });
+    } catch (e) {
+      return toast.show((e as Error).message, "warning");
+    }
     setRevoking(null);
     setReason("");
     toast.show(`${revoking.checkCode} revoked`);
@@ -109,7 +118,12 @@ export function IssuerClient() {
   }
 
   async function rotate(compromised: boolean) {
-    const r = await api<{ keyId: string }>("/api/issuer/rotate", { json: { compromised } });
+    let r: { keyId: string };
+    try {
+      r = await api<{ keyId: string }>("/api/issuer/rotate", { json: { compromised } });
+    } catch (e) {
+      return toast.show((e as Error).message, "warning");
+    }
     setKeySheet(false);
     toast.show(compromised ? `Key revoked. New key ${r.keyId}. Notices signed with the old key now show as withdrawn.` : `Key rotated to ${r.keyId}`);
     await load();

@@ -126,7 +126,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
   useEffect(() => {
     if (!menuOpen) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !menuRef.current?.contains(e.target as Node)) { setMenuOpen(false); if (e instanceof KeyboardEvent) menuRef.current?.querySelector("button")?.focus(); }
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
@@ -269,15 +269,15 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
                       {LANG_NAMES[override]} <Icon name="xmark" size={12} stroke={2.6} />
                     </button>
                   ) : unsure ? (
-                    <button type="button" className="chk-lang-warn" onClick={() => setMenuOpen((o) => !o)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Tabbat is not sure which language this is. Choose a language." title="Not sure which language this is. Tap to choose.">
+                    <button type="button" className="chk-lang-warn" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label="Tabbat is not sure which language this is. Choose a language." title="Not sure which language this is. Tap to choose.">
                       <Icon name="warning" size={16} stroke={2.2} />
                     </button>
                   ) : null}
                   {menuOpen && (
-                    <div className="chk-lang-menu" role="menu" aria-label="Answer language">
+                    <div className="chk-lang-menu" role="group" aria-label="Answer language">
                       <div className="chk-lang-head">Answer in:</div>
                       {options.map((l, i) => (
-                        <button key={l} type="button" role="menuitem" className="chk-lang-item" onClick={() => choose(l)}>
+                        <button key={l} type="button" className="chk-lang-item" onClick={() => choose(l)}>
                           <span>{LANG_NAMES[l]}</span>
                           {i === 0 && ranked.length > 0 && <span className="caption tertiary">Best guess</span>}
                         </button>

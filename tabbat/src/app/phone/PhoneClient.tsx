@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon, TabbatMark, type IconName } from "@/components/Icon";
-import { Segmented, api, spotlight } from "@/components/ui";
+import { Segmented, api, spotlight, scrollStyle } from "@/components/ui";
 import { LANG_NAMES, LANGS, type Lang } from "@/lib/types";
 
 type Mode = "sms" | "ussd";
@@ -47,7 +47,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
   const clock = useLagosClock();
 
   useEffect(() => {
-    screenRef.current?.scrollTo({ top: screenRef.current.scrollHeight, behavior: "smooth" });
+    screenRef.current?.scrollTo({ top: screenRef.current.scrollHeight, behavior: scrollStyle() });
   }, [sms, ussdScreen, busy]);
 
   function press(k: string) {
@@ -79,6 +79,9 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
       const body = await res.text();
       setUssdScreen(body.slice(4));
       setUssdPath(body.startsWith("END") ? null : path);
+    } catch {
+      setUssdScreen("No connection. Please try again.");
+      setUssdPath(null);
     } finally {
       setBusy(false);
       setInput("");
@@ -121,7 +124,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
   const steps: { icon: IconName; title: string; body: string }[] = [
     { icon: "bubble", title: "SMS", body: "Send the code or the full message to the short number. Replies fit in three SMS. Send STATUS and a ticket for updates." },
     { icon: "phone", title: `USSD ${SHORTCODE}`, body: "Menus in five languages. Option 1 checks a code, 2 checks a ticket, 3 changes language." },
-    { icon: "lock", title: "Privacy", body: "Tabbat never stores your phone number. The prototype runs on the Africa’s Talking sandbox format." },
+    { icon: "lock", title: "Privacy", body: "Tabbat does not save the number you text from. The prototype runs on the Africa’s Talking sandbox format." },
   ];
 
   return (

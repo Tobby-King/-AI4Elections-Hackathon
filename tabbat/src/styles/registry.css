@@ -256,3 +256,4 @@ details[open] > summary > .reg-chev { transform: rotate(90deg); }
   .tr-queue > div { padding: 14px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .tr-track i, .tr-w-axis i { transition: none; } }
+.tr-gauge-v b.tr-none { font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.15; }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { Icon, type IconName } from "@/components/Icon";
 import { BodyPortal, SignIn, StaffGate, StaffHero, StaffSkeleton, StaffUser, useSession } from "@/components/SignIn";
 import { NoticeCard } from "@/components/Verdict";
-import { CountUp, Segmented, api, spotlight, timeAgo, useToast } from "@/components/ui";
+import { CountUp, Segmented, api, spotlight, timeAgo, useToast, scrollStyle } from "@/components/ui";
 import { LANG_NAMES, type AuditEvent, type DebunkDraft, type Lang, type PublicMessage, type QueueItem, type Rating, type TriageFeatures } from "@/lib/types";
 
 type Item = QueueItem & { hint?: { factCheckId: string; claim: string; score: number }; evidence: PublicMessage[] };
@@ -89,7 +89,7 @@ export function ReviewClient() {
   function pick(id: string) {
     setSel(id);
     // On narrow screens the detail panel sits below the queue; bring it into view.
-    if (typeof window !== "undefined" && window.innerWidth < 1100) setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+    if (typeof window !== "undefined" && window.innerWidth < 1100) setTimeout(() => detailRef.current?.scrollIntoView({ behavior: scrollStyle(), block: "start" }), 30);
   }
 
   if (loading) return <StaffSkeleton />;
@@ -337,7 +337,7 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
                 ))}
               </div>
             )}
-            <p className="caption tertiary rv-privacy"><Icon name="lock" size={12} />Sender details removed before storage. Deleted after the retention period.</p>
+            <p className="caption tertiary rv-privacy"><Icon name="lock" size={12} />Many phone numbers, emails and handles are removed. Names may remain. Deleted 30 days after last seen.</p>
             </div>
           </details>
         {item.hint && (
@@ -357,7 +357,7 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
       {open && (
         <div className="tile rv-editor">
           <div className="rv-editor-head">
-            <h3 className="rv-h">Verdict</h3>
+            <h2 className="rv-h">Verdict</h2>
             <button className={`rv-ai${drafting ? " is-busy" : ""}`} onClick={makeDraft} disabled={drafting}>
               <Icon name="sparkles" size={16} stroke={2} className="rv-ai-icon" />
               {drafting ? "Drafting…" : draft ? "Redraft" : "AI draft"}
@@ -387,7 +387,7 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
             </div>
             <div className="field"><span>Voters will read</span>
               <Segmented label="Summary language" value={tab} onChange={setTab} options={SUMMARY_LANGS.map((l) => ({ value: l, label: `${LANG_NAMES[l]}${summary[l]?.trim() ? " ✓" : ""}` }))} />
-              <textarea className="textarea" value={summary[tab] ?? ""} onChange={(e) => setSummary((s) => ({ ...s, [tab]: e.target.value }))} placeholder={tab === "en" ? "Required" : "Optional. English is used if empty. Ask a native speaker to check."} />
+              <textarea className="textarea" aria-label={`Voters will read, ${LANG_NAMES[tab]}`} value={summary[tab] ?? ""} onChange={(e) => setSummary((s) => ({ ...s, [tab]: e.target.value }))} placeholder={tab === "en" ? "Required" : "Optional. English is used if empty. Ask a native speaker to check."} />
             </div>
             <label className="field">
               <span className="rv-field-row">Reply in X threads<span className={`rv-chars tabular${reply.length > 260 ? " is-near" : ""}`}>{reply.length}/280</span></span>
