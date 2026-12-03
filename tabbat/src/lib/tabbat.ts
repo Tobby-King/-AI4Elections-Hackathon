@@ -6,8 +6,8 @@ import { generateEd25519, randomId, sha256Hex, shortCode, type KeyPair } from ".
 import { draftDebunk } from "./debunk";
 import { STRINGS, fill, formatDate } from "./i18n";
 import { identifyLanguage } from "./langid";
-import { ClaimMatcher, HINT_THRESHOLD, MATCH_THRESHOLD, embeddingMatch } from "./matcher";
-import { extractCheckCode, isBareCheckCode, normalize } from "./normalize";
+import { ClaimMatcher, HINT_THRESHOLD, embeddingMatch } from "./matcher";
+import { allCheckCodes, exactForm, extractCheckCode, isBareCheckCode, isHarmlessCopy, normalize } from "./normalize";
 import {
   allocateCheckCode,
   buildIndex,
@@ -141,7 +141,8 @@ function signInternal(d: Db, issuerId: string, req: SignRequest, ts?: string): S
   if (text.length > 1500) throw new Error("message too long; broadcasts must fit a few SMS");
   if (!(new Date(req.validUntil) > new Date(req.validFrom))) throw new Error("validity window is empty");
   const fingerprint = sha256Hex(normalize(text));
-  const existing = idx.byFingerprint.get(fingerprint);
+  // A correction may differ only in a day name, so compare the strict form, not just the fingerprint.
+  const existing = [...idx.messages.values()].find((m) => m.fingerprint === fingerprint && exactForm(m.text) === exactForm(text));
   if (existing) throw new Error(`this exact text is already signed as ${existing.checkCode}`);
   if (req.supersedes) {
     const old = idx.messages.get(req.supersedes);
@@ -292,7 +293,7 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
 
   // ---- Layer 1: provenance --------------------------------------------------
   const code = extractCheckCode(text);
-  if (isBareCheckCode(text) && code) {
+  if (isBareCheckCode(rawText) && code) {
     const m = idx.byCode.get(code);
     step(1, "check-code lookup", m ? `found ${code}` : `no entry for ${code}`);
     if (!m) {
@@ -315,16 +316,22 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
 
   const norm = normalize(text);
   const fp = sha256Hex(norm);
-  const exact = idx.byFingerprint.get(fp);
-  step(1, "fingerprint lookup", exact ? `exact match ${exact.checkCode}` : "no exact match");
+  // Two notices may share a fingerprint (a correction that only fixes a day name), so look at each.
+  const found = [...idx.messages.values()].filter((m) => m.fingerprint === fp);
+  // Words past the limit are never read, so such a message cannot be called official.
+  const cutOff = rawText.trimEnd().length > text.length;
+  const exact = cutOff ? undefined : found.find((m) => isHarmlessCopy(m.text, rawText, m.checkCode));
+  step(1, "fingerprint lookup", exact ? `exact match ${exact.checkCode}` : found.length ? `nearly ${found[0].checkCode}, but something was changed or added` : "no exact match");
   if (exact) return finish(provenAnswer(exact, idx, lang, trace));
 
   const codeMsg = code ? idx.byCode.get(code) : undefined;
   const near = idx.near.query(norm, ALTERED_THRESHOLD);
   step(1, "near-duplicate search", near.length ? `closest ${near[0].item.checkCode} (similarity ${near[0].score.toFixed(2)})` : "no signed message is close");
-  const candidate = near[0]?.item ?? (codeMsg && idx.near.query(norm, 0.25).find((x) => x.item.messageId === codeMsg.messageId)?.item);
+  const candidate = found[0] ?? near[0]?.item ?? (codeMsg && idx.near.query(norm, 0.25).find((x) => x.item.messageId === codeMsg.messageId)?.item);
   if (candidate) {
-    const diff = wordDiff(candidate.text, text);
+    const diff = wordDiff(candidate.text, cutOff ? rawText.slice(0, 4000).trimEnd() + " " + rawText.slice(4000).trim().slice(0, 500) : text);
+    const wrongCode = allCheckCodes(rawText).find((c) => c !== candidate.checkCode && !allCheckCodes(candidate.text).includes(c));
+    if (wrongCode && !diff.some((x) => x.op === "added" && x.text.includes(wrongCode))) diff.push({ op: "added", text: wrongCode });
     const { removed, added } = changedWords(diff);
     step(1, "word diff", `removed: ${removed.join(" | ") || "none"}; added: ${added.join(" | ") || "none"}`);
     const original = toPublic(candidate, idx);
@@ -352,13 +359,14 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
   const ranked = matcher().rank(text, 3);
   const emb = await embeddingMatch(text, db().state.factChecks);
   let best = ranked[0];
-  if (emb && emb.score > (best?.score ?? 0)) {
-    const fc = db().state.factChecks.find((f) => f.id === emb.factCheckId);
-    if (fc) best = { factCheck: fc, score: emb.score, matchedVariant: { lang, text: fc.claim }, engine: "embeddings" };
+  if (emb && !best?.same && emb.score > (best?.score ?? 0)) {
+    // The embedding service may suggest a claim, but it must pass the same strict check.
+    const c = matcher().candidate(text, emb.factCheckId);
+    if (c) best = { ...c, engine: "embeddings" };
   }
-  step(2, `claim match (${best?.engine ?? "tfidf"})`, best ? `best “${best.factCheck.claim.slice(0, 60)}” score ${best.score.toFixed(2)}, threshold ${MATCH_THRESHOLD}` : "archive empty");
+  step(2, `claim match (${best?.engine ?? "tfidf"})`, best ? `best “${best.factCheck.claim.slice(0, 60)}” score ${best.score.toFixed(2)}: ${best.same ? best.reason : `not the same claim, ${best.reason}`}` : "archive empty");
   const claimNote = claimed ? ` ${fill(S.unverified.claims, { claimed })}` : "";
-  if (best && best.score >= MATCH_THRESHOLD) {
+  if (best?.same) {
     const fc = best.factCheck;
     const summary = fc.summary[lang] ?? fc.summary.en;
     const body = fill(S.factcheck.body, { source: fc.source.name.replace(/\s*\(synthetic\)/, ""), date: formatDate(fc.publishedAt, lang), rating: S.ratings[fc.rating], summary });
@@ -374,7 +382,7 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
       disclaimer: S.disclaimer,
     });
   }
-  step(2, "abstain", "below threshold, Tabbat will not guess");
+  step(2, "abstain", "no archived claim clearly says the same thing, Tabbat will not guess");
 
   // ---- Layer 3: triage to humans --------------------------------------------
   let ticket = opts.rerender?.ticket ?? "TQ-PREVIEW";

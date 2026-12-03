@@ -10,6 +10,7 @@
  * Tabbat abstains below the calibrated threshold. A wrong match tells a voter
  * something false; an abstention only costs a fact-checker's time.
  */
+import { checkClaim, foldForMatching, readMessage, studyFactCheck } from "./claim-check";
 import { normalize } from "./normalize";
 import type { FactCheck, Lang } from "./types";
 
@@ -21,12 +22,15 @@ export const MATCH_THRESHOLD = 0.28;
 /** Between these two, the archive match is shown to reviewers only as a hint. */
 export const HINT_THRESHOLD = 0.18;
 
+/** The highest score a claim can have when the strict check says it is not the same claim. */
+const NOT_SAME_MAX = MATCH_THRESHOLD - 0.01;
+
 const STOP = new Set(
   "the a an of to in on for and or is are be was were will by with at from this that it as all you your our we they their has have not do does no yes i".split(" "),
 );
 
-function features(text: string): Map<string, number> {
-  const n = normalize(text);
+function features(text: string, fold = false): Map<string, number> {
+  const n = fold ? foldForMatching(normalize(text)) : normalize(text);
   const f = new Map<string, number>();
   const add = (k: string, w = 1) => f.set(k, (f.get(k) ?? 0) + w);
   for (const w of n.split(" ")) {
@@ -51,19 +55,25 @@ export interface MatchResult {
   score: number;
   matchedVariant: { lang: Lang; text: string };
   engine: "tfidf" | "embeddings";
+  /** True only when subject, action, place and time agree and the message states the claim. */
+  same: boolean;
+  /** Why it was accepted or sent to a person. */
+  reason: string;
 }
 
 export class ClaimMatcher {
   private docs: Doc[] = [];
   private df = new Map<string, number>();
   private byId = new Map<string, FactCheck>();
+  private studied = new Map<string, ReturnType<typeof studyFactCheck>>();
 
   constructor(factChecks: FactCheck[]) {
     const raw: { fc: FactCheck; lang: Lang; text: string; f: Map<string, number> }[] = [];
     for (const fc of factChecks) {
       this.byId.set(fc.id, fc);
+      this.studied.set(fc.id, studyFactCheck(fc));
       const variants = [{ lang: "en" as Lang, text: fc.claim }, ...fc.variants];
-      for (const v of variants) raw.push({ fc, lang: v.lang, text: v.text, f: features(v.text) });
+      for (const v of variants) raw.push({ fc, lang: v.lang, text: v.text, f: features(v.text, true) });
     }
     for (const r of raw) for (const k of r.f.keys()) this.df.set(k, (this.df.get(k) ?? 0) + 1);
     for (const r of raw) {
@@ -85,7 +95,7 @@ export class ClaimMatcher {
 
   /** Best fact-check per claim, highest score first. */
   rank(text: string, limit = 3): MatchResult[] {
-    const q = this.weight(features(text));
+    const q = this.weight(features(text, true));
     const qn = l2(q);
     if (qn === 0) return [];
     const best = new Map<string, MatchResult>();
@@ -99,9 +109,30 @@ export class ClaimMatcher {
       const score = dot / (qn * d.norm);
       const prev = best.get(d.factCheckId);
       if (!prev || score > prev.score)
-        best.set(d.factCheckId, { factCheck: this.byId.get(d.factCheckId)!, score, matchedVariant: { lang: d.lang, text: d.text }, engine: "tfidf" });
+        best.set(d.factCheckId, { factCheck: this.byId.get(d.factCheckId)!, score, matchedVariant: { lang: d.lang, text: d.text }, engine: "tfidf", same: false, reason: "" });
     }
-    return [...best.values()].sort((a, b) => b.score - a.score).slice(0, limit);
+    const msg = readMessage(text);
+    const out = [...best.values()].map((r) => this.judge(msg, r));
+    // Two different archived claims fit, or their ratings differ: not sure, so a person decides.
+    const same = out.filter((r) => r.same);
+    if (new Set(same.map((r) => r.factCheck.rating)).size > 1)
+      for (const r of same) Object.assign(r, { same: false, reason: "two fact-checks with different ratings fit", score: Math.min(r.score, NOT_SAME_MAX) });
+    return out.sort((a, b) => b.score - a.score).slice(0, limit);
+  }
+
+  /**
+   * The score is not a probability. A claim that passes the strict check scores
+   * from MATCH_THRESHOLD up to 1; any other stays below it and can only be a hint.
+   */
+  private judge(msg: ReturnType<typeof readMessage>, r: MatchResult): MatchResult {
+    const c = checkClaim(msg, this.studied.get(r.factCheck.id)!, r.score);
+    const score = c.same ? MATCH_THRESHOLD + (1 - MATCH_THRESHOLD) * Math.min(1, r.score) : Math.min(r.score, NOT_SAME_MAX);
+    return { ...r, same: c.same, reason: c.reason, score };
+  }
+
+  /** Applies the same strict check to a candidate found by the optional embedding service. */
+  candidate(text: string, factCheckId: string): MatchResult | undefined {
+    return this.rank(text, Infinity).find((r) => r.factCheck.id === factCheckId);
   }
 
   /** Similarity between two free texts (used to cluster queue items). */
