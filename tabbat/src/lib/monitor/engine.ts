@@ -139,7 +139,7 @@ export async function ingest(watchlistId: string, items: RawItem[], actor = "col
       outlet: String(item.outlet).slice(0, 80),
       major: item.major,
       url: item.url && /^https?:\/\//.test(item.url) ? item.url.slice(0, 500) : undefined,
-      title: item.title?.slice(0, 200),
+      title: item.title ? redact(item.title).slice(0, 200) : undefined,
       text: redact(text),
       lang: identifyLanguage(text).lang,
       publishedAt: item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toISOString() : new Date().toISOString(),
