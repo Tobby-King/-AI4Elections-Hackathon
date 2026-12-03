@@ -15,7 +15,7 @@ This covers Monitoring only. Optional AI drafting sends the claim text to the AI
 - Watchlists that mention a campaign, party, candidate or asking for votes are refused. So are such drafting instructions.
 - Every watchlist needs a voting word (for example *polling unit* or *PVC*), and a post is kept only if it mentions voting.
 - It tracks claims, not people. No name, handle, photo or follower count is stored, there is no list of accounts, and the spread map does not link a person across platforms.
-- Post text is partly redacted before it is saved. Titles are not redacted.
+- Post text is partly redacted before it is saved. So are titles.
 - Posts are deleted after 30 days (`MONITOR_RETENTION_DAYS`), checked when collection runs. **Saved pictures are not deleted.** A rumour with an approved draft stays.
 - Public demo mode closes Monitoring.
 

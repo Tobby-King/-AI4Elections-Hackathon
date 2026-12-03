@@ -15,8 +15,8 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# Bake the evaluation numbers shown on the dashboard into the image.
-RUN npm run eval > /dev/null && npm run build
+# The result files in docs/ are already saved; the organisers' claims are outside this folder.
+RUN npm run build
 
 FROM node:22.23.5-alpine AS run
 WORKDIR /app

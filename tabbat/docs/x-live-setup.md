@@ -33,6 +33,6 @@ The rules forbid testing live systems and allow only synthetic data. So by defau
    ```
    X_POLL_SECRET=<same> npm run x:poll
    ```
-7. `GET /api/x/live/poll` shows status, the last poll and the last error.
+7. `GET /api/x/live/poll` shows status, and the last poll. Error details stay in the server log.
 
 Polling every 90 seconds keeps within typical rate limits; adjust `X_POLL_INTERVAL_SECONDS` to your tier.

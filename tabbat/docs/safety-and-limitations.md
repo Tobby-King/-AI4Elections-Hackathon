@@ -37,7 +37,7 @@ Likelihood and impact are our own judgement, not measurements.
 - **Collected:** message text people send. Queue text is stored after partial redaction. The app is designed for no sign-up by voters.
 - **Not written to the app's data files:** sender phone number, chat ID, IP address. Server and provider logs were not checked.
 - **Redaction removes:** common Nigerian mobile formats, emails, @handles, 11-digit numbers, and Telegram, WhatsApp and X links. **It misses:** names, street addresses, voter card numbers, other links and some foreign numbers.
-- **Retention:** 30 days for queue text, checked hourly and on every save. Approved text, the registry and totals stay. Simulated posts are capped at 1,000 and not redacted. Monitoring post text is redacted, but titles are not, and saved pictures are not deleted. See [architecture.md](architecture.md).
+- **Retention:** 30 days for queue text, checked hourly and on every save. Approved text, the registry and totals stay. Simulated posts are capped at 1,000 and not redacted. Monitoring post text and titles are redacted, but saved pictures may stay. See [architecture.md](architecture.md).
 - **Access:** staff pages need a role. A ticket lookup never shows the message text.
 - **Voice questions:** a browser speech feature is used when available. The browser maker may process the sound on its own servers. Voice-recognition services were not checked.
 - **Outside services when switched on:** messages may go to WhatsApp, Telegram, X, an SMS provider or an AI service. No transfer agreement or review is recorded.

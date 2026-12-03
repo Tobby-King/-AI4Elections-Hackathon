@@ -1,6 +1,6 @@
 # Security check, 3 December 2026
 
-**Tabbat is safe enough for a public demo with invented data. It is not ready for real elections.** We tested only our own copy on one computer. No outside expert has reviewed it.
+**The public demo lock worked in our tests. Finish the checks in [public-demo-plan.md](public-demo-plan.md) before opening one. Tabbat is not ready for real elections.** We tested only our own copy on one computer. No outside expert has reviewed it.
 
 ## Public demo mode
 

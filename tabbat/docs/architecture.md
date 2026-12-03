@@ -68,7 +68,7 @@ API list: [api.md](api.md).
 | Totals by answer, channel and language | `data/state.json` | No automatic deletion |
 | Staff log | `data/state.json` | Last 5,000 events |
 | Simulated X posts | `data/state.json` | At most 1,000; not redacted |
-| Monitoring posts | `data/monitor/` | Post text is redacted; titles are not. 30 days (`MONITOR_RETENTION_DAYS`). Saved pictures are **not** deleted. A rumour with an approved draft stays. |
+| Monitoring posts | `data/monitor/` | Post text and titles are redacted. 30 days (`MONITOR_RETENTION_DAYS`). Saved pictures are **not** deleted. A rumour with an approved draft stays. |
 | Keys | `data/keys.json` (owner-only file) | Until deleted |
 
 There is no self-service deletion. An operator must remove data by hand.
