@@ -1,0 +1,11 @@
+# With TABBAT_DOMAIN=tabbat.example.ng Caddy gets and renews a free HTTPS
+# certificate automatically (needed for WhatsApp and Telegram webhooks).
+# With the default ":80" it serves plain HTTP for a first test.
+{$TABBAT_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

@@ -1,0 +1,292 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Icon, TabbatMark, type IconName } from "@/components/Icon";
+import { Segmented, api, spotlight } from "@/components/ui";
+import { LANG_NAMES, LANGS, type Lang } from "@/lib/types";
+
+type Mode = "sms" | "ussd";
+const SHORTCODE = "*347*82#";
+
+/** Reads the verdict emoji Tabbat puts at the start of a reply, for colour only. */
+function tone(text: string): "ok" | "bad" | "warn" | "info" | "wait" | "none" {
+  const t = text.trimStart();
+  if (t.startsWith("✅")) return "ok";
+  if (t.startsWith("❌") || t.startsWith("⛔") || t.startsWith("Error")) return "bad";
+  if (t.startsWith("⚠")) return "warn";
+  if (t.startsWith("🔎")) return "info";
+  if (t.startsWith("⏳")) return "wait";
+  return "none";
+}
+
+function useLagosClock() {
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    const f = () => setNow(new Date().toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Lagos" }));
+    f();
+    const t = setInterval(f, 15000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+const KEYS: [string, string][] = [["1", ""], ["2", "ABC"], ["3", "DEF"], ["4", "GHI"], ["5", "JKL"], ["6", "MNO"], ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"], ["*", ""], ["0", "+"], ["#", ""]];
+
+export function PhoneClient({ codes }: { codes: { code: string; title: string }[] }) {
+  const [mode, setMode] = useState<Mode>("sms");
+  const [lang, setLang] = useState<Lang>("ha");
+  const [sms, setSms] = useState<{ me: boolean; text: string }[]>([]);
+  const [input, setInput] = useState("");
+  const [ussdPath, setUssdPath] = useState<string[] | null>(null);
+  const [ussdScreen, setUssdScreen] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const flashT = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const clock = useLagosClock();
+
+  useEffect(() => {
+    screenRef.current?.scrollTo({ top: screenRef.current.scrollHeight, behavior: "smooth" });
+  }, [sms, ussdScreen, busy]);
+
+  function press(k: string) {
+    setFlash(k);
+    clearTimeout(flashT.current);
+    flashT.current = setTimeout(() => setFlash(null), 180);
+  }
+
+  async function sendSms(text: string) {
+    const t = text.trim();
+    if (!t) return;
+    setSms((x) => [...x, { me: true, text: t }]);
+    setInput("");
+    setBusy(true);
+    try {
+      const r = await api<{ reply: string }>("/api/sms", { json: { text: t, lang } });
+      setSms((x) => [...x, { me: false, text: r.reply }]);
+    } catch (e) {
+      setSms((x) => [...x, { me: false, text: `Error: ${(e as Error).message}` }]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function ussd(path: string[]) {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/ussd", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: path.join("*") }) });
+      const body = await res.text();
+      setUssdScreen(body.slice(4));
+      setUssdPath(body.startsWith("END") ? null : path);
+    } finally {
+      setBusy(false);
+      setInput("");
+    }
+  }
+
+  function startUssd() {
+    const langIdx = String(LANGS.indexOf(lang) + 1);
+    // Choosing a language first mirrors how a returning user would navigate.
+    ussd(lang === "en" ? [] : ["3", langIdx]);
+  }
+
+  function key(k: string) {
+    press(k);
+    setInput((x) => (x + k).slice(0, 160));
+  }
+
+  function submit() {
+    press("call");
+    if (mode === "sms") return sendSms(input);
+    if (ussdPath === null) {
+      if (input.replace(/\s/g, "") === SHORTCODE || input === "") startUssd();
+      return;
+    }
+    ussd([...ussdPath, input.trim()]);
+  }
+
+  function endCall() {
+    press("end");
+    setUssdPath(null);
+    setUssdScreen("");
+    setInput("");
+  }
+
+  const ussdLines = ussdScreen.split("\n");
+  const ussdTitle = ussdLines[0] ?? "";
+  const ussdRest = ussdLines.slice(1);
+
+  const steps: { icon: IconName; title: string; body: string }[] = [
+    { icon: "bubble", title: "SMS", body: "Send the code or the full message to the short number. Replies fit in three SMS. Send STATUS and a ticket for updates." },
+    { icon: "phone", title: `USSD ${SHORTCODE}`, body: "Menus in five languages. Option 1 checks a code, 2 checks a ticket, 3 changes language." },
+    { icon: "lock", title: "Privacy", body: "Tabbat never stores your phone number. The prototype runs on the Africa’s Talking sandbox format." },
+  ];
+
+  return (
+    <>
+      <header className="page-header ph-hero">
+        <div>
+          <div className="eyebrow">Basic Phone · SMS + USSD</div>
+          <h1 className="large-title">Check a message from <span className="grad-text">any phone</span></h1>
+          <p className="callout secondary">Tabbat works on any phone. Send a check code or a message by SMS, or dial a USSD menu. No smartphone or data needed.</p>
+          <div className="ph-badges stagger">
+            <span className="pill pill-green pill-live">Sandbox online</span>
+            <span className="pill"><Icon name="globe" size={13} />5 languages</span>
+            <span className="pill"><Icon name="signal" size={13} />Works on 2G</span>
+            <span className="pill"><Icon name="lock" size={13} />No number stored</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="split ph-split">
+        <section aria-label="Phone simulator" className="ph-stage">
+          <div className="ph-controls">
+            <Segmented label="Channel" value={mode} onChange={(m) => { setMode(m); setUssdPath(null); setUssdScreen(""); setInput(""); }} options={[{ value: "sms", label: "SMS" }, { value: "ussd", label: "USSD" }]} />
+            <Segmented label="Language" value={lang} onChange={setLang} options={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} />
+          </div>
+
+          <div className="ph-glow" aria-hidden />
+          <div className="ph-device" data-mode={mode}>
+            <div className="ph-top" aria-hidden>
+              <span className="ph-speaker" />
+              <span className="ph-cam" />
+            </div>
+
+            <div className="ph-bezel">
+              <div className="ph-screen" ref={screenRef} aria-live="polite" aria-label="Phone screen">
+                <div className="ph-status" aria-hidden>
+                  <span className="ph-bars"><i /><i /><i /><i /></span>
+                  <span>MTN-sim</span>
+                  <span className="ph-status-mid">{mode === "sms" ? "Messages" : "USSD"}</span>
+                  <span className="tabular">{clock}</span>
+                  <span className="ph-batt"><i /></span>
+                </div>
+
+                {mode === "sms" ? (
+                  <div className="ph-thread">
+                    <div className="ph-contact">
+                      <span className="ph-contact-av"><TabbatMark size={14} color="#fff" accent="#a7f3d0" /></span>
+                      <span><b>Tabbat</b><small>32082 · {LANG_NAMES[lang]}</small></span>
+                    </div>
+                    {sms.length === 0 ? (
+                      <div className="ph-hint">
+                        <span className="sr-only">To: 32082 (Tabbat). </span>
+                        Type a check code such as <b className="mono">{codes[0]?.code ?? "TB-XXXX"}</b>, or paste the message you received.
+                      </div>
+                    ) : (
+                      sms.map((m, i) => (
+                        <div key={i} className={`ph-msg ${m.me ? "me" : "them"}`} data-tone={m.me ? undefined : tone(m.text)}>
+                          {!m.me && <span className="sr-only">Tabbat: </span>}
+                          {m.text}
+                        </div>
+                      ))
+                    )}
+                    {busy && <div className="ph-msg them ph-typing" aria-label="Tabbat is replying"><i /><i /><i /></div>}
+                  </div>
+                ) : (
+                  <div className="ph-ussd">
+                    {busy ? (
+                      <div className="ph-ussd-run"><span className="ph-spin" />USSD code running…</div>
+                    ) : ussdScreen ? (
+                      <div className="ph-ussd-box" key={ussdScreen}>
+                        <div className="ph-ussd-title">{ussdTitle}</div>
+                        {ussdRest.map((line, i) => {
+                          const m = /^(\d+)\.\s*(.*)$/.exec(line.trim());
+                          if (m && ussdPath !== null) {
+                            return (
+                              <button key={i} type="button" className="ph-ussd-opt" onClick={() => { press(m[1]); ussd([...ussdPath, m[1]]); }}>
+                                <span>{m[1]}</span>{m[2]}
+                              </button>
+                            );
+                          }
+                          return line.trim() ? <div key={i} className="ph-ussd-line">{line}</div> : null;
+                        })}
+                        {ussdPath === null && <div className="ph-ussd-end">Session ended. Dial {SHORTCODE} again.</div>}
+                      </div>
+                    ) : (
+                      <div className="ph-dial">
+                        <Icon name="phone" size={22} />
+                        <span>Dial <b className="mono">{SHORTCODE}</b> and press the green key.</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="ph-compose">
+                <label htmlFor="phone-input" className="sr-only">{mode === "sms" ? "SMS text" : "USSD input"}</label>
+                <input
+                  id="phone-input"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value.slice(0, 480))}
+                  onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
+                  placeholder={mode === "sms" ? "Type SMS…" : ussdPath === null ? SHORTCODE : "Reply…"}
+                  autoComplete="off"
+                />
+                <span className="ph-count tabular" aria-hidden>{mode === "sms" ? `${input.length}/160` : ussdPath ? "REPLY" : "DIAL"}</span>
+              </div>
+            </div>
+
+            <div className="ph-brand" aria-hidden>TABBAT</div>
+
+            <div className="ph-soft">
+              <button className={`ph-key ph-call${flash === "call" ? " is-flash" : ""}`} onClick={submit} aria-label={mode === "sms" ? "Send" : "Call or send"}><Icon name={mode === "sms" ? "arrowUp" : "phone"} size={19} stroke={2.2} /></button>
+              <button className={`ph-key ph-del${flash === "del" ? " is-flash" : ""}`} onClick={() => { press("del"); setInput((x) => x.slice(0, -1)); }} aria-label="Delete">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5h10.5A1.5 1.5 0 0121 6.5v11a1.5 1.5 0 01-1.5 1.5H9l-6-7z M12.5 9.5l5 5 M17.5 9.5l-5 5" /></svg>
+              </button>
+              <button className={`ph-key ph-end${flash === "end" ? " is-flash" : ""}`} onClick={endCall} aria-label="End"><Icon name="xmark" size={19} stroke={2.2} /></button>
+            </div>
+
+            <div className="ph-keys">
+              {KEYS.map(([k, s]) => (
+                <button key={k} className={`ph-key${flash === k ? " is-flash" : ""}`} onClick={() => key(k)} aria-label={`Key ${k}`}>
+                  <span className="ph-digit">{k}</span>
+                  {s && <small aria-hidden>{s}</small>}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <aside className="ph-side">
+          <div>
+            <div className="ph-side-head">
+              <div className="section-title" style={{ margin: 0 }}>Try a code</div>
+              <span className="footnote tertiary">{mode === "sms" ? "Tap to send by SMS" : "Tap to type into USSD"}</span>
+            </div>
+            <div className="ph-codes stagger">
+              {codes.map((c) => (
+                <button key={c.code} className="ph-code card spotlight" onPointerMove={spotlight} onClick={() => (mode === "sms" ? sendSms(c.code) : setInput(c.code.replace("-", "")))}>
+                  <span className="ph-code-tag mono">{c.code}</span>
+                  <span className="ph-code-title">{c.title}</span>
+                  <span className="ph-code-go" aria-hidden><Icon name={mode === "sms" ? "arrowUp" : "chevron"} size={15} stroke={2.2} /></span>
+                </button>
+              ))}
+              <button className="ph-code card spotlight is-fake" onPointerMove={spotlight} onClick={() => (mode === "sms" ? sendSms("TB-ZZZZ") : setInput("TBZZZZ"))}>
+                <span className="ph-code-tag mono">TB-ZZZZ</span>
+                <span className="ph-code-title">A code that does not exist</span>
+                <span className="ph-code-go" aria-hidden><Icon name={mode === "sms" ? "arrowUp" : "chevron"} size={15} stroke={2.2} /></span>
+              </button>
+            </div>
+            <p className="section-foot">Every signed broadcast ends with a short check code. A forged code never matches the registry.</p>
+          </div>
+
+          <div>
+            <div className="section-title">How it works</div>
+            <div className="ph-steps">
+              {steps.map((s, i) => (
+                <div key={s.title} className="ph-step card card-hover spotlight" onPointerMove={spotlight}>
+                  <span className="ph-step-icon"><Icon name={s.icon} size={18} stroke={2} /></span>
+                  <div className="row-main">
+                    <div className="ph-step-title"><span className="ph-step-n tabular">0{i + 1}</span>{s.title}</div>
+                    <div className="row-sub">{s.body}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}

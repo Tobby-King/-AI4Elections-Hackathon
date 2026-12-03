@@ -1,0 +1,35 @@
+{
+  "name": "tabbat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tabbat: check whether an election message really came from INEC, or whoever it claims to be from.",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "eval": "tsx scripts/eval.mts",
+    "reset": "rm -rf data && echo 'Tabbat data reset; it re-seeds on next start.'",
+    "x:poll": "tsx scripts/x-poller.mts",
+    "bench:model": "tsx scripts/bench-model.mts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "thinking-orbs": "0.3.2",
+    "voice-glow": "0.3.0",
+    "voice-ring": "0.2.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "playwright-core": "1.63.0",
+    "tsx": "4.20.3",
+    "typescript": "5.8.3"
+  }
+}

@@ -1,0 +1,22 @@
+# For machines that cannot download the real model (CI, sandboxes):
+#   docker compose -f docker-compose.yml -f docker-compose.mock.yml up -d --build
+# Replaces llama.cpp with a tiny stand-in that returns schema-valid JSON.
+services:
+  llm:
+    image: tabbat-mock-llm:latest
+    build: ./deploy/mock-llm
+    command: []
+    environment: {}
+    volumes: []
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      start_period: 5s
+  tts:
+    image: tabbat-mock-tts:latest
+    build: ./deploy/mock-tts
+    environment: {}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8880/health"]
+      interval: 10s
+      start_period: 5s

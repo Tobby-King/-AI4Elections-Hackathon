@@ -1,0 +1,28 @@
+import { session } from "@/lib/auth";
+import * as M from "@/lib/monitor";
+import { ingest } from "@/lib/monitor/engine";
+import { workerAuthorized } from "@/lib/monitor/worker-auth";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Results from the browser collector (or staff pasting a tip):
+ * { watchlistId, items: RawItem[] }. Screenshots are base64 JPEG/PNG, up to 3 MB each.
+ */
+export async function POST(req: Request) {
+  const s = await session();
+  const worker = workerAuthorized(req);
+  if (!worker && s?.role !== "reviewer") return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (Number(req.headers.get("content-length") ?? 0) > 12_000_000) return Response.json({ error: "request too large" }, { status: 413 });
+  try {
+    await M.ensureMonitor();
+    const b = (await req.json()) as { watchlistId?: string; items?: M.RawItem[] };
+    if (!b.watchlistId || !Array.isArray(b.items)) return Response.json({ error: "watchlistId and items are required" }, { status: 400 });
+    const kinds: M.SourceKind[] = ["news", "x", "telegram", "web", "tip"];
+    const items = b.items.slice(0, 100).filter((i) => i && typeof i.text === "string" && kinds.includes(i.source)).map((i) => ({ ...i, sample: false }));
+    const out = await ingest(String(b.watchlistId), items, worker ? "collector:browser" : `staff:${s!.id}`);
+    return Response.json(out);
+  } catch (e) {
+    return Response.json({ error: (e as Error).message }, { status: 400 });
+  }
+}
