@@ -8,12 +8,20 @@ Pidgin, Hausa, Yorùbá and Igbo are first drafts.
 
 The big answer words (`BIG_WORDS` in `src/lib/i18n.ts`) were drafted on 3 December 2026. **Pidgin, Hausa, Yorùbá and Igbo words have not been reviewed.** The answer card says so.
 
+**Fact-check summaries, 3 December 2026.** All 8 seed fact-checks in `src/lib/seed-data.ts` now have a summary in all five languages. The new and corrected wording is an AI draft. **No native speaker has reviewed any of it.** A tick in the table means the text exists, not that it is correct.
+
+- Added: 7 Yorùbá, 7 Igbo and 2 Hausa summaries.
+- Corrected drafts that left out or changed part of the English meaning: 6 Pidgin, 5 Hausa, 1 Yorùbá and 1 Igbo. The Yorùbá one now writes February as "Oṣù Èrèlè", as the rest of the app does.
+- Tests check that each text exists and has the same numbers, dates and times as the English. Tests cannot check that the meaning is right.
+- Accented text uses more SMS parts than plain English text of the same length.
+- The review sheets in `docs/kits/sheets` were made before this change. Make them again before sending them to a reviewer.
+
 | Language | Answers | USSD menu | Fact-check summaries | Reviewer | Status |
 |---|---|---|---|---|---|
 | English | ✓ | ✓ | ✓ | team | final |
 | Pidgin | ✓ | ✓ | ✓ | | needs review |
 | Hausa | ✓ | ✓ | ✓ | | needs review |
-| Yorùbá | ✓ | ✓ | partial | | needs review |
-| Igbo | ✓ | ✓ | partial | | needs review |
+| Yorùbá | ✓ | ✓ | ✓ | | needs review |
+| Igbo | ✓ | ✓ | ✓ | | needs review |
 
 Checklist per string: plain words a first-time voter understands; never says "fake"; names the issuer and dates correctly; consistent words for "signed", "official", "fact-checker", "ticket"; tone marks correct (Yorùbá, Igbo); readable on a basic phone in under 160 characters where possible.
