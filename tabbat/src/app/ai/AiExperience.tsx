@@ -42,13 +42,13 @@ interface Turn {
 
 type Phase = "idle" | "listening" | "thinking" | "answering" | "speaking";
 
-const SUGGESTIONS: { q: string; icon: IconName; tag: string }[] = [
-  { q: "What did voters get told?", icon: "bubble", tag: "Messages" },
-  { q: "Altered messages by channel", icon: "warning", tag: "Tampering" },
-  { q: "What is spreading right now?", icon: "flame", tag: "Trending" },
-  { q: "How big is the review queue by state?", icon: "tray", tag: "Review" },
-  { q: "Is the registry intact?", icon: "chain", tag: "Integrity" },
-  { q: "How accurate is Tabbat?", icon: "seal", tag: "Accuracy" },
+const SUGGESTIONS: { q: string; icon: IconName; label: string }[] = [
+  { q: "What did voters get told?", icon: "bubble", label: "Answers given" },
+  { q: "Altered messages by channel", icon: "warning", label: "Altered messages" },
+  { q: "What is spreading right now?", icon: "flame", label: "Spreading now" },
+  { q: "How big is the review queue by state?", icon: "tray", label: "Review queue" },
+  { q: "Is the registry intact?", icon: "chain", label: "Registry check" },
+  { q: "How accurate is Tabbat?", icon: "seal", label: "Accuracy" },
 ];
 
 /** Who planned the answer, for the small badge on each reply. */
@@ -90,14 +90,6 @@ function useNarrow(px = 640): boolean {
 }
 
 /** Greeting by the visitor's local time of day. */
-function greeting(d = new Date()): string {
-  const h = d.getHours();
-  if (h >= 5 && h < 12) return "Good morning";
-  if (h >= 12 && h < 17) return "Good afternoon";
-  if (h >= 17 && h < 22) return "Good evening";
-  return "Working late";
-}
-
 /**
  * Generative answer: blocks are revealed one after another as they arrive,
  * each waiting for the previous one to finish building (text typing, chart
@@ -163,7 +155,6 @@ export function AiExperience() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const stopSpeech = useRef<() => void>(() => undefined);
   const [pins, setPins] = useState<WidgetPlan[]>([]);
-  const [hello, setHello] = useState("Hello");
   const [orbType, setOrbType] = useState<"pixel" | "aura">("pixel");
   const mic = useMicLevel();
   const outRef = useRef(0);
@@ -191,11 +182,8 @@ export function AiExperience() {
     const saved = loadPins();
     if (saved) setPins(saved);
     else fetch("/api/insights").then((r) => r.json()).then((r: { defaultPins: WidgetPlan[] }) => setPins(r.defaultPins)).catch(() => undefined);
-    setHello(greeting());
     const o = new URLSearchParams(window.location.search).get("orb");
     if (o === "aura" || o === "pixel") setOrbType(o);
-    const t = setInterval(() => setHello(greeting()), 60_000);
-    return () => clearInterval(t);
   }, []);
 
   const speech = useSpeech((text) => {
@@ -368,10 +356,10 @@ export function AiExperience() {
   const isPinned = (w: ResolvedWidget) => pins.some((x) => planKey(x) === planKey(toPlan(w)));
 
   const caption = {
-    idle: speech.supported ? "Tap the orb to speak, or type below" : "Type your question below",
+    idle: speech.supported ? "Tap to speak" : "Type below",
     listening: "Listening…",
     thinking: "Thinking…",
-    answering: "Building your answer",
+    answering: "Answering",
     speaking: "Speaking",
   }[phase];
   const compact = turns.length > 0;
@@ -412,10 +400,8 @@ export function AiExperience() {
         <section className="ai-center" aria-label="Ask Tabbat">
           {!compact && (
             <div className="ai-hero-copy tile dot-grid">
-              <span className="ai-eyebrow tile-label"><b>00</b> Ask Tabbat · live election intelligence</span>
               <h1 className="ai-greeting">
-                <span className="ai-greet-hello">{hello}.</span>
-                <span className="ai-greet-q">What would you like to <span className="grad-text">know</span>?</span>
+                <span className="ai-greet-q">Ask about the <span className="grad-text">numbers</span></span>
               </h1>
             </div>
           )}
@@ -430,10 +416,9 @@ export function AiExperience() {
           {!compact && (
             <div className="ai-suggest" role="group" aria-label="Suggested questions">
               {SUGGESTIONS.map((s, i) => (
-                <button key={s.q} type="button" className="ai-chip" style={{ "--i": i } as React.CSSProperties} onClick={() => ask(s.q)}>
-                  <span className="ai-chip-tag tile-label"><b aria-hidden>{String(i + 1).padStart(2, "0")}</b> {s.tag}</span>
+                <button key={s.q} type="button" className="ai-chip" title={s.q} style={{ "--i": i } as React.CSSProperties} onClick={() => ask(s.q)}>
                   <span className="ai-chip-icon" aria-hidden><Icon name={s.icon} size={18} stroke={2} /></span>
-                  <span className="ai-chip-q">{s.q}</span>
+                  <span className="ai-chip-q">{s.label}</span>
                   <span className="ai-chip-go" aria-hidden><Icon name="arrowUp" size={14} stroke={2.6} /></span>
                 </button>
               ))}
@@ -535,7 +520,7 @@ export function AiExperience() {
                           <Icon name={copiedId === t.id ? "check" : "copy"} size={17} stroke={2} />
                         </button>
                         {copiedId === t.id && <span className="ai-act-note" role="status">Copied</span>}
-                        {t.blocks.some((b) => b.kind === "widget") && <span className="ai-computed"><span className="ai-live-dot" aria-hidden />Computed live · {t.ms} ms</span>}
+                        {t.blocks.some((b) => b.kind === "widget") && <span className="ai-computed"><span className="ai-live-dot" aria-hidden />Live · {t.ms} ms</span>}
                       </div>
                     )}
                   </article>
@@ -553,8 +538,7 @@ export function AiExperience() {
               <Icon name={speech.listening ? "xmark" : "mic"} size={19} stroke={2.2} />
             </button>
             <label htmlFor="ai-q" className="sr-only">Ask about Tabbat&rsquo;s numbers</label>
-            <input id="ai-q" ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder={speech.listening ? "Listening…" : "Ask anything about Tabbat's numbers"} autoComplete="off" />
-            {!input && !speech.listening && <kbd className="ai-kbd" aria-hidden>/</kbd>}
+            <input id="ai-q" ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder={speech.listening ? "Listening…" : "Type a question"} autoComplete="off" />
             <div className="ai-lang">
               {override ? (
                 <button type="button" className="lang-chip" onClick={() => setOverride(null)} title="Tap to go back to automatic detection">{LANG_NAMES[override]} <Icon name="xmark" size={12} stroke={2.6} /></button>
@@ -567,7 +551,7 @@ export function AiExperience() {
               ) : null}
               {menuOpen && (
                 <div className="lang-menu" role="menu">
-                  <div className="lang-menu-head">Not sure of the language. It is:</div>
+                  <div className="lang-menu-head">Which language?</div>
                   {[...new Set([...(live?.ranked.map((r) => r.lang) ?? []), ...LANGS])].map((l, i) => (
                     <button key={l} type="button" role="menuitem" className="lang-item" onClick={() => { setOverride(l); setVoiceLang(l); setMenuOpen(false); }}>
                       <span>{LANG_NAMES[l]}</span>{i === 0 && <span className="caption tertiary">Best guess</span>}
@@ -579,7 +563,7 @@ export function AiExperience() {
             <button className="ai-send" type="submit" disabled={!input.trim() || phase === "thinking"} aria-label="Ask"><Icon name="arrowUp" size={19} stroke={2.6} /></button>
           </form>
         </VoiceBeam>
-        <p className="ai-foot">Every figure is computed live from aggregated records.</p>
+        <p className="ai-foot">Live totals</p>
       </footer>
       <VoiceSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} vc={vc} levelRef={outRef} />
       {toast.node}

@@ -43,14 +43,11 @@ export function initials(name: string) {
   return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "?";
 }
 
-/** Page hero used by the staff screens: a dotted tile with a label, a huge title, a subtitle and actions. */
-export function StaffHero({ eyebrow, title, accent, sub, children }: { eyebrow: string; title: string; accent: string; sub?: ReactNode; children?: ReactNode }) {
+/** Page hero used by the staff screens: a dotted tile with a title, an optional line and actions. */
+export function StaffHero({ title, accent, sub, children }: { eyebrow: string; title: string; accent: string; sub?: ReactNode; children?: ReactNode }) {
   return (
     <header className="tile si-hero">
-      <div className="si-hero-top">
-        <div className="tile-label"><b aria-hidden>00</b>{eyebrow}</div>
-        {children}
-      </div>
+      {children && <div className="si-hero-top">{children}</div>}
       <div className="si-hero-main">
         <h1 className="si-display">{title} <span className="grad-text">{accent}</span></h1>
         {sub && <p className="callout secondary">{sub}</p>}
@@ -66,19 +63,19 @@ export function StaffUser({ name, role, onSignOut }: { name: string; role: Sessi
       <span className={`si-avatar si-avatar-${role}`} aria-hidden>{initials(name)}</span>
       <span className="si-user-text">
         <span className="si-user-name">{name}</span>
-        <span className="si-user-role">{role === "issuer" ? "Issuer" : "Fact-checker"} · signed in</span>
+        <span className="si-user-role">{role === "issuer" ? "Issuer" : "Fact-checker"}</span>
       </span>
       <button className="btn btn-gray btn-sm btn-icon si-out" onClick={onSignOut} aria-label="Sign Out" title="Sign Out"><Icon name="logout" size={16} /></button>
     </div>
   );
 }
 
-/** Signed-out bento: hero tile, the sign-in tile, and three short numbered points. */
+/** Signed-out bento: hero tile, the sign-in tile, and three short points. */
 export function StaffGate({ eyebrow, title, accent, sub, points, children }: { eyebrow: string; title: string; accent: string; sub: ReactNode; points: { icon: IconName; title: string; text: string }[]; children: ReactNode }) {
   return (
     <div className="si-gate">
       <header className="tile si-gate-head">
-        <div className="tile-label"><b aria-hidden>00</b>{eyebrow}</div>
+        <div className="tile-label">{eyebrow}</div>
         <h1 className="si-display">{title} <span className="grad-text">{accent}</span></h1>
         <p className="callout secondary">{sub}</p>
       </header>
@@ -86,8 +83,8 @@ export function StaffGate({ eyebrow, title, accent, sub, points, children }: { e
       <ul className="si-points stagger">
         {points.map((p, i) => (
           <li key={p.title} className={i === 0 ? "tile tile-lime" : "tile"}>
-            <span className="si-point-top"><span className="tile-label" aria-hidden><b>0{i + 1}</b></span><Icon name={p.icon} size={22} stroke={1.8} /></span>
-            <span className="si-point-text"><strong>{p.title}</strong><span className="footnote">{p.text}</span></span>
+            <span className="si-point-top"><Icon name={p.icon} size={22} stroke={1.8} /></span>
+            <span className="si-point-text"><strong>{p.title}</strong>{p.text && <span className="footnote">{p.text}</span>}</span>
           </li>
         ))}
       </ul>
@@ -143,10 +140,7 @@ export function SignIn({ role, info, onDone }: { role: Session["role"]; info: Se
         <span className="si-orb" aria-hidden><Icon name={issuer ? "key" : "people"} size={24} stroke={2} /></span>
       </div>
       <div className="si-head">
-        <h2 className="si-title">{issuer ? <>Sign in as an <span className="grad-text">issuer</span></> : <>Sign in as a <span className="grad-text">fact-checker</span></>}</h2>
-        <p className="subhead secondary">
-          {issuer ? "Issuers sign their broadcasts so any voter can prove where they came from." : "Fact-checkers review the riskiest unverified messages first and publish verdicts."}
-        </p>
+        <h2 className="si-title"><span className="grad-text">{issuer ? "Issuer" : "Fact-checker"}</span> sign-in</h2>
       </div>
       <form className="si-form" onSubmit={(e) => { e.preventDefault(); go(); }}>
         <label className="field">
@@ -171,7 +165,7 @@ export function SignIn({ role, info, onDone }: { role: Session["role"]; info: Se
         {info.demoPasscode && (
           <div className="si-demo">
             <Icon name="info" size={15} />
-            <span className="footnote secondary">Demo passcode: <span className="kbd">{info.demoPasscode}</span> (synthetic accounts only)</span>
+            <span className="footnote secondary">Demo passcode: <span className="kbd">{info.demoPasscode}</span> · synthetic accounts</span>
             {pass !== info.demoPasscode && <button type="button" className="si-fill" onClick={() => setPass(info.demoPasscode ?? "")}>Use it</button>}
           </div>
         )}
@@ -180,7 +174,7 @@ export function SignIn({ role, info, onDone }: { role: Session["role"]; info: Se
           {busy ? <span className="si-spin" aria-label="Signing in" /> : ok ? <><Icon name="check" size={18} stroke={2.6} />Signed in</> : <>Sign In<Icon name="chevron" size={16} stroke={2.4} className="si-arrow" /></>}
         </button>
       </form>
-      <div className="si-foot caption tertiary"><Icon name="shield" size={13} />Every action you take is written to the public audit log</div>
+      <div className="si-foot caption tertiary"><Icon name="shield" size={13} />Actions are logged publicly</div>
     </div>
   );
 }

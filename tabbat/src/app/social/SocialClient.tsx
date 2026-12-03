@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Icon, TabbatMark, type IconName } from "@/components/Icon";
-import { api, spotlight, timeAgo, useToast } from "@/components/ui";
+import { api, timeAgo, useToast } from "@/components/ui";
 import type { XPost } from "@/lib/types";
 
 function compact(n: number) {
@@ -11,15 +11,15 @@ function compact(n: number) {
 }
 
 /** Display-only: Tabbat's public replies start with a verdict emoji. */
-type Proof = { key: string; label: string; icon: IconName; foot: string };
+type Proof = { key: string; label: string; icon: IconName };
 function proofOf(text: string): Proof {
   const t = text.trimStart();
-  if (t.startsWith("✅")) return { key: "ok", label: "Signed & verified", icon: "seal", foot: "Signature matches the public registry" };
-  if (t.startsWith("⛔") || t.startsWith("❌")) return { key: "bad", label: "Altered copy", icon: "warning", foot: "Compared word by word with the signed notice" };
-  if (t.startsWith("⚠")) return { key: "warn", label: "Outdated notice", icon: "clock", foot: "A newer signed notice replaces it" };
-  if (t.startsWith("🔎")) return { key: "info", label: "Published fact-check", icon: "search", foot: "Source and date from a published fact-check" };
-  if (t.startsWith("⏳")) return { key: "wait", label: "Sent to fact-checkers", icon: "tray", foot: "A person reviews before any verdict is posted" };
-  return { key: "help", label: "How to ask Tabbat", icon: "sparkles", foot: "Answers only with proof" };
+  if (t.startsWith("✅")) return { key: "ok", label: "Signed & verified", icon: "seal" };
+  if (t.startsWith("⛔") || t.startsWith("❌")) return { key: "bad", label: "Altered copy", icon: "warning" };
+  if (t.startsWith("⚠")) return { key: "warn", label: "Outdated notice", icon: "clock" };
+  if (t.startsWith("🔎")) return { key: "info", label: "Published fact-check", icon: "search" };
+  if (t.startsWith("⏳")) return { key: "wait", label: "Sent to fact-checkers", icon: "tray" };
+  return { key: "help", label: "How to ask", icon: "sparkles" };
 }
 function stripLead(text: string) {
   return text.replace(/^\s*(✅|⛔|❌|⚠️|⚠|🔎|⏳)\s*/u, "");
@@ -36,6 +36,8 @@ function Post({ p, onCheck, onReply, checking, isReply, hasNext, liked, reposted
 }) {
   const name = p.author.replace(/\s*\((synthetic|test account)\)\s*$/i, "");
   const tag = /\(test account\)/i.test(p.author) ? "Test account" : /\(synthetic\)/i.test(p.author) ? "Synthetic" : null;
+  const [open, setOpen] = useState(false);
+  const long = p.text.length > 100;
   const proof = p.bot ? proofOf(p.text) : null;
   const code = p.bot ? /\bTB-[A-Z0-9]{4}\b/.exec(p.text)?.[0] : undefined;
   const ticket = p.bot ? /\(([A-Z]{1,4}-[A-Z0-9-]{3,})\)/.exec(p.text)?.[1] : undefined;
@@ -63,20 +65,18 @@ function Post({ p, onCheck, onReply, checking, isReply, hasNext, liked, reposted
               {!code && ticket && <span className="soc-proof-code mono">{ticket}</span>}
             </div>
             <p className="soc-proof-text">{stripLead(p.text)}</p>
-            <div className="soc-proof-foot">
-              <span className="soc-proof-why"><Icon name={proof.key === "wait" ? "people" : "chain"} size={14} />{proof.foot}</span>
-              <span className="spacer" />
-              <span className="soc-proof-brand"><TabbatMark size={12} accent="var(--brand-2)" />Tabbat proof</span>
-            </div>
           </div>
         ) : (
-          <p className="soc-text">{p.text}</p>
+          <>
+            <p className="soc-text">{long && !open ? `${p.text.slice(0, 75).replace(/\s+\S*$/, "")}…` : p.text}</p>
+            {long && <button type="button" className="soc-more" aria-expanded={open} onClick={() => setOpen((x) => !x)}>{open ? "Less" : "More"}</button>}
+          </>
         )}
 
         <div className="soc-actions">
           <button type="button" className="soc-act soc-act-reply" onClick={onReply} aria-label={`Reply to ${p.author}`}>
             <span className="soc-act-ic"><Icon name="reply" size={17} /></span>
-            <span className="tabular">{replyCount ? compact(replyCount) : "Reply"}</span>
+            {replyCount ? <span className="tabular">{compact(replyCount)}</span> : null}
           </button>
           <button type="button" className={`soc-act soc-act-repost${reposted ? " on" : ""}`} onClick={onRepost} aria-pressed={reposted} aria-label={`Repost, ${p.reposts + (reposted ? 1 : 0)} reposts`}>
             <span className="soc-act-ic"><Icon name="repost" size={17} /></span>
@@ -90,9 +90,9 @@ function Post({ p, onCheck, onReply, checking, isReply, hasNext, liked, reposted
             <span className="tabular" key={String(liked)}>{compact(p.likes + (liked ? 1 : 0))}</span>
           </button>
           {onCheck && (
-            <button className="soc-ask" onClick={onCheck} disabled={checking}>
+            <button className="soc-ask" aria-label={`Ask @TabbatCheck about the post by ${p.author}`} onClick={onCheck} disabled={checking}>
               {checking ? <span className="soc-spin" /> : <Icon name="at" size={15} stroke={2.2} />}
-              Ask @TabbatCheck
+              Ask Tabbat
             </button>
           )}
         </div>
@@ -116,6 +116,13 @@ function SkeletonPost() {
 }
 
 const MAX = 280;
+
+const RULES: [IconName, string, string][] = [
+  ["seal", "Signed proof", "A signed notice, or the changed words of an altered one."],
+  ["search", "Published fact-check", "With its source and date."],
+  ["tray", "Or a review ticket", "Without proof, the post goes to fact-checkers. Never “false”, never “fake”."],
+  ["people", "Human-approved debunks", "AI drafts; a person edits and approves before anything posts."],
+];
 
 export function SocialClient() {
   const [posts, setPosts] = useState<XPost[]>([]);
@@ -201,34 +208,19 @@ export function SocialClient() {
     <>
       <div className="bento soc-bento">
         <header className="tile soc-hero dot-grid">
-          <div className="tile-label">00 Social feed · Simulated X</div>
-          <h1 className="display soc-h1">Ask <span className="grad-text">@TabbatCheck</span> right in the thread.</h1>
-          <p className="callout secondary">A simulated X feed. Reply to any post with @TabbatCheck, like you would ask Grok. Tabbat answers in the thread only with proof, otherwise it says the post has gone to fact-checkers.</p>
+          <h1 className="display soc-h1">Ask <span className="grad-text">@TabbatCheck</span></h1>
+          <p className="soc-notice"><Icon name="info" size={16} />Simulated feed. Every post is synthetic.</p>
         </header>
-        <div className="tile tile-lime soc-stats">
-          <div className="soc-stats-top"><span className="tile-label">01 Proof replies</span><span className="pill pill-live soc-live">Live · 8s</span></div>
-          <div>
-            <div className="tile-num">{loaded ? botCount : "–"}</div>
-            <div className="soc-stats-foot"><span>Posts in the feed</span><b className="tabular">{loaded ? posts.length : "–"}</b></div>
-          </div>
-        </div>
-
         <section className="soc-main" aria-label="Feed">
-          <div className="soc-notice">
-            <Icon name="info" size={18} />
-            <span>Simulated feed and test account. Every post here is synthetic and labelled; Tabbat does not touch any live platform during the hackathon.</span>
-          </div>
-
           <div className="soc-feed tile">
-            <div className="tile-label soc-feed-label">02 Feed</div>
             <form className="soc-compose" onSubmit={(e) => { e.preventDefault(); post(); }}>
               <div className="soc-rail"><span className="soc-av soc-av-me" aria-hidden>D</span></div>
               <div className="soc-compose-main">
                 <label htmlFor="new-post" className="sr-only">New synthetic post</label>
-                <textarea id="new-post" className="soc-compose-input" rows={2} placeholder="Write a synthetic post… or mention @TabbatCheck with a message to check" maxLength={MAX} value={draft} onChange={(e) => setDraft(e.target.value)}
+                <textarea id="new-post" className="soc-compose-input" rows={2} placeholder="Write a synthetic post" maxLength={MAX} value={draft} onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); post(); } }} />
                 <div className="soc-compose-bar">
-                  <button type="button" className="soc-chip" onClick={mention}><Icon name="at" size={14} stroke={2.2} />Mention<span className="soc-chip-x"> TabbatCheck</span></button>
+                  <button type="button" className="soc-chip" onClick={mention}><Icon name="at" size={14} stroke={2.2} />Mention</button>
                   <span className="spacer" />
                   {draft.length > 0 && <span className={`soc-ring${left <= 20 ? " warn" : ""}${left <= 0 ? " full" : ""}`}>
                     <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
@@ -247,7 +239,7 @@ export function SocialClient() {
               <div className="soc-empty">
                 <span className="soc-empty-ic"><Icon name="at" size={26} /></span>
                 <p className="headline">No posts yet</p>
-                <p className="subhead secondary">Write the first synthetic post above, or mention @TabbatCheck with a message to check.</p>
+                <p className="subhead secondary">Write the first one above.</p>
               </div>
             )}
             {roots.map((p, i) => {
@@ -263,7 +255,7 @@ export function SocialClient() {
                     <form className="soc-replybox" onSubmit={(e) => { e.preventDefault(); sendReply(replying); }}>
                       <label htmlFor={`reply-${replying}`} className="sr-only">Reply</label>
                       <span className="soc-av soc-av-me sm" aria-hidden>D</span>
-                      <input id={`reply-${replying}`} className="input" maxLength={MAX} value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Reply… mention @TabbatCheck to ask Tabbat" />
+                      <input id={`reply-${replying}`} className="input" maxLength={MAX} value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Reply…" />
                       <div className="soc-replybox-btns">
                         <button type="button" className="btn btn-plain btn-sm" onClick={() => setReplying(null)}>Cancel</button>
                         <button className="btn btn-filled btn-sm" disabled={!replyText.trim() || sending}>{sending ? <span className="soc-spin light" /> : "Reply"}</button>
@@ -277,29 +269,22 @@ export function SocialClient() {
         </section>
 
         <aside className="soc-side">
-          <div className="soc-howto tile">
-            <div className="tile-label">03 How to ask</div>
-            <div className="soc-howto-demo">
-              <div className="soc-howto-q"><span className="soc-av soc-av-me sm" aria-hidden>D</span><span><b className="grad-text">@TabbatCheck</b> is this true?</span></div>
-              <div className="soc-howto-a"><span className="soc-av soc-av-bot sm" aria-hidden><TabbatMark size={14} color="var(--on-lime)" accent="var(--on-lime)" /></span><span>Replies in the thread with a signature, a published fact-check, or a fact-checker ticket.</span></div>
-            </div>
+          <div className="tile tile-lime soc-stats">
+            <div><div className="tile-num">{loaded ? botCount : "–"}</div><span>Tabbat replies</span></div>
+            <div><div className="tile-num">{loaded ? posts.length : "–"}</div><span>Posts</span></div>
           </div>
 
-          <div>
-            <div className="tile soc-rules-head"><div className="tile-label">04 Replies</div><h2>One rule for public replies</h2><p>Trend alerts follow claims, never accounts. Tabbat does not profile who posts.</p></div>
-            <div className="soc-rules stagger">
-              {([
-                ["seal", "Signed proof", "A signed notice, or the changed words of an altered one."],
-                ["search", "Published fact-check", "With its source and date."],
-                ["tray", "Otherwise: sent to fact-checkers", "Never “false”, never “fake”."],
-                ["people", "Approved debunks", "AI drafts; a person edits and approves before anything posts."],
-              ] as [IconName, string, string][]).map(([i, t, s]) => (
-                <div className="soc-rule tile spotlight" key={t} onPointerMove={spotlight}>
-                  <span className="soc-rule-ic"><Icon name={i} size={17} stroke={2} /></span>
-                  <div className="row-main"><div className="soc-rule-t">{t}</div><div className="row-sub">{s}</div></div>
-                </div>
-              ))}
-            </div>
+          <div className="tile soc-rules">
+            <h2>Tabbat replies with</h2>
+            <ul>
+              {RULES.map(([i, t]) => <li key={t}><Icon name={i} size={17} stroke={2} />{t}</li>)}
+            </ul>
+            <details className="soc-how">
+              <summary>More <Icon name="chevron" size={14} /></summary>
+              <p>Reply to any post with “@TabbatCheck is this true?”</p>
+              <dl>{RULES.map(([, t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+              <p>Trend alerts follow claims, never accounts. Tabbat does not profile who posts. It does not touch any live platform during the hackathon.</p>
+            </details>
           </div>
         </aside>
       </div>

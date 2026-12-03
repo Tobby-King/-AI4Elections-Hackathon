@@ -84,8 +84,12 @@ function chartSpans(kinds: string[]): ("full" | "wide" | "slim")[] {
   return out;
 }
 
+/** Subtitle text the dashboard already says once (or that repeats the title). Filters, dates and "Synthetic" test notes stay. */
+const SHARED = new Set(["All time", "includes synthetic demo traffic", "groups under 5 hidden", "Open, waiting for a person", "Public registry of signed messages", "Published verdicts in the archive", "Unverified messages sent to fact-checkers", "Where Tabbat answers, and its own model"]);
+const ownNote = (s: string) => s.split(" · ").filter((x) => !SHARED.has(x)).join(" · ");
+
 /** Lays out widgets as a bento: headline numbers first (the lead one is the lime tile), then charts of mixed widths. */
-export function WidgetGrid<T extends ResolvedWidget>({ widgets, action }: { widgets: T[]; action: (w: T, index: number) => React.ReactNode }) {
+export function WidgetGrid<T extends ResolvedWidget>({ widgets, action, brief }: { brief?: boolean; widgets: T[]; action: (w: T, index: number) => React.ReactNode }) {
   const kpis = widgets.map((w, i) => ({ w, i })).filter((x) => x.w.kind === "kpi");
   const rest = widgets.map((w, i) => ({ w, i })).filter((x) => x.w.kind !== "kpi");
   const spans = chartSpans(rest.map((x) => x.w.kind));
@@ -94,13 +98,13 @@ export function WidgetGrid<T extends ResolvedWidget>({ widgets, action }: { widg
     <div className="wg-grid">
       {kpis.length > 0 && (
         <div className="kpi-row wg-kpis stagger" data-cols={Math.min(kpis.length, 4)}>
-          {kpis.map(({ w, i }) => <Widget key={viewKey(w)} w={w} action={action(w, i)} />)}
+          {kpis.map(({ w, i }) => <Widget key={viewKey(w)} w={w} action={action(w, i)} brief={brief} />)}
         </div>
       )}
       {rest.length > 0 && (
         <div className="chart-grid wg-charts stagger">
           {rest.map(({ w, i }, j) => (
-            <div key={viewKey(w)} className={`wg-cell is-${spans[j]}`}><Widget w={w} action={action(w, i)} full={spans[j] === "full"} /></div>
+            <div key={viewKey(w)} className={`wg-cell is-${spans[j]}`}><Widget w={w} action={action(w, i)} brief={brief} full={spans[j] === "full"} /></div>
           ))}
         </div>
       )}
@@ -108,7 +112,8 @@ export function WidgetGrid<T extends ResolvedWidget>({ widgets, action }: { widg
   );
 }
 
-export function Widget({ w, action, full, animate = false }: { w: ResolvedWidget; action?: React.ReactNode; full?: boolean; animate?: boolean }) {
+export function Widget({ w: given, action, full, animate = false, brief = false }: { brief?: boolean; w: ResolvedWidget; action?: React.ReactNode; full?: boolean; animate?: boolean }) {
+  const w = brief ? { ...given, subtitle: ownNote(given.subtitle) } : given;
   const a = accentOf(w);
   const style = { ["--wa" as string]: a.c };
   const cls = `panel widget wg wg-${w.kind} spotlight${full ? " w-full" : ""}${animate ? " w-animate" : ""}`;
@@ -121,7 +126,7 @@ export function Widget({ w, action, full, animate = false }: { w: ResolvedWidget
         <span className="wg-icon" aria-hidden><Icon name={a.icon} size={17} stroke={2} /></span>
         <div className="wg-head-text">
           <h3 className="panel-title wg-title">{w.title}</h3>
-          <p className="panel-sub wg-sub">{w.subtitle}</p>
+          {w.subtitle && <p className="panel-sub wg-sub">{w.subtitle}</p>}
         </div>
         {showTotal && (
           <div className="wg-total" aria-label={`Total ${fmt(w.total!)}`}>
@@ -161,7 +166,7 @@ function KpiTile({ w, action, cls, style, icon }: { w: ResolvedWidget; action?: 
             <span className="wg-delta-since">since {clock(d.at)}</span>
           </span>
         )}
-        <span className="wg-kpi-sub">{w.subtitle}</span>
+        {w.subtitle && <span className="wg-kpi-sub">{w.subtitle}</span>}
       </div>
       <span className="wg-kpi-mark" aria-hidden><Icon name={icon} size={150} stroke={1.4} /></span>
     </section>
@@ -204,7 +209,7 @@ function Body({ w }: { w: ResolvedWidget }) {
             );
           })}
         </div>
-        {w.suppressed && <p className="wg-note"><Icon name="lock" size={13} stroke={2.2} />Percentages are hidden because some groups are under 5.</p>}
+        {w.suppressed && <p className="wg-note"><Icon name="lock" size={13} stroke={2.2} />Some groups under 5, so no percentages.</p>}
       </div>
     );
   }
@@ -234,13 +239,13 @@ function Body({ w }: { w: ResolvedWidget }) {
           </tbody>
         </table>
         <div className="wg-legend" aria-hidden><span>Fewer</span><i /><span>More</span></div>
-        <p className="wg-note"><Icon name="lock" size={13} stroke={2.2} />Stronger cells mean more messages. Cells under 5 are hidden.</p>
+        <p className="wg-note"><Icon name="lock" size={13} stroke={2.2} />Under 5 hidden.</p>
       </div>
     );
   }
 
   if (w.kind === "list") {
-    if (!w.items?.length) return <Empty icon="flame" text="Nothing is spreading fast right now." />;
+    if (!w.items?.length) return <Empty icon="flame" text="Nothing spreading now." />;
     return (
       <ol className="wg-list">
         {w.items.map((it, i) => (
@@ -291,7 +296,7 @@ function Body({ w }: { w: ResolvedWidget }) {
   return <Empty />;
 }
 
-function Empty({ icon = "chart", text = "No data yet. Numbers appear as people use Tabbat." }: { icon?: IconName; text?: string }) {
+function Empty({ icon = "chart", text = "No data yet." }: { icon?: IconName; text?: string }) {
   return (
     <div className="wg-empty">
       <span className="wg-empty-icon" aria-hidden><Icon name={icon} size={20} stroke={1.9} /></span>

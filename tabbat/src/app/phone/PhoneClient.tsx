@@ -40,6 +40,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
   const [ussdPath, setUssdPath] = useState<string[] | null>(null);
   const [ussdScreen, setUssdScreen] = useState("");
   const [busy, setBusy] = useState(false);
+  const [allCodes, setAllCodes] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const flashT = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -116,6 +117,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
   const ussdTitle = ussdLines[0] ?? "";
   const ussdRest = ussdLines.slice(1);
 
+  const shownCodes = allCodes ? codes : codes.slice(0, 5);
   const steps: { icon: IconName; title: string; body: string }[] = [
     { icon: "bubble", title: "SMS", body: "Send the code or the full message to the short number. Replies fit in three SMS. Send STATUS and a ticket for updates." },
     { icon: "phone", title: `USSD ${SHORTCODE}`, body: "Menus in five languages. Option 1 checks a code, 2 checks a ticket, 3 changes language." },
@@ -125,28 +127,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
   return (
     <>
       <div className="bento ph-bento">
-        <header className="tile ph-hero dot-grid">
-          <div className="tile-label">00 Basic phone · SMS + USSD</div>
-          <h1 className="display ph-h1">Check a message from <span className="grad-text">any phone</span></h1>
-          <p className="callout secondary">Tabbat works on any phone. Send a check code or a message by SMS, or dial a USSD menu. No smartphone or data needed.</p>
-          <div className="ph-badges stagger">
-            <span className="pill pill-green pill-live">Sandbox online</span>
-            <span className="pill"><Icon name="globe" size={13} />5 languages</span>
-            <span className="pill"><Icon name="signal" size={13} />Works on 2G</span>
-            <span className="pill"><Icon name="lock" size={13} />No number stored</span>
-          </div>
-        </header>
-
-        <div className="tile tile-lime ph-dialtile">
-          <div className="tile-label">01 Dial</div>
-          <div>
-            <div className="tile-num ph-dialnum">{SHORTCODE}</div>
-            <p>One USSD menu, five languages.</p>
-          </div>
-        </div>
-
         <section aria-label="Phone simulator" className="tile ph-stage dot-grid">
-          <div className="tile-label ph-stage-label">02 Try it on the handset</div>
           <div className="ph-controls">
             <Segmented label="Channel" value={mode} onChange={(m) => { setMode(m); setUssdPath(null); setUssdScreen(""); setInput(""); }} options={[{ value: "sms", label: "SMS" }, { value: "ussd", label: "USSD" }]} />
             <Segmented label="Language" value={lang} onChange={setLang} options={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} />
@@ -177,7 +158,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
                     {sms.length === 0 ? (
                       <div className="ph-hint">
                         <span className="sr-only">To: 32082 (Tabbat). </span>
-                        Type a check code such as <b className="mono">{codes[0]?.code ?? "TB-XXXX"}</b>, or paste the message you received.
+                        Send a code, like <b className="mono">{codes[0]?.code ?? "TB-XXXX"}</b>
                       </div>
                     ) : (
                       sms.map((m, i) => (
@@ -192,7 +173,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
                 ) : (
                   <div className="ph-ussd">
                     {busy ? (
-                      <div className="ph-ussd-run"><span className="ph-spin" />USSD code running…</div>
+                      <div className="ph-ussd-run"><span className="ph-spin" />Running…</div>
                     ) : ussdScreen ? (
                       <div className="ph-ussd-box" key={ussdScreen}>
                         <div className="ph-ussd-title">{ussdTitle}</div>
@@ -207,12 +188,12 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
                           }
                           return line.trim() ? <div key={i} className="ph-ussd-line">{line}</div> : null;
                         })}
-                        {ussdPath === null && <div className="ph-ussd-end">Session ended. Dial {SHORTCODE} again.</div>}
+                        {ussdPath === null && <div className="ph-ussd-end">Session ended</div>}
                       </div>
                     ) : (
                       <div className="ph-dial">
                         <Icon name="phone" size={22} />
-                        <span>Dial <b className="mono">{SHORTCODE}</b> and press the green key.</span>
+                        <span>Press the green key</span>
                       </div>
                     )}
                   </div>
@@ -255,13 +236,20 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
         </section>
 
         <aside className="ph-side">
-          <div className="tile">
-            <div className="ph-side-head">
-              <div className="tile-label">03 Try a code</div>
-              <span className="footnote tertiary">{mode === "sms" ? "Tap to send by SMS" : "Tap to type into USSD"}</span>
-            </div>
+          <header className="tile ph-hero dot-grid">
+            <span className="pill pill-green ph-pill">Sandbox · Simulated</span>
+            <h1 className="display ph-h1">Check from <span className="grad-text">any phone</span></h1>
+          </header>
+
+          <div className="tile tile-lime ph-dialtile">
+            <div className="tile-label">Dial</div>
+            <div className="tile-num ph-dialnum">{SHORTCODE}</div>
+          </div>
+
+          <div className="tile ph-codetile">
+            <div className="tile-label">{mode === "sms" ? "Send a code" : "Type a code"}</div>
             <div className="ph-codes stagger">
-              {codes.map((c) => (
+              {shownCodes.map((c) => (
                 <button key={c.code} className="ph-code spotlight" onPointerMove={spotlight} onClick={() => (mode === "sms" ? sendSms(c.code) : setInput(c.code.replace("-", "")))}>
                   <span className="ph-code-tag mono">{c.code}</span>
                   <span className="ph-code-title">{c.title}</span>
@@ -270,23 +258,25 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
               ))}
               <button className="ph-code spotlight is-unknown" onPointerMove={spotlight} onClick={() => (mode === "sms" ? sendSms("TB-ZZZZ") : setInput("TBZZZZ"))}>
                 <span className="ph-code-tag mono">TB-ZZZZ</span>
-                <span className="ph-code-title">A code that does not exist</span>
+                <span className="ph-code-title">Unknown code</span>
                 <span className="ph-code-go" aria-hidden><Icon name={mode === "sms" ? "arrowUp" : "chevron"} size={15} stroke={2.2} /></span>
               </button>
             </div>
-            <p className="section-foot">Every signed broadcast ends with a short check code. A forged code never matches the registry.</p>
+            {codes.length > 5 && <button type="button" className="ph-more" aria-expanded={allCodes} onClick={() => setAllCodes((x) => !x)}>{allCodes ? "Less" : "Show all"}</button>}
           </div>
 
-          <h2 className="sr-only">How it works</h2>
-          <div className="ph-steps">
-            {steps.map((s, i) => (
-              <div key={s.title} className="tile ph-step spotlight" onPointerMove={spotlight}>
-                <div className="tile-label ph-step-top"><span>0{i + 4} How it works</span><Icon name={s.icon} size={20} stroke={2} /></div>
-                <div className="ph-step-title">{s.title}</div>
-                <div className="row-sub">{s.body}</div>
-              </div>
-            ))}
-          </div>
+          <details className="tile ph-how">
+            <summary>How it works <Icon name="chevron" size={15} /></summary>
+            <dl className="ph-steps">
+              {steps.map((s) => (
+                <div key={s.title}>
+                  <dt><Icon name={s.icon} size={17} stroke={2} />{s.title}</dt>
+                  <dd>{s.body}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="section-foot">Every signed broadcast ends with a check code. A forged code never matches the registry.</p>
+          </details>
         </aside>
       </div>
     </>

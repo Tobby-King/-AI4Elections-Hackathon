@@ -57,95 +57,78 @@ export function TransparencyClient() {
   }
 
   const ev = r?.evaluation ?? null;
+  const matchN = ev ? ev.matching.perLang.reduce((n, l) => n + l.n, 0) : 0;
   const maxW = r ? Math.max(...Object.values(r.triageModel.weights).map(Math.abs), 0.01) : 1;
 
   return (
     <div className="tr">
-      <header className="tr-hero">
-        <div className="tile tr-hero-main dot-grid">
-          <div className="tile-label"><b>00</b> Transparency report</div>
-          <h1 className="display">Open by <span className="grad-text">default</span>.</h1>
-          <p className="callout secondary">What Tabbat has checked, how it decided, and how well it performs. Published in aggregate only: any group smaller than {r?.minGroup ?? 5} is withheld so no one can be singled out.</p>
-          <div className="tr-meta">
-            <span className="pill pill-green pill-live">Live figures</span>
-            {ev && <span className="pill">Evaluation run {fmtDate(ev.generatedAt)}</span>}
-            <span className="pill">Synthetic demo data</span>
-          </div>
+      <header className="tile tr-hero dot-grid">
+        <div>
+          <h1 className="display">Our <span className="grad-text">results</span></h1>
+          <p className="callout secondary">Synthetic demo data. Groups under {r?.minGroup ?? 5} are hidden.</p>
+        </div>
         <div className="tr-hero-actions">
-          <Link href="/registry" className="btn btn-gray"><Icon name="chain" size={18} />Open Registry</Link>
-          <button className="btn btn-filled" onClick={download} disabled={!r}><Icon name="doc" size={18} />Download Report</button>
-        </div>
-        </div>
-        <div className="tile tile-lime tr-lead">
-          <div className="tile-label">A Messages checked</div>
-          <div className="tile-num">{r ? <CountUp value={r.checks.total} /> : "–"}</div>
-          {r && <LeadBars data={r.checks.byOutcome} />}
+          <Link href="/registry" className="btn btn-gray"><Icon name="chain" size={18} />Registry</Link>
+          <button className="btn btn-filled" onClick={download} disabled={!r}><Icon name="doc" size={18} />Download</button>
         </div>
       </header>
 
       {err && (
         <div className="tile reg-error">
           <Icon name="warning" size={28} />
-          <div className="headline">Couldn&apos;t load the report</div>
-          <p className="footnote secondary" style={{ margin: 0 }}>Check your connection and reload the page.</p>
+          <div className="headline">Report not loaded</div>
+          <p className="footnote secondary" style={{ margin: 0 }}>Check your connection and reload.</p>
         </div>
       )}
 
-      <div className="tr-kpis stagger">
-        <Kpi n="B" icon="chain" label="Registry entries" value={r?.registry.entries} />
-        <Kpi n="C" icon="seal" label="Fact-checks published" value={r?.factChecks} />
-        <Kpi n="D" icon="people" label="Awaiting reviewers" value={r?.queue.open} />
+      <div className="tr-top">
+        <div className="tile tile-lime tr-lead">
+          <div className="tile-num">{r ? <CountUp value={r.checks.total} /> : "–"}</div>
+          <div className="headline">Messages checked</div>
+        </div>
+        {ev ? (
+          <>
+            <Gauge value={ev.altered.detection} label="Altered messages caught" note={`Synthetic · ${ev.altered.n} samples · ${ev.altered.falseVerified} wrongly verified`} />
+            <Gauge value={ev.matching.precision} label="Fact-check matches right" note={`Synthetic · ${matchN} tuning samples`} />
+            <Gauge value={ev.matching.recall} label="Known claims found" note={`Synthetic · ${matchN} tuning samples`} />
+          </>
+        ) : (
+          <>
+            <Kpi icon="chain" label="Registry entries" value={r?.registry.entries} />
+            <Kpi icon="seal" label="Fact-checks" value={r?.factChecks} />
+            <Kpi icon="people" label="Waiting" value={r?.queue.open} />
+          </>
+        )}
       </div>
 
-      <Section n={1} title="What people checked" sub="Every check is counted once, by its outcome, the channel it came through and its language.">
+      <Fold icon="search" title="What people checked">
         <div className="tr-grid-3">
-          <Breakdown title="By outcome" data={r?.checks.byOutcome} labels={(k) => OUTCOME[k]?.label ?? k} color={(k) => OUTCOME[k]?.c ?? "var(--brand)"} min={r?.minGroup} />
-          <Breakdown title="By channel" data={r?.checks.byChannel} labels={(k) => CHANNEL[k] ?? k} color={() => "var(--brand-2)"} min={r?.minGroup} />
-          <Breakdown title="By language" data={r?.checks.byLang} labels={(k) => LANG[k] ?? k} color={() => "var(--label-2)"} min={r?.minGroup} />
+          <Breakdown title="Outcome" data={r?.checks.byOutcome} labels={(k) => OUTCOME[k]?.label ?? k} color={(k) => OUTCOME[k]?.c ?? "var(--brand)"} min={r?.minGroup} />
+          <Breakdown title="Channel" data={r?.checks.byChannel} labels={(k) => CHANNEL[k] ?? k} color={() => "var(--brand-2)"} min={r?.minGroup} />
+          <Breakdown title="Language" data={r?.checks.byLang} labels={(k) => LANG[k] ?? k} color={() => "var(--label-2)"} min={r?.minGroup} />
         </div>
-      </Section>
+      </Fold>
 
-      <Section n={2} title="Humans stay in charge" sub="The AI never declares a message false by itself. Anything it cannot prove goes to a person, who edits and approves the answer.">
-        <div className="tr-grid-2">
-          <div className="tile tr-card spotlight" onPointerMove={spotlight}>
-            <h3 className="headline">Review queue</h3>
-            <div className="tr-queue">
-              {([["Open", r?.queue.open], ["Resolved", r?.queue.resolved], ["Dismissed", r?.queue.dismissed]] as const).map(([l, v]) => (
-                <div key={l}>
-                  <div className="tr-big">{v === undefined ? <span className="skeleton" style={{ display: "inline-block", width: 36, height: 28 }} /> : <CountUp value={v} />}</div>
-                  <div className="tr-small-label">{l}</div>
-                </div>
-              ))}
+      <Fold icon="people" title="Human review" stat={r ? `${r.queue.open} open` : undefined}>
+        <div className="tr-queue">
+          {([["Open", r?.queue.open], ["Resolved", r?.queue.resolved], ["Dismissed", r?.queue.dismissed], ["Verdicts", r?.verdicts], ["Fact-checks", r?.factChecks]] as const).map(([l, v]) => (
+            <div key={l}>
+              <div className="tr-big">{v === undefined ? "–" : <CountUp value={v} />}</div>
+              <div className="tr-small-label">{l}</div>
             </div>
-            <p className="footnote secondary" style={{ margin: "14px 0 0" }}>Claims are ranked by how harmful they could be, with voting-logistics claims first.</p>
-          </div>
-          <div className="tile tr-card spotlight" onPointerMove={spotlight}>
-            <h3 className="headline">Reviewer verdicts</h3>
-            <div className="tr-queue" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
-              <div>
-                <div className="tr-big">{r ? <CountUp value={r.verdicts} /> : <span className="skeleton" style={{ display: "inline-block", width: 36, height: 28 }} />}</div>
-                <div className="tr-small-label">From the queue</div>
-              </div>
-              <div>
-                <div className="tr-big">{r ? <CountUp value={r.factChecks} /> : <span className="skeleton" style={{ display: "inline-block", width: 36, height: 28 }} />}</div>
-                <div className="tr-small-label">Fact-checks on file</div>
-              </div>
-            </div>
-            <p className="footnote secondary" style={{ margin: "14px 0 0" }}>Approved verdicts are stored, so later copies of the same message are answered automatically.</p>
-          </div>
+          ))}
         </div>
-      </Section>
+        <p className="subhead secondary tr-note">The AI never declares a message false by itself. Anything it cannot prove goes to a person, who edits and approves the answer. Claims that could do most harm come first. Approved verdicts are stored, so later copies are answered automatically.</p>
+      </Fold>
 
       {ev && (
-        <Section n={3} title="How accurate it is" sub={`Measured on a held-out evaluation set on ${fmtDate(ev.generatedAt)}.`}>
-          <div className="tr-gauges stagger">
-            <Gauge value={ev.altered.detection} label="Altered messages caught" note={`${ev.altered.n} tampered samples · ${ev.altered.falseVerified} wrongly verified`} />
-            <Gauge value={ev.matching.precision} label="Fact-check match precision" note={`Threshold ${ev.matching.threshold}`} />
-            <Gauge value={ev.matching.recall} label="Fact-check match recall" note="Share of known claims found" />
-            {ev.language ? <Gauge value={ev.language.accuracy} label="Language detection" note={`${ev.language.n} samples`} /> : <Gauge value={ev.normalisation} label="Text normalisation" note="Consistent fingerprints" />}
+        <Fold icon="chart" title="Accuracy" stat="Synthetic">
+          <div className="tr-gauges">
+            {ev.language && <Gauge value={ev.language.accuracy} label="Language detection" note={`Synthetic · ${ev.language.n} samples`} />}
+            <Gauge value={ev.normalisation} label="Text clean-up" note="Synthetic · same fingerprint" />
           </div>
           <div className="tr-grid-2">
-            <div className="tile tr-card">
+            <div className="tr-card">
               <h3 className="headline">Matching by language</h3>
               <Revealed>
                 <table className="tr-table">
@@ -162,10 +145,10 @@ export function TransparencyClient() {
                   </tbody>
                 </table>
               </Revealed>
+              <p className="footnote secondary tr-note">Precision: matches that were right. Recall: known claims found. Threshold {ev.matching.threshold}, chosen on this same test set, so real results may be lower.</p>
             </div>
-            <div className="tile tr-card">
-              <h3 className="headline">Triage priorities</h3>
-              <p className="footnote secondary" style={{ margin: "-8px 0 16px" }}>How much each signal raises (or lowers) a claim&apos;s place in the review queue. Trained on {r?.triageModel.trainedOn} labelled claims.</p>
+            <div className="tr-card">
+              <h3 className="headline">What raises priority</h3>
               <Revealed>
                 <div className="tr-weights">
                   {r && Object.entries(r.triageModel.weights).sort((a, b) => b[1] - a[1]).map(([k, w]) => (
@@ -177,48 +160,47 @@ export function TransparencyClient() {
                   ))}
                 </div>
               </Revealed>
-              <p className="footnote tertiary" style={{ margin: "16px 0 0" }}>
-                {pc(ev.triage.topShare)} of the top 20% of the queue is harmful (base rate {pc(ev.triage.baseRate)}). Reviewers reach 80% of harmful claims after {ev.triage.reviewed} items instead of {ev.triage.randomReviewed}.
+              <p className="footnote secondary tr-note">
+                Trained on {r?.triageModel.trainedOn} labelled claims. {pc(ev.triage.topShare)} of the top 20% of the queue is harmful (base rate {pc(ev.triage.baseRate)}). Reviewers reach 80% of harmful claims after {ev.triage.reviewed} items instead of {ev.triage.randomReviewed}.
               </p>
             </div>
           </div>
-        </Section>
+          <p className="footnote secondary tr-note">Measured on synthetic test sets, {fmtDate(ev.generatedAt)}.</p>
+        </Fold>
       )}
 
-      <Section n={ev ? 4 : 3} title="Registry integrity" sub="Every official broadcast is signed and appended to a public, tamper-evident chain.">
-        <div className="tile tr-integrity spotlight" onPointerMove={spotlight}>
-          <div className="tr-integrity-icon"><Icon name="shield" size={26} /></div>
+      <Fold icon="shield" title="Registry" stat={r ? `${r.registry.entries} entries` : undefined}>
+        <div className="tr-integrity">
           <div style={{ flex: "1 1 280px", minWidth: 0 }}>
-            <div className="headline">{r ? `${r.registry.entries} entries · ${r.registry.issuers} issuers · ${r.registry.messages} signed messages` : <span className="skeleton" style={{ display: "inline-block", width: 260, height: 18 }} />}</div>
-            <div className="tr-hash">{r ? <>head {r.registry.head}</> : <span className="skeleton" style={{ display: "inline-block", width: "80%", height: 14 }} />}</div>
+            {r && <div className="headline">{r.registry.issuers} issuers · {r.registry.messages} signed messages</div>}
+            {r && <div className="tr-hash">{r.registry.head}</div>}
           </div>
-          <Link href="/registry" className="btn btn-tinted">Verify in your browser<Icon name="chevron" size={16} /></Link>
+          <Link href="/registry" className="btn btn-tinted">Verify<Icon name="chevron" size={16} /></Link>
         </div>
-      </Section>
+      </Fold>
 
-      <Section n={ev ? 5 : 4} title="Our commitments">
-        <div className="tr-principles stagger">
-          <Principle icon="people" title="A person decides">Automated checks can confirm a signature or a published fact-check. Anything else is reviewed by a human.</Principle>
-          <Principle icon="lock" title="Privacy first">Only aggregate counts are published. Groups smaller than {r?.minGroup ?? 5} are withheld.</Principle>
-          <Principle icon="eye" title="Checkable by anyone">The registry, its hashes and signatures can be downloaded and verified independently.</Principle>
+      <Fold icon="lock" title="Our rules">
+        <div className="tr-principles">
+          <Principle icon="people" title="People decide">Automated checks can confirm a signature or a published fact-check. A person reviews everything else.</Principle>
+          <Principle icon="lock" title="Privacy first">Only totals are published. Groups smaller than {r?.minGroup ?? 5} are withheld.</Principle>
+          <Principle icon="eye" title="Anyone can check">Download the registry and verify its hashes and signatures yourself.</Principle>
         </div>
-      </Section>
+      </Fold>
     </div>
   );
 }
 
-function Section({ n, title, sub, children }: { n: number; title: string; sub?: string; children: React.ReactNode }) {
-  const ref = useReveal<HTMLElement>();
+function Fold({ icon, title, stat, children }: { icon: IconName; title: string; stat?: string; children: React.ReactNode }) {
   return (
-    <section className="tr-section reveal" ref={ref}>
-      <div className="tr-section-head">
-        <div>
-          <h2 className="tr-h2"><span className="tr-num">{String(n).padStart(2, "0")}</span>{title}</h2>
-          {sub && <p className="subhead secondary">{sub}</p>}
-        </div>
-      </div>
-      {children}
-    </section>
+    <details className="tile tr-fold">
+      <summary>
+        <Icon name={icon} size={20} className="tr-fold-icon" />
+        <h2>{title}</h2>
+        {stat && <span className="tr-fold-stat">{stat}</span>}
+        <Icon name="chevron" size={16} className="reg-chev" />
+      </summary>
+      <div className="tr-fold-body">{children}</div>
+    </details>
   );
 }
 
@@ -237,21 +219,10 @@ function Revealed({ children }: { children: React.ReactNode }) {
   return <div ref={ref} className={inView ? "tr-in" : undefined}>{children}</div>;
 }
 
-/** The same outcome counts as section 1, as plain bars for the lime tile. Withheld groups are left out. */
-function LeadBars({ data }: { data: Counts }) {
-  const rows = Object.entries(data).filter((x): x is [string, number] => x[1] !== null).sort((a, b) => b[1] - a[1]);
-  const max = Math.max(1, ...rows.map(([, v]) => v));
-  return (
-    <div className="tr-lead-bars">
-      {rows.map(([k, v]) => <div key={k}><span>{OUTCOME[k]?.label ?? k}</span><i style={{ width: `${(v / max) * 100}%` }} aria-hidden /><b>{v.toLocaleString("en-NG")}</b></div>)}
-    </div>
-  );
-}
-
-function Kpi({ n, icon, label, value }: { n: string; icon: IconName; label: string; value: number | undefined }) {
+function Kpi({ icon, label, value }: { icon: IconName; label: string; value: number | undefined }) {
   return (
     <div className="tile reg-stat spotlight" onPointerMove={spotlight}>
-      <div className="reg-stat-top"><span className="tile-label"><b>{n}</b> {label}</span><Icon name={icon} size={18} /></div>
+      <div className="reg-stat-top"><span className="tile-label">{label}</span><Icon name={icon} size={18} /></div>
       <div className="reg-stat-value tabular">{value === undefined ? <span className="skeleton" style={{ display: "inline-block", width: 48, height: 30 }} /> : <CountUp value={value} />}</div>
     </div>
   );
@@ -261,7 +232,7 @@ function Breakdown({ title, data, labels, color, min }: { title: string; data: C
   const rows = data ? Object.entries(data).sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1)) : [];
   const shown = rows.reduce((s, [, v]) => s + (v ?? 0), 0) || 1;
   return (
-    <div className="tile tr-card spotlight" onPointerMove={spotlight}>
+    <div className="tr-card">
       <h3 className="headline">{title}</h3>
       <Revealed>
         <div className="tr-bars">
@@ -309,7 +280,7 @@ function Gauge({ value, label, note }: { value: number; label: string; note?: st
 
 function Principle({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
   return (
-    <div className="tile tr-principle spotlight" onPointerMove={spotlight}>
+    <div className="tr-principle">
       <div className="reg-stat-icon"><Icon name={icon} size={18} /></div>
       <div className="headline">{title}</div>
       <p className="footnote secondary">{children}</p>
