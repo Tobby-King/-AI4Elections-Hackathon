@@ -1,4 +1,8 @@
-# Architecture
+# Architecture and technical design
+
+## 1. Overview
+
+Tabbat checks election messages. Its users are voters, fact-checkers and bodies that sign notices. It runs as one Next.js program on Node.js 22. Nothing outside is needed for the demo.
 
 ```mermaid
 flowchart LR
@@ -6,18 +10,145 @@ flowchart LR
     IC[Issuer Console] -->|Ed25519 sign| REG[(Hash-chained registry)]
   end
   subgraph Channels
-    W[Web chat] & TG[Telegram] & SMS[SMS] & USSD[USSD] & X[X bot]
+    W[Web] & P[SMS and USSD] & TG[Telegram] & WA[WhatsApp] & X[Simulated X]
   end
-  Channels --> GW[Gateway /api]
-  GW --> L1{Layer 1: provenance}
-  L1 -->|exact / near-duplicate / code| REG
-  L1 -->|no proof| L2{Layer 2: claim matching}
+  Channels --> GW[API routes]
+  GW --> L1{1. Signed?}
+  L1 -->|exact, close copy or code| REG
+  L1 -->|no proof| L2{2. Fact-checked?}
   L2 --> FC[(Fact-check archive)]
-  L2 -->|abstain| L3[Layer 3: triage queue]
-  L3 --> R[Fact-checker console]
+  L2 -->|not clearly the same| L3[3. Triage queue]
+  L3 --> R[Fact-checker]
   R -->|approved verdict| FC
   R -->|approved reply| X
-  GW -->|answer on the same channel| Channels
+  GW -->|answer| Channels
 ```
 
-All three layers run in one Node.js process (`src/lib/tabbat.ts`). State is a JSON store (`src/lib/store.ts`) behind a narrow interface, replaceable with PostgreSQL. The browser verifier re-implements canonical JSON, SHA-256 and Ed25519 checks independently of the server.
+The web page and simulators work in the demo. WhatsApp and live X need keys that are not in the repository. SMS, USSD and Telegram have working endpoints, but no live provider account is connected in this repository.
+
+## 2. Components
+
+Owner is blank where the team has not recorded one.
+
+| Component | Job | Code | Owner |
+|---|---|---|---|
+| Pipeline | Runs the three steps and all changes | `src/lib/tabbat.ts` | |
+| Text cleaning | Removes forwarding marks; makes dates alike | `src/lib/normalize.ts` | |
+| Registry | Signs, chains and checks notices | `src/lib/registry.ts`, `crypto.ts` | |
+| Close-copy search | MinHash search and word differences | `src/lib/similarity.ts` | |
+| Claim matcher | TF-IDF search, then a strict meaning check; optional embedding service | `src/lib/matcher.ts`, `claim-check.ts`, `services/embeddings` | |
+| Triage | Ranks the queue | `src/lib/triage.ts`, `triage-data.ts` | |
+| Languages | Detects the language; holds translated text | `src/lib/langid.ts`, `i18n.ts` | |
+| Channels | SMS, USSD, WhatsApp and X | `src/lib/channels.ts`, `whatsapp.ts`, `x-live.ts` | |
+| Drafting | Optional AI drafts; template otherwise | `src/lib/debunk.ts`, `src/lib/llm.ts` | |
+| Dashboard questions | Plans charts; the server computes numbers | `src/lib/insights.ts`, `scope.ts` | |
+| Monitoring | Follows voting rumours; sample data by default | `src/lib/monitor/` | |
+| Sign-in | Demo roles and session cookies | `src/lib/auth.ts` | |
+| Storage | JSON files | `src/lib/store.ts` | |
+| Browser check of the registry | Recomputes hashes and signatures | `src/app/registry/RegistryClient.tsx` | |
+
+API list: [api.md](api.md).
+
+## 3. Data flow
+
+1. A message arrives. It is cut to 4,000 characters and its language is guessed.
+2. Tabbat checks signed notices, then published fact-checks.
+3. If neither answers, the text is redacted and put in the queue. Very similar messages share one ticket.
+4. A fact-checker may approve a verdict. Later copies can then match it.
+
+**Where personal data could appear.** Message text can contain names or addresses. Redaction removes common Nigerian mobile formats, emails, @handles, 11-digit numbers, and Telegram, WhatsApp and X links. It does **not** remove names, street addresses, voter card numbers, other links or some foreign numbers. Phone numbers and chat IDs are used to reply, not stored.
+
+**Kept and deleted.**
+
+| Data | File | How long |
+|---|---|---|
+| Queue text | `data/state.json` | 30 days after last seen (`TABBAT_RETENTION_DAYS`). Checked hourly and on every save. At most 2,000 items; handled, then low-risk ones are dropped first. |
+| Approved fact-check, including the redacted message | `data/state.json` | No automatic deletion |
+| Registry | `data/state.json` | Permanent by design |
+| Totals by answer, channel and language | `data/state.json` | No automatic deletion |
+| Staff log | `data/state.json` | Last 5,000 events |
+| Simulated X posts | `data/state.json` | At most 1,000; not redacted |
+| Monitoring posts | `data/monitor/` | Post text is redacted; titles are not. 30 days (`MONITOR_RETENTION_DAYS`). Saved pictures are **not** deleted. A rumour with an approved draft stays. |
+| Keys | `data/keys.json` (owner-only file) | Until deleted |
+
+There is no self-service deletion. An operator must remove data by hand.
+
+## 4. Models and logic
+
+| Part | Type | When unsure |
+|---|---|---|
+| Close-copy check | 128 MinHash values, exact overlap check, score at least 0.5 | Goes to step 2 |
+| Claim matcher | TF-IDF finds a claim. Subject, action, place and time must agree, and every word must be understood | Goes to people |
+| Triage | 7-feature logistic regression; floor of 0.8 for voting logistics | Never hides an item |
+| Draft writer | Open-weight model, then Claude, then a template, depending on setup | Template |
+| Dashboard planner | Optional Claude or open-weight model; built-in rules otherwise | Built-in rules |
+
+Drafting instructions (prompts) are in `src/lib/debunk.ts`. They tell the model to use only supplied signed notices, stay neutral and mark the claim "missing context" if evidence is thin. A person must approve. The template draft starts as "missing context".
+
+The optional embedding service may suggest a match, but the strict meaning check must also accept it. Its score settings have not been measured here.
+
+Full card: [model-card.md](model-card.md).
+
+## 5. Human oversight
+
+- Approve or dismiss a queue item: fact-checker sign-in required. One person is enough.
+- Publish a monitoring draft: fact-checker sign-in required.
+- Sign or withdraw a notice: issuer sign-in required.
+- Replace an issuer key: in the demo the issuer can do this. A real service needs an operator and a separate identity check.
+- No reviewer available: the voter keeps seeing "not verified" and the ticket stays open. No verdict is made by itself.
+
+A matched fact-check is shown without a new human check. The person approved the original verdict, not the match. That is why a wrong match is dangerous.
+
+## 6. Security and privacy
+
+STRIDE threat list: [threat-model.md](threat-model.md). Short form:
+
+| Threat | Component | Mitigation | Remaining risk |
+|---|---|---|---|
+| Spoofing | Notices, sign-in | Signatures; HMAC-signed cookies; lock after wrong passcodes; 12 or more characters in Docker | Shared passcode; SMS and USSD callbacks not verified |
+| Tampering | Registry, messages | Hash chain; strict copy check | Edits found so far are fixed, but not proven for all; punctuation changes can still be "official" |
+| Repudiation | Staff actions | Log and signatures | Shared sign-in weakens proof of who acted |
+| Information disclosure | Tickets, queue | Partial redaction; ticket text not public; small groups hidden | Names and other details stay |
+| Denial of service | Public API | Size limits; rate limits on main public routes; capped lists | A flood can push out real tickets; some small routes have no limit |
+| Elevation of privilege | Staff API | Role check on staff routes | No second approval and no two-step sign-in |
+
+- **Public demo:** `TABBAT_PUBLIC_DEMO` closes staff tools, posting, AI and voices. On in Docker, off locally.
+- **Proxy:** `TABBAT_TRUSTED_PROXY_HOPS` says how many proxies are ours.
+- **Cookies:** 8 hours, HttpOnly, SameSite=Strict, and Secure in production.
+- **Secrets:** environment variables; `.env` files are ignored by git. Demo private keys are on the server.
+- **In transit:** Caddy provides HTTPS when a domain is set. A plain local run uses HTTP.
+- **At rest:** files are not encrypted by the app.
+- **Dependencies:** direct package versions are pinned, except `zod` (`^3.25.76`); the lock file fixes what is installed. The package audit found fixes that are **not applied yet**: [security-check.md](security-check.md).
+
+## 7. Deployment and operations
+
+Local use: Node.js 22 or newer, `npm install`, then `npm run dev`. It needs no database or key and answers offline once installed. A voter's own browser still needs to reach the server.
+
+Docker Compose can add an open-weight model, voices and HTTPS. See [aws-deploy.md](aws-deploy.md). Memory sizes there are planning figures, not results from this submission.
+
+`GET /api/health` reports whether the registry chain checks out. There is no outside alert system.
+
+## 8. Scalability and sustainability
+
+- **Limit:** one process and JSON files. Every check rewrites the state file. Use one app instance only. See [load-test.md](load-test.md).
+- **Search limit:** the matcher compares a message with every archive entry.
+- **Cost drivers:** server, SMS and USSD fees, optional AI and fact-checkers' time. Estimates: [growth-cost-pilot.md](growth-cost-pilot.md).
+- **Next step:** a database, a queue, per-person accounts and load tests of that setup. The storage interface is small so it can be replaced, but this has not been done.
+- **Handover:** no maintainer or partner has been confirmed. The open licence is also waiting for team agreement.
+
+## 9. Decisions log
+
+The original design dates were not recorded. Commit dates show when a change was saved here, not when work began.
+
+| Date | Decision | Alternatives | Reason |
+|---|---|---|---|
+| Not recorded | Only exact signed text can be "official" | Let AI decide | A signature can be checked by anyone |
+| Not recorded | Give no answer below a threshold | Always give the nearest match | A wrong answer can harm a voter |
+| Not recorded | TF-IDF in the app; embeddings optional | Always use a larger model | Runs with no model download |
+| Not recorded | JSON files | PostgreSQL | Easy to run from a clean copy |
+| 2026-12-03 (`56c5de9`, `1ab6f05`) | Stricter matching and altered-notice checks | Accept similar wording | A wrong answer can harm a voter |
+| 2026-12-03 (`fb6f11d`) | Remove more personal details | Keep the older redaction | Privacy |
+| 2026-12-03 (`87ac6d6`) | Drafts call other notices only possibly related | Quote them as proof | Avoid misleading drafts |
+| 2026-12-03 (`1fa86b5`) | Monitoring neutral and live search off | Keep live search on | Hackathon data and nonpartisan rules |
+| 2026-12-03 (`ab10f59`) | Keep fonts inside the app | Load fonts from another site | No outside request for fonts |
+| 2026-12-03 (`83e3726`) | Show weaker fresh results beside tuning results | Show only tuning results | Avoid a misleading picture |

@@ -1,112 +1,107 @@
 # Tabbat
 
-**Tabbat lets any Nigerian check, in seconds and in their own language, whether an election message really came from INEC, or from whoever it claims to be from, and routes everything it cannot prove to human fact-checkers.**
+**Tabbat helps people check whether an election message was signed by the body it names. If it cannot tell, it sends the message to a person.**
 
-From the Hausa *tabbata*, "to be confirmed, to be certain". Built for the AI4Elections Hackathon, Track 1 (AI and Electoral Information Integrity: 1C provenance, 1B claim matching, 1A triage).
+The name comes from the Hausa *tabbata*: "to be certain". Built by 10x Brains for the AI4Elections Hackathon, Track 1.
 
-> Hackathon prototype. Every issuer key, notice, fact-check and social post in this repository is **synthetic** and labelled as such. Nothing connects to live INEC systems or live social platforms.
+> **Prototype with invented data.** It is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up and is **not the real date**. Do not use Tabbat for real voting decisions.
 
-## Run it
+## How it works
 
-Requires Node.js 22 or newer. No database, no API keys, no model downloads.
+| Step | Question | Possible answer |
+|---|---|---|
+| 1 | Was this message signed? | Official, altered or outdated |
+| 2 | Has a person already fact-checked this claim? | The published fact-check and its source |
+| 3 | Neither? | "Not verified", with a ticket for a person |
+
+Only a signature can say "official". Only a person can decide that a claim is false. A computer may match a new message to that person's earlier verdict.
+
+## Try it
+
+You need Node.js 22 or newer. You do not need a database or a paid service.
 
 ```bash
+cd tabbat
 npm install
-```
-
-```bash
 npm run dev
 ```
 
-Open http://localhost:3000. Demo data seeds itself on first start into `data/`. The demo passcode for the issuer and fact-checker accounts is `tabbat-demo`.
+Open http://localhost:3000. Demo data appears by itself. On this local copy, the staff passcode is `tabbat-demo`.
 
 ```bash
-npm test          # 43 tests: normalisation, registry, all three layers, channels, X mentions, OAuth, WhatsApp, language detection, live monitor, speech text
-npm run eval      # regenerates docs/evaluation*.md and docs/evaluation*.json
-npm run build     # production build
-npm run reset     # wipe data/ and re-seed on next start
+npm test       # automatic checks
+npm run eval   # rebuild the main evaluation reports
 ```
 
-## What it does
+`npm run reset` deletes your local demo data. We have checked the code on macOS only, not on Windows or Linux.
 
-Every message goes through three layers and stops at the first that can give a defensible answer. The AI never declares a message false on its own.
+## Screens
 
-| Layer | How | Answers |
+| Screen | Path | Use |
 |---|---|---|
-| 1. Provenance | Issuers sign broadcasts with Ed25519 in the Issuer Console. Each gets a check code (e.g. `TB-K4Z3`) and an entry in an append-only, hash-chained public registry. Forwarded text is normalised and looked up by fingerprint, then by MinHash near-duplicate search. | **Verified official** · **Altered** (with a word diff of what changed) · **Genuine but outdated** (expired, superseded or revoked, with the current notice linked) |
-| 2. Claim matching | Unsigned messages are compared with published fact-checks (TF-IDF on character n-grams in process; optional multilingual-e5 embedding service). Calibrated threshold; abstains below it. | **Matches a published fact-check** (source and date) |
-| 3. Triage | Logistic-regression harm ranking with a rules floor for voting-logistics claims, clustering of copies, trend alerts on claims (never accounts). Fact-checkers review, edit an AI draft, and approve. The verdict joins the archive, so every future copy is answered by layer 2. | **Not verified, sent to fact-checkers** (with a ticket) |
+| Check | `/` | Check a message or ticket |
+| Phone | `/phone` | Try simulated SMS and USSD |
+| Social | `/social` | Try a simulated X feed |
+| Issuers | `/issuer` | Sign and withdraw notices |
+| Fact-checkers | `/review` | Review messages and publish answers |
+| Monitoring | `/monitor` | Follow sample voting rumours |
+| Registry | `/registry` | Check the signed list |
+| Dashboard and Ask | `/dashboard`, `/ai` | See totals |
+| Transparency | `/transparency` | See public results |
 
-### Screens
+## Results
 
-| Screen | Path | For |
+All test data is synthetic. Precision means how many answers were right. Recall means how many known claims were found.
+
+| Test | Result | What it means |
 |---|---|---|
-| Check a Message | `/` | Voters: chat-style checker that detects the language itself (asks only when unsure), ticket lookup |
-| Basic Phone | `/phone` | SMS and USSD (`*347*82#`) simulator in the Africa's Talking format |
-| Social Feed | `/social` | Simulated X: reply with `@TabbatCheck` like asking Grok; bot replies only with proof |
-| Fact-Checkers | `/review` | Risk-ranked queue, trend alerts, AI-drafted debunks, approve and publish, audit log |
-| Issuer Console | `/issuer` | Sign, supersede and revoke broadcasts; rotate or revoke keys |
-| Registry | `/registry` | Public chain, verified in the browser with WebCrypto; tamper simulation |
-| Dashboard | `/dashboard` | Live aggregated KPIs, answers by outcome, language and channel, queue health, connections, registry status, measured performance |
+| Final matching test, sealed and run once | **11 of 144 known claims found (7.6% recall). All 11 answers right (100% precision, 95% range 74–100%).** 0 of 36 denials matched | Careful, but misses most rumours |
+| Same test, recall by language | English 12.5%, Hausa 4.2%, Yorùbá 14.6%, **Pidgin 0%, Igbo 0%** | Too weak for real use |
+| Same test, simple word overlap | 12.5% recall, 41.9% precision | Finds more, makes more mistakes |
+| Older matching test | 0 of 160 found; no precision to report | Stale: its totals were known before the matcher changed |
+| Organisers' 300 claims | 0 answered from the archive; 300 sent to people | No wrong matches, and no help from matching |
+| Reading order on those claims | 184 messages to find 80% of false claims; a keyword list needs **136** | The simple list wins |
+| Edited notices wrongly called official | 1,407 before; **0 of 4,470** now | Fix written while seeing these cases |
+| Harmless changes wrongly called altered | 88 before; **103 of 1,006** now | More false alarms |
+| Text cleaning | 93.9% of 196 cases | Target of 100% missed |
 
-The interface follows Apple's Human Interface Guidelines on the web: system font with a Dynamic Type scale (Standard, Large, Extra large), semantic colours with dark mode and Increase Contrast, grouped inset lists, translucent bars, a sidebar on wide screens and a tab bar on phones, 44pt hit targets, sheets with focus trapping, and Reduce Motion support. Text colours are darkened from the iOS defaults so they meet WCAG 2.2 AA.
+Sources: [final matching](docs/evaluation-final.md), [older and organisers' tests](docs/evaluation-claims.md), [edited notices](docs/altered-notice-test.md), [text cleaning](docs/evaluation-report.md). Speed on one laptop, before the final code: [load test](docs/load-test.md).
 
-### Channels and integrations
+## Main limits
 
-| Endpoint | Purpose |
-|---|---|
-| `POST /api/verify` | `{text, lang?}` → full result with trace |
-| `POST /api/sms` | Africa's Talking SMS callback (form) or JSON; replies are cut at 459 characters, which can take up to 7 SMS with accents or emoji |
-| `POST /api/ussd` | Africa's Talking USSD callback; `CON`/`END` replies in five languages |
-| `GET/POST /api/whatsapp` | WhatsApp Business Cloud API webhook (signature-checked; see [docs/whatsapp-setup.md](docs/whatsapp-setup.md)) |
-| `POST /api/telegram` | Telegram webhook (replies inline; set `TELEGRAM_WEBHOOK_SECRET`) |
-| `POST /api/x` | Synthetic post or reply; mentioning `@TabbatCheck` makes Tabbat answer in the thread |
-| `GET/POST /api/x/live/poll` | Live X connector status / poll for mentions (off by default; see [docs/x-live-setup.md](docs/x-live-setup.md)) |
-| `GET /api/channels` | Which channels are connected (setting names only, never values) |
-| `GET /api/registry` | The whole public registry, for independent verification |
-| `GET /api/ticket/:code` | Ticket status |
+- Recall is far too low. Eleven right answers are too few to promise high precision.
+- "0 of 4,470" does not prove every edit is caught. Adding or removing a comma or full stop can still pass as official.
+- There is no record that a native speaker checked the Pidgin, Hausa, Yorùbá or Igbo text. The older test texts were AI-drafted.
+- No test by a voter, fact-checker or outside security expert is recorded.
+- Staff share one passcode. One person can publish. Keys are in a file on the server.
+- Redaction misses names, addresses and some numbers and links.
+- It reads text, not images, sound or video.
+- Library fixes found by the security check are not applied yet.
 
-Optional environment variables are listed in `.env.example`. With `ANTHROPIC_API_KEY` set, debunk drafts come from Claude; without it, an offline template drafts from the same signed evidence. Either way a person edits and approves before anything is public.
+More: [safety and limitations](docs/safety-and-limitations.md), [security check](docs/security-check.md), [accessibility check](docs/accessibility-check.md).
 
-## Results (synthetic sets, `npm run eval`)
+## Privacy and public demo
 
-| Component | Result | Target |
-|---|---|---|
-| Normalisation under forwarding artefacts | 100% of 196 cases | 100% |
-| Altered-message detection | 100% of 120 tampered notices, 0 falsely verified, 0 unrelated messages flagged | >95%, 0 |
-| Claim matching, held-out test | **59.5% precision, 13.8% recall** at threshold 0.28 (220 new cases, 5 languages, AI-drafted, not yet checked by native speakers) | >90% precision (not met) |
-| Claim matching, development set | 96.9% precision, 87.5% recall (116 cases, also used to choose the threshold, so optimistic) | none |
-| Organisers' 300 claims | 0 wrongly called official or altered; 82.3% sent to people; 53 answered from the archive, of which 31 used the wrong fact-check | see report |
-| Triage | Top 20% of the queue is 100% harmful (random: 50%); 44% less reading to find 80% of harmful items | Beat random |
+Tabbat does not write sender phone numbers or chat IDs to its data files. Unmatched text is partly redacted and kept for 30 days by default. Please do not enter private details.
 
-The matcher mostly recognises wording close to its archive. It also matched 9 of 20 messages that correctly deny a false claim, which could make a true correction look false; this must be fixed before any real use. Full results: [docs/evaluation-claims.md](docs/evaluation-claims.md) (organisers' claims and held-out test) and [docs/evaluation-report.md](docs/evaluation-report.md) (development sets).
+`TABBAT_PUBLIC_DEMO=true` closes staff tools, posting, AI and voices. It is on in Docker and off locally. See the [deployment guide](docs/aws-deploy.md).
 
-## Repository map
+## AI use
 
-```
-src/lib/        normalize, similarity (MinHash + diff), crypto, registry, matcher,
-                triage, debunk, i18n, channels, tabbat (pipeline and operations)
-src/app/        pages and API routes (Next.js App Router)
-src/components/ design system components
-scripts/        eval.mts and its held-out test set
-tests/          node:test suite
-services/       optional Python multilingual embedding service
-docs/           evaluation report, threat model, model card, safety note,
-                datasheet, language review, demo script, screenshots
-```
+Core checks work without generative AI. Optional AI can write drafts, and a person must approve every draft. AI tools also helped make this project: [disclosure draft](docs/ai-assistance-disclosure.md).
 
 ## Documents
 
-- [Threat model (STRIDE)](docs/threat-model.md)
-- [Model card](docs/model-card.md)
-- [Safety and limitations](docs/safety-and-limitations.md)
-- [Datasheet](docs/datasheet.md)
-- [Language review](docs/language-review.md)
-- [Demo script](docs/demo-script.md)
-- [Evaluation report](docs/evaluation-report.md)
+- **Start:** [problem](docs/problem-statement.md), [method](docs/methodology.md), [checklist](docs/template-checklist.md)
+- **How it works:** [architecture](docs/architecture.md), [API](docs/api.md), [model card](docs/model-card.md), [data](docs/datasheet.md), [matching errors](docs/matching-errors.md)
+- **Safety:** [limits](docs/safety-and-limitations.md), [threats](docs/threat-model.md), [monitoring](docs/monitoring.md)
+- **Demo and next steps:** [script](docs/demo-script.md), [kit](docs/demo-kit.md), [public demo plan](docs/public-demo-plan.md), [growth and cost](docs/growth-cost-pilot.md), [language review](docs/language-review.md), [people kits](docs/kits/README.md)
+- **Optional channels:** [WhatsApp](docs/whatsapp-setup.md), [live X](docs/x-live-setup.md)
 
-These follow the content of the organisers' templates; copy them into `docs/05_templates/` in the hackathon fork.
+Screenshots, demo video and hosted link: not added yet.
 
-## Team
+## Team and licence
 
-10x Brains: Jhmeel Mikail (team lead, AI/ML) and Oluwatobi (research, evaluation and languages).
+10x Brains: Jhmeel Mikail (team lead, AI/ML) and Oluwatobi Olatunji (research, evaluation and languages).
+
+Licence: waiting for team agreement.
