@@ -2,6 +2,8 @@
 
 Voter-facing strings live in `src/lib/i18n.ts` (answers) and `src/lib/channels.ts` (USSD menus). English is final. Pidgin, Hausa, Yorùbá and Igbo are first drafts.
 
+The big answer words (`BIG_WORDS` in `src/lib/i18n.ts`) were drafted on 3 December 2026. **Pidgin, Hausa, Yorùbá and Igbo words have not been reviewed.** The answer card says so.
+
 | Language | Answers | USSD menu | Fact-check summaries | Reviewer | Status |
 |---|---|---|---|---|---|
 | English | ✓ | ✓ | ✓ | team | final |

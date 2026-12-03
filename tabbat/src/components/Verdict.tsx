@@ -2,7 +2,7 @@
 
 import { Icon, type IconName } from "./Icon";
 import { CountUp, fmtDate } from "./ui";
-import { STRINGS, fill } from "@/lib/i18n";
+import { BIG_WORDS, REVIEWED_LANGS, STRINGS, fill, type BigWord } from "@/lib/i18n";
 import type { DiffOp } from "@/lib/similarity";
 import { LANG_NAMES, type Outcome, type PublicMessage, type VerifyResult } from "@/lib/types";
 
@@ -125,9 +125,6 @@ function NoticeFold({ m, title, open }: { m: PublicMessage; title: string; open?
 const LAYER_NAMES = { 1: "Provenance", 2: "Claim matching", 3: "Human review" } as const;
 const LAYER_COLORS = { 1: "var(--brand)", 2: "var(--label)", 3: "var(--label-3)" } as const;
 
-/* The one giant word for each outcome, and the words round the seal. */
-const WORD: Record<Outcome, string> = { verified: "Official", altered: "Altered", outdated: "Outdated", factcheck: "Fact-checked", unverified: "In review" };
-const OUTDATED_WORD: Partial<Record<NonNullable<VerifyResult["outdatedReason"]>, string>> = { revoked: "Withdrawn", "not-yet-valid": "Not yet valid" };
 
 /** Key facts shown under the giant word. Only what the result really holds. */
 function facts(r: VerifyResult): { k: string; v: string; code?: boolean; tick?: boolean }[] {
@@ -176,7 +173,11 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
   const total = r.trace.reduce((a, s) => a + s.ms, 0);
   // An unknown code gets no ticket, so it is not waiting for anyone.
   const unknownCode = r.outcome === "unverified" && !r.ticket;
-  const word = unknownCode ? "No match" : (r.outcome === "outdated" && r.outdatedReason && OUTDATED_WORD[r.outdatedReason]) || WORD[r.outcome];
+  const key: BigWord = unknownCode ? "no-match" : r.outcome === "outdated" && (r.outdatedReason === "revoked" || r.outdatedReason === "not-yet-valid") ? r.outdatedReason : r.outcome;
+  const word = BIG_WORDS[r.lang][key];
+  // Marks above and below letters take no width, so they must not shrink the type.
+  const len = word.normalize("NFD").replace(/\p{M}/gu, "").length + 1;
+  const draft = !REVIEWED_LANGS.includes(r.lang);
   const strip = facts(r);
   const inStrip = (v: string) => strip.some((f) => f.v === v);
   const codeOnly = isCodeOnly(r);
@@ -185,16 +186,17 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
   return (
     <article className={`tile vd v-${r.outcome}`} aria-live="polite">
       <div className="vd-hero">
-        <div className="vd-word" style={{ ["--len" as string]: word.length + 1 }}>{word}<span aria-hidden>.</span></div>
+        <div className="vd-word" lang={r.lang} style={{ ["--len" as string]: len }}>{word}<span aria-hidden>.</span></div>
         <div className="vd-hero-row">
           <div className="vd-head-main">
             <span className="vd-proof"><Icon name={meta.icon} size={13} stroke={2.2} />{unknownCode ? "Code not found" : meta.label}</span>
-            {/* The big word is English, so other languages also show their own headline. */}
+            {/* Other languages also show their full headline while translations await review. */}
             <h3 className={r.lang === "en" ? "sr-only" : "vd-title"}>{r.headline}</h3>
             <p className="vd-lead">{lead(r)}</p>
           </div>
           <div className="vd-seal" aria-hidden><Icon name={meta.icon} size={34} stroke={2} /></div>
         </div>
+        {draft && <p className="footnote secondary vd-draft">Draft translation, not yet reviewed</p>}
         {pills && (
           <div className="vd-pills">
             {r.checkCode && !inStrip(r.checkCode) && <span className="pill mono">{r.checkCode}</span>}

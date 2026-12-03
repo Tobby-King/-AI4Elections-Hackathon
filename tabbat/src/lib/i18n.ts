@@ -199,3 +199,20 @@ export function formatDate(iso: string, lang: Lang): string {
 export function detectLang(text: string): Lang {
   return identifyLanguage(text).lang;
 }
+
+// ---------------------------------------------------------------------------
+// The big one-line answer word.
+
+export type BigWord = "verified" | "altered" | "outdated" | "factcheck" | "unverified" | "revoked" | "not-yet-valid" | "no-match";
+
+/** Drafted 3 December 2026. NOT yet reviewed by a native speaker (except English). */
+export const BIG_WORDS: Record<Lang, Record<BigWord, string>> = {
+  en: { verified: "Official", altered: "Altered", outdated: "Outdated", factcheck: "Fact-checked", unverified: "In review", revoked: "Withdrawn", "not-yet-valid": "Not yet valid", "no-match": "No match" },
+  pcm: { verified: "Na official", altered: "Dem change am", outdated: "E don old", factcheck: "Dem don check am", unverified: "Dem dey check am", revoked: "Dem withdraw am", "not-yet-valid": "E never start", "no-match": "We no see am" },
+  ha: { verified: "Na hukuma", altered: "An canza", outdated: "Ya tsufa", factcheck: "An tantance", unverified: "Ana dubawa", revoked: "An janye", "not-yet-valid": "Bai fara ba", "no-match": "Ba a samu ba" },
+  yo: { verified: "Osise", altered: "Wọ́n yí i padà", outdated: "Ó ti pẹ́", factcheck: "A ti yẹ̀ ẹ́ wò", unverified: "À ń yẹ̀ ẹ́ wò", revoked: "Wọ́n fà á sẹ́yìn", "not-yet-valid": "Kò tíì bẹ̀rẹ̀", "no-match": "A kò rí i" },
+  ig: { verified: "Nke gọọmentị", altered: "A gbanwere ya", outdated: "Oge ya agafeela", factcheck: "E nyochara ya", unverified: "A na-enyocha ya", revoked: "E wepụrụ ya", "not-yet-valid": "Ọ malitebeghị", "no-match": "Ahụghị ya" },
+};
+
+/** Languages whose strings a native speaker has approved. Add one only with a named reviewer in docs/language-review.md. */
+export const REVIEWED_LANGS: readonly Lang[] = ["en"];

@@ -133,3 +133,30 @@ test("X: tag-to-check never says false without proof", async () => {
   assert.match(reply.text, /fact-checkers/);
   assert.doesNotMatch(reply.text, /\bfalse\b|\bfake\b/i);
 });
+
+test("the page never shows the tuning result without the weaker fresh one", async () => {
+  const { evaluationSummary } = await import("../src/lib/tabbat");
+  const ev = evaluationSummary()!;
+  assert.ok(ev.fresh, "fresh results present");
+  assert.ok(ev.fresh.organisers.claims === 300 && ev.fresh.organisers.answered >= ev.fresh.organisers.close);
+  assert.ok(ev.fresh.heldOut.n > 0);
+});
+
+test("every language has every big answer word, and only English counts as reviewed", async () => {
+  const { BIG_WORDS, REVIEWED_LANGS } = await import("../src/lib/i18n");
+  const keys = Object.keys(BIG_WORDS.en).sort();
+  for (const l of ["pcm", "ha", "yo", "ig"] as const) {
+    assert.deepEqual(Object.keys(BIG_WORDS[l]).sort(), keys);
+    for (const k of keys) assert.ok(BIG_WORDS[l][k as keyof typeof BIG_WORDS.en].trim());
+  }
+  assert.deepEqual([...REVIEWED_LANGS], ["en"]);
+});
+
+test("fonts are stored in the app and no page loads them from outside", async () => {
+  const { existsSync, readFileSync } = await import("node:fs");
+  const css = readFileSync("src/styles/fonts.css", "utf8");
+  const files = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]);
+  assert.equal(files.length, 6);
+  for (const f of files) assert.ok(existsSync(`public${f}`), f);
+  assert.doesNotMatch(readFileSync("src/app/layout.tsx", "utf8") + css, /googleapis|gstatic/);
+});
