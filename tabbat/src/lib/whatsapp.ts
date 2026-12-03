@@ -12,6 +12,7 @@
  */
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { safeEqual } from "./crypto";
+import { takeToken } from "./http";
 import { STRINGS } from "./i18n";
 import { changedWords } from "./similarity";
 import * as T from "./tabbat";
@@ -28,7 +29,10 @@ export function whatsappConfig() {
 export function verifySubscription(params: URLSearchParams): string | null {
   const token = process.env.WHATSAPP_VERIFY_TOKEN;
   if (!token) return null;
-  if (params.get("hub.mode") === "subscribe" && safeEqual(params.get("hub.verify_token") ?? "", token)) return params.get("hub.challenge");
+  if (params.get("hub.mode") === "subscribe" && safeEqual(params.get("hub.verify_token") ?? "", token)) {
+    const c = params.get("hub.challenge") ?? "";
+    return /^[\w-]{1,200}$/.test(c) ? c : null;
+  }
   return null;
 }
 
@@ -87,6 +91,8 @@ interface WaMessage {
   id: string;
   from: string;
   type: string;
+  /** Seconds since 1970, set by Meta and covered by the signature. */
+  timestamp?: string;
   text?: { body: string };
   image?: { caption?: string };
   video?: { caption?: string };
@@ -100,15 +106,30 @@ interface WaPayload {
   entry?: { changes?: { field?: string; value?: { messages?: WaMessage[] } }[] }[];
 }
 
+const MAX_SEEN = 20_000;
+const MAX_AGE = 24 * 3600_000;
 const seen = new Map<string, number>();
 const SALT = randomBytes(16).toString("hex");
+
+/** True once per message. Ids are kept for 24 hours, the same time after which old messages are refused. */
 function firstTime(messageId: string): boolean {
   const k = createHash("sha256").update(SALT + messageId).digest("base64url");
   const now = Date.now();
-  for (const [key, at] of seen) if (now - at > 3600_000) seen.delete(key);
+  // Oldest entries are first, so stop at the first one still needed.
+  for (const [key, at] of seen) {
+    if (now - at <= MAX_AGE && seen.size < MAX_SEEN) break;
+    seen.delete(key);
+  }
   if (seen.has(k)) return false;
   seen.set(k, now);
   return true;
+}
+
+/** A captured message sent again later is refused. WhatsApp only allows replies within 24 hours anyway. */
+function tooOld(m: WaMessage): boolean {
+  if (m.timestamp === undefined) return false;
+  const at = Number(m.timestamp) * 1000;
+  return !Number.isFinite(at) || Math.abs(Date.now() - at) > MAX_AGE;
 }
 
 function messageText(m: WaMessage): string | null {
@@ -122,7 +143,9 @@ export async function handlePayload(payload: WaPayload, send: Sender = sendText)
   for (const entry of payload.entry ?? []) {
     for (const change of entry.changes ?? []) {
       for (const m of change.value?.messages ?? []) {
-        if (!firstTime(m.id)) continue;
+        if (typeof m?.id !== "string" || typeof m.from !== "string" || tooOld(m) || !firstTime(m.id)) continue;
+        // One sender cannot flood the queue. The number is only hashed, in memory.
+        if (!takeToken(`whatsapp|${m.from}`, 20)) continue;
         const text = messageText(m);
         const reply = text
           ? await replyFor(text)
@@ -148,5 +171,5 @@ export async function sendText(to: string, body: string, replyToMessageId: strin
     body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", ...(replyToMessageId ? { context: { message_id: replyToMessageId } } : {}), text: { preview_url: false, body } }),
     signal: AbortSignal.timeout(15_000),
   });
-  if (!res.ok) throw new Error(`WhatsApp send failed ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new Error(`WhatsApp send failed ${res.status}`); // Meta's reply can hold the phone number, so it is never logged.
 }

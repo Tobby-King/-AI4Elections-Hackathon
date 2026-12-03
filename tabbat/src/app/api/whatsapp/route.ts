@@ -1,3 +1,4 @@
+import { readText } from "@/lib/http";
 import { handlePayload, validSignature, verifySubscription } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +11,12 @@ export async function GET(req: Request) {
 
 /** Incoming WhatsApp messages. Always answers 200 quickly so Meta does not retry valid deliveries. */
 export async function POST(req: Request) {
-  const raw = await req.text();
-  if (raw.length > 256_000) return new Response("too large", { status: 413 });
+  let raw: string;
+  try {
+    raw = await readText(req, 256_000);
+  } catch {
+    return new Response("too large", { status: 413 });
+  }
   if (!validSignature(raw, req.headers.get("x-hub-signature-256"))) return new Response("bad signature", { status: 401 });
   let payload: unknown;
   try {

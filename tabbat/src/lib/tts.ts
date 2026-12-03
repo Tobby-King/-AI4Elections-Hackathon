@@ -8,6 +8,8 @@
  *   TABBAT_TTS_API_KEY  shared secret (Kokoro-FastAPI API_KEYS)
  */
 
+import { publicDemo } from "./llm";
+
 export interface Voice {
   id: string;
   label: string;
@@ -16,7 +18,7 @@ export interface Voice {
 }
 
 function cfg() {
-  const url = process.env.TABBAT_TTS_URL?.replace(/\/$/, "");
+  const url = publicDemo() ? undefined : process.env.TABBAT_TTS_URL?.replace(/\/$/, "");
   return { url, key: process.env.TABBAT_TTS_API_KEY };
 }
 
@@ -67,7 +69,7 @@ export async function synthesize(text: string, voice: string, speed = 1): Promis
     const res = await fetch(`${url}/audio/speech`, {
       method: "POST",
       headers: headers(),
-      body: JSON.stringify({ model: "kokoro", input: text.slice(0, 1500), voice, response_format: "mp3", speed: Math.min(1.4, Math.max(0.7, speed)) }),
+      body: JSON.stringify({ model: "kokoro", input: text.slice(0, 1500), voice, response_format: "mp3", speed: Math.min(1.4, Math.max(0.7, Number.isFinite(speed) ? speed : 1)) }),
       signal: AbortSignal.timeout(30_000),
     });
     return res.ok && res.body ? res : null;

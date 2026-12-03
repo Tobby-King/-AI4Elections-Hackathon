@@ -1,5 +1,5 @@
 import { requireRole } from "@/lib/auth";
-import { body, route } from "@/lib/http";
+import { body, route, str } from "@/lib/http";
 import * as M from "@/lib/monitor";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,6 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
 export const POST = route(async (req: Request, ctx: Ctx) => {
   const s = await requireRole("reviewer");
   const b = await body<{ status: M.Rumour["status"]; note?: string }>(req);
-  M.setRumourStatus((await ctx.params).id, b.status, b.note, s.id);
+  M.setRumourStatus((await ctx.params).id, b.status, str(b.note) || undefined, s.id);
   return { ok: true };
 });

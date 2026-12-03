@@ -3,6 +3,10 @@
 # With the default ":80" it serves plain HTTP for a first test.
 {$TABBAT_DOMAIN} {
 	encode zstd gzip
+	# Larger than any request Tabbat accepts (staff evidence uploads, 12 MB).
+	request_body {
+		max_size 13MB
+	}
 	reverse_proxy app:3000
 	header {
 		Strict-Transport-Security "max-age=31536000"

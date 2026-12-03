@@ -18,7 +18,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ file: string }
   if (!m) return new Response("not found", { status: 404 });
   try {
     const buf = await readFile(path.join(imagesDir(), file));
-    return new Response(new Uint8Array(buf), { headers: { "content-type": TYPES[m[2]], "cache-control": "private, max-age=86400", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
+    return new Response(new Uint8Array(buf), { headers: { "content-type": TYPES[m[2]], "cache-control": "no-store", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
   } catch {
     return new Response("not found", { status: 404 });
   }

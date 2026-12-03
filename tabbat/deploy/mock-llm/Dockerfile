@@ -1,4 +1,4 @@
-FROM node:22.15.0-alpine
+FROM node:22.23.5-alpine
 WORKDIR /srv
 COPY server.js .
 EXPOSE 8080
