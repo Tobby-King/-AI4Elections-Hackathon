@@ -25,7 +25,7 @@ RUN addgroup -S tabbat && adduser -S tabbat -G tabbat && mkdir -p /app/data && c
 COPY --from=build --chown=tabbat:tabbat /app/.next/standalone ./
 COPY --from=build --chown=tabbat:tabbat /app/.next/static ./.next/static
 COPY --from=build --chown=tabbat:tabbat /app/public ./public
-COPY --from=build --chown=tabbat:tabbat /app/docs/evaluation.json /app/docs/evaluation-report.md ./docs/
+COPY --from=build --chown=tabbat:tabbat /app/docs/evaluation.json /app/docs/evaluation-claims.json /app/docs/evaluation-report.md ./docs/
 USER tabbat
 EXPOSE 3000
 VOLUME ["/app/data"]

@@ -1,7 +1,9 @@
 {
-  "generatedAt": "2026-12-03T02:12:05.051Z",
+  "generatedAt": "2026-12-03T02:58:06.291Z",
   "organiserClaims": {
     "n": 300,
+    "answered": 53,
+    "close": 22,
     "patterns": 9,
     "outcomes": [
       {
