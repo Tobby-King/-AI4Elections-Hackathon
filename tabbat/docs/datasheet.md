@@ -64,7 +64,7 @@ The organisers' claims come from their data pack. Their README gives documentati
 
 ## 6. Distribution
 
-- **Our data:** in this repository. Licence waiting for team agreement.
+- **Our data:** in this repository. Licence: [MIT](../LICENSE).
 - **Version:** use the git commit.
 - **SHA-256 checks:**
 
