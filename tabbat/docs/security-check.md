@@ -74,8 +74,8 @@ Not searched: `.env` files, ignored folders (`data/`, `node_modules`, builds) an
 1. **One shared passcode.** No personal accounts or two-step sign-in, so the log cannot prove who acted.
 2. **Keys are on the server in plain files.** Anyone who gets in can sign as an issuer.
 3. **One person can publish.** No second approval.
-4. **Redaction misses things.** Our probe got through with `+234 803 123 4567`, `234-803-123-4567`, `0803.123.4567`, a foreign number, `t.me/` and `x.com/` links, and a name.
-5. **Monitoring does not redact posts.** Saved pictures are not deleted with their posts.
+4. **Redaction misses things.** Foreign numbers, names and addresses still get through. The Nigerian number forms and the `t.me/` and `x.com/` links we first found are now removed.
+5. **Monitoring keeps pictures.** Post text and titles are redacted, but saved pictures are not deleted with their posts.
 6. **SMS and USSD callbacks are open.** Anyone can send a fake one. A gateway also looks like one caller, so a busy gateway would hit the limit.
 7. **Anyone can fill the queue.** At 2,000 items the least risky are dropped. A determined flood could push out real tickets.
 8. **Sign-in can be blocked on purpose.** 200 wrong tries in 15 minutes stops everyone's sign-in.
