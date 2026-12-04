@@ -2,18 +2,22 @@
  * Tabbat service: the three-layer pipeline and every state-changing operation.
  * API routes and scripts call into this module only.
  */
-import { generateEd25519, randomId, sha256Hex, shortCode, type KeyPair } from "./crypto";
+import { ANY, safeCounts } from "./small-groups";
+import { generateEd25519, hmac, randomId, sha256Hex, shortCode, type KeyPair } from "./crypto";
 import { draftDebunk } from "./debunk";
-import { LABELS, STRINGS, fill, formatDate } from "./i18n";
+import { BIG_WORDS, LABELS, STRINGS, fill, formatDate } from "./i18n";
 import { identifyLanguage } from "./langid";
+import { DataError, MAX_MESSAGE, TooLongError, isBlank, ticketInput } from "./message";
 import { ClaimMatcher, HINT_THRESHOLD, embeddingMatch } from "./matcher";
-import { allCheckCodes, exactForm, extractCheckCode, isBareCheckCode, isHarmlessCopy, normalize } from "./normalize";
+import { allCheckCodes, exactForm, extractCheckCode, isBareCheckCode, isHarmlessCopy, looksLikeCheckCode, normalize } from "./normalize";
 import {
   allocateCheckCode,
   buildIndex,
   currentVersion,
   makeEntry,
   messageStatus,
+  pendingReplacement,
+  preferCurrent,
   toPublic,
   verifyChain,
   type RegistryIndex,
@@ -41,15 +45,13 @@ import type {
 
 /** Near-duplicate score at or above which a message is treated as an altered copy. Set by scripts/eval.ts. */
 export const ALTERED_THRESHOLD = 0.5;
-/** Queue items this similar are the same claim (one ticket, copies counted). */
-export const CLUSTER_THRESHOLD = 0.55;
 export const BOT_HANDLE = "TabbatCheck";
 
 // ---------------------------------------------------------------------------
 // Bootstrapping
 
-let indexCache: { length: number; idx: RegistryIndex } | undefined;
-let matcherCache: { n: number; m: ClaimMatcher } | undefined;
+let indexCache: { list: unknown; length: number; idx: RegistryIndex } | undefined;
+let matcherCache: { list: unknown; n: number; m: ClaimMatcher } | undefined;
 
 export function db(): Db {
   const d = loadDb(generateEd25519);
@@ -57,18 +59,37 @@ export function db(): Db {
   return d;
 }
 
+let chainCache: { list: unknown; key: string; ok: boolean } | undefined;
+
+/** Stops when the registry fails its own check. Checked again whenever its newest entry changes. */
+export function requireSoundRegistry(): void {
+  const r = db().state.registry;
+  const key = `${r.length}|${r[r.length - 1]?.hash}`;
+  if (chainCache?.list !== r || chainCache.key !== key) {
+    let ok = false;
+    try {
+      ok = verifyChain(r).ok;
+    } catch {
+      /* unreadable entries count as broken */
+    }
+    chainCache = { list: r, key, ok };
+    if (!ok) console.error("[tabbat] the registry failed its check: nothing will be verified or signed");
+  }
+  if (!chainCache.ok) throw new DataError("Tabbat's registry failed its safety check, so nothing can be confirmed or signed right now. Rely only on official INEC channels.");
+}
+
 export function index(): RegistryIndex {
   const d = db();
-  if (!indexCache || indexCache.length !== d.state.registry.length) {
-    indexCache = { length: d.state.registry.length, idx: buildIndex(d.state.registry) };
+  if (!indexCache || indexCache.list !== d.state.registry || indexCache.length !== d.state.registry.length) {
+    indexCache = { list: d.state.registry, length: d.state.registry.length, idx: buildIndex(d.state.registry) };
   }
   return indexCache.idx;
 }
 
 function matcher(): ClaimMatcher {
   const d = db();
-  if (!matcherCache || matcherCache.n !== d.state.factChecks.length) {
-    matcherCache = { n: d.state.factChecks.length, m: new ClaimMatcher(d.state.factChecks) };
+  if (!matcherCache || matcherCache.list !== d.state.factChecks || matcherCache.n !== d.state.factChecks.length) {
+    matcherCache = { list: d.state.factChecks, n: d.state.factChecks.length, m: new ClaimMatcher(d.state.factChecks) };
   }
   return matcherCache.m;
 }
@@ -124,9 +145,9 @@ function activeKey(d: Db, issuerId: string): KeyPair {
 }
 
 function buildIndexFrom(d: Db): RegistryIndex {
-  if (indexCache && indexCache.length === d.state.registry.length) return indexCache.idx;
+  if (indexCache && indexCache.list === d.state.registry && indexCache.length === d.state.registry.length) return indexCache.idx;
   const idx = buildIndex(d.state.registry);
-  indexCache = { length: d.state.registry.length, idx };
+  indexCache = { list: d.state.registry, length: d.state.registry.length, idx };
   return idx;
 }
 
@@ -137,16 +158,28 @@ function signInternal(d: Db, issuerId: string, req: SignRequest, ts?: string): S
   const idx = buildIndexFrom(d);
   if (!idx.issuers.has(issuerId)) throw new Error("unknown issuer");
   const text = req.text.trim();
+  if (!/[\p{L}\p{N}]/u.test(req.title)) throw new Error("the notice needs a title");
+  if ((normalize(text).match(/[\p{L}\p{N}]/gu)?.length ?? 0) < 10) throw new Error("the message needs at least 10 letters or digits");
   if (text.length < 20) throw new Error("message too short to sign");
   if (text.length > 1500) throw new Error("message too long; broadcasts must fit a few SMS");
   if (!(new Date(req.validUntil) > new Date(req.validFrom))) throw new Error("validity window is empty");
   const fingerprint = sha256Hex(normalize(text));
   // A correction may differ only in a day name, so compare the strict form, not just the fingerprint.
-  const existing = [...idx.messages.values()].find((m) => m.fingerprint === fingerprint && exactForm(m.text) === exactForm(text));
+  // A text that was withdrawn or has expired may be signed again, so may one that a withdrawn notice replaced.
+  const existing = [...idx.messages.values()].find((m) => {
+    if (m.fingerprint !== fingerprint || exactForm(m.text) !== exactForm(text)) return false;
+    const status = messageStatus(m, idx);
+    if (status !== "superseded") return status === "current" || status === "not-yet-valid";
+    const cur = currentVersion(m, idx);
+    return Boolean(cur) && cur!.messageId !== req.supersedes;
+  });
   if (existing) throw new Error(`this exact text is already signed as ${existing.checkCode}`);
   if (req.supersedes) {
     const old = idx.messages.get(req.supersedes);
     if (!old || old.issuerId !== issuerId) throw new Error("can only supersede your own messages");
+    if (!ts && messageStatus(old, idx) !== "current") throw new Error("that notice is no longer current; correct the newest version instead");
+    const waiting = ts ? undefined : pendingReplacement(old, idx);
+    if (waiting) throw new Error(`${waiting.checkCode} is already waiting to replace that notice; withdraw it first`);
   }
   const key = activeKey(d, issuerId);
   const messageId = randomId("msg", 6);
@@ -166,6 +199,7 @@ function signInternal(d: Db, issuerId: string, req: SignRequest, ts?: string): S
 }
 
 export function signMessage(issuerId: string, req: SignRequest): PublicMessage {
+  requireSoundRegistry();
   const d = db();
   const m = signInternal(d, issuerId, req);
   audit(d, issuerId, "message.sign", m.checkCode, req.title);
@@ -174,6 +208,7 @@ export function signMessage(issuerId: string, req: SignRequest): PublicMessage {
 }
 
 export function revokeMessage(issuerId: string, messageId: string, reason: string): PublicMessage {
+  requireSoundRegistry();
   const d = db();
   const idx = index();
   const m = idx.messages.get(messageId);
@@ -187,6 +222,7 @@ export function revokeMessage(issuerId: string, messageId: string, reason: strin
 
 /** Operator action: replace an issuer's key. Old messages stay valid; revoke instead if compromised. */
 export function rotateKey(issuerId: string, compromised = false): { keyId: string } {
+  requireSoundRegistry();
   const d = db();
   const old = activeKey(d, issuerId);
   const k = generateEd25519();
@@ -205,6 +241,9 @@ export function issuerMessages(issuerId: string): PublicMessage[] {
 
 // ---------------------------------------------------------------------------
 // The pipeline
+
+/** Hard limit for one request. Text between this and MAX_MESSAGE is only looked at for altered notices. */
+const MAX_TEXT = 60_000;
 
 export interface VerifyOptions {
   lang?: Lang;
@@ -236,12 +275,14 @@ function provenAnswer(m: SignedMessage, idx: RegistryIndex, lang: Lang, trace: T
   const p = toPublic(m, idx);
   const vars = { issuer: issuerLabel(p), date: formatDate(p.signedAt, lang), until: formatDate(p.validUntil, lang) };
   if (p.status === "current") {
+    const waiting = pendingReplacement(m, idx);
+    const note = waiting ? ` ${fill(LABELS[lang].pendingNotice, { code: waiting.checkCode, from: formatDate(waiting.validFrom, lang) })}` : "";
     return {
       outcome: "verified",
       lang,
       headline: S.verified.headline,
-      body: fill(S.verified.body, vars),
-      short: `✅ ${S.verified.headline}: ${p.issuer.shortName}, ${p.checkCode}. ${fill(S.verified.body, vars)}`,
+      body: fill(S.verified.body, vars) + note,
+      short: `✅ ${S.verified.headline}: ${p.issuer.shortName}, ${p.checkCode}. ${fill(S.verified.body, vars)}${note}`,
       checkCode: p.checkCode,
       message: p,
       trace,
@@ -250,13 +291,15 @@ function provenAnswer(m: SignedMessage, idx: RegistryIndex, lang: Lang, trace: T
     };
   }
   const cur = currentVersion(m, idx);
-  const body = fill(S.outdated.body, { ...vars, reason: statusReason(p, lang) });
+  const early = p.status === "not-yet-valid";
+  const headline = early ? BIG_WORDS[lang]["not-yet-valid"] : S.outdated.headline;
+  const body = early ? fill(LABELS[lang].notYetBody, { ...vars, from: formatDate(p.validFrom, lang) }) : fill(S.outdated.body, { ...vars, reason: statusReason(p, lang) });
   return {
     outcome: "outdated",
     lang,
-    headline: S.outdated.headline,
+    headline,
     body,
-    short: `⚠️ ${S.outdated.headline}: ${body}${cur ? ` → ${cur.checkCode}` : ""}`,
+    short: `⚠️ ${headline}: ${body}${cur ? ` → ${cur.checkCode}` : ""}`,
     checkCode: p.checkCode,
     message: p,
     current: cur ? toPublic(cur, idx) : undefined,
@@ -267,10 +310,18 @@ function provenAnswer(m: SignedMessage, idx: RegistryIndex, lang: Lang, trace: T
   };
 }
 
-export async function verify(rawText: string, opts: VerifyOptions): Promise<VerifyResult> {
-  const text = rawText.slice(0, 4000);
+const isBrokenCode = (s: string) => s.length <= 60 && !isBareCheckCode(s) && looksLikeCheckCode(s);
+
+export async function verify(received: string, opts: VerifyOptions): Promise<VerifyResult> {
+  const rawText = received.trim();
+  if (isBlank(rawText)) throw new Error("paste or forward a message to check");
+  if (rawText.length > MAX_TEXT) throw new TooLongError();
+  requireSoundRegistry();
+  // Layer 1 may look at the start of a longer text to find an altered notice. Nothing else may.
+  const text = rawText.slice(0, MAX_MESSAGE);
   const guess = identifyLanguage(text);
   const lang: Lang = opts.lang ?? guess.lang;
+  let rerender = Boolean(opts.rerender);
   const detected = { lang: guess.lang, confidence: guess.confidence, certain: guess.certain, chosen: Boolean(opts.lang) };
   const S = STRINGS[lang];
   const L = LABELS[lang];
@@ -284,7 +335,7 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
   };
   const finish = (r0: Omit<VerifyResult, "detected">): VerifyResult => {
     const r = { ...r0, detected } as VerifyResult;
-    if (opts.rerender) return r;
+    if (rerender) return r;
     const d = db();
     const key = `${r.outcome}|${opts.channel}|${r.lang}`;
     d.state.metrics[key] = (d.state.metrics[key] ?? 0) + 1;
@@ -315,21 +366,36 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
     return finish(r);
   }
 
+  // A code with a letter missing, added or mistyped: ask for it again. Nothing for a person to review.
+  if (isBrokenCode(rawText)) {
+    step(1, L.tCode, L.codeNotFound);
+    return finish({
+      outcome: "unverified",
+      lang,
+      headline: S.unverified.headline.split(",")[0],
+      body: L.badCode,
+      short: `❌ ${L.badCode}`,
+      trace,
+      disclaimer: S.disclaimer,
+    });
+  }
+
   const norm = normalize(text);
   const fp = sha256Hex(norm);
   // Two notices may share a fingerprint (a correction that only fixes a day name), so look at each.
-  const found = [...idx.messages.values()].filter((m) => m.fingerprint === fp);
+  const found = norm ? [...idx.messages.values()].filter((m) => m.fingerprint === fp) : [];
   // Words past the limit are never read, so such a message cannot be called official.
-  const cutOff = rawText.trimEnd().length > text.length;
-  const exact = cutOff ? undefined : found.find((m) => isHarmlessCopy(m.text, rawText, m.checkCode));
+  const cutOff = rawText.length > text.length;
+  const exact = cutOff ? undefined : preferCurrent(found.filter((m) => isHarmlessCopy(m.text, rawText, m.checkCode)), idx);
   step(1, L.tExact, exact ? fill(L.tExactFound, { code: exact.checkCode }) : found.length ? fill(L.tNearly, { code: found[0].checkCode }) : L.tExactNone);
   if (exact) return finish(provenAnswer(exact, idx, lang, trace));
 
   const codeMsg = code ? idx.byCode.get(code) : undefined;
-  const near = idx.near.query(norm, ALTERED_THRESHOLD);
+  const near = norm ? idx.near.query(norm, ALTERED_THRESHOLD) : [];
   step(1, L.tNear, near.length ? fill(L.tNearFound, { code: near[0].item.checkCode }) : L.tNearNone);
-  const candidate = found[0] ?? near[0]?.item ?? (codeMsg && idx.near.query(norm, 0.25).find((x) => x.item.messageId === codeMsg.messageId)?.item);
-  if (candidate) {
+  const closest = found[0] ?? near[0]?.item ?? (codeMsg && idx.near.query(norm, 0.25).find((x) => x.item.messageId === codeMsg.messageId)?.item);
+  if (closest) {
+    const candidate = preferCurrent([...idx.messages.values()].filter((m) => m.fingerprint === closest.fingerprint), idx) ?? closest;
     const diff = wordDiff(candidate.text, cutOff ? rawText.slice(0, 4000).trimEnd() + " " + rawText.slice(4000).trim().slice(0, 500) : text);
     const wrongCode = allCheckCodes(rawText).find((c) => c !== candidate.checkCode && !allCheckCodes(candidate.text).includes(c));
     if (wrongCode && !diff.some((x) => x.op === "added" && x.text.includes(wrongCode))) diff.push({ op: "added", text: wrongCode });
@@ -357,9 +423,17 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
   step(1, L.tIssuer, claimed ? fill(L.tIssuerFound, { x: claimed }) : L.tIssuerNone);
 
   // ---- Layer 2: claim matching ---------------------------------------------
-  const ranked = matcher().rank(text, 3);
-  const emb = await embeddingMatch(text, db().state.factChecks);
+  // A text that was only partly read may deny itself further on, so it is never matched or queued.
+  if (cutOff && opts.enqueue !== false) throw new TooLongError();
+  const ranked = cutOff ? [] : matcher().rank(text, 3);
+  const emb = cutOff ? null : await embeddingMatch(text, db().state.factChecks);
   let best = ranked[0];
+  // Published texts are stored without phone numbers and links. Compare without them too, but only if they are the same ones.
+  const hidden = hiddenParts(text);
+  if (!cutOff && hidden && !best?.same) {
+    const c = matcher().rank(redact(text), 1)[0];
+    if (c?.same && c.factCheck.variants.some((v) => (v as Hidden).hidden === hidden)) best = c;
+  }
   if (emb && !best?.same && emb.score > (best?.score ?? 0)) {
     // The embedding service may suggest a claim, but it must pass the same strict check.
     const c = matcher().candidate(text, emb.factCheckId);
@@ -389,11 +463,14 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
   step(2, L.tAbstain, L.tAbstainWhy);
 
   // ---- Layer 3: triage to humans --------------------------------------------
-  let ticket = opts.rerender?.ticket ?? "TQ-PREVIEW";
+  // Shown again only if this ticket really is for this text. Anything else is a new message and is really sent.
+  const earlier = opts.rerender?.ticket && opts.enqueue !== false ? db().state.queue.find((q) => q.ticket === opts.rerender!.ticket && messageTest(text)(q)) : undefined;
+  let ticket = earlier?.ticket ?? "TQ-PREVIEW";
   let triage = triageScore(extractFeatures(text, [opts.channel], 1));
-  if (opts.rerender) {
+  if (earlier) {
     step(3, L.tAlready, ticket);
   } else if (opts.enqueue !== false) {
+    rerender = false;
     const item = enqueue(text, lang, opts.channel, opts.xPostId);
     ticket = item.ticket;
     triage = { score: item.score, reasons: item.reasons, floor: false };
@@ -417,25 +494,71 @@ export async function verify(rawText: string, opts: VerifyOptions): Promise<Veri
 // ---------------------------------------------------------------------------
 // Queue
 
+const SENDER_DETAILS: [RegExp, string][] = [
+  [/(?:\+?234[\s.-]?|0)[789][01]\d[\s.-]?\d{3}[\s.-]?\d{4}\b/g, "[phone]"],
+  [/\b(?:t\.me|wa\.me|x\.com|twitter\.com)\/\S+/gi, "[link]"],
+  [/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]"],
+  [/(^|\s)@\w{2,}/g, "$1[handle]"],
+  [/\b\d{11}\b/g, "[number]"],
+];
+
 /** Strip sender details before anything is stored. */
 export function redact(text: string): string {
-  return text
-    .replace(/(?:\+?234[\s.-]?|0)[789][01]\d[\s.-]?\d{3}[\s.-]?\d{4}\b/g, "[phone]")
-    .replace(/\b(?:t\.me|wa\.me|x\.com|twitter\.com)\/\S+/gi, "[link]")
-    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]")
-    .replace(/(^|\s)@\w{2,}/g, "$1[handle]")
-    .replace(/\b\d{11}\b/g, "[number]");
+  return SENDER_DETAILS.reduce((s, [re, to]) => s.replace(re, to), text);
+}
+
+/** Extra field on stored texts that had something removed. */
+type Hidden = { hidden?: string };
+
+/**
+ * A keyed hash of what redact() removes, or undefined if nothing. "Call this
+ * number" with another number is another claim. The key is in keys.json, never
+ * with the hash, so the number cannot be guessed back from stored messages.
+ */
+function hiddenParts(text: string): string | undefined {
+  const parts: string[] = [];
+  let s = text;
+  for (const [re, to] of SENDER_DETAILS) {
+    for (const m of s.match(re) ?? []) parts.push(to + m.trim().toLowerCase().replace(/[.,;:!?)]+$/, "").replace(to === "[phone]" || to === "[number]" ? /\D/g : /$^/, "").replace(to === "[phone]" ? /^234/ : /$^/, "0"));
+    s = s.replace(re, to);
+  }
+  return parts.length ? hmac(db().keys.sessionSecret, parts.join("|")).slice(0, 22) : undefined;
+}
+
+/**
+ * The form two messages must share to get one ticket. Only an "URGENT:" at the
+ * start and "please share" at the end are ignored. Any other different word,
+ * number, sign or question mark could change the meaning, so it gets its own ticket.
+ */
+function groupKey(text: string): string {
+  const core = text
+    .replace(/^[^\p{L}\p{N}?]*(?:urgent|breaking(?: news)?)[ \t]*[:!]+\s*/iu, "")
+    .replace(/([.!?\n])\s{0,3}(?:please |pls |abeg )?(?:share|forward)(?: this| it)?(?: to (?:all|everyone|everybody))?(?: now)?[.!]*\s{0,3}$/iu, "$1");
+  return `${exactForm(core) || core.trim()}|${allCheckCodes(text)}`;
+}
+
+const keyCache = new WeakMap<QueueItem, string>();
+
+/** A test for "is this queue item the same message?". */
+function messageTest(text: string): (q: QueueItem) => boolean {
+  const clean = redact(text).trim();
+  const want = groupKey(clean);
+  const hidden = hiddenParts(text);
+  // Older items have no hash: if something was removed, we cannot tell, so they are not joined.
+  if (!hidden && /\[(?:phone|link|email|handle|number)\]/.test(clean)) return () => false;
+  return (q) => {
+    let key = keyCache.get(q);
+    if (key === undefined) keyCache.set(q, (key = groupKey(q.text)));
+    return key === want && hidden === (q as Hidden).hidden;
+  };
 }
 
 function enqueue(text: string, lang: Lang, channel: Channel, xPostId?: string): QueueItem {
   const d = db();
   const clean = redact(text).trim();
   const now = new Date().toISOString();
-  const open = d.state.queue.filter((q) => q.status === "open");
-  let item = open
-    .map((q) => ({ q, s: ClaimMatcher.similarity(q.text, clean) }))
-    .filter((x) => x.s >= CLUSTER_THRESHOLD)
-    .sort((a, b) => b.s - a.s)[0]?.q;
+  const same = messageTest(text);
+  let item = d.state.queue.find((q) => q.status === "open" && same(q));
   if (item) {
     item.copies += 1;
     item.lastSeenAt = now;
@@ -464,6 +587,8 @@ function enqueue(text: string, lang: Lang, channel: Channel, xPostId?: string): 
       status: "open",
       xPostIds: [],
     };
+    const hidden = hiddenParts(text);
+    if (hidden) (item as Hidden).hidden = hidden;
     d.state.queue.push(item);
   }
   if (xPostId && !item.xPostIds.includes(xPostId)) item.xPostIds.push(xPostId);
@@ -500,8 +625,13 @@ export function trends(windowMinutes = 60, minSightings = 3): TrendAlert[] {
     .sort((a, b) => b.lastHour - a.lastHour);
 }
 
+const byTicket = (ticket: string) => {
+  const code = ticketInput(ticket);
+  return code ? db().state.queue.find((q) => q.ticket === code) : undefined;
+};
+
 export function ticketStatus(ticket: string, lang: Lang = "en"): { found: boolean; status?: QueueItem["status"]; answer?: VerifyResult["factCheck"]; text?: string } {
-  const item = db().state.queue.find((q) => q.ticket.toUpperCase() === ticket.trim().toUpperCase());
+  const item = byTicket(ticket);
   if (!item) return { found: false };
   if (item.status === "resolved" && item.resolution?.factCheckId) {
     const fc = db().state.factChecks.find((f) => f.id === item.resolution!.factCheckId);
@@ -518,7 +648,7 @@ export function ticketStatus(ticket: string, lang: Lang = "en"): { found: boolea
 
 /** The language of the message a ticket was given for, or English if there is no such ticket. */
 export function ticketLang(ticket: string): Lang {
-  return db().state.queue.find((q) => q.ticket.toUpperCase() === ticket.trim().toUpperCase())?.lang ?? "en";
+  return byTicket(ticket)?.lang ?? "en";
 }
 
 /** Evidence for a draft: current signed notices most related to the claim. */
@@ -569,7 +699,7 @@ export function approve(itemId: string, reviewerId: string, a: Approval): FactCh
   const fc: FactCheck = {
     id: randomId("fc", 5),
     claim: a.claim.trim().slice(0, 300),
-    variants: [{ lang: item.lang, text: item.text }],
+    variants: [{ lang: item.lang, text: item.text, ...((item as Hidden).hidden ? { hidden: (item as Hidden).hidden } : {}) }],
     rating: a.rating,
     summary: Object.fromEntries(Object.entries(a.summary).filter(([, v]) => v && v.trim())) as FactCheck["summary"],
     source: { name: a.sourceName?.trim() || "Tabbat fact-checker desk" },
@@ -640,9 +770,9 @@ const withoutMention = (text: string) => text.replace(new RegExp(`@${BOT_HANDLE}
 
 /** Text Tabbat checks when someone mentions it: the post being replied to, or the mention post itself. */
 export function mentionTarget(text: string, parentText?: string): string | null {
-  if (parentText) return isBareCheckCode(withoutMention(parentText)) ? withoutMention(parentText) : parentText;
+  if (parentText) return isBareCheckCode(withoutMention(parentText)) || isBrokenCode(withoutMention(parentText)) ? withoutMention(parentText) : parentText;
   const own = withoutMention(text);
-  return own.length >= 15 || isBareCheckCode(own) ? own : null;
+  return own.length >= 15 || isBareCheckCode(own) || isBrokenCode(own) ? own : null;
 }
 
 /**
@@ -664,7 +794,7 @@ export function botReplyText(result: VerifyResult, subject = "post"): string {
       break;
     }
     case "outdated":
-      text = `⚠️ ${S.outdated.headline}. ${fill(L.xOutdated, { issuer: result.message!.issuer.shortName, code: result.checkCode, reason: result.lang === "en" ? result.outdatedReason : L[result.outdatedReason!] })}${result.current ? ` ${fill(L.xCurrent, { code: result.current.checkCode })}` : ""}`;
+      text = `⚠️ ${result.headline}. ${fill(L.xOutdated, { issuer: result.message!.issuer.shortName, code: result.checkCode, reason: result.lang === "en" ? result.outdatedReason : L[result.outdatedReason!] })}${result.current ? ` ${fill(L.xCurrent, { code: result.current.checkCode })}` : ""}`;
       break;
     case "factcheck":
       text = `🔎 ${S.factcheck.headline}: ${fill(L.xFactcheck, { source: result.factCheck!.source.name.replace(/\s*\(synthetic\)/, ""), rating: S.ratings[result.factCheck!.rating], summary: result.factCheck!.summary })}`;
@@ -687,6 +817,7 @@ export async function xCreatePost(
   text: string,
   opts: { replyTo?: string; author?: string; handle?: string } = {},
 ): Promise<{ post: XPost; reply?: XPost; result?: VerifyResult }> {
+  if (text.trim().length > 280) throw new Error("a post can have up to 280 characters");
   const d = db();
   const parent = opts.replyTo ? d.state.xPosts.find((p) => p.id === opts.replyTo) : undefined;
   if (opts.replyTo && !parent) throw new Error("post not found");
@@ -694,7 +825,7 @@ export async function xCreatePost(
     id: randomId("x", 5),
     author: opts.author ?? "Demo user (synthetic)",
     handle: opts.handle ?? "demo_user_sim",
-    text: text.slice(0, 280),
+    text: text.trim(),
     createdAt: new Date().toISOString(),
     replyTo: parent?.id,
     synthetic: true,
@@ -709,7 +840,7 @@ export async function xCreatePost(
   let target = parent;
   // Walk up past Tabbat's replies and other mention-only posts to the post being asked about.
   // A reply with only a code is also a question about the post above it; a new post with only a code is not.
-  const isAsk = (p: XPost) => p.bot || (MENTION_RE.test(p.text) && (!mentionTarget(p.text) || Boolean(p.replyTo && isBareCheckCode(withoutMention(p.text)))));
+  const isAsk = (p: XPost) => p.bot || (MENTION_RE.test(p.text) && (!mentionTarget(p.text) || Boolean(p.replyTo && (isBareCheckCode(withoutMention(p.text)) || isBrokenCode(withoutMention(p.text))))));
   while (target && isAsk(target) && target.replyTo) target = d.state.xPosts.find((p) => p.id === target!.replyTo);
   const toCheck = mentionTarget(post.text, target && !isAsk(target) ? target.text : undefined);
   if (!toCheck) {
@@ -748,11 +879,20 @@ export function transparency() {
     byChannel[c] = (byChannel[c] ?? 0) + v;
     byLang[l] = (byLang[l] ?? 0) + v;
   }
-  const suppress = (r: Record<string, number>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v >= MIN_GROUP ? v : null]));
+  // One choice of shown numbers, shared with Ask Tabbat, so no mix of the two pages gives a small group away.
+  const f = safeCounts(d.state.metrics, MIN_GROUP);
+  const shown = (keys: string[], at: (k: string) => number | null) => Object.fromEntries(keys.map((k) => [k, at(k)]).filter(([, v]) => v !== null)) as Record<string, number>;
+  const total = f(ANY, ANY, ANY);
   const idx = index();
   const verdicts = d.state.factChecks.filter((f) => f.origin === "queue");
   return {
-    checks: { byOutcome: suppress(byOutcome), byChannel: suppress(byChannel), byLang: suppress(byLang), total: Object.values(byOutcome).reduce((a, b) => a + b, 0) },
+    checks: {
+      byOutcome: shown(Object.keys(byOutcome), (o) => f(o, ANY, ANY)),
+      byChannel: shown(Object.keys(byChannel), (c) => f(ANY, c, ANY)),
+      byLang: shown(Object.keys(byLang), (l) => f(ANY, ANY, l)),
+      total: total ?? 0,
+      totalHidden: total === null,
+    },
     registry: { entries: idx.length, issuers: idx.issuers.size, messages: idx.messages.size, head: idx.headHash },
     queue: { open: d.state.queue.filter((q) => q.status === "open").length, resolved: d.state.queue.filter((q) => q.status === "resolved").length, dismissed: d.state.queue.filter((q) => q.status === "dismissed").length },
     verdicts: verdicts.length,

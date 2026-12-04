@@ -5,6 +5,7 @@ import { Icon, TabbatMark, type IconName } from "@/components/Icon";
 import { VerdictCard } from "@/components/Verdict";
 import { api } from "@/components/ui";
 import { LABELS, STRINGS, fill, nameText, type Label } from "@/lib/i18n";
+import { isBlank, parseTicket } from "@/lib/message";
 import { identifyLanguage } from "@/lib/langid";
 import { LANG_NAMES, LANGS, type Lang, type Outcome, type Rating, type VerifyResult } from "@/lib/types";
 
@@ -118,6 +119,8 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
+  // Set at once, so a second click cannot send again before the page redraws.
+  const sending = useRef(false);
   const [ticket, setTicket] = useState("");
   const [ticketResult, setTicketResult] = useState<{ text: string; tone: string; lang?: Lang } | null>(null);
   const [allSamples, setAllSamples] = useState(false);
@@ -143,7 +146,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
     if (arrived.current) return;
     arrived.current = true;
     const u = new URL(window.location.href);
-    const incoming = u.searchParams.get("text")?.slice(0, 4000).trim();
+    const incoming = u.searchParams.get("text")?.trim();
     if (!incoming) return;
     u.searchParams.delete("text");
     window.history.replaceState(null, "", u.pathname + u.search + u.hash);
@@ -164,7 +167,15 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
 
   async function send(msg: string) {
     const t = msg.trim();
-    if (!t || busy) return;
+    if (isBlank(t) || sending.current) return;
+    const asked = parseTicket(t);
+    if (asked) {
+      setText("");
+      setTicket(asked);
+      document.getElementById("ticket")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+      return void checkTicket(asked);
+    }
+    sending.current = true;
     const id = Date.now();
     setTurns((x) => [...x, { id, text: t, lang: override ?? identifyLanguage(t).lang }]);
     setText("");
@@ -175,7 +186,10 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
       if (result.ticket) setTicket(result.ticket);
     } catch (e) {
       setTurns((x) => x.map((turn) => (turn.id === id ? { ...turn, error: (e as Error).message } : turn)));
+      // Give the message back so it can be sent again, unless something new was typed.
+      setText((now) => (now.trim() ? now : t));
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }
@@ -201,19 +215,19 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
     }
   }
 
-  async function checkTicket() {
-    if (!ticket.trim()) return;
+  async function checkTicket(code = ticket) {
+    if (!code.trim()) return;
     setTicketBusy(true);
     try {
       const tl = override ?? lastResult?.lang ?? "en";
-      const r = await api<{ found: boolean; status?: string; answer?: { summary: string; rating: Rating; source: { name: string } } }>(`/api/ticket/${encodeURIComponent(ticket.trim())}?lang=${tl}`);
+      const r = await api<{ found: boolean; status?: string; answer?: { claim: string; summary: string; rating: Rating; source: { name: string } } }>(`/api/ticket/${encodeURIComponent(code.trim())}?lang=${tl}`);
       const L = LABELS[tl];
       setTicketResult({
         lang: tl,
         ...(!r.found
           ? { text: L.ticketNone, tone: "gray" }
           : r.answer
-            ? { text: fill(L.ticketAnswer, { rating: STRINGS[tl].ratings[r.answer.rating], summary: r.answer.summary, source: nameText(r.answer.source.name, tl) }), tone: "indigo" }
+            ? { text: `${fill(L.claimChecked, { claim: r.answer.claim })} ` + fill(L.ticketAnswer, { rating: STRINGS[tl].ratings[r.answer.rating], summary: r.answer.summary, source: nameText(r.answer.source.name, tl) }), tone: "indigo" }
             : r.status === "dismissed"
               ? { text: L.ticketDismissed, tone: "green" }
               : { text: L.ticketOpen, tone: "orange" }),
@@ -296,7 +310,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
                 </div>
               </div>
             </div>
-            <button className="chk-send" type="submit" disabled={!text.trim() || busy} aria-label="Check message" onPointerMove={magnet} onPointerLeave={unmagnet}>
+            <button className="chk-send" type="submit" disabled={isBlank(text) || busy} aria-label="Check message" onPointerMove={magnet} onPointerLeave={unmagnet}>
               {busy ? <><span className="chk-spin" aria-hidden />Checking</> : <>Check <Icon name="arrowUp" size={18} stroke={2.6} className="chk-send-arrow" /></>}
             </button>
           </form>

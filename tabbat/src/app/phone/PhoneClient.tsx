@@ -45,6 +45,9 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
   const screenRef = useRef<HTMLDivElement>(null);
   const flashT = useRef<ReturnType<typeof setTimeout>>(undefined);
   const clock = useLagosClock();
+  // Set at once, so a second click cannot send again. A new session number drops late replies.
+  const sending = useRef(false);
+  const session = useRef(0);
 
   useEffect(() => {
     screenRef.current?.scrollTo({ top: screenRef.current.scrollHeight, behavior: scrollStyle() });
@@ -58,7 +61,8 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
 
   async function sendSms(text: string) {
     const t = text.trim();
-    if (!t) return;
+    if (!t || sending.current) return;
+    sending.current = true;
     setSms((x) => [...x, { me: true, text: t }]);
     setInput("");
     setBusy(true);
@@ -67,50 +71,81 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
       setSms((x) => [...x, { me: false, text: r.reply }]);
     } catch (e) {
       setSms((x) => [...x, { me: false, text: `Error: ${(e as Error).message}` }]);
+      setInput((now) => (now.trim() ? now : t));
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }
 
   async function ussd(path: string[]) {
+    const id = ++session.current;
     setBusy(true);
     try {
       const res = await fetch("/api/ussd", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: path.join("*") }) });
       const body = await res.text();
+      if (id !== session.current) return;
       setUssdScreen(body.slice(4));
       setUssdPath(body.startsWith("END") ? null : path);
     } catch {
+      if (id !== session.current) return;
       setUssdScreen("No connection. Please try again.");
       setUssdPath(null);
     } finally {
-      setBusy(false);
-      setInput("");
+      if (id === session.current) {
+        setBusy(false);
+        setInput("");
+      }
     }
   }
 
-  function startUssd() {
-    const langIdx = String(LANGS.indexOf(lang) + 1);
+  function startUssd(l: Lang = lang) {
+    const langIdx = String(LANGS.indexOf(l) + 1);
     // Choosing a language first mirrors how a returning user would navigate.
-    ussd(lang === "en" ? [] : ["3", langIdx]);
+    ussd(l === "en" ? [] : ["3", langIdx]);
   }
 
   function key(k: string) {
     press(k);
-    setInput((x) => (x + k).slice(0, 160));
+    setInput((x) => x + k);
   }
 
   function submit() {
     press("call");
     if (mode === "sms") return sendSms(input);
+    if (busy) return;
     if (ussdPath === null) {
       if (input.replace(/\s/g, "") === SHORTCODE || input === "") startUssd();
+      else {
+        setUssdScreen(`This number is not set up here.\nDial ${SHORTCODE}`);
+        setInput("");
+      }
       return;
     }
     ussd([...ussdPath, input.trim()]);
   }
 
+  /** Ends the USSD session. A reply still on its way is ignored. */
+  function hangUp() {
+    session.current++;
+    if (mode === "ussd") setBusy(false);
+    setUssdPath(null);
+    setUssdScreen("");
+    setInput("");
+  }
+
+  function changeLang(l: Lang) {
+    setLang(l);
+    if (mode !== "ussd") return;
+    // A session in one language starts again from the menu in the new one.
+    const open = ussdPath !== null || busy;
+    hangUp();
+    if (open) startUssd(l);
+  }
+
   function endCall() {
     press("end");
+    if (mode === "ussd") return hangUp();
     setUssdPath(null);
     setUssdScreen("");
     setInput("");
@@ -132,8 +167,8 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
       <div className="bento ph-bento">
         <section aria-label="Phone simulator" className="tile ph-stage dot-grid">
           <div className="ph-controls">
-            <Segmented label="Channel" value={mode} onChange={(m) => { setMode(m); setUssdPath(null); setUssdScreen(""); setInput(""); }} options={[{ value: "sms", label: "SMS" }, { value: "ussd", label: "USSD" }]} />
-            <Segmented label="Language" value={lang} onChange={setLang} options={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} />
+            <Segmented label="Channel" value={mode} onChange={(m) => { if (m !== mode) hangUp(); setMode(m); }} options={[{ value: "sms", label: "SMS" }, { value: "ussd", label: "USSD" }]} />
+            <Segmented label="Language" value={lang} onChange={changeLang} options={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} />
           </div>
 
           <div className="ph-device" data-mode={mode}>
@@ -208,7 +243,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
                 <input
                   id="phone-input"
                   value={input}
-                  onChange={(e) => setInput(e.target.value.slice(0, 480))}
+                  onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
                   placeholder={mode === "sms" ? "Type SMS…" : ussdPath === null ? SHORTCODE : "Reply…"}
                   autoComplete="off"

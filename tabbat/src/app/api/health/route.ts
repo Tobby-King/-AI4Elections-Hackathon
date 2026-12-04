@@ -1,11 +1,18 @@
 import * as T from "@/lib/tabbat";
+import { safeError } from "@/lib/http";
 import { listVoices } from "@/lib/tts";
 
 export const dynamic = "force-dynamic";
 
 /** Liveness for Docker and load balancers. Never exposes secrets. */
 export async function GET() {
-  const chain = T.chainReport();
+  let chain: ReturnType<typeof T.chainReport>;
+  try {
+    chain = T.chainReport();
+  } catch (e) {
+    const { message } = safeError(e);
+    return Response.json({ ok: false, error: message }, { status: 503 });
+  }
   const [, tts] = await Promise.all([T.refreshLlmStatus(), listVoices()]);
   return Response.json(
     {

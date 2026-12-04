@@ -78,7 +78,8 @@ export function scopeOf(question: string, lang?: string): ScopeReply | null {
       text: hasMessage
         ? "Checking a message gives you a verified answer: whether it was signed by the issuer, changed, outdated, or already fact-checked. Ask Tabbat only answers questions about Tabbat's own figures."
         : "Paste the message on the Check page and Tabbat will tell you whether it was signed by the issuer, changed, outdated, or already fact-checked.",
-      actions: hasMessage ? [{ label: "Check this message", href: `/?text=${encodeURIComponent((code ?? text).slice(0, 1500))}` }] : [CHECK_PAGE],
+      // A long message is pasted by hand: a cut copy could hide the changed part.
+      actions: hasMessage && (code ?? text).length <= 1500 ? [{ label: "Check this message", href: `/?text=${encodeURIComponent(code ?? text)}` }] : [CHECK_PAGE],
     };
   }
   if (has(q, PARTISAN)) {

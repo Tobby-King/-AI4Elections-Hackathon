@@ -11,6 +11,7 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import type { AuditEvent, FactCheck, QueueItem, RegistryEntry, XPost } from "./types";
 import type { KeyPair } from "./crypto";
+import { DataError } from "./message";
 
 export interface PublicState {
   version: 1;
@@ -103,6 +104,46 @@ type Holder = { db?: Db; dir?: string; timer?: NodeJS.Timeout };
 const g = globalThis as unknown as { __tabbatDb?: Holder };
 g.__tabbatDb ??= {};
 
+const RESTORE = "Tabbat has stopped so that nothing is overwritten. Restore the data folder from a backup.";
+
+let told = "";
+
+function stop(problem: string): never {
+  const e = new DataError(`${problem} ${RESTORE}`);
+  if (told !== e.message) console.error(`[tabbat] ${e.message}`);
+  told = e.message;
+  throw e;
+}
+
+function readJson<T>(file: string): T {
+  let v: unknown;
+  try {
+    v = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    stop(`The data file ${path.basename(file)} is damaged or cannot be read.`);
+  }
+  if (!v || typeof v !== "object" || Array.isArray(v)) stop(`The data file ${path.basename(file)} is damaged.`);
+  return v as T;
+}
+
+function readState(file: string): PublicState {
+  const s = readJson<PublicState>(file);
+  if (!Array.isArray(s.registry) || !s.registry.length || !s.registry.every((e) => e && typeof e === "object" && e.body && typeof e.body === "object")) stop("The data file state.json is damaged: its registry is missing or incomplete.");
+  for (const k of ["factChecks", "queue", "xPosts", "audit"] as const) if (!Array.isArray(s[k] ?? [])) stop(`The data file state.json is damaged: ${k} is not a list.`);
+  s.factChecks ??= [];
+  s.queue ??= [];
+  s.xPosts ??= [];
+  s.audit ??= [];
+  s.metrics ??= {};
+  return s;
+}
+
+function readKeys(file: string): KeyStore {
+  const k = readJson<KeyStore>(file);
+  if (!k.operator?.privateKeyPem || !k.issuers || typeof k.issuers !== "object" || !k.sessionSecret) stop("The data file keys.json is damaged: some keys are missing.");
+  return k;
+}
+
 /** Loads (or creates empty) state. Seeding is done by the caller. */
 export function loadDb(createKeys: () => KeyPair): Db {
   const dir = dataDir();
@@ -113,12 +154,14 @@ export function loadDb(createKeys: () => KeyPair): Db {
   const stateFile = path.join(dir, "state.json");
   const keysFile = path.join(dir, "keys.json");
 
-  const state: PublicState = existsSync(stateFile)
-    ? (JSON.parse(readFileSync(stateFile, "utf8")) as PublicState)
+  const hasState = existsSync(stateFile);
+  if (hasState !== existsSync(keysFile)) stop(`The data file ${hasState ? "keys.json" : "state.json"} is missing, but ${hasState ? "state.json" : "keys.json"} is there.`);
+  const state: PublicState = hasState
+    ? readState(stateFile)
     : { version: 1, createdAt: new Date().toISOString(), registry: [], factChecks: [], queue: [], xPosts: [], audit: [], metrics: {} };
 
-  const keys: KeyStore = existsSync(keysFile)
-    ? (JSON.parse(readFileSync(keysFile, "utf8")) as KeyStore)
+  const keys: KeyStore = hasState
+    ? readKeys(keysFile)
     : { operator: createKeys(), issuers: {}, sessionSecret: process.env.TABBAT_SESSION_SECRET || randomBytes(32).toString("base64url") };
 
   // Keys change rarely. They are written before the state that refers to them, and only when changed.

@@ -53,7 +53,7 @@ API list: [api.md](api.md).
 
 1. A message arrives. It is cut to 4,000 characters and its language is guessed.
 2. Tabbat checks signed notices, then published fact-checks.
-3. If neither answers, the text is redacted and put in the queue. Very similar messages share one ticket.
+3. If neither answers, the text is redacted and put in the queue. The same message shares one ticket.
 4. A fact-checker may approve a verdict. Later copies can then match it.
 
 **Where personal data could appear.** Message text can contain names or addresses. Redaction removes common Nigerian mobile formats, emails, @handles, 11-digit numbers, and Telegram, WhatsApp and X links. It does **not** remove names, street addresses, voter card numbers, other links or some foreign numbers. Phone numbers and chat IDs are used to reply, not stored.

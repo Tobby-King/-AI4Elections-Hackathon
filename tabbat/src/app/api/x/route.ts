@@ -1,6 +1,6 @@
 import * as T from "@/lib/tabbat";
 import { notInPublicDemo } from "@/lib/auth";
-import { body, rateLimit, route, str } from "@/lib/http";
+import { body, rateLimit, route, str, whole } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 export const GET = route(async () => T.xFeed());
@@ -10,7 +10,7 @@ export const POST = route(async (req: Request) => {
   notInPublicDemo();
   rateLimit(req, 20);
   const b = await body<{ text: string; replyTo?: string }>(req);
-  const text = str(b.text).trim();
+  const text = whole(b.text).trim();
   if (!text) throw new Error("write something to post");
   return T.xCreatePost(text, { replyTo: str(b.replyTo, 40) || undefined });
 });

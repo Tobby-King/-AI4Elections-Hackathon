@@ -15,9 +15,10 @@
  * Auth: OAuth 1.0a user context (consumer key/secret + the bot account's
  * access token/secret). Reading mentions needs a paid X API tier.
  */
+import { problemReply } from "./channels";
 import { createHmac, randomBytes } from "node:crypto";
 import { LABELS, fill } from "./i18n";
-import { extractCheckCode, isBareCheckCode } from "./normalize";
+import { extractCheckCode, isBareCheckCode, looksLikeCheckCode } from "./normalize";
 import type { Lang } from "./types";
 import { botReplyText, db, verify, BOT_HANDLE } from "./tabbat";
 
@@ -134,6 +135,8 @@ async function replyTo(tweetId: string, text: string, note = ""): Promise<string
 interface Tweet {
   id: string;
   text: string;
+  /** The whole text of a long post; `text` may be shortened. */
+  note_tweet?: { text: string };
   author_id?: string;
   referenced_tweets?: { type: "replied_to" | "quoted" | "retweeted"; id: string }[];
 }
@@ -153,12 +156,12 @@ export async function pollMentions(): Promise<PollReport> {
     const query: Record<string, string> = {
       max_results: "50",
       expansions: "referenced_tweets.id,author_id",
-      "tweet.fields": "text,author_id,referenced_tweets,conversation_id",
+      "tweet.fields": "text,note_tweet,author_id,referenced_tweets,conversation_id",
     };
     if (st.sinceId) query.since_id = st.sinceId;
     const res = await xRequest<{ data?: Tweet[]; includes?: { tweets?: Tweet[] }; meta?: { newest_id?: string } }>("GET", `/users/${cfg.botUserId}/mentions`, query);
-    const mentions = (res.data ?? []).slice().reverse(); // oldest first
-    const included = new Map((res.includes?.tweets ?? []).map((t) => [t.id, t]));
+    const mentions = (res.data ?? []).map((t) => (t.note_tweet ? { ...t, text: t.note_tweet.text } : t)).reverse(); // oldest first
+    const included = new Map((res.includes?.tweets ?? []).map((t) => [t.id, t.note_tweet ? { ...t, text: t.note_tweet.text } : t]));
     report.fetched = mentions.length;
     for (const m of mentions) {
       if (st.handled.includes(m.id)) continue;
@@ -171,16 +174,23 @@ export async function pollMentions(): Promise<PollReport> {
       const strip = (t: string) => t.replace(/@\w+/g, " ").replace(/\b(?:is this (?:true|real|fake)|true or false|check this|abeg check|confirm)\b\??/gi, " ").trim();
       const ownText = strip(m.text);
       const parentText = parent && (isBareCheckCode(strip(parent.text)) ? strip(parent.text) : parent.text);
-      const target = parentText ?? (ownText.length >= 15 || isBareCheckCode(ownText) ? ownText : null);
+      const target = parentText ?? (ownText.length >= 15 || isBareCheckCode(ownText) || looksLikeCheckCode(ownText) ? ownText : null);
       const targetId = parent?.id ?? m.id;
       let text: string;
       let note = "";
       if (!target) {
         text = `Reply to an election post with @${BOT_HANDLE} and I will check it against signed official notices and published fact-checks.`;
       } else {
-        const result = await verify(target, { channel: "x", xPostId: `live:${targetId}` });
-        text = botReplyText(result);
-        note = codeNote(target, parent ? m.text : undefined, result.lang);
+        try {
+          const result = await verify(target, { channel: "x", xPostId: `live:${targetId}` });
+          text = botReplyText(result);
+          note = codeNote(target, parent ? m.text : undefined, result.lang);
+        } catch (e) {
+          // One post that cannot be checked must not stop the others.
+          const reply = problemReply(e, target);
+          if (!reply) throw e;
+          text = reply;
+        }
       }
       await replyTo(m.id, text, note);
       st.replies++;
