@@ -1,5 +1,6 @@
+import { HttpError } from "@/lib/auth";
 import { answer, DEFAULT_PINS, SUGGESTIONS } from "@/lib/insights";
-import { body, globalLimit, rateLimit, str, route } from "@/lib/http";
+import { body, globalLimit, rateLimit, route, whole } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
@@ -10,8 +11,9 @@ export const GET = route(async () => ({ suggestions: SUGGESTIONS, defaultPins: D
 export const POST = route(async (req: Request) => {
   rateLimit(req, 20);
   const b = await body<{ question?: string }>(req);
-  const q = str(b.question, 2000).trim();
+  const q = whole(b.question).trim();
   if (!q) throw new Error("ask a question about Tabbat's numbers");
+  if (q.length > 2000) throw new HttpError(413, "please ask in 2,000 characters or fewer");
   globalLimit("insights", 120);
   return answer(q);
 });

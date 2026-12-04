@@ -5,6 +5,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { BodyPortal, SignIn, StaffGate, StaffHero, StaffSkeleton, StaffUser, useSession } from "@/components/SignIn";
 import { NoticeCard } from "@/components/Verdict";
 import { CountUp, Segmented, api, spotlight, timeAgo, useToast, scrollStyle } from "@/components/ui";
+import { ENDED, formOf, isSignedOut, openTicket, useSessionEnd, type Form } from "./keep";
 import { LANG_NAMES, type AuditEvent, type DebunkDraft, type Lang, type PublicMessage, type QueueItem, type Rating, type TriageFeatures } from "@/lib/types";
 
 type Item = QueueItem & { hint?: { factCheckId: string; claim: string; score: number }; evidence: PublicMessage[] };
@@ -67,15 +68,26 @@ export function ReviewClient() {
   const spreadRef = useRef<HTMLDetailsElement>(null);
   const toast = useToast();
   const detailRef = useRef<HTMLElement>(null);
+  // Typed text, by ticket. It survives refreshes, other tickets and a session that ends.
+  const edits = useRef(new Map<string, Form>());
+  const unsaved = () => [...edits.current.values()].some((f) => f.dirty);
+  const shown = useRef<Item | null>(null);
+  const selRef = useRef(sel);
+  selRef.current = sel;
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const { ended, leave } = useSessionEnd(session, loading, () => { edits.current.clear(); setSel(null); });
 
   const load = useCallback(async () => {
     if (!session) return;
     try {
-      setData(await api<QueueResponse>(`/api/queue?status=${status}`));
-    } catch {
-      /* signed out */
+      const next = await api<QueueResponse>(`/api/queue?status=${status}`);
+      if (statusRef.current === status) setData(next);
+    } catch (e) {
+      // The session ended: show sign-in, not the old queue.
+      if (isSignedOut(e)) void refresh();
     }
-  }, [session, status]);
+  }, [session, status, refresh]);
 
   useEffect(() => {
     load();
@@ -83,8 +95,34 @@ export function ReviewClient() {
     return () => clearInterval(t);
   }, [load]);
 
-  const items = data?.items ?? [];
-  const selected = useMemo(() => items.find((i) => i.id === sel) ?? (status === "open" ? items[0] : undefined), [items, sel, status]);
+  useEffect(() => {
+    if (!session) {
+      setData(null);
+      shown.current = null;
+    }
+  }, [session]);
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => { if (unsaved()) e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+
+  const items = useMemo(() => data?.items ?? [], [data]);
+  // The first ticket is chosen once. A riskier message arriving later must not take its place.
+  useEffect(() => {
+    if (status === "open" && !sel && items.length) setSel(items[0].id);
+  }, [items, sel, status]);
+  const selected = openTicket(items, sel, shown.current);
+  const gone = Boolean(data && selected && !items.some((i) => i.id === selected.id));
+  useEffect(() => {
+    shown.current = selected ?? null;
+  }, [selected]);
+
+  function signOutAsked() {
+    if (unsaved() && !window.confirm("Sign out? Text you have not published will be lost.")) return;
+    leave();
+    void signOut();
+  }
 
   function pick(id: string) {
     setSel(id);
@@ -99,7 +137,7 @@ export function ReviewClient() {
         eyebrow="Fact-check desk"
         title="Where people"
         accent="decide"
-        sub="AI ranks and drafts. People decide."
+        sub={ended ? <span role="alert">{ENDED(ended, unsaved())}</span> : "AI ranks and drafts. People decide."}
         points={[
           { icon: "flame", title: "Riskiest first", text: "" },
           { icon: "sparkles", title: "You approve", text: "" },
@@ -123,7 +161,7 @@ export function ReviewClient() {
       <StaffHero eyebrow="Fact-check desk" title="Review" accent="queue">
         <div className="rv-hero-actions">
           <span className="pill pill-green pill-live">Live</span>
-          <StaffUser name={session.name} role="reviewer" onSignOut={signOut} />
+          <StaffUser name={session.name} role="reviewer" onSignOut={signOutAsked} />
         </div>
       </StaffHero>
 
@@ -156,7 +194,7 @@ export function ReviewClient() {
                 </div>
                 <div className="footnote secondary rv-alert-text">“{t.text.slice(0, 140)}{t.text.length > 140 ? "…" : ""}”</div>
               </div>
-              <button className="btn btn-sm btn-destructive" onClick={() => { if (spreadRef.current) spreadRef.current.open = false; setStatus("open"); pick(t.itemId); }}>Review<Icon name="chevron" size={14} stroke={2.4} /></button>
+              <button className="btn btn-sm btn-destructive" onClick={() => { if (spreadRef.current) spreadRef.current.open = false; if (status !== "open") { setData(null); setStatus("open"); } pick(t.itemId); }}>Review<Icon name="chevron" size={14} stroke={2.4} /></button>
             </div>
           ))}
           </div>
@@ -204,7 +242,14 @@ export function ReviewClient() {
         </section>
 
         <section aria-label="Selected item" ref={detailRef} className="rv-detail-col">
-          {selected ? <Detail key={selected.id} item={selected} onDone={(msg) => { toast.show(msg); setSel(null); load(); }} /> : (
+          {selected ? <Detail key={selected.id} item={selected} gone={gone} edits={edits.current} onSignedOut={refresh} onDone={(msg) => {
+            toast.show(msg);
+            edits.current.delete(selected.id);
+            setData((d) => d && { ...d, items: d.items.filter((i) => i.id !== selected.id) });
+            // Only leave this ticket if the person has not already opened another.
+            if (selRef.current === selected.id) setSel(null);
+            void load();
+          }} /> : (
             <div className="tile rv-empty rv-empty-detail">
               <span className="rv-empty-orb rv-empty-orb-muted"><Icon name="doc" size={26} stroke={2} /></span>
               <p className="title-3">Select a message</p>
@@ -231,13 +276,11 @@ export function ReviewClient() {
   );
 }
 
-function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void }) {
-  const [draft, setDraft] = useState<DebunkDraft | null>(item.draft ?? null);
+function Detail({ item, gone, edits, onSignedOut, onDone }: { item: Item; gone: boolean; edits: Map<string, Form>; onSignedOut: () => void; onDone: (msg: string) => void }) {
+  // Filled once when the ticket opens. After that only the person, or a click on Redraft, changes it.
+  const [form, setForm] = useState<Form>(() => edits.get(item.id) ?? formOf(item.draft));
+  const { draft, claim, rating, summary, reply } = form;
   const [drafting, setDrafting] = useState(false);
-  const [claim, setClaim] = useState(item.draft?.claim ?? "");
-  const [rating, setRating] = useState<Rating>(item.draft?.rating ?? "false");
-  const [summary, setSummary] = useState<Partial<Record<Lang, string>>>({ en: item.draft?.summaryEn ?? "" });
-  const [reply, setReply] = useState(item.draft?.reply.en ?? "");
   const [tab, setTab] = useState<Lang>("en");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -245,25 +288,24 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
   const [fresh, setFresh] = useState(0);
   const open = item.status === "open";
 
-  function apply(d: DebunkDraft) {
-    setDraft(d);
-    setClaim(d.claim);
-    setRating(d.rating);
-    setSummary({ en: d.summaryEn, pcm: d.reply.pcm, ha: d.reply.ha, yo: d.reply.yo, ig: d.reply.ig });
-    setReply(d.reply.en ?? "");
+  function keep(next: Form) {
+    edits.set(item.id, next);
+    setForm(next);
   }
-  useEffect(() => {
-    if (item.draft) apply(item.draft);
-  }, [item.draft]);
+  const change = (patch: Partial<Form>) => keep({ ...form, ...patch, dirty: true });
+  function failed(e: unknown) {
+    setErr(isSignedOut(e) ? "Your session ended. Sign in again; your text is kept." : (e as Error).message);
+    if (isSignedOut(e)) onSignedOut();
+  }
 
   async function makeDraft() {
     setDrafting(true);
     setErr(null);
     try {
-      apply(await api<DebunkDraft>(`/api/queue/${item.id}/draft`, { method: "POST" }));
+      keep(formOf(await api<DebunkDraft>(`/api/queue/${item.id}/draft`, { method: "POST" })));
       setFresh((n) => n + 1);
     } catch (e) {
-      setErr((e as Error).message);
+      failed(e);
     } finally {
       setDrafting(false);
     }
@@ -278,16 +320,19 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
       const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       setTimeout(() => onDone(`${item.ticket} published`), reduce ? 600 : 1900);
     } catch (e) {
-      setErr((e as Error).message);
+      failed(e);
       setBusy(false);
     }
   }
 
   async function dismiss() {
     setBusy(true);
+    setErr(null);
     try {
       await api(`/api/queue/${item.id}/dismiss`, { json: { note: "Not an election-information claim" } });
       onDone(`${item.ticket} dismissed`);
+    } catch (e) {
+      failed(e);
     } finally {
       setBusy(false);
     }
@@ -373,11 +418,11 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
             </div>
           )}
           <div className={`rv-fields${fresh ? " rv-fresh" : ""}`} key={`f${fresh}`}>
-            <label className="field"><span>Claim (neutral)</span><input className="input" value={claim} onChange={(e) => setClaim(e.target.value)} placeholder="e.g. INEC has moved polling units in Surulere" /></label>
+            <label className="field"><span>Claim (neutral)</span><input className="input" readOnly={drafting || busy} value={claim} onChange={(e) => change({ claim: e.target.value })} placeholder="e.g. INEC has moved polling units in Surulere" /></label>
             <div className="field"><span>Rating</span>
               <div className="rv-ratings" role="group" aria-label="Rating">
                 {RATINGS.map((r) => (
-                  <button key={r.value} type="button" className="rv-rating" aria-pressed={rating === r.value} title={r.hint} onClick={() => setRating(r.value)} style={{ "--vc": r.color } as CSSProperties}>
+                  <button key={r.value} type="button" className="rv-rating" disabled={drafting || busy} aria-pressed={rating === r.value} title={r.hint} onClick={() => change({ rating: r.value })} style={{ "--vc": r.color } as CSSProperties}>
                     <span className="rv-rating-dot" aria-hidden />
                     <span className="rv-rating-label">{r.label}</span>
                     {rating === r.value && <span className="rv-rating-hint">{r.hint}</span>}
@@ -387,11 +432,11 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
             </div>
             <div className="field"><span>Voters will read</span>
               <Segmented label="Summary language" value={tab} onChange={setTab} options={SUMMARY_LANGS.map((l) => ({ value: l, label: `${LANG_NAMES[l]}${summary[l]?.trim() ? " ✓" : ""}` }))} />
-              <textarea className="textarea" aria-label={`Voters will read, ${LANG_NAMES[tab]}`} value={summary[tab] ?? ""} onChange={(e) => setSummary((s) => ({ ...s, [tab]: e.target.value }))} placeholder={tab === "en" ? "Required" : "Optional. English is used if empty. Ask a native speaker to check."} />
+              <textarea className="textarea" readOnly={drafting || busy} aria-label={`Voters will read, ${LANG_NAMES[tab]}`} value={summary[tab] ?? ""} onChange={(e) => change({ summary: { ...summary, [tab]: e.target.value } })} placeholder={tab === "en" ? "Required" : "Optional. English is used if empty. Ask a native speaker to check."} />
             </div>
             <label className="field">
               <span className="rv-field-row">Reply in X threads<span className={`rv-chars tabular${reply.length > 260 ? " is-near" : ""}`}>{reply.length}/280</span></span>
-              <textarea className="textarea" style={{ minHeight: 76 }} maxLength={280} value={reply} onChange={(e) => setReply(e.target.value)} />
+              <textarea className="textarea" readOnly={drafting || busy} style={{ minHeight: 76 }} maxLength={280} value={reply} onChange={(e) => change({ reply: e.target.value })} />
             </label>
           </div>
           {draft && !drafting && (
@@ -400,6 +445,7 @@ function Detail({ item, onDone }: { item: Item; onDone: (msg: string) => void })
               Not public until you approve.
             </p>
           )}
+          {gone && !published && <p className="rv-err footnote" role="status"><Icon name="warning" size={15} />This ticket is no longer open. Someone else may have handled it. Your text stays here until you open another ticket.</p>}
           {err && <p className="rv-err footnote" role="alert"><Icon name="warning" size={15} />{err}</p>}
           <div className="rv-actions">
             <button className="btn btn-gray" onClick={dismiss} disabled={busy}><Icon name="xmark" size={16} />Dismiss</button>

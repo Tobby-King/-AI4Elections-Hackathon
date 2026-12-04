@@ -4,6 +4,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { Icon, type IconName } from "@/components/Icon";
 import { SignIn, useSession } from "@/components/SignIn";
 import { PLATFORM, SpreadGraph } from "@/components/SpreadGraph";
+import { ENDED, isSignedOut, useSessionEnd } from "@/app/review/keep";
+import { hasUnconfirmed } from "@/lib/monitor/types";
 import { CountUp, Empty, Segmented, Sheet, Switch, api, spotlight, timeAgo, useToast, scrollStyle } from "@/components/ui";
 import type * as M from "@/lib/monitor";
 import { LANG_NAMES, LANGS, type Lang } from "@/lib/types";
@@ -89,6 +91,9 @@ function Hero({ live, children }: { live?: boolean; children?: React.ReactNode }
   );
 }
 
+/** Draft text a person changed, by rumour. It survives other tabs, other rumours and a session that ends. */
+const typed = new Map<string, { draft: Draft; title: string; body: string }>();
+
 export function MonitorClient() {
   const { info, session, refresh, signOut, loading } = useSession("reviewer");
   const [wl, setWl] = useState<string | null>(null);
@@ -104,6 +109,7 @@ export function MonitorClient() {
   const toast = useToast();
   const showToast = toast.show;
   const sessionId = session?.id;
+  const { ended, leave } = useSessionEnd(session, loading, () => typed.clear());
   const selRef = useRef(sel);
   selRef.current = sel;
 
@@ -111,18 +117,20 @@ export function MonitorClient() {
     if (!session) return;
     try {
       setData(await api<Overview>(`/api/monitor${wl ? `?watchlist=${wl}` : ""}`));
-    } catch {
-      /* signed out */
+    } catch (e) {
+      // The session ended: show sign-in, not the old screen.
+      if (isSignedOut(e)) void refresh();
     }
-  }, [session, wl]);
+  }, [session, wl, refresh]);
 
   const loadDetail = useCallback(async (id: string) => {
     try {
       setDetail(await api<Detail>(`/api/monitor/rumours/${id}`));
     } catch (e) {
+      if (isSignedOut(e)) return void refresh();
       showToast((e as Error).message, "warning");
     }
-  }, [showToast]);
+  }, [showToast, refresh]);
   // The live connection stays open; it calls the latest loaders through refs.
   const loadRef = useRef(load);
   loadRef.current = load;
@@ -133,18 +141,31 @@ export function MonitorClient() {
     void load();
   }, [load]);
   useEffect(() => {
+    if (session) return;
+    setData(null);
+    setDetail(null);
+    setBanner(null);
+    setEditing(null);
+    setAlertsOpen(false);
+  }, [session]);
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => { if (typed.size) e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+  useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("rumour");
     if (q) setSel(q);
   }, []);
   useEffect(() => {
-    if (sel) void loadDetail(sel);
+    if (sel && sessionId) void loadDetail(sel);
     else setDetail(null);
     // On a phone the detail replaces the list: bring it into view.
     if (window.matchMedia("(max-width: 999px)").matches) requestAnimationFrame(() => {
       const el = document.querySelector(".mon-split");
       if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64 });
     });
-  }, [sel, loadDetail]);
+  }, [sel, loadDetail, sessionId]);
   // Pick the top rumour when nothing is selected.
   useEffect(() => {
     if (!sel && data?.rumours.length && window.matchMedia("(min-width: 1000px)").matches) setSel(data.rumours[0].id);
@@ -172,7 +193,11 @@ export function MonitorClient() {
     };
     const es = new EventSource("/api/monitor/stream");
     es.addEventListener("ready", () => setLive(true));
-    es.onerror = () => setLive(false);
+    es.onerror = () => {
+      setLive(false);
+      // Closed for good, for example because the session ended: ask the server.
+      if (es.readyState === EventSource.CLOSED) void loadRef.current();
+    };
     es.addEventListener("findings", (e) => refreshSoon((JSON.parse((e as MessageEvent).data) as { rumours: string[] }).rumours));
     es.addEventListener("rumour", (e) => refreshSoon([(JSON.parse((e as MessageEvent).data) as { rumourId: string }).rumourId]));
     es.addEventListener("watchlists", () => refreshSoon());
@@ -225,6 +250,7 @@ export function MonitorClient() {
     return (
       <div className="mon">
         <Hero><Radar size={240} /></Hero>
+        {ended && <div className="mon-sample" role="alert"><Icon name="info" size={15} stroke={2.2} /><div>{ENDED(ended, typed.size > 0)}</div></div>}
         <div className="mon-gate">
           <SignIn role="reviewer" info={info!} onDone={refresh} />
           <aside className="mon-gate-art">
@@ -259,7 +285,7 @@ export function MonitorClient() {
           <button className={`btn btn-gray btn-sm mon-run${running ? " is-running" : ""}`} onClick={runNow} disabled={running}>{running ? <span className="mon-spin" /> : <Icon name="refresh" size={16} stroke={2.2} />}{running ? "Searching…" : data?.sources.live ? "Search now" : "Refresh sample"}</button>
           <button className="btn btn-filled btn-sm" onClick={() => setEditing("new")}><Icon name="plus" size={16} stroke={2.4} />Topic</button>
           <span className="mon-cmd-sep" aria-hidden />
-          <button className="btn btn-plain btn-sm mon-signout" onClick={signOut}><Icon name="logout" size={15} stroke={2} /><span className="mon-signout-t">Sign Out</span></button>
+          <button className="btn btn-plain btn-sm mon-signout" onClick={() => { if (typed.size && !window.confirm("Sign out? Draft text you have not approved will be lost.")) return; leave(); void signOut(); }}><Icon name="logout" size={15} stroke={2} /><span className="mon-signout-t">Sign Out</span></button>
         </div>
       </Hero>
       <LeadTile n={k?.rumours} dismissed={data?.dismissed} rumours={data?.rumours ?? []} />
@@ -523,7 +549,8 @@ function RumourDetail({ d, onBack, onChanged, toast }: { d: Detail; onBack: () =
                 </div>
               )}
               <footer>
-                <span className={`pill ${OUTCOME[f.outcome]?.cls ?? ""}`}>{OUTCOME[f.outcome]?.label}{f.checkCode ? ` · ${f.checkCode}` : ""}</span>
+                {f.tooLong ? <span className="pill pill-orange">Too long to check automatically{f.cut ? " · start kept" : ""}</span>
+                  : <span className={`pill ${OUTCOME[f.outcome]?.cls ?? ""}`}>{OUTCOME[f.outcome]?.label}{f.checkCode ? ` · ${f.checkCode}` : ""}</span>}
                 
                 {f.url && <a href={f.url} target="_blank" rel="noopener noreferrer" className="btn btn-plain btn-sm" style={{ marginLeft: "auto" }}>Open post<Icon name="external" size={14} stroke={2.2} /></a>}
               </footer>
@@ -556,9 +583,10 @@ function Respond({ d, onChanged, toast }: { d: Detail; onChanged: () => void; to
   const [tone, setTone] = useState<"neutral" | "formal" | "warm" | "urgent">("neutral");
   const [length, setLength] = useState<"short" | "medium" | "long">("short");
   const [instructions, setInstructions] = useState("");
-  const [draft, setDraft] = useState<Draft | null>(() => [...r.drafts].reverse().find((x) => x.status === "draft") ?? null);
-  const [title, setTitle] = useState(draft?.title ?? "");
-  const [body, setBody] = useState(draft?.body ?? "");
+  const held = typed.get(r.id);
+  const [draft, setDraft] = useState<Draft | null>(() => held?.draft ?? [...r.drafts].reverse().find((x) => x.status === "draft") ?? null);
+  const [title, setTitle] = useState(held?.title ?? draft?.title ?? "");
+  const [body, setBody] = useState(held?.body ?? draft?.body ?? "");
   const [ask, setAsk] = useState("");
   const [busy, setBusy] = useState<"draft" | "refine" | "approve" | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -567,7 +595,18 @@ function Respond({ d, onChanged, toast }: { d: Detail; onChanged: () => void; to
   const approved = r.drafts.filter((x) => x.status === "approved");
   const limit = action === "reply-x" ? 280 : 6000;
 
-  const use = (x: Draft) => { setDraft(x); setTitle(x.title ?? ""); setBody(x.body); setAction(x.action); setLang(x.lang); };
+  // Why this draft cannot be approved now. The server refuses it too.
+  const blocked = r.status === "dismissed" ? "This rumour was dismissed, so nothing can be approved for it."
+    : draft?.action === "debunk" && d.factCheck ? "This rumour already has a published fact-check. Share that one instead."
+    : hasUnconfirmed(title, body) ? "Cannot be approved yet. Replace each [check: …] part with the confirmed fact, or delete it."
+    : null;
+
+  const edit = (t: string, b: string) => {
+    setTitle(t);
+    setBody(b);
+    if (draft) typed.set(r.id, { draft, title: t, body: b });
+  };
+  const use = (x: Draft) => { typed.delete(r.id); setDraft(x); setTitle(x.title ?? ""); setBody(x.body); setAction(x.action); setLang(x.lang); };
 
   async function run(kind: "draft" | "refine", extra?: string) {
     setBusy(kind);
@@ -594,12 +633,15 @@ function Respond({ d, onChanged, toast }: { d: Detail; onChanged: () => void; to
       toast(x.outcomeNote ?? "Approved");
       setDone(x.outcomeNote ?? "Approved");
       setTimeout(() => setDone(null), 4500);
+      typed.delete(r.id);
       setDraft(null);
       setBody("");
       setTitle("");
       onChanged();
     } catch (e) {
       setErr((e as Error).message);
+      // Shows what the other person approved, or the sign-in page. The text here stays.
+      onChanged();
     } finally {
       setBusy(null);
     }
@@ -667,11 +709,11 @@ function Respond({ d, onChanged, toast }: { d: Detail; onChanged: () => void; to
             <span className="pill">{LANG_NAMES[draft.lang]}</span>
           </div>
           {draft.generator === "template" && <p className="footnote secondary" style={{ margin: "0 0 8px" }}>Template, not AI. A person must confirm [check: …] parts.</p>}
-          {action !== "reply-x" && action !== "share-factcheck" && <input className="input mon-draft-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Title" />}
-          <textarea className="input mon-draft-body" rows={action === "reply-x" ? 4 : 10} value={body} onChange={(e) => setBody(e.target.value.slice(0, limit))} aria-label="Draft text" />
+          {action !== "reply-x" && action !== "share-factcheck" && <input className="input mon-draft-title" readOnly={busy !== null} value={title} onChange={(e) => edit(e.target.value, body)} placeholder="Title" aria-label="Title" />}
+          <textarea className="input mon-draft-body" readOnly={busy !== null} rows={action === "reply-x" ? 4 : 10} value={body} onChange={(e) => edit(title, e.target.value.slice(0, limit))} aria-label="Draft text" />
           <div className="mon-draft-meta">
             <span className={`footnote ${body.length > limit - 20 ? "red-text" : "tertiary"}`}>{body.length}/{limit}</span>
-            {/\[check:/.test(body) && <span className="footnote" style={{ color: "var(--orange-text)" }}><Icon name="warning" size={13} stroke={2.2} /> Has parts to confirm</span>}
+            {blocked && <span className="footnote" role="status" style={{ color: "var(--orange-text)" }}><Icon name="warning" size={13} stroke={2.2} /> {blocked}</span>}
           </div>
           <div className="mon-refine">
             <div className="mon-quick">{QUICK.map((q) => <button key={q} className="chip" onClick={() => run("refine", q)} disabled={busy !== null}>{q}</button>)}</div>
@@ -686,7 +728,7 @@ function Respond({ d, onChanged, toast }: { d: Detail; onChanged: () => void; to
           {err && <div className="mon-note red" role="alert"><Icon name="warning" style={{ color: "var(--red)" }} />{err}</div>}
           <div className="mon-draft-actions">
             <button className="btn btn-gray" onClick={copy}><Icon name={copied ? "check" : "copy"} size={16} stroke={2} />{copied ? "Copied" : "Copy"}</button>
-            <button className="btn btn-green" onClick={approve} disabled={busy !== null || !body.trim()}>{busy === "approve" ? <span className="mon-spin" /> : <Icon name="check" size={17} stroke={2.6} />}{APPROVE_LABEL[draft.action] ?? "Approve"}</button>
+            <button className="btn btn-green" onClick={approve} disabled={busy !== null || !body.trim() || Boolean(blocked)}>{busy === "approve" ? <span className="mon-spin" /> : <Icon name="check" size={17} stroke={2.6} />}{APPROVE_LABEL[draft.action] ?? "Approve"}</button>
           </div>
         </div>
       )}
@@ -794,7 +836,11 @@ function WatchlistSheet({ w, onClose, onSaved }: { w: M.Watchlist | null; onClos
   }
   async function remove() {
     if (!w || !confirm(`Delete “${w.name}” and everything it found?`)) return;
-    await api(`/api/monitor/watchlists/${w.id}`, { method: "DELETE" });
+    try {
+      await api(`/api/monitor/watchlists/${w.id}`, { method: "DELETE" });
+    } catch (e) {
+      return setErr((e as Error).message);
+    }
     onSaved(null, true);
   }
 

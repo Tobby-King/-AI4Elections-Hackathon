@@ -105,7 +105,8 @@ async function readPage(page: Page): Promise<Read> {
     }
     const root = document.querySelector("article") ?? document.querySelector("main") ?? document.body;
     const paras = Array.from(root.querySelectorAll("p")).map((p) => p.innerText.trim()).filter((t) => t.length > 40);
-    const text = (paras.length ? paras.join("\n") : root.innerText).replace(/\s+\n/g, "\n").slice(0, 4000);
+    // Sent whole: Tabbat never checks a cut text. Very long pages are kept for staff and not checked automatically.
+    const text = (paras.length ? paras.join("\n") : root.innerText).replace(/\s+\n/g, "\n").slice(0, 20_000);
     const imgs = [meta('meta[property="og:image"]'), ...Array.from(root.querySelectorAll("img")).filter((i) => i.naturalWidth >= 300).slice(0, 3).map((i) => i.currentSrc || i.src)]
       .map((u) => abs(u)).filter((u): u is string => Boolean(u));
     return {

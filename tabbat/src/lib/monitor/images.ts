@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { isIP } from "node:net";
 import path from "node:path";
 import { liveSearchOn } from "./safety";
 import { monitorDir } from "./store";
-import type { Media } from "./types";
+import type { Finding, Media } from "./types";
 
 /**
  * Keeps evidence: copies of post images, so a report
@@ -65,6 +65,36 @@ export async function copyImage(raw?: string): Promise<string | undefined> {
     return file;
   } catch {
     return undefined;
+  }
+}
+
+const OURS = /^(shot_)?[a-f0-9]{24}\.(jpg|png|webp|gif)$/;
+const filesOf = (list: Pick<Finding, "shot" | "media">[]) => new Set(list.flatMap((f) => [f.shot, ...(f.media ?? []).map((m) => m.copy)]).filter((x): x is string => Boolean(x && OURS.test(x))));
+const drop = (file: string) => {
+  try {
+    rmSync(path.join(imagesDir(), file), { force: true });
+  } catch {
+    /* tried again at the next clean-up */
+  }
+};
+
+/** Deletes the saved pictures of removed posts, unless a post that stays uses the same picture. */
+export function deletePictures(removed: Pick<Finding, "shot" | "media">[], kept: Pick<Finding, "shot" | "media">[]): void {
+  if (!removed.length) return;
+  const used = filesOf(kept);
+  for (const f of filesOf(removed)) if (!used.has(f)) drop(f);
+}
+
+/** Deletes pictures no post uses. Files under an hour old may still be on their way in, so they wait. */
+export function sweepPictures(kept: Pick<Finding, "shot" | "media">[], now = Date.now()): void {
+  const used = filesOf(kept);
+  for (const f of readdirSync(imagesDir())) {
+    if (!OURS.test(f) || used.has(f)) continue;
+    try {
+      if (now - statSync(path.join(imagesDir(), f)).mtimeMs > 3_600_000) drop(f);
+    } catch {
+      /* already gone */
+    }
   }
 }
 

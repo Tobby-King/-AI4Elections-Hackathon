@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/Icon";
 import { BodyPortal, SignIn, StaffGate, StaffHero, StaffSkeleton, StaffUser, useSession } from "@/components/SignIn";
+import { ENDED, isSignedOut, useSessionEnd } from "@/app/review/keep";
 import { CountUp, Sheet, api, fmtDate, useCopy, useToast } from "@/components/ui";
 import { LANG_NAMES, LANGS, type Issuer, type Lang, type PublicMessage } from "@/lib/types";
 
@@ -61,17 +62,32 @@ export function IssuerClient() {
   const showToast = toast.show;
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  const unsaved = Boolean(title.trim() || text.trim());
+  // Another issuer must not sign the last one's words.
+  const { ended, leave } = useSessionEnd(session, loading, () => { setTitle(""); setText(""); setSupersedes(""); setRevoking(null); setReason(""); setSigned(null); });
+  function failed(e: unknown) {
+    if (isSignedOut(e)) void refresh();
+  }
+
   const load = useCallback(async () => {
     if (!session) return;
     try {
       setData(await api("/api/issuer/messages"));
     } catch (e) {
+      if (isSignedOut(e)) return void refresh();
       showToast((e as Error).message, "warning");
     }
-  }, [session, showToast]);
+  }, [session, showToast, refresh]);
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    if (session) return;
+    setData(null);
+    setKeySheet(false);
+    setRevoking(null);
+    setSigned(null);
+  }, [session]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   async function sign() {
@@ -97,7 +113,8 @@ export function IssuerClient() {
       setSupersedes("");
       await load();
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(isSignedOut(e) ? null : (e as Error).message);
+      failed(e);
     } finally {
       timers.current.forEach(clearTimeout);
       setBusy(false);
@@ -109,6 +126,7 @@ export function IssuerClient() {
     try {
       await api("/api/issuer/revoke", { json: { messageId: revoking.messageId, reason } });
     } catch (e) {
+      failed(e);
       return toast.show((e as Error).message, "warning");
     }
     setRevoking(null);
@@ -122,6 +140,7 @@ export function IssuerClient() {
     try {
       r = await api<{ keyId: string }>("/api/issuer/rotate", { json: { compromised } });
     } catch (e) {
+      failed(e);
       return toast.show((e as Error).message, "warning");
     }
     setKeySheet(false);
@@ -136,7 +155,7 @@ export function IssuerClient() {
         eyebrow="Issuer console"
         title="Make every notice"
         accent="provable"
-        sub="Sign a notice. Voters can check it."
+        sub={ended ? <span role="alert">{ENDED(ended, unsaved)}</span> : "Sign a notice. Voters can check it."}
         points={[
           { icon: "seal", title: "Changes are caught", text: "" },
           { icon: "chain", title: "Public registry", text: "" },
@@ -158,7 +177,7 @@ export function IssuerClient() {
     <div className="is">
       <div className="is-top">
       <StaffHero eyebrow="Issuer console" title="Sign a" accent="notice">
-        <StaffUser name={session.name} role="issuer" onSignOut={signOut} />
+        <StaffUser name={session.name} role="issuer" onSignOut={() => { if (unsaved && !window.confirm("Sign out? The notice you have not signed will be lost.")) return; leave(); void signOut(); }} />
       </StaffHero>
           <div className="tile tile-lime is-keycard">
             <div className="is-key-top">

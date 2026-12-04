@@ -8,13 +8,15 @@
  *    sees any data and never writes a number.
  *  - Plans are validated and repaired here before use.
  *  - The planner's one-line summary may not contain digits.
- *  - Counts about people's activity below MIN_GROUP are shown as "<5".
+ *  - Counts of checked messages below MIN_GROUP are hidden, and so is any
+ *    number that would give a hidden one away (small-groups.ts).
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { ensureDemoTraffic, hasDemoTraffic } from "./demo-traffic";
 import { completedArrayItems, completedString, llmJson, llmJsonStream, modelAvailable } from "./llm";
 import { scopeOf, type ScopeReply } from "./scope";
 import { messageStatus } from "./registry";
+import { ANY, safeCounts } from "./small-groups";
 import * as T from "./tabbat";
 import { whatsappConfig } from "./whatsapp";
 import { xLiveStatus } from "./x-live";
@@ -96,6 +98,7 @@ const OUTCOME_NOUN: Record<string, string> = { verified: "Verified messages", al
 function defaultTitle(w: WidgetPlan): string {
   let base = { checks: "Messages checked", queue: "Review queue", registry: "Signed notices", factchecks: "Published fact-checks", trends: "Claims spreading now", evaluation: "Measured performance", connections: "Connections", chain: "Registry integrity" }[w.dataset];
   if (w.dataset === "checks" && w.outcome !== "any") base = OUTCOME_NOUN[w.outcome];
+  if (w.dataset === "queue" && w.groupBy.length && !w.groupBy.includes("status")) base = "Open claims";
   const by = w.groupBy.map((d) => ({ outcome: "answer", channel: "channel", lang: "language", status: "status", region: "state", risk: "risk", issuer: "issuer", rating: "rating", origin: "source" })[d]).join(" and ");
   const where = [w.lang !== "any" ? `in ${LANG_NAMES[w.lang]}` : "", w.channel !== "any" ? `via ${LABELS.channel[w.channel]}` : ""].filter(Boolean).join(" ");
   return [base, by ? `by ${by}` : "", where].filter(Boolean).join(" ");
@@ -124,7 +127,6 @@ export interface ResolvedWidget extends WidgetPlan {
 }
 
 const MIN = T.MIN_GROUP;
-const k = (n: number) => (n > 0 && n < MIN ? null : n);
 const label = (dim: Dim, key: string) => LABELS[dim]?.[key] ?? key;
 
 function sortKeys(dim: Dim, keys: string[], counts: Map<string, number>): string[] {
@@ -135,7 +137,22 @@ function sortKeys(dim: Dim, keys: string[], counts: Map<string, number>): string
 
 type Rec = Record<string, string>;
 
-function records(w: WidgetPlan): { recs: { r: Rec; n: number }[]; privacy: boolean; subtitle: string } {
+const HIDDEN_NOTE = "some numbers hidden to protect groups under 5";
+
+/** The numbers the public transparency page shows, so the choice here is made around them. */
+export function transparencyShows(): string[][] {
+  const c = T.transparency().checks as { byOutcome: Record<string, number | null>; byChannel: Record<string, number | null>; byLang: Record<string, number | null>; total: number; totalHidden?: boolean };
+  const out: string[][] = c.totalHidden || !c.total ? [] : [[ANY, ANY, ANY]];
+  [c.byOutcome, c.byChannel, c.byLang].forEach((rec, d) => {
+    for (const [k, v] of Object.entries(rec ?? {})) if (typeof v === "number") out.push([d === 0 ? k : ANY, d === 1 ? k : ANY, d === 2 ? k : ANY]);
+  });
+  return out;
+}
+
+/** Safe counts of checked messages, the same for every view on every page. */
+const checkCounts = () => safeCounts(T.db().state.metrics, MIN, transparencyShows());
+
+function records(w: WidgetPlan): { recs: { r: Rec; n: number }[]; subtitle: string } {
   const db = T.db();
   switch (w.dataset) {
     case "checks": {
@@ -143,26 +160,28 @@ function records(w: WidgetPlan): { recs: { r: Rec; n: number }[]; privacy: boole
         const [outcome, channel, lang] = key.split("|");
         return { r: { outcome, channel, lang }, n };
       });
-      return { recs, privacy: true, subtitle: hasDemoTraffic() ? "All time · includes synthetic demo traffic · groups under 5 hidden" : "All time · groups under 5 hidden" };
+      return { recs, subtitle: `All time${hasDemoTraffic() ? " · includes synthetic demo traffic" : ""} · ${HIDDEN_NOTE}` };
     }
     case "queue": {
-      const recs = db.state.queue.flatMap((q) => {
+      // Without a status grouping, "the queue" means what still waits for a person.
+      const byStatus = w.groupBy.includes("status");
+      const recs = db.state.queue.filter((q) => byStatus || q.status === "open").flatMap((q) => {
         const risk = q.score >= 0.7 ? "high" : q.score >= 0.4 ? "medium" : "low";
         return q.channels.map((channel, i) => ({ r: { status: q.status, region: q.region ?? "Not stated", lang: q.lang, risk, channel }, n: w.groupBy.includes("channel") || i === 0 ? 1 : 0 }));
       });
-      return { recs, privacy: false, subtitle: "Unverified messages sent to fact-checkers" };
+      return { recs, subtitle: byStatus ? "All tickets, open and closed" : "Open, waiting for a person" };
     }
     case "registry": {
       const idx = T.index();
       const recs = [...idx.messages.values()].map((m) => ({ r: { issuer: idx.issuers.get(m.issuerId)?.shortName ?? m.issuerId, status: messageStatus(m, idx) }, n: 1 }));
-      return { recs, privacy: false, subtitle: "Public registry of signed messages" };
+      return { recs, subtitle: "Public registry of signed messages" };
     }
     case "factchecks": {
       const recs = db.state.factChecks.map((f) => ({ r: { rating: f.rating, origin: f.origin }, n: 1 }));
-      return { recs, privacy: false, subtitle: "Published verdicts in the archive" };
+      return { recs, subtitle: "Published verdicts in the archive" };
     }
     default:
-      return { recs: [], privacy: false, subtitle: "" };
+      return { recs: [], subtitle: "" };
   }
 }
 
@@ -194,15 +213,15 @@ export function resolveWidget(plan: WidgetPlan): ResolvedWidget {
       stats: ev
         ? [
             { label: "Forwarded notices still matched", value: pct(ev.normalisation) },
-            { label: "Tampered notices caught", value: pct(ev.altered.detection), foot: `${ev.altered.falseVerified} falsely verified` },
+            { label: "Tampered notices caught", value: pct(ev.altered.detection), foot: `${ev.altered.n} tampered copies tested, ${ev.altered.falseVerified} falsely verified` },
             { label: "Match precision, tuning set", value: pct(ev.matching.precision), foot: `recall ${pct(ev.matching.recall)}, ${ev.matching.perLang.reduce((a, l) => a + l.n, 0)} samples` },
             ...(ev.fresh ? [
               { label: "Match precision, fresh test", value: pct(ev.fresh.heldOut.precision), foot: `recall ${pct(ev.fresh.heldOut.recall)}, ${ev.fresh.heldOut.n} messages` },
               { label: "Organisers' claims, close matches", value: `${ev.fresh.organisers.close} of ${ev.fresh.organisers.answered}`, foot: `${ev.fresh.organisers.claims} claims, none exact` },
             ] : []),
-            { label: "Less reviewer reading", value: pct(1 - ev.triage.reviewed / ev.triage.randomReviewed), foot: "to find 80% of harmful items" },
-            ...(ev.language ? [{ label: "Language detected correctly", value: pct(ev.language.accuracy), foot: `asked ${ev.language.asked} of ${ev.language.n} times` }] : []),
-            ...(ev.planner ? [{ label: "Dashboard questions planned right", value: pct(ev.planner.accuracy), foot: `${ev.planner.engine} planner` }] : []),
+            { label: "Less reviewer reading", value: pct(1 - ev.triage.reviewed / ev.triage.randomReviewed), foot: `to find 80% of harmful items: ${ev.triage.reviewed} items read instead of ${ev.triage.randomReviewed}` },
+            ...(ev.language ? [{ label: "Language detected correctly", value: pct(ev.language.accuracy), foot: `${ev.language.n} messages tested, asked ${ev.language.asked} times` }] : []),
+            ...(ev.planner ? [{ label: "Dashboard questions planned right", value: pct(ev.planner.accuracy), foot: `${ev.planner.n} questions, ${ev.planner.engine} planner` }] : []),
           ]
         : [],
     };
@@ -238,23 +257,33 @@ export function resolveWidget(plan: WidgetPlan): ResolvedWidget {
     };
   }
 
-  const { recs: all, privacy, subtitle } = records(plan);
+  const { recs: all, subtitle } = records(plan);
   const recs = filterRecs(plan, all);
   const sub = filterNote(plan) + subtitle;
   const total = recs.reduce((a, x) => a + x.n, 0);
-  const priv = (n: number) => (privacy ? k(n) : n);
+  const privacy = plan.dataset === "checks";
+  // Counts of checked messages all come from one fixed set of safe numbers, so no two views can be subtracted.
+  const safe = privacy ? checkCounts() : null;
+  const count = (at: Partial<Record<Dim, string>>, n: number): number | null => {
+    if (!safe) return n;
+    const part = (dim: "outcome" | "channel" | "lang") => at[dim] ?? (plan[dim] === "any" ? ANY : plan[dim]);
+    for (const dim of ["outcome", "channel", "lang"] as const) if (at[dim] && plan[dim] !== "any" && plan[dim] !== at[dim]) return 0;
+    return safe(part("outcome"), part("channel"), part("lang"));
+  };
 
   if (plan.groupBy.length === 0) {
-    const v = plan.dataset === "queue" ? recs.filter((x) => x.r.status === "open").reduce((a, x) => a + x.n, 0) : total;
-    return { ...base, subtitle: plan.dataset === "queue" ? "Open, waiting for a person" : sub, value: priv(v), total: v };
+    const v = count({}, total);
+    return { ...base, subtitle: sub, value: v, ...(v === null ? { suppressed: true } : { total: v }) };
   }
   if (plan.groupBy.length === 1) {
     const dim = plan.groupBy[0];
     const counts = new Map<string, number>();
     for (const { r, n } of recs) counts.set(r[dim] ?? "Unknown", (counts.get(r[dim] ?? "Unknown") ?? 0) + n);
     const keys = sortKeys(dim, [...new Set([...(ORDER[dim] && plan.dataset === "checks" ? ORDER[dim]! : []), ...counts.keys()])], counts);
-    const rows = keys.map((key) => ({ key, label: label(dim, key), value: priv(counts.get(key) ?? 0) }));
-    return { ...base, subtitle: sub, rows, total, suppressed: rows.some((r) => r.value === null) };
+    const rows = keys.map((key) => ({ key, label: label(dim, key), value: count({ [dim]: key }, counts.get(key) ?? 0) }));
+    // With a hidden row, a total would let anyone subtract, so it is not sent.
+    const suppressed = rows.some((r) => r.value === null);
+    return { ...base, subtitle: sub, rows, ...(suppressed ? {} : { total }), suppressed };
   }
   const [d1, d2] = plan.groupBy;
   const counts = new Map<string, number>();
@@ -269,14 +298,17 @@ export function resolveWidget(plan: WidgetPlan): ResolvedWidget {
   }
   const rk = sortKeys(d1, [...c1.keys()], c1);
   const ck = sortKeys(d2, [...c2.keys()], c2);
+  const cells = rk.map((a) => ck.map((b) => count({ [d1]: a, [d2]: b }, counts.get(`${a}\u0000${b}`) ?? 0)));
   return {
     ...base,
     subtitle: sub,
-    total,
+    // Only what is shown is added up.
+    total: cells.flat().reduce((a: number, v) => a + (v ?? 0), 0),
+    suppressed: cells.flat().some((v) => v === null),
     matrix: {
       rows: rk.map((x) => ({ key: x, label: label(d1, x) })),
       cols: ck.map((x) => ({ key: x, label: label(d2, x) })),
-      cells: rk.map((a) => ck.map((b) => priv(counts.get(`${a}\u0000${b}`) ?? 0))),
+      cells,
     },
   };
 }
@@ -286,8 +318,12 @@ export function resolveWidget(plan: WidgetPlan): ResolvedWidget {
 
 const has = (q: string, re: RegExp) => re.test(q);
 
+const NOT_VERIFIED = /\bunverified\b|\bun-verified\b|\b(not|never|isn't|isn’t|wasn't|wasn’t|weren't|weren’t|aren't|aren’t|couldn't be|couldn’t be|cannot be|can't be|can’t be)( \w+)? verified\b/;
+/** Words about closed tickets. */
+const CLOSED = /\b(dismissed|resolved|closed|rejected|handled)\b/;
+
 function mentioned(q: string) {
-  const outcome: Outcome | "any" = has(q, /\baltered|tamper|edited|changed\b/) ? "altered" : has(q, /\boutdated|expired|old notice|recycled|superseded/) ? "outdated" : has(q, /\bverified|genuine|official\b/) && !has(q, /\bunverified\b/) ? "verified" : has(q, /\bunverified|not verified|sent to fact/) ? "unverified" : has(q, /\bmatched|known rumou?r/) ? "factcheck" : "any";
+  const outcome: Outcome | "any" = has(q, NOT_VERIFIED) ? "unverified" : has(q, /\baltered|tamper|edited|changed\b/) ? "altered" : has(q, /\boutdated|expired|old notice|recycled|superseded/) ? "outdated" : has(q, /\bverified|genuine|official\b/) ? "verified" : has(q, /\bsent to fact/) ? "unverified" : has(q, /\bmatched|known rumou?r/) ? "factcheck" : "any";
   const channel: Channel | "any" = has(q, /whatsapp/) ? "whatsapp" : has(q, /\bsms\b|text message/) ? "sms" : has(q, /\bussd\b/) ? "ussd" : has(q, /telegram/) ? "telegram" : has(q, /\b(x|twitter)\b/) ? "x" : has(q, /\bweb\b/) ? "web" : "any";
   const lang: Lang | "any" = has(q, /hausa/) ? "ha" : has(q, /yoruba|yorùbá/) ? "yo" : has(q, /\bigbo\b/) ? "ig" : has(q, /pidgin|naija/) ? "pcm" : has(q, /\benglish\b/) ? "en" : "any";
   // Naming two or more channels or languages ("SMS and USSD", "Hausa vs Igbo") is a comparison, not a filter.
@@ -295,6 +331,24 @@ function mentioned(q: string) {
   const langsNamed = [/hausa/, /yoruba|yorùbá/, /\bigbo\b/, /pidgin|naija/, /\benglish\b/].filter((re) => has(q, re)).length;
   return { outcome, channel, lang, compareChannels: channelsNamed >= 2, compareLangs: langsNamed >= 2 };
 }
+
+const FACT_CHECKS = /\bfact-?checks?\b.*(publish|archive|rating|rated|how many|total)|(publish\w*|archived?|ratings? of|rated|how many|total) (\w+ ){0,2}fact-?checks?\b|\bratings?\b|\bdebunk|\bverdicts? published|\bpublished verdicts?/;
+
+/** Words that ask about a stretch of time. */
+const TIME = /\b(today|tonight|yesterday|this (morning|afternoon|evening|week|month|year|weekend)|(last|past|previous) (\w+ )?(minutes?|hours?|days?|nights?|weeks?|months?|years?|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|since|recently|lately|so far this|daily|per (hour|day|week|month)|(each|every) (hour|day|week|month)|over time|(on|since|until|before|after) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(\d{1,2} )?(january|february|march|april|june|july|august|september|october|november|december)\b|an? (hour|day|week|month) ago|(hours?|days?|weeks?|months?) ago)\b/;
+
+/** Tabbat keeps running totals only. When a question names a time, this says so. */
+export function timeNote(question: string, plans: Pick<WidgetPlan, "dataset">[]): string {
+  const q = ` ${question.toLowerCase().normalize("NFC")} `;
+  if (!TIME.test(q)) return "";
+  const counted = plans.some((p) => p.dataset === "checks" || p.dataset === "registry" || p.dataset === "factchecks" || p.dataset === "queue");
+  const spreading = plans.some((p) => p.dataset === "trends");
+  if (spreading && /\b(last|past) hour\b/.test(q) && !plans.some((p) => p.dataset === "checks")) return "";
+  if (spreading) return "The spreading list covers the last hour only. Tabbat has no other times.";
+  return counted ? "Tabbat only keeps all-time totals, so these numbers are not for the time you asked about." : "";
+}
+
+const withNote = (summary: string, note: string) => (note ? `${note} ${summary}` : summary);
 
 export function rulePlan(question: string): AnswerPlan {
   const q = ` ${question.toLowerCase().normalize("NFC")} `;
@@ -321,25 +375,30 @@ export function rulePlan(question: string): AnswerPlan {
     title = "Signed notices and the registry";
     summary = "The public registry of signed notices and whether its history is intact.";
     plans.push(W({ dataset: "chain", title: "Registry integrity" }), W({ dataset: "registry", groupBy: ["status"], title: "Signed notices by status" }), W({ dataset: "registry", groupBy: ["issuer"], title: "Signed notices by issuer" }));
-  } else if (has(q, /queue|review|backlog|waiting|pending|workload|ticket|fact-?checkers? (have|need|are)/)) {
+  } else if (has(q, FACT_CHECKS)) {
+    title = "Published fact-checks";
+    summary = "Verdicts in the archive that now answer every future copy automatically.";
+    plans.push(W({ dataset: "factchecks", title: "Published fact-checks" }), W({ dataset: "factchecks", groupBy: ["rating"], title: "Fact-checks by rating" }));
+  } else if (has(q, CLOSED) || (has(q, /\btickets?|queue|claims?\b/) && has(q, /\bstatus|published\b/))) {
+    title = "Tickets by status";
+    summary = "How many tickets are open, published or dismissed.";
+    plans.push(W({ dataset: "queue", groupBy: ["status"], title: "Tickets by status" }));
+  } else if (has(q, /queue|review|backlog|waiting|pending|workload|ticket|\bopen claims?\b|\brisk(s|y|iest)?\b|fact-?checkers? (have|need|are)/)) {
     title = "Review queue";
     summary = "Unverified messages waiting for a person, ranked by likely harm.";
     const dims: Dim[] = [];
-    if (wantsBy(/region|state|where|location/)) dims.push("region");
+    if (wantsBy(/\brisk/)) dims.push("risk");
+    if (wantsBy(/region|\bstates?\b|where|location/)) dims.push("region");
     if (wantsBy(/language|lang\b|hausa|pidgin|yoruba|igbo/)) dims.push("lang");
     if (wantsBy(/channel|whatsapp|sms|telegram/)) dims.push("channel");
     plans.push(W({ dataset: "queue", title: "Waiting for review" }));
     if (dims.length) plans.push(W({ dataset: "queue", groupBy: dims.slice(0, 1) }));
-    else plans.push(W({ dataset: "queue", groupBy: ["risk"], title: "Open claims by risk" }), W({ dataset: "queue", groupBy: ["region"], title: "Claims by state" }));
+    else plans.push(W({ dataset: "queue", groupBy: ["risk"], title: "Open claims by risk" }), W({ dataset: "queue", groupBy: ["region"], title: "Open claims by state" }));
   } else if (has(q, /\b(states?|regions?|where in|which part|location)\b/) && has(q, /rumou?r|claim|unverified|misinformation|fake|false|spread/)) {
     // Only queued claims carry a state; checks are deliberately not located.
     title = "Claims by state";
     summary = "Open claims waiting for fact-checkers, by the state they mention.";
     plans.push(W({ dataset: "queue", groupBy: ["region"], title: "Open claims by state" }), W({ dataset: "trends", title: "Claims spreading now" }));
-  } else if (has(q, /fact-?checks?\b.*(publish|archive|rating)|ratings?|debunk|verdicts? published/)) {
-    title = "Published fact-checks";
-    summary = "Verdicts in the archive that now answer every future copy automatically.";
-    plans.push(W({ dataset: "factchecks", title: "Published fact-checks" }), W({ dataset: "factchecks", groupBy: ["rating"], title: "Fact-checks by rating" }));
   } else {
     const dims: Dim[] = [];
     const byOutcome = /answer|outcome|verdict|told|result|altered|fake|false|verified|outdated|what (did|do) (voters|people) (get|see)/;
@@ -481,7 +540,7 @@ export async function answer(question: string): Promise<Answer> {
     planCache.set(key, { at: Date.now(), plan, engine });
     if (planCache.size > 500) planCache.delete(planCache.keys().next().value!);
   }
-  return { question: q, title: plan.title, summary: plan.summary, engine, model, ms: Date.now() - started, plans: plan.widgets, widgets: plan.widgets.map(resolveWidget) };
+  return { question: q, title: plan.title, summary: withNote(plan.summary, timeNote(q, plan.widgets)), engine, model, ms: Date.now() - started, plans: plan.widgets, widgets: plan.widgets.map(resolveWidget) };
 }
 
 export const DEFAULT_PINS: WidgetPlan[] = [
@@ -493,7 +552,7 @@ export const DEFAULT_PINS: WidgetPlan[] = [
 ];
 
 export const SUGGESTIONS = [
-  "What did voters get told this week?",
+  "What did voters get told?",
   "How do messages reach us?",
   "Altered messages by channel",
   "Which languages are people using?",
@@ -534,11 +593,11 @@ const share = (n: number, d: number) => `${Math.round((n / d) * 100)}%`;
 /** One plain sentence about a computed widget. Every figure in it comes from the widget's own data. */
 export function narrate(w: ResolvedWidget): string | null {
   // A headline number speaks for itself; only explain when it is hidden.
-  if (w.kind === "kpi") return w.value === null ? `${w.title}: fewer than ${MIN}, so the exact count is hidden.` : null;
+  if (w.kind === "kpi") return w.value === null ? `${w.title}: hidden, to protect a group under ${MIN}.` : null;
   if (w.kind === "bar" && w.rows) {
     const visible = w.rows.filter((r): r is Row & { value: number } => typeof r.value === "number");
     const total = visible.reduce((a, r) => a + r.value, 0);
-    if (!total) return w.suppressed ? `Every group here is under ${MIN}, so counts are hidden.` : "There is no data for this yet.";
+    if (!total) return w.suppressed ? `Counts here are hidden, to protect groups under ${MIN}.` : "There is no data for this yet.";
     const sorted = [...visible].sort((a, b) => b.value - a.value);
     const [top, second] = sorted;
     const unknown = /^(not stated|unknown|other)$/i.test(top.label);
@@ -549,7 +608,7 @@ export function narrate(w: ResolvedWidget): string | null {
         : unknown
           ? `Most have ${noun}: ${nf(top.value)}${w.suppressed ? "" : ` of ${nf(total)}`}.`
           : w.suppressed
-            ? `${top.label} is the largest group, with ${nf(top.value)}.`
+            ? `${top.label} is the largest group shown, with ${nf(top.value)}.`
             : `${top.label} is the largest group, with ${nf(top.value)} of ${nf(total)} (${share(top.value, total)}).`;
     const tied = sorted.filter((r) => r.value === top.value);
     if (tied.length > 1 && !unknown && top.value < total) {
@@ -565,7 +624,7 @@ export function narrate(w: ResolvedWidget): string | null {
     let best = { v: -1, r: "", c: "" };
     w.matrix.cells.forEach((row, i) => row.forEach((v, j) => { if ((v ?? -1) > best.v) best = { v: v ?? -1, r: w.matrix!.rows[i].label, c: w.matrix!.cols[j].label }; }));
     if (best.v <= 0) return "There is no data for this yet.";
-    return `The largest combination is ${best.r} via ${best.c}, with ${nf(best.v)}. Cells under ${MIN} are hidden.`;
+    return `The largest ${w.suppressed ? "number shown" : "combination"} is ${best.r} and ${best.c}, with ${nf(best.v)}.${w.suppressed ? ` Some numbers are hidden to protect groups under ${MIN}.` : ""}`;
   }
   if (w.kind === "list") return w.items?.length ? `${w.items.length === 1 ? "One claim is" : `${w.items.length} claims are`} spreading fast right now. Tabbat tracks claims, never people.` : "Nothing is spreading fast right now.";
   if (w.kind === "status" && w.statuses) {
@@ -654,7 +713,7 @@ You receive a question and the widgets the server computed to answer it. Write t
 Rules:
 - Two to four plain sentences that answer the question directly, then the most useful pattern or caveat. No headings, no lists, no markdown.
 - Every number you write must appear in the data exactly as given (a count, a total, or a percentage listed under "share"). Never add numbers up, estimate, or round them differently. If you would need a number that is not there, describe it in words instead ("most", "about half" is not allowed, say "the largest group").
-- A value of null means fewer than five: say "fewer than five" and never guess it.
+- A value of null is hidden to protect a small group: say "hidden" and never guess it.
 - Tabbat tracks claims, never people. Never speculate about who sent anything, and never take a political side.
 - If the data is empty or all hidden, say so plainly and suggest what would fill it.
 - Then give three short follow-up questions (under nine words each) that this same dashboard could answer, each taking the conversation somewhere new.`;
@@ -703,14 +762,14 @@ async function claudeAnalysis(q: string, lang: Lang, widgets: ResolvedWidget[]):
 /** Headline totals given to the Claude planner so it can steer away from empty datasets. */
 function inventory(): string {
   const tr = T.transparency();
-  return JSON.stringify({ checks: tr.checks.total, queueOpen: tr.queue.open, signedNotices: tr.registry.messages, factChecks: tr.factChecks, spreadingNow: T.trends().length });
+  return JSON.stringify({ checks: checkCounts()(ANY, ANY, ANY), queueOpen: tr.queue.open, signedNotices: tr.registry.messages, factChecks: tr.factChecks, spreadingNow: T.trends().length });
 }
 
 // Follow-ups when no AI is available: the next natural questions for what was just shown.
 const FOLLOW_UPS: Record<Dataset, string[]> = {
   checks: ["Altered messages by channel", "Which languages are people using?", "What is spreading right now?", "Compare WhatsApp and SMS"],
   queue: ["Which state has the most open claims?", "Open claims by risk", "What is spreading right now?"],
-  registry: ["Is the registry intact?", "Signed notices by issuer", "How many outdated notices are still forwarded?"],
+  registry: ["Is the registry intact?", "Signed notices by issuer", "How many outdated notices were checked?"],
   factchecks: ["Fact-checks by rating", "What did voters get told?", "What is spreading right now?"],
   trends: ["Which state has the most open claims?", "Open claims by risk", "What did voters get told?"],
   evaluation: ["Is the registry intact?", "Is our own model connected?", "What did voters get told?"],
@@ -767,7 +826,7 @@ export async function streamAnswer(question: string, emit: (e: StreamEvent) => v
       const summary = completedString(partial, "summary");
       if (title !== null && summary !== null) {
         metaSent = true;
-        emit({ type: "meta", title: !title.trim() || /\d/.test(title) ? fallback.title : title.trim().slice(0, 90), summary: !summary.trim() || /\d/.test(summary) ? fallback.summary : summary.trim().slice(0, 200), engine, model });
+        emit({ type: "meta", title: !title.trim() || /\d/.test(title) ? fallback.title : title.trim().slice(0, 90), summary: withNote(!summary.trim() || /\d/.test(summary) ? fallback.summary : summary.trim().slice(0, 200), note), engine, model });
         emit({ type: "status", text: "Computing from live records" });
       }
     }
@@ -785,6 +844,7 @@ export async function streamAnswer(question: string, emit: (e: StreamEvent) => v
 
   let engine: Engine = "rules";
   const fallback = rulePlan(q);
+  const note = timeNote(q, fallback.widgets);
 
   if (claudeReady()) {
     emit({ type: "status", text: "Planning with Claude" });
@@ -808,7 +868,7 @@ export async function streamAnswer(question: string, emit: (e: StreamEvent) => v
     if (Boolean(out) && sent.size > 0) engine = "model";
   }
   if (engine === "rules") {
-    if (!metaSent) emit({ type: "meta", title: fallback.title, summary: fallback.summary, engine: "rules" });
+    if (!metaSent) emit({ type: "meta", title: fallback.title, summary: withNote(fallback.summary, note), engine: "rules" });
     for (const p of fallback.widgets) sendWidget(p);
   }
 
