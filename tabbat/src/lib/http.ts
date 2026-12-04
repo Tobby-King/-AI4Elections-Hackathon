@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
 import { HttpError } from "./auth";
+import { isDataError, isTooLong } from "./message";
 
 /**
  * Wraps a route handler: blocks other websites from sending changes, returns
@@ -24,6 +25,8 @@ export function route<A extends unknown[]>(fn: (...args: A) => Promise<unknown>)
 /** What may be told to the caller. Only messages written for people pass through. */
 export function safeError(e: unknown): { status: number; message: string } {
   if (e instanceof HttpError) return { status: e.status, message: e.message };
+  if (isTooLong(e)) return { status: 413, message: (e as Error).message };
+  if (isDataError(e)) return { status: 503, message: (e as Error).message };
   // Plain `new Error("...")` is how the app words its own refusals. TypeError, file and network errors are not.
   const written = e instanceof Error && e.constructor === Error && !("code" in e) && !("cause" in e && e.cause);
   if (written) return { status: 400, message: (e as Error).message.slice(0, 300) };
@@ -109,6 +112,9 @@ export async function formBody(req: Request, max = MAX_BODY): Promise<FormData> 
     throw new HttpError(400, "invalid form");
   }
 }
+
+/** Text to check, whole. It must never be cut: the missing part could change the answer. */
+export const whole = (v: unknown): string => (typeof v === "string" ? v : "");
 
 /** Any value as text: anything that is not a string becomes "". */
 export const str = (v: unknown, max = 10_000): string => (typeof v === "string" ? v.slice(0, max) : "");

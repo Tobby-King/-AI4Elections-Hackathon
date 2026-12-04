@@ -4,6 +4,8 @@
  */
 import * as T from "./tabbat";
 import { BIG_WORDS, LABELS, STRINGS, fill } from "./i18n";
+import { identifyLanguage } from "./langid";
+import { isBlank, isDataError, isTooLong, parseTicket, ticketInput } from "./message";
 import { isBareCheckCode } from "./normalize";
 import { LANGS, type Lang, type VerifyResult } from "./types";
 
@@ -30,24 +32,41 @@ export function codeReply(r: VerifyResult, max: number): string {
   return `${head} ${fill(S.codeOnly, { text: clip(r.message.text, Math.max(12, max - head.length - 1 - frame)) })}`;
 }
 
+/** A plain reply when no answer can be given, or undefined for any other error. */
+export function problemReply(e: unknown, text: string, lang?: Lang): string | undefined {
+  const L = LABELS[lang ?? identifyLanguage(text.slice(0, 1000)).lang];
+  return isTooLong(e) ? L.tooLong : isDataError(e) ? L.registryBroken : undefined;
+}
+
 export async function smsReply(text: string, lang?: Lang): Promise<string> {
   const t = text.trim();
-  const status = t.match(/^(?:status|ticket)\s+(TQ[-\s]?[0-9A-Z]{4})$/i) ?? t.match(/^(TQ[-\s]?[0-9A-Z]{4})$/i);
-  if (status) return clip(ticketLine(status[1].replace(/\s/, "-").toUpperCase().replace(/^TQ(?!-)/, "TQ-"), lang), SMS_MAX);
-  if (!t || /^(help|start|menu)$/i.test(t))
-    return LABELS[lang ?? "en"].smsHelp;
-  const r = await T.verify(t, { channel: "sms", lang });
-  return isBareCheckCode(t) ? codeReply(r, SMS_MAX) : clip(r.short, SMS_MAX);
+  if (isBlank(t) || /^(help|start|menu)$/i.test(t)) return LABELS[lang ?? "en"].smsHelp;
+  try {
+    const ticket = parseTicket(t);
+    if (ticket) return ticketLine(ticket, lang, SMS_MAX);
+    const r = await T.verify(t, { channel: "sms", lang });
+    return isBareCheckCode(t) ? codeReply(r, SMS_MAX) : clip(r.short, SMS_MAX);
+  } catch (e) {
+    const reply = problemReply(e, t, lang);
+    if (reply) return reply;
+    throw e;
+  }
 }
 
 /** Without a chosen language, a ticket is answered in the language of the message it was given for. */
-function ticketLine(ticket: string, chosen?: Lang): string {
+export function ticketLine(ticket: string, chosen: Lang | undefined, max: number): string {
   const lang = chosen ?? T.ticketLang(ticket);
   const s = T.ticketStatus(ticket, lang);
   const L = LABELS[lang];
-  if (!s.found) return fill(L.smsTicketNone, { ticket });
-  if (s.answer) return `🔎 ${STRINGS[lang].factcheck.headline}: ${s.answer.summary}`;
-  return fill(s.status === "dismissed" ? L.smsTicketDismissed : L.smsTicketOpen, { ticket });
+  if (!s.found) return clip(fill(L.smsTicketNone, { ticket }), max);
+  if (s.answer) {
+    // Name the claim that was checked, so nobody reads the answer as being about something else.
+    const small = max < 300;
+    const claim = fill(L.claimChecked, { claim: clip(s.answer.claim.replace(/[.\s]+$/, ""), small ? 70 : 140) });
+    const head = small ? "" : `${STRINGS[lang].factcheck.headline}. `;
+    return clip(`🔎 ${head}${claim} ${STRINGS[lang].ratings[s.answer.rating]}: ${s.answer.summary}`, max);
+  }
+  return clip(fill(s.status === "dismissed" ? L.smsTicketDismissed : L.smsTicketOpen, { ticket }), max);
 }
 
 const MENU: Record<Lang, { main: string; code: string; ticket: string; lang: string }> = {
@@ -58,29 +77,53 @@ const MENU: Record<Lang, { main: string; code: string; ticket: string; lang: str
   ig: { main: "Tabbat nyocha ntuli aka\n1. Lelee koodu\n2. Ọnọdụ tiketi\n3. Asụsụ", code: "Tinye koodu dị na njedebe ozi ahụ (dịka TB7K3Q):", ticket: "Tinye tiketi gị (dịka TQ4M9X):", lang: "Họrọ asụsụ\n1. English\n2. Pidgin\n3. Hausa\n4. Yoruba\n5. Igbo" },
 };
 
-/** Africa's Talking USSD protocol: `text` is the "*"-joined input so far; reply starts with CON or END. */
+/** The check code in a USSD answer, or null if it cannot be one. */
+function ussdCode(raw: string): string | null {
+  const s = raw.length > 40 ? "" : raw.normalize("NFKC").toUpperCase().replace(/[\s.\-]/g, "");
+  const rest = /^TB[0-9A-Z]{4}$/.test(s) ? s.slice(2) : s;
+  if (!/^[0-9A-HJKMNP-TV-Z]{4}$/.test(rest)) return null;
+  // "TB12" is usually a code cut short, unless a notice really has those four characters.
+  if (rest === s && s.startsWith("TB") && !T.noticeByCode(`TB-${s}`)) return null;
+  return `TB-${rest}`;
+}
+
+const firstOf = <X>(list: string[], f: (s: string) => X | null): X | null => {
+  for (const s of list) {
+    const v = f(s);
+    if (v !== null) return v;
+  }
+  return null;
+};
+
+/**
+ * Africa's Talking USSD protocol: `text` is the "*"-joined input so far; reply
+ * starts with CON or END. A wrong answer is asked again, and stays in `text`,
+ * so wrong answers are skipped when it is read.
+ */
 export async function ussdReply(text: string): Promise<string> {
-  let parts = text ? text.split("*") : [];
+  let parts = text ? text.split("*").map((p) => p.trim()) : [];
   let lang: Lang = "en";
-  // Language selection: 3*<n> then continue with the main menu.
-  while (parts[0] === "3") {
-    if (parts.length === 1) return `CON ${MENU[lang].lang}`;
-    lang = LANGS[Math.min(Math.max(parseInt(parts[1], 10) - 1, 0), 4)];
-    parts = parts.slice(2);
+  for (;;) {
+    while (parts.length && !/^[123]$/.test(parts[0])) parts = parts.slice(1);
+    if (parts[0] !== "3") break;
+    const at = parts.findIndex((p, i) => i > 0 && /^[1-5]$/.test(p));
+    if (at < 0) return `CON ${MENU[lang].lang}`;
+    lang = LANGS[Number(parts[at]) - 1];
+    parts = parts.slice(at + 1);
   }
   const M = MENU[lang];
   if (parts.length === 0) return `CON ${M.main}`;
-  if (parts[0] === "1") {
-    if (parts.length === 1) return `CON ${M.code}`;
-    const raw = parts[1].toUpperCase().replace(/[^0-9A-Z]/g, "");
-    const code = `TB-${raw.replace(/^TB/, "")}`;
-    const r = await T.verify(code, { channel: "ussd", lang });
-    return `END ${codeReply(r, 175)}`;
+  try {
+    if (parts[0] === "1") {
+      const code = firstOf(parts.slice(1), ussdCode);
+      if (!code) return parts.at(-1) && parts.length > 1 ? `CON ${LABELS[lang].badCode}` : `CON ${M.code}`;
+      return `END ${codeReply(await T.verify(code, { channel: "ussd", lang }), 175)}`;
+    }
+    const ticket = firstOf(parts.slice(1), ticketInput);
+    return ticket ? `END ${ticketLine(ticket, lang, 175)}` : `CON ${M.ticket}`;
+  } catch (e) {
+    const reply = problemReply(e, text, lang);
+    if (reply) return `END ${clip(reply, 175)}`;
+    throw e;
   }
-  if (parts[0] === "2") {
-    if (parts.length === 1) return `CON ${M.ticket}`;
-    const raw = parts[1].toUpperCase().replace(/[^0-9A-Z]/g, "");
-    return `END ${clip(ticketLine(`TQ-${raw.replace(/^TQ/, "")}`, lang), 175)}`;
-  }
-  return `CON ${M.main}`;
 }

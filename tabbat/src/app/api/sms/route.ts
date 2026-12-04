@@ -1,5 +1,5 @@
 import { smsReply } from "@/lib/channels";
-import { body, formBody, rateLimit, route, str } from "@/lib/http";
+import { body, formBody, rateLimit, route, whole } from "@/lib/http";
 import { LANGS, type Lang } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -15,10 +15,10 @@ export const POST = route(async (req: Request) => {
   let lang: Lang | undefined;
   if (ct.includes("application/json")) {
     const b = await body<{ text?: string; lang?: Lang }>(req);
-    text = str(b.text);
+    text = whole(b.text);
     lang = b.lang && LANGS.includes(b.lang) ? b.lang : undefined;
   } else {
-    text = str((await formBody(req)).get("text"));
+    text = whole((await formBody(req)).get("text"));
   }
-  return { reply: await smsReply(text.slice(0, 1600), lang) };
+  return { reply: await smsReply(text, lang) };
 });

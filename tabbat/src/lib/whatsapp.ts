@@ -12,8 +12,10 @@
  */
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { safeEqual } from "./crypto";
+import { problemReply } from "./channels";
 import { takeToken } from "./http";
 import { LABELS, STRINGS, fill, nameText } from "./i18n";
+import { isBlank, parseTicket } from "./message";
 import { changedWords } from "./similarity";
 import * as T from "./tabbat";
 import type { Lang, VerifyResult } from "./types";
@@ -74,18 +76,23 @@ const GREETINGS: Record<string, Lang> = { sannu: "ha", bawo: "yo", kedu: "ig", "
 export async function replyFor(text: string): Promise<string> {
   const t = text.trim();
   const hello = t.match(/^(hi|hello|hey|start|menu|help|sannu|bawo|kedu|how far)\b[!.]?$/i);
-  if (!t || hello) return LABELS[GREETINGS[hello?.[1].toLowerCase() ?? ""] ?? "en"].waWelcome;
-  const status = t.match(/^(?:status|ticket)?\s*(TQ[-\s]?[0-9A-Z]{4})$/i);
-  if (status) {
-    const code = `TQ-${status[1].toUpperCase().replace(/^TQ[-\s]?/, "")}`;
+  if (isBlank(t) || hello) return LABELS[GREETINGS[hello?.[1].toLowerCase() ?? ""] ?? "en"].waWelcome;
+  const code = parseTicket(t);
+  if (code) {
     const lang = T.ticketLang(code);
     const L = LABELS[lang];
     const s = T.ticketStatus(code, lang);
     if (!s.found) return fill(L.waTicketNone, { ticket: code });
-    if (s.answer) return `🔎 *${STRINGS[lang].factcheck.headline}* (${code})\n\n${s.answer.summary}\n\n_${fill(L.waSource, { x: nameText(s.answer.source.name, lang) })}_`;
+    if (s.answer) return `🔎 *${STRINGS[lang].factcheck.headline}* (${code})\n\n${fill(L.claimChecked, { claim: s.answer.claim })} ${STRINGS[lang].ratings[s.answer.rating]}: ${s.answer.summary}\n\n_${fill(L.waSource, { x: nameText(s.answer.source.name, lang) })}_`;
     return fill(s.status === "dismissed" ? L.waTicketDismissed : L.waTicketOpen, { ticket: code });
   }
-  return formatReply(await T.verify(t, { channel: "whatsapp" }));
+  try {
+    return formatReply(await T.verify(t, { channel: "whatsapp" }));
+  } catch (e) {
+    const reply = problemReply(e, t);
+    if (reply) return reply;
+    throw e;
+  }
 }
 
 // ---------------------------------------------------------------------------

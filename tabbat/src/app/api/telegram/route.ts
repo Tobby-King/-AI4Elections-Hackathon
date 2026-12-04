@@ -1,6 +1,8 @@
 import * as T from "@/lib/tabbat";
 import { safeEqual } from "@/lib/crypto";
-import { body, safeError, str, takeToken } from "@/lib/http";
+import { body, safeError, whole, takeToken } from "@/lib/http";
+import { problemReply, ticketLine } from "@/lib/channels";
+import { isBlank, parseTicket } from "@/lib/message";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +13,17 @@ export const dynamic = "force-dynamic";
  * stays closed until it is set. A repeated update is answered with nothing.
  */
 let lastIds: number[] = [];
+
+async function answer(text: string): Promise<string> {
+  try {
+    const ticket = parseTicket(text);
+    return ticket ? ticketLine(ticket, undefined, 4000) : (await T.verify(text, { channel: "telegram" })).short;
+  } catch (e) {
+    const reply = problemReply(e, text);
+    if (reply) return reply;
+    throw e;
+  }
+}
 
 export async function POST(req: Request) {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
@@ -24,7 +37,7 @@ export async function POST(req: Request) {
     return Response.json({ error: message }, { status });
   }
   const chatId = update.message?.chat?.id;
-  const text = str(update.message?.text) || str(update.message?.caption);
+  const text = whole(update.message?.text) || whole(update.message?.caption);
   if (typeof chatId !== "number") return Response.json({});
   if (typeof update.update_id === "number") {
     if (lastIds.includes(update.update_id)) return Response.json({});
@@ -32,8 +45,8 @@ export async function POST(req: Request) {
   }
   // One chat cannot flood the queue, and all chats together have a limit. The id is only hashed, in memory.
   if (!takeToken(`telegram|${chatId}`, 20) || !takeToken("all|telegram", 600)) return Response.json({});
-  const reply = /^\/start/.test(text) || !text.trim()
+  const reply = /^\/start/.test(text) || isBlank(text)
     ? "Welcome to Tabbat. Forward me any election message, or send a check code like TB-7K3Q, and I will tell you whether it is official, altered, outdated, already fact-checked, or not yet verified."
-    : (await T.verify(text, { channel: "telegram" })).short;
+    : await answer(text);
   return Response.json({ method: "sendMessage", chat_id: chatId, text: reply.slice(0, 4000) });
 }

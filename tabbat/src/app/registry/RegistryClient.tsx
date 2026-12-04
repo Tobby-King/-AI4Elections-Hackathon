@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { CountUp, Switch, api, fmtDate, spotlight, useCopy } from "@/components/ui";
 import { normalize } from "@/lib/normalize";
@@ -37,7 +37,7 @@ async function edVerify(pub: string, data: string, sig: string): Promise<boolean
 type Check = { seq: number; ok: boolean; problems: string[]; sig: boolean | null };
 
 /** Verifies every entry in order. `pace` (ms) only slows the reporting so the check can be watched. */
-async function verifyAll(entries: RegistryEntry[], onProgress: (c: Check) => void, pace = 0) {
+async function verifyAll(entries: RegistryEntry[], onProgress: (c: Check) => boolean, pace = 0) {
   const keys = new Map<string, { pub: string; owner: string; revoked: boolean }>();
   let prev = GENESIS;
   for (const [i, e] of entries.entries()) {
@@ -61,7 +61,7 @@ async function verifyAll(entries: RegistryEntry[], onProgress: (c: Check) => voi
     if (e.type === "key.revoke") { const kk = keys.get(b.keyId); if (kk) kk.revoked = true; }
     if (e.type === "message.sign" && (await sha256(normalize(b.text))) !== b.fingerprint) problems.push("fingerprint does not match text");
     prev = e.hash;
-    onProgress({ seq: e.seq, ok: problems.length === 0, problems, sig });
+    if (!onProgress({ seq: e.seq, ok: problems.length === 0, problems, sig })) return;
     if (pace > 0) await new Promise((r) => setTimeout(r, pace));
     else if (i % 4 === 0) await new Promise((r) => setTimeout(r, 30));
   }
@@ -93,6 +93,8 @@ export function RegistryClient() {
   const [checks, setChecks] = useState<Map<number, Check>>(new Map());
   const [running, setRunning] = useState(false);
   const [tamper, setTamper] = useState(false);
+  // Each check has a number. Switching tampering on or off ends the check that is running.
+  const runId = useRef(0);
   const [done, setDone] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const { copied, copy } = useCopy();
@@ -116,16 +118,28 @@ export function RegistryClient() {
   }, [data, tamper]);
 
   async function run() {
+    const id = ++runId.current;
     setRunning(true);
     setDone(false);
     setChecks(new Map());
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const pace = reduce ? 0 : Math.max(40, Math.min(140, Math.round(2200 / Math.max(1, entries.length))));
-    await verifyAll(entries, (c) => setChecks((m) => new Map(m).set(c.seq, c)), pace);
+    await verifyAll(entries, (c) => {
+      if (id !== runId.current) return false;
+      setChecks((m) => new Map(m).set(c.seq, c));
+      return true;
+    }, pace);
+    if (id !== runId.current) return;
     setRunning(false);
     setDone(true);
   }
-  useEffect(() => { setChecks(new Map()); setDone(false); }, [tamper]);
+  function switchTamper(on: boolean) {
+    runId.current++;
+    setTamper(on);
+    setRunning(false);
+    setChecks(new Map());
+    setDone(false);
+  }
 
   const bad = [...checks.values()].filter((c) => !c.ok);
   const noSig = [...checks.values()].some((c) => c.sig === null);
@@ -240,7 +254,7 @@ export function RegistryClient() {
           <div className={`tile reg-tamper${tamper ? " on" : ""}`}>
             <div className="reg-tamper-top">
               <div className="reg-tamper-title">Simulate tampering</div>
-              <Switch checked={tamper} onChange={setTamper} label="Simulate tampering" />
+              <Switch checked={tamper} onChange={switchTamper} label="Simulate tampering" />
             </div>
             <p className="footnote secondary">Only your copy changes.</p>
             {tamper && tamperedSeq !== null && (
