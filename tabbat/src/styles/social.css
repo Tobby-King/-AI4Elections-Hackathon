@@ -131,7 +131,9 @@
 }
 .soc-ask:hover:not(:disabled) { background: var(--lime); border-color: var(--lime); color: var(--on-lime); }
 .soc-ask:active:not(:disabled) { transform: scale(0.96); }
-.soc-ask:disabled { opacity: 0.5; cursor: default; }
+.soc-ask:disabled, .soc-act:disabled, .soc-chip:disabled { opacity: 0.5; cursor: default; }
+.soc-closed { padding: 8px 0 14px; }
+:is(.soc-act, .soc-chip):disabled { pointer-events: none; }
 
 /* Tabbat proof card (bot replies) */
 .soc-proof {

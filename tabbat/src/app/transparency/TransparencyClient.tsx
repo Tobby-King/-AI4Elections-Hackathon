@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
+import { freshHeadline, pc } from "./results";
 import { CountUp, api, fmtDate, spotlight, useReveal } from "@/components/ui";
 
 type Counts = Record<string, number | null>;
 interface Report {
-  checks: { byOutcome: Counts; byChannel: Counts; byLang: Counts; total: number };
+  checks: { byOutcome: Counts; byChannel: Counts; byLang: Counts; total: number; totalHidden?: boolean };
   registry: { entries: number; issuers: number; messages: number; head: string };
   queue: { open: number; resolved: number; dismissed: number };
   verdicts: number;
@@ -36,8 +37,6 @@ const CHANNEL: Record<string, string> = { web: "Web", sms: "SMS", ussd: "USSD", 
 const LANG: Record<string, string> = { en: "English", ha: "Hausa", pcm: "Nigerian Pidgin", yo: "Yoruba", ig: "Igbo" };
 const WEIGHT: Record<string, string> = { logistics: "Voting logistics", urgency: "Urgency", claimsIssuer: "Claims an issuer", hasDate: "Mentions a date", hasLink: "Contains a link", channelReach: "Channel reach", spread: "Spread" };
 
-const pc = (v: number | null) => v === null ? "no answers" : `${Math.round(v * 1000) / 10}%`;
-
 export function TransparencyClient() {
   const [r, setR] = useState<Report | null>(null);
   const [err, setErr] = useState(false);
@@ -57,6 +56,7 @@ export function TransparencyClient() {
   }
 
   const ev = r?.evaluation ?? null;
+  const fresh = freshHeadline(ev?.fresh?.heldOut);
   const matchN = ev ? ev.matching.perLang.reduce((n, l) => n + l.n, 0) : 0;
   const maxW = r ? Math.max(...Object.values(r.triageModel.weights).map(Math.abs), 0.01) : 1;
 
@@ -81,35 +81,42 @@ export function TransparencyClient() {
         </div>
       )}
 
-      <div className="tr-top">
-        <div className="tile tile-lime tr-lead">
-          <div className="tile-num">{r ? <CountUp value={r.checks.total} /> : "–"}</div>
-          <div className="headline">Messages checked</div>
-        </div>
-        {ev ? (
+      {!err && <div className="tr-top">
+        {fresh ? (
           <>
-            <Gauge value={ev.altered.detection} label="Altered messages caught" note={`Synthetic · ${ev.altered.n} samples · ${ev.altered.falseVerified} wrongly verified`} />
-            <Gauge value={ev.matching.precision} label="Fact-check matches right: tuning set" note={`Synthetic · ${matchN} samples that set the limit, so too hopeful`} />
-            {ev.fresh && <Gauge value={ev.fresh.organisers.answered ? ev.fresh.organisers.close / ev.fresh.organisers.answered : null} empty={`0 of ${ev.fresh.organisers.claims} answered`} label="Fact-check matches close: organisers' claims" note={!ev.fresh.organisers.answered ? "Synthetic claims · none matched" : `${ev.fresh.organisers.close} of ${ev.fresh.organisers.answered} answers, none exact · ${ev.fresh.organisers.claims} synthetic claims · our judgement`} />}
+            <div className="tile tile-lime tr-lead">
+              <div className="tile-num">{fresh.found} of {fresh.known}</div>
+              <div>
+                <div className="headline">Known claims found</div>
+                <div className="footnote">{pc(fresh.found / fresh.known)} recall · final test, synthetic</div>
+              </div>
+            </div>
+            <Gauge value={fresh.answered ? fresh.right / fresh.answered : null} text={`${fresh.right} of ${fresh.answered}`} label="Answers right" note={fresh.answered ? `Same test · ${pc(fresh.right / fresh.answered)} right, ${pc(fresh.found / fresh.known)} recall, ${fresh.n} messages` : `Same test · ${fresh.n} messages`} />
+            {ev?.fresh && <Gauge value={ev.fresh.organisers.answered ? ev.fresh.organisers.close / ev.fresh.organisers.answered : null} empty={`0 of ${ev.fresh.organisers.claims} answered`} label="Fact-check matches close: organisers' claims" note={!ev.fresh.organisers.answered ? "Synthetic claims · none matched" : `${ev.fresh.organisers.close} of ${ev.fresh.organisers.answered} answers, none exact · ${ev.fresh.organisers.claims} synthetic claims · our judgement`} />}
+            {ev && <Gauge value={ev.altered.detection} label="Altered messages caught" note={`Recall · ${ev.altered.n} synthetic samples · ${ev.altered.falseVerified} wrongly verified`} />}
           </>
         ) : (
           <>
+            <div className="tile tile-lime tr-lead">
+              <div className="tile-num">{r ? r.checks.totalHidden ? "Hidden" : <CountUp value={r.checks.total} /> : "–"}</div>
+              <div className="headline">Messages checked</div>
+            </div>
             <Kpi icon="chain" label="Registry entries" value={r?.registry.entries} />
             <Kpi icon="seal" label="Fact-checks" value={r?.factChecks} />
             <Kpi icon="people" label="Waiting" value={r?.queue.open} />
           </>
         )}
-      </div>
+      </div>}
 
-      <Fold icon="search" title="What people checked">
+      {!err && <Fold icon="search" title="What people checked" stat={r ? r.checks.totalHidden ? "Hidden" : `${r.checks.total.toLocaleString("en-NG")} messages` : undefined}>
         <div className="tr-grid-3">
-          <Breakdown title="Outcome" data={r?.checks.byOutcome} labels={(k) => OUTCOME[k]?.label ?? k} color={(k) => OUTCOME[k]?.c ?? "var(--brand)"} min={r?.minGroup} />
-          <Breakdown title="Channel" data={r?.checks.byChannel} labels={(k) => CHANNEL[k] ?? k} color={() => "var(--brand-2)"} min={r?.minGroup} />
-          <Breakdown title="Language" data={r?.checks.byLang} labels={(k) => LANG[k] ?? k} color={() => "var(--label-2)"} min={r?.minGroup} />
+          <Breakdown title="Outcome" data={r?.checks.byOutcome} labels={(k) => OUTCOME[k]?.label ?? k} color={(k) => OUTCOME[k]?.c ?? "var(--brand)"} min={r?.minGroup} hidden={r?.checks.totalHidden} />
+          <Breakdown title="Channel" data={r?.checks.byChannel} labels={(k) => CHANNEL[k] ?? k} color={() => "var(--brand-2)"} min={r?.minGroup} hidden={r?.checks.totalHidden} />
+          <Breakdown title="Language" data={r?.checks.byLang} labels={(k) => LANG[k] ?? k} color={() => "var(--label-2)"} min={r?.minGroup} hidden={r?.checks.totalHidden} />
         </div>
-      </Fold>
+      </Fold>}
 
-      <Fold icon="people" title="Human review" stat={r ? `${r.queue.open} open` : undefined}>
+      {!err && <Fold icon="people" title="Human review" stat={r ? `${r.queue.open} open` : undefined}>
         <div className="tr-queue">
           {([["Open", r?.queue.open], ["Resolved", r?.queue.resolved], ["Dismissed", r?.queue.dismissed], ["Verdicts", r?.verdicts], ["Fact-checks", r?.factChecks]] as const).map(([l, v]) => (
             <div key={l}>
@@ -119,18 +126,13 @@ export function TransparencyClient() {
           ))}
         </div>
         <p className="subhead secondary tr-note">The AI never declares a message false by itself. Anything it cannot prove goes to a person, who edits and approves the answer. Claims that could do most harm come first. Approved verdicts are stored, so later copies are answered automatically.</p>
-      </Fold>
+      </Fold>}
 
       {ev && (
         <Fold icon="chart" title="Accuracy" stat="Synthetic">
           <div className="tr-gauges">
-            {ev.language && <Gauge value={ev.language.accuracy} label="Language detection" note={`Synthetic · ${ev.language.n} samples`} />}
-            {ev.fresh && (
-              <>
-                <Gauge value={ev.fresh.heldOut.precision} label="Fresh test: matches right" note={`AI-drafted, unreviewed · ${ev.fresh.heldOut.answered} answers from ${ev.fresh.heldOut.n} messages`} />
-                <Gauge value={ev.fresh.heldOut.recall} label="Fresh test: known claims found" note={`AI-drafted, unreviewed · ${ev.fresh.heldOut.positives} known claims`} />
-              </>
-            )}
+            {fresh && <Gauge value={ev.matching.precision} label="Fact-check matches right: tuning set" note={`Synthetic · ${pc(ev.matching.recall)} recall · ${matchN} samples that set the limit, so too hopeful`} />}
+            {ev.language && <Gauge value={ev.language.accuracy} label="Language detection" note={`Synthetic · ${ev.language.n - ev.language.asked} of ${ev.language.n} samples answered`} />}
             <Gauge value={ev.normalisation} label="Text clean-up" note="Synthetic · same fingerprint" />
           </div>
           <div className="tr-grid-2">
@@ -167,7 +169,7 @@ export function TransparencyClient() {
                 </div>
               </Revealed>
               <p className="footnote secondary tr-note">
-                Trained on {r?.triageModel.trainedOn} labelled claims. {pc(ev.triage.topShare)} of the top 20% of the queue is harmful (base rate {pc(ev.triage.baseRate)}). Reviewers reach 80% of harmful claims after {ev.triage.reviewed} items instead of {ev.triage.randomReviewed}.
+                Trained on {r?.triageModel.trainedOn} labelled claims. Reviewers reach 80% of harmful claims after {ev.triage.reviewed} items instead of {ev.triage.randomReviewed}.
               </p>
             </div>
           </div>
@@ -175,7 +177,7 @@ export function TransparencyClient() {
         </Fold>
       )}
 
-      <Fold icon="shield" title="Registry" stat={r ? `${r.registry.entries} entries` : undefined}>
+      {!err && <Fold icon="shield" title="Registry" stat={r ? `${r.registry.entries} entries` : undefined}>
         <div className="tr-integrity">
           <div style={{ flex: "1 1 280px", minWidth: 0 }}>
             {r && <div className="headline">{r.registry.issuers} issuers · {r.registry.messages} signed messages</div>}
@@ -183,7 +185,7 @@ export function TransparencyClient() {
           </div>
           <Link href="/registry" className="btn btn-tinted">Verify<Icon name="chevron" size={16} /></Link>
         </div>
-      </Fold>
+      </Fold>}
 
       <Fold icon="lock" title="Our rules">
         <div className="tr-principles">
@@ -234,7 +236,7 @@ function Kpi({ icon, label, value }: { icon: IconName; label: string; value: num
   );
 }
 
-function Breakdown({ title, data, labels, color, min }: { title: string; data: Counts | undefined; labels: (k: string) => string; color: (k: string) => string; min?: number }) {
+function Breakdown({ title, data, labels, color, min, hidden }: { title: string; data: Counts | undefined; labels: (k: string) => string; color: (k: string) => string; min?: number; hidden?: boolean }) {
   const rows = data ? Object.entries(data).sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1)) : [];
   const shown = rows.reduce((s, [, v]) => s + (v ?? 0), 0) || 1;
   return (
@@ -243,6 +245,7 @@ function Breakdown({ title, data, labels, color, min }: { title: string; data: C
       <Revealed>
         <div className="tr-bars">
           {!data && Array.from({ length: 3 }, (_, i) => <div key={i} className="skeleton" style={{ height: 30 }} />)}
+          {data && rows.length === 0 && <p className="footnote secondary" style={{ margin: 0 }}>{hidden ? "Hidden to protect small groups" : "No messages yet"}</p>}
           {rows.map(([k, v]) => (
             <div className="tr-bar-row" key={k}>
               <div className="tr-bar-top">
@@ -260,7 +263,7 @@ function Breakdown({ title, data, labels, color, min }: { title: string; data: C
   );
 }
 
-function Gauge({ value, empty = "No answers", label, note }: { value: number | null; empty?: string; label: string; note?: string }) {
+function Gauge({ value, text, empty = "No answers", label, note }: { value: number | null; text?: string; empty?: string; label: string; note?: string }) {
   const ref = useReveal<HTMLDivElement>();
   const [shown, setShown] = useState(0);
   useEffect(() => {
@@ -274,8 +277,8 @@ function Gauge({ value, empty = "No answers", label, note }: { value: number | n
   }, [ref, value]);
   return (
     <div className="tile tr-gauge spotlight" onPointerMove={spotlight} ref={ref}>
-      <div className="tr-gauge-v" role="img" aria-label={`${label}: ${value === null ? empty : pc(value)}`}>
-        <b aria-hidden className={value === null ? "tr-none" : undefined}>{value === null ? empty : <><CountUp value={shown * 100} decimals={shown < 1 && shown > 0 ? 1 : 0} /><small>%</small></>}</b>
+      <div className="tr-gauge-v" role="img" aria-label={`${label}: ${value === null ? empty : text ?? pc(value)}`}>
+        <b aria-hidden className={value === null ? "tr-none" : undefined}>{value === null ? empty : text ?? <><CountUp value={shown * 100} decimals={shown < 1 && shown > 0 ? 1 : 0} /><small>%</small></>}</b>
         <div className="tr-ticks" aria-hidden>{Array.from({ length: 20 }, (_, i) => <i key={i} className={shown * 20 >= i + 0.5 ? "on" : undefined} />)}</div>
       </div>
       <div className="headline">{label}</div>

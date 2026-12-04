@@ -50,8 +50,8 @@ function Avatar({ p }: { p: XPost }) {
   return <span className="soc-av" aria-hidden>{p.author[0]}</span>;
 }
 
-function Post({ p, chain = [], onCheck, onReply, checking, isReply, hasNext, liked, reposted, onLike, onRepost, replyCount, delay }: {
-  p: XPost; chain?: XPost[]; onCheck?: () => void; onReply?: () => void; checking?: boolean; isReply?: boolean; hasNext?: boolean;
+function Post({ p, chain = [], closed, onCheck, onReply, checking, isReply, hasNext, liked, reposted, onLike, onRepost, replyCount, delay }: {
+  p: XPost; chain?: XPost[]; closed: boolean; onCheck?: () => void; onReply?: () => void; checking?: boolean; isReply?: boolean; hasNext?: boolean;
   liked: boolean; reposted: boolean; onLike: () => void; onRepost: () => void; replyCount?: number; delay?: number;
 }) {
   const name = p.author.replace(/\s*\((synthetic|test account)\)\s*$/i, "");
@@ -98,7 +98,7 @@ function Post({ p, chain = [], onCheck, onReply, checking, isReply, hasNext, lik
         )}
 
         <div className="soc-actions">
-          <button type="button" className="soc-act soc-act-reply" data-reply={p.id} onClick={onReply} aria-label={`Reply to ${p.author}`}>
+          <button type="button" className="soc-act soc-act-reply" data-reply={p.id} onClick={onReply} disabled={closed} aria-label={`Reply to ${p.author}`}>
             <span className="soc-act-ic"><Icon name="reply" size={17} /></span>
             {replyCount ? <span className="tabular">{compact(replyCount)}</span> : null}
           </button>
@@ -114,7 +114,7 @@ function Post({ p, chain = [], onCheck, onReply, checking, isReply, hasNext, lik
             <span className="tabular" key={String(liked)}>{compact(p.likes + (liked ? 1 : 0))}</span>
           </button>
           {onCheck && (
-            <button className="soc-ask" aria-label={`Ask @TabbatCheck about the post by ${p.author}`} onClick={onCheck} disabled={checking}>
+            <button className="soc-ask" aria-label={`Ask @TabbatCheck about the post by ${p.author}`} onClick={onCheck} disabled={checking || closed}>
               {checking ? <span className="soc-spin" /> : <Icon name="at" size={15} stroke={2.2} />}
               Ask Tabbat
             </button>
@@ -152,6 +152,9 @@ export function SocialClient() {
   const [posts, setPosts] = useState<XPost[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [offline, setOffline] = useState(false);
+  /** Public demo: the server refuses posts. Null until we know, so nothing is offered that may fail. */
+  const [demo, setDemo] = useState<boolean | null>(null);
+  const closed = demo !== false;
   const [draft, setDraft] = useState("");
   const [checking] = useState<string | null>(null);
   const [replying, setReplying] = useState<string | null>(null);
@@ -174,7 +177,7 @@ export function SocialClient() {
   }
 
   async function sendReply(id: string) {
-    if (!replyText.trim()) return;
+    if (closed || sending || !replyText.trim()) return;
     setSending(true);
     try {
       const r = await api<{ reply?: XPost }>("/api/x", { json: { text: replyText, replyTo: id } });
@@ -200,6 +203,13 @@ export function SocialClient() {
     }
   }, []);
   useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    let gone = false;
+    const ask = () => api<{ publicDemo: boolean }>("/api/session").then((s) => { if (!gone) setDemo(s.publicDemo); }).catch(() => { if (!gone) t = setTimeout(ask, 8000); });
+    void ask();
+    return () => { gone = true; clearTimeout(t); };
+  }, []);
+  useEffect(() => {
     load();
     const t = setInterval(load, 8000);
     return () => clearInterval(t);
@@ -212,7 +222,7 @@ export function SocialClient() {
   const botCount = posts.filter((p) => p.bot).length;
 
   async function post() {
-    if (!draft.trim()) return;
+    if (closed || posting || !draft.trim()) return;
     setPosting(true);
     try {
       const r = await api<{ reply?: XPost }>("/api/x", { json: { text: draft } });
@@ -251,11 +261,13 @@ export function SocialClient() {
             <form className="soc-compose" onSubmit={(e) => { e.preventDefault(); post(); }}>
               <div className="soc-rail"><span className="soc-av soc-av-me" aria-hidden>D</span></div>
               <div className="soc-compose-main">
+                {demo ? <p className="soc-notice soc-closed" role="status"><Icon name="lock" size={16} />Public demo: posting and asking are off.</p> : <>
                 <label htmlFor="new-post" className="sr-only">New synthetic post</label>
-                <textarea id="new-post" className="soc-compose-input" rows={2} placeholder="Write a synthetic post" maxLength={MAX} value={draft} onChange={(e) => setDraft(e.target.value)}
+                <textarea id="new-post" className="soc-compose-input" rows={2} placeholder="Write a synthetic post" disabled={closed} maxLength={MAX} value={draft} onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); post(); } }} />
+                </>}
                 <div className="soc-compose-bar">
-                  <button type="button" className="soc-chip" onClick={mention}><Icon name="at" size={14} stroke={2.2} />Mention</button>
+                  <button type="button" className="soc-chip" onClick={mention} disabled={closed}><Icon name="at" size={14} stroke={2.2} />Mention</button>
                   <span className="spacer" />
                   {draft.length > 0 && <span className={`soc-ring${left <= 20 ? " warn" : ""}${left <= 0 ? " full" : ""}`}>
                     <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
@@ -264,7 +276,7 @@ export function SocialClient() {
                     </svg>
                     <span className="footnote tertiary tabular soc-left">{left}</span>
                   </span>}
-                  <button className="btn btn-filled btn-sm soc-post-btn" disabled={!draft.trim() || posting}>{posting ? <span className="soc-spin light" /> : null}Post</button>
+                  <button className="btn btn-filled btn-sm soc-post-btn" disabled={closed || !draft.trim() || posting}>{posting ? <span className="soc-spin light" /> : null}Post</button>
                 </div>
               </div>
             </form>
@@ -275,17 +287,17 @@ export function SocialClient() {
               <div className="soc-empty">
                 <span className="soc-empty-ic"><Icon name="at" size={26} /></span>
                 <p className="headline">No posts yet</p>
-                <p className="subhead secondary">Write the first one above.</p>
+                {demo === false && <p className="subhead secondary">Write the first one above.</p>}
               </div>
             )}
             {roots.map((p, i) => {
               const th = thread(p.id);
               return (
                 <div key={p.id} className="soc-thread">
-                  <Post p={p} onCheck={p.bot ? undefined : () => openReply(p.id, "@TabbatCheck is this true?")} onReply={() => openReply(p.id)} checking={checking === p.id}
+                  <Post p={p} closed={closed} onCheck={p.bot ? undefined : () => openReply(p.id, "@TabbatCheck is this true?")} onReply={() => openReply(p.id)} checking={checking === p.id}
                     hasNext={th.length > 0} liked={!!liked[p.id]} reposted={!!reposted[p.id]} onLike={likeP(p.id)} onRepost={repostP(p.id)} replyCount={replies(p.id).length} delay={Math.min(i, 6) * 60} />
                   {th.map((r, j) => (
-                    <Post key={r.id} p={r} chain={above(r)} isReply hasNext={j < th.length - 1} onReply={() => openReply(r.id)} liked={!!liked[r.id]} reposted={!!reposted[r.id]} onLike={likeP(r.id)} onRepost={repostP(r.id)} replyCount={replies(r.id).length} />
+                    <Post key={r.id} p={r} closed={closed} chain={above(r)} isReply hasNext={j < th.length - 1} onReply={() => openReply(r.id)} liked={!!liked[r.id]} reposted={!!reposted[r.id]} onLike={likeP(r.id)} onRepost={repostP(r.id)} replyCount={replies(r.id).length} />
                   ))}
                   {replying && (replying === p.id || th.some((r) => r.id === replying)) && (
                     <form className="soc-replybox" onSubmit={(e) => { e.preventDefault(); sendReply(replying); }}>
@@ -323,7 +335,7 @@ export function SocialClient() {
             </ul>
             <details className="soc-how">
               <summary>More <Icon name="chevron" size={14} /></summary>
-              <p>Reply to any post with “@TabbatCheck is this true?”</p>
+              {!demo && <p>Reply to any post with “@TabbatCheck is this true?”</p>}
               <dl>{RULES.map(([, t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
               <p>Trend alerts follow claims, never accounts. Tabbat does not profile who posts. It does not touch any live platform during the hackathon.</p>
             </details>

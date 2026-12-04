@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { WidgetGrid, Widget } from "@/components/Widget";
 import { Sheet, api, useToast } from "@/components/ui";
@@ -45,6 +45,7 @@ export function ComponentsMode() {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<WidgetPlan>({ kind: "kpi", title: "", dataset: "checks", groupBy: ["outcome"], outcome: "any", channel: "any", lang: "any" });
   const [preview, setPreview] = useState<ResolvedWidget | null>(null);
+  const [previewError, setPreviewError] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [offline, setOffline] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -63,18 +64,22 @@ export function ComponentsMode() {
     return () => clearTimeout(t);
   }, []);
 
+  const turn = useRef(0);
   const refresh = useCallback(async () => {
     if (!pinsReady) return;
+    const mine = ++turn.current;
     setSyncing(true);
     try {
-      setWidgets(pins.length ? await api<ResolvedWidget[]>("/api/insights/render", { json: { plans: pins } }) : []);
+      const next = pins.length ? await api<ResolvedWidget[]>("/api/insights/render", { json: { plans: pins } }) : [];
+      if (mine !== turn.current) return; // an older answer must not undo a newer change
+      setWidgets(next);
       setLoaded(true);
       setUpdatedAt(Date.now());
       setOffline(false);
     } catch {
-      setOffline(true);
+      if (mine === turn.current) setOffline(true);
     } finally {
-      setSyncing(false);
+      if (mine === turn.current) setSyncing(false);
     }
   }, [pins, pinsReady]);
   useEffect(() => {
@@ -85,7 +90,13 @@ export function ComponentsMode() {
 
   useEffect(() => {
     if (!open) return;
-    api<ResolvedWidget[]>("/api/insights/render", { json: { plans: [{ ...draft, title: "" }] } }).then((r) => setPreview(r[0] ?? null)).catch(() => setPreview(null));
+    let gone = false;
+    setPreview(null);
+    setPreviewError(false);
+    api<ResolvedWidget[]>("/api/insights/render", { json: { plans: [{ ...draft, title: "" }] } })
+      .then((r) => { if (!gone) { setPreview(r[0] ?? null); setPreviewError(!r[0]); } })
+      .catch(() => { if (!gone) setPreviewError(true); });
+    return () => { gone = true; };
   }, [open, draft]);
 
   const ds = DATASETS.find((d) => d.id === draft.dataset)!;
@@ -105,6 +116,7 @@ export function ComponentsMode() {
   }
   function remove(i: number) {
     const next = pins.filter((_, j) => j !== i);
+    setWidgets((w) => w.filter((_, j) => j !== i));
     setPins(next);
     savePins(next);
   }
@@ -122,9 +134,9 @@ export function ComponentsMode() {
         {updatedAt && <span key={updatedAt} className="dash-countdown" style={{ ["--dur" as string]: `${REFRESH_MS}ms` }} aria-hidden><i /></span>}
         <p className="dash-privacy"><Icon name="lock" size={13} stroke={2.2} />{synthetic && "Includes synthetic data. "}Voter counts under 5 are hidden.</p>
         <div className="dash-actions">
-          <button className={`btn btn-gray btn-sm btn-icon dash-sync${syncing ? " is-syncing" : ""}`} onClick={() => refresh()} aria-label="Refresh now" title="Refresh now"><Icon name="refresh" size={15} stroke={2.2} /></button>
-          <button className="btn btn-gray btn-sm" onClick={() => { setPins(defaults); savePins(defaults); }}>Reset</button>
-          <button className="btn btn-filled btn-sm" onClick={() => setOpen(true)}><Icon name="plus" size={16} stroke={2.4} />Add view</button>
+          <button className={`btn btn-gray btn-sm btn-icon dash-sync${syncing ? " is-syncing" : ""}`} onClick={() => refresh()} aria-label="Refresh now" title="Refresh now" disabled={!pinsReady}><Icon name="refresh" size={15} stroke={2.2} /></button>
+          <button className="btn btn-gray btn-sm" disabled={!defaults.length} onClick={() => { setPins(defaults); savePins(defaults); }}>Reset</button>
+          <button className="btn btn-filled btn-sm" disabled={!pinsReady} onClick={() => setOpen(true)}><Icon name="plus" size={16} stroke={2.4} />Add view</button>
         </div>
       </div>
 
@@ -201,7 +213,7 @@ export function ComponentsMode() {
           </>
         )}
         <div className="section-title dash-preview-title">Preview</div>
-        {preview ? <Widget w={preview} full /> : <div className="tile dash-skel dash-skel-chart"><span className="skeleton" style={{ width: "40%", height: 14 }} /><span className="skeleton" style={{ width: "70%", height: 10 }} /><span className="skeleton" style={{ width: "55%", height: 10 }} /></div>}
+        {preview ? <Widget w={preview} full /> : previewError ? <p className="footnote secondary" role="status">Preview not loaded. Pick the data again or try later.</p> : <div className="tile dash-skel dash-skel-chart"><span className="skeleton" style={{ width: "40%", height: 14 }} /><span className="skeleton" style={{ width: "70%", height: 10 }} /><span className="skeleton" style={{ width: "55%", height: 10 }} /></div>}
       </Sheet>
       {toast.node}
     </>
