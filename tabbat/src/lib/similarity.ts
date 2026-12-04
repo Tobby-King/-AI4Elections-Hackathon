@@ -131,8 +131,17 @@ export class NearDuplicateIndex<T> {
 export type DiffOp = { op: "same" | "removed" | "added"; text: string };
 
 export function wordDiff(original: string, forwarded: string): DiffOp[] {
-  const a: Token[] = tokenize(original);
-  const b: Token[] = tokenize(forwarded);
+  const changed = (d: DiffOp[]) => d.some((x) => x.op !== "same");
+  const byWord = diffTokens(tokenize(original), tokenize(forwarded));
+  if (changed(byWord)) return byWord;
+  // Only a mark, an emoji or a line break changed: compare the words exactly as written, so it can be seen.
+  const asWritten = (s: string, lower: boolean): Token[] =>
+    s.normalize("NFC").replace(/\r\n?/g, "\n").replace(/\s*\n\s*/g, " ↵ ").trim().split(/\s+/).filter(Boolean).map((text) => ({ text, key: lower ? text.toLowerCase() : text }));
+  const byMark = diffTokens(asWritten(original, true), asWritten(forwarded, true));
+  return changed(byMark) ? byMark : diffTokens(asWritten(original, false), asWritten(forwarded, false));
+}
+
+function diffTokens(a: Token[], b: Token[]): DiffOp[] {
   const n = a.length;
   const m = b.length;
   const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
