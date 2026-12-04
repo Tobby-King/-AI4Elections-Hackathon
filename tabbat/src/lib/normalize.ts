@@ -21,11 +21,90 @@ const WEEKDAYS = /\b(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:d
 export const CHECK_CODE_RE = /\bTB[-\s]?([0-9A-HJKMNP-TV-Z]{4})\b/i;
 
 const QUOTE_MARKER = /^[ \t]*>+[ \t]?/gm;
-// A banner line may carry emoji or chat formatting around it ("*Forwarded*", "🚨 Forwarded").
-const FORWARD_BANNER = /^[^\p{L}\p{N}\n]*(?:forwarded(?: many times)?|fwd?|fw|-+\s*forwarded message\s*-+)[^\p{L}\p{N}\n]*$/gimu;
 
-// Footer that Tabbat appends to signed broadcasts; never part of the signed body.
-const CHECK_FOOTER = /(?:^|\n)\s*(?:verify|check)(?: code)?\s*(?:at [^\n:]+)?:?\s*TB[-\s]?[0-9A-Z]{4}[^\n]*/gi;
+// The next three functions do what three regular expressions did before, letter
+// for letter, but in one pass. The old patterns took seconds on a long row of
+// hyphens or blank lines. Fingerprints depend on them, so output must not change.
+
+const LINE_END = /[\n\r\u2028\u2029]/;
+const PLAIN_SIGN = /[^\p{L}\p{N}\n]/u;
+
+/** Removes "Forwarded" banner lines, which may carry signs around the word. */
+function dropBanners(s: string): string {
+  const units = [...s];
+  const at: number[] = []; // index in units for each string index
+  units.forEach((c, i) => { for (let k = 0; k < c.length; k++) at.push(i); });
+  let out = "", from = 0;
+  for (const m of s.matchAll(/forwarded message|forwarded(?: many times)?|fwd?/gi)) {
+    const i0 = at[m.index];
+    if (i0 < from) continue;
+    let l = i0, r = i0 + m[0].length;
+    if (/message$/i.test(m[0])) {
+      while (l > from && /\s/.test(units[l - 1])) l--;
+      while (r < units.length && /\s/.test(units[r])) r++;
+      if (units[l - 1] !== "-" || l <= from || units[r] !== "-") continue;
+    }
+    while (l > from && PLAIN_SIGN.test(units[l - 1])) l--;
+    while (r < units.length && PLAIN_SIGN.test(units[r])) r++;
+    const dash = /message$/i.test(m[0]);
+    if (l > 0 && !LINE_END.test(units[l - 1])) { while (l < i0 && !LINE_END.test(units[l])) l++; if (l >= i0) continue; l++; }
+    if (r < units.length && units[r] !== "\n") { while (r > i0 + m[0].length && !LINE_END.test(units[r - 1])) r--; if (r <= i0 + m[0].length) continue; r--; }
+    if (dash && (!units.slice(l, i0).includes("-") || !units.slice(i0 + m[0].length, r).includes("-"))) continue;
+    out += units.slice(from, l).join("");
+    from = r;
+  }
+  return out + units.slice(from).join("");
+}
+
+/** Removes check-code lines, with the blank lines above them, as fingerprints always have. */
+function dropFooters(s: string): string {
+  if (!/TB[-\s]?[0-9A-Z]{4}/i.test(s)) return s;
+  const code = /TB[-\s]?[0-9A-Z]{4}/iy;
+  const skip = (i: number) => { while (i < s.length && /\s/.test(s[i])) i++; return i; };
+  const codeAt = (i: number) => { code.lastIndex = i; return code.test(s); };
+  let out = "", from = 0;
+  for (const m of s.matchAll(/(?:verify|check)(?: code)?/gi)) {
+    if (m.index < from) continue;
+    let w = m.index;
+    while (w > from && /\s/.test(s[w - 1])) w--;
+    let start = -1;
+    if (w === 0) start = 0;
+    else { const nl = s.indexOf("\n", w); if (nl >= 0 && nl < m.index) start = nl; }
+    if (start < 0) continue;
+    let end = -1;
+    // " code" is optional: try with it, then without it.
+    for (const len of / code$/i.test(m[0]) ? [m[0].length, m[0].length - 5] : [m[0].length]) {
+      const i = skip(m.index + len);
+      if (/^at /i.test(s.slice(i, i + 3))) {
+        let e = i + 3;
+        while (e < s.length && s[e] !== "\n" && s[e] !== ":") e++;
+        if (e > i + 3) {
+          const j = skip(s[e] === ":" ? e + 1 : e);
+          if (codeAt(j)) end = j;
+          else for (const c of s.slice(i + 4, e + 8).matchAll(/TB[-\s]?[0-9A-Z]{4}/gi)) if (i + 4 + c.index <= e) end = i + 4 + c.index;
+        }
+      }
+      if (end < 0) { const j = skip(s[i] === ":" ? i + 1 : i); if (codeAt(j)) end = j; }
+      if (end >= 0) break;
+    }
+    if (end < 0) continue;
+    code.lastIndex = end;
+    code.test(s);
+    let stop = code.lastIndex;
+    while (stop < s.length && s[stop] !== "\n") stop++;
+    out += `${s.slice(from, start)}\n`;
+    from = stop;
+  }
+  return out + s.slice(from);
+}
+
+/** Removes runs of * _ ~ beside a space, a sentence mark or an end of the text. */
+function dropMarks(s: string): string {
+  return s.replace(/[*_~]+/g, (run, i: number) => {
+    const next = s[i + run.length];
+    return i === 0 || /\s/.test(s[i - 1]) || next === undefined || /[\s.,;:!?]/.test(next) ? "" : run;
+  });
+}
 
 function pad(n: number): string {
   return n < 10 ? `0${n}` : String(n);
@@ -98,9 +177,7 @@ export function stripArtefacts(raw: string): string {
     .replace(/[‐‑‒–—―]/g, "-")
     .replace(/`{1,3}/g, "");
   s = s.replace(QUOTE_MARKER, "");
-  s = s.replace(FORWARD_BANNER, "");
-  s = s.replace(CHECK_FOOTER, "\n");
-  s = s.replace(/(^|\s)[*_~]+|[*_~]+(?=\s|$|[.,;:!?])/g, "$1");
+  s = dropMarks(dropFooters(dropBanners(s)));
   return s.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 }
 
@@ -119,15 +196,41 @@ export function normalize(raw: string): string {
   return s.replace(/\s+/g, " ").trim();
 }
 
+const HIDDEN = /[\u00AD\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFE00-\uFE0F\uFEFF]/g;
+/** Text with hidden characters gone and every kind of dash written "-". */
+const showCode = (raw: string) => raw.normalize("NFKC").replace(HIDDEN, "").replace(/[\u2010-\u2015\u2212\u2043\uFE58]/g, "-");
+
+/** A whole short message with quotes, bold marks, brackets and "check code:" taken off. */
+function codeOnly(raw: string): string {
+  if (raw.length > 5000) return "";
+  const s = showCode(raw).replace(/["'“”‘’«»`*_~()[\]{}<>.,;:!?#|/\\]/g, " ").replace(/\s+/g, " ").trim();
+  return s.length > 60 ? "" : s.replace(/^(?:please )?(?:(?:check|verify) )?(?:(?:this|the|my) )?(?:check )?(?:code )?(?:is )?(?=TB)/i, "");
+}
+
+/** "TB ward" is two words. Without a hyphen a code must hold a digit. */
+function bareCode(raw: string): string | null {
+  const m = codeOnly(raw).match(/^TB( ?- ?| ?)([0-9A-HJKMNP-TV-Z]{4})$/i);
+  return m && (m[1].includes("-") || /\d/.test(m[2])) ? `TB-${m[2].toUpperCase()}` : null;
+}
+
 /** Extracts a Tabbat check code (TB-XXXX) from text, if present. */
 export function extractCheckCode(raw: string): string | null {
-  const m = raw.normalize("NFKC").match(CHECK_CODE_RE);
-  return m ? `TB-${m[1].toUpperCase()}` : null;
+  const bare = bareCode(raw);
+  if (bare) return bare;
+  for (const m of showCode(raw).matchAll(new RegExp(CHECK_CODE_RE.source, "gi")))
+    if (/^TB-/i.test(m[0]) || /\d/.test(m[1])) return `TB-${m[1].toUpperCase()}`;
+  return null;
 }
 
 /** True when the text is only a check code (as sent by SMS or USSD). */
 export function isBareCheckCode(raw: string): boolean {
-  return /^\s*TB[-\s]?[0-9A-HJKMNP-TV-Z]{4}\s*$/i.test(raw.normalize("NFKC"));
+  return bareCode(raw) !== null;
+}
+
+/** True when the text is only something like a check code, but not a possible one ("TB-123", "TB-12345"). */
+export function looksLikeCheckCode(raw: string): boolean {
+  const m = codeOnly(raw).match(/^TB( ?- ?| ?)([0-9A-Z]{1,8})$/i);
+  return Boolean(m) && (m![1].includes("-") || /\d/.test(m![2])) && !isBareCheckCode(raw);
 }
 
 // ---------------------------------------------------------------------------
@@ -177,19 +280,34 @@ export function tokenize(raw: string): Token[] {
 const WEEKDAY = "(mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?";
 const DAY_INDEX: Record<string, number> = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 
-// A quote mark at the start of a line. Before a number it may mean "more than", so it stays.
-const COPY_QUOTE = /^[ \t]*>+[ \t]?(?![\s>]*[\d₦])/gm;
-const COPY_BANNER = /^[ \t*_-]*(?:forwarded(?: many times)?|fwd?|fw|-+\s*forwarded message\s*-+)[ \t*_:-]*$/gim;
+/** Lines Tabbat or a chat app adds. The whole line must be exactly this; any other word on it counts as a change. */
+const COPY_BANNER = /^(?:forwarded(?: many times)?|fwd?|fw|-{1,40} ?forwarded message ?-{1,40}):?$/i;
+const OWN_FOOTER = /^(?:verify|check)(?: code)?(?: at tabbat\.ng)? ?:? ?TB[- ]?[0-9A-HJKMNP-TV-Z]{4}(?: at tabbat\.ng(?: or sms it to 32082)?)? ?\.?$/i;
 
-/**
- * The line Tabbat adds under a signed broadcast (see broadcastText in the issuer
- * page). The whole line must be exactly this. Any other word on the line is kept,
- * so it counts as a change. verify() also compares the code with the notice.
- */
-const OWN_FOOTER = /^[ \t]*(?:verify|check)(?: code)?(?: at tabbat\.ng)?[ \t]*:?[ \t]*TB[-\s]?[0-9A-HJKMNP-TV-Z]{4}(?: at tabbat\.ng(?: or sms it to 32082)?)?[ \t]*\.?[ \t]*$/gim;
+function dropAddedLines(s: string): string {
+  return s.split("\n").filter((l) => {
+    if (l.length > 200) return true;
+    const t = l.trim().replace(/[ \t]+/g, " ");
+    const bare = t.replace(/^[*_ -]{1,3}(?=[fF])/, "").replace(/[*_ -]{1,3}$/, "");
+    return !(t && (COPY_BANNER.test(t) || COPY_BANNER.test(bare) || OWN_FOOTER.test(t)));
+  }).join("\n");
+}
+
+/** A quote mark at the start of a line. Before a number it may mean "more than", so it stays. */
+function dropQuoteMarks(s: string): string {
+  return s.split("\n").map((l) => {
+    const t = l.trimStart();
+    let i = 0;
+    while (t[i] === ">") i++;
+    if (!i) return l;
+    const rest = t.slice(i).trimStart();
+    return /^[\d₦]/.test(rest) ? l : rest;
+  }).join("\n");
+}
 
 /** Decoration people add when forwarding. Anything else (crosses, other flags, boxed letters) is kept and counts as a change. */
 const DECORATION = /(?:🇳🇬|[🚨📢📣🔔🗳📌📍📝📄📰👉👇👆🙏🤝👍👏💪💚❤🤍✅✔☑🟢🔴⚠❗⭐🌟✨➡🔥🎉😀😃😄😊🙂][\u{1F3FB}-\u{1F3FF}]?)/gu;
+const emojiName = (e: string) => e.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "");
 
 /**
  * Drops a day name only when it stands right before a full date and is the
@@ -204,68 +322,100 @@ function dropCorrectWeekday(s: string): string {
 
 function exactTimes(s: string): string {
   // Only real 12-hour times change form. "20:30am" stays as written.
+  // 10, 11 and 12 keep a mark, so a bare "10:30" is not "10:30am". A bare "2:30" stays apart from "02:30".
   const to24 = (h: string, mi: string, ap: string, m: string) => {
-    const n = parseInt(h, 10);
+    const n = parseInt(h, 10), pm = ap.toLowerCase() === "p";
     if (n < 1 || n > 12 || parseInt(mi, 10) > 59) return m;
-    return `${pad((n % 12) + (ap.toLowerCase() === "p" ? 12 : 0))}:${mi}`;
+    const hour = (n % 12) + (pm ? 12 : 0);
+    return `${pad(hour)}:${mi}${hour >= 10 && hour <= 12 ? "clock" : ""}`;
   };
   return s
-    .replace(/(?<![\d:.])(\d{1,2})[:.](\d{2})\s*([ap])\.?\s*m\b\.?/gi, (m, h, mi, ap) => to24(h, mi, ap, m))
-    .replace(/(?<![\d:.])(\d{1,2})\s*([ap])\.?\s*m\b\.?/gi, (m, h, ap) => to24(h, "00", ap, m))
-    .replace(/(?<![\d:])(\d):(\d{2})(?![\d:]|\s*[ap]\.?\s*m\b)/g, "0$1:$2");
+    .replace(/(?<![\d:.])(\d{1,2})[:.](\d{2})\s?([ap])\.?\s?m\b\.?/gi, (m, h, mi, ap) => to24(h, mi, ap, m))
+    .replace(/(?<![\d:.])(\d{1,2})\s?([ap])\.?\s?m\b\.?/gi, (m, h, ap) => to24(h, "00", ap, m));
+}
+
+/** Links, e-mail addresses and handles are compared exactly as typed, so they are set aside first. */
+function setLinksAside(s: string, links: string[]): string {
+  return s.split(/(\s+)/).map((t) => {
+    if (t.length < 4 || t.length > 300 || !/[@./]/.test(t)) return t;
+    let i = 0, j = t.length;
+    while (i < j && `"'([{<`.includes(t[i])) i++;
+    while (j > i && `"')]}>.,;:!?`.includes(t[j - 1])) j--;
+    // Bold or italic marks on both sides are only looks.
+    if (j - i > 2 && t[i] === "*" && t[j - 1] === "*") { i++; j--; }
+    const core = t.slice(i, j);
+    const isLink = /^https?:\/\//i.test(core) || /^www\./i.test(core) || /@[\p{L}\p{N}_*'.~-]/u.test(core) || /[\p{L}\p{N}-]\.[\p{L}]{2,}\//u.test(core)
+      || (/^[\p{L}\p{N}][\p{L}\p{N}-]*(?:\.[\p{L}\p{N}-]{2,}){1,4}$/u.test(core) && !/\p{Ll}\.\p{Lu}/u.test(core) && /\.\p{L}{2,}$/u.test(core));
+    if (!isLink) return t;
+    links.push(core);
+    return `${t.slice(0, i)} \uf8ea${links.length - 1}\uf8eb ${t.slice(j)}`;
+  }).join("");
 }
 
 /** Removes forwarding banners, decoration, chat formatting and the Tabbat footer, keeping words intact. */
-function cleanCopy(raw: string): string {
+function cleanCopy(raw: string, keepEmoji: (e: string) => boolean = () => false, links: string[] = []): string {
   // Raised or lowered digits would turn into normal ones ("10²" into "102"), so they are marked first.
   let s = raw.replace(/[⁰¹²³⁴-⁹₀-₉]+/g, (m) => `^${m}`).normalize("NFKC");
   s = s
-    .replace(/[­​-‎⁠﻿︎️]/g, "")
-    .replace(DECORATION, " ")
+    .replace(/[\u00AD\u200B-\u200E\u2060\uFEFF\uFE0E\uFE0F\uE000-\uF8FF]/g, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(DECORATION, (e) => (keepEmoji(emojiName(e)) ? ` ${emojiName(e)} ` : " "))
     .replace(/[‘’‚‛′]/g, "'")
     .replace(/[“”„‟″]/g, '"')
     .replace(/[‐‑‒–—―]/g, "-")
-    .replace(/`{1,3}/g, "");
-  s = s.replace(COPY_QUOTE, "");
+    .replace(/```/g, "");
+  s = dropAddedLines(dropQuoteMarks(s));
+  s = setLinksAside(s, links);
   // ~words~ is shown crossed out in WhatsApp: that changes the meaning, so it is spelled out.
-  s = s.replace(/~+(?=\S)([^~\n]*[^~\s])~+/g, "[crossed out] $1");
-  // Formatting marks around words: *bold*, _italic_.
-  s = s.replace(/(^|[^\p{L}\p{N}])[*_~]+(?=[\p{L}\p{N}"'(*_~])/gmu, "$1").replace(/([\p{L}\p{N}.,;:!?"')])[*_~]+(?![\p{L}\p{N}])/gu, "$1");
-  s = s.replace(COPY_BANNER, "").replace(OWN_FOOTER, "");
-  return s.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  s = s.replace(/~(?=[^\s~])([^~\n]+)~/g, "[crossed out] $1");
+  // *bold* and _italic_ in pairs are only looks. A single mark is kept and counts as a change.
+  s = s.replace(/(?<![\p{L}\p{N}*])(\*{1,3})(?=[^\s*])([^*]+)(?<=\S)\1(?![\p{L}\p{N}*])/gu, "$2");
+  s = s.replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=[^\s_])([^_]+)(?<=\S)\1(?![\p{L}\p{N}_])/gu, "$2");
+  return s.replace(/[ \t]+/g, " ").replace(/ ?\n[ \n]*/g, "\n").trim();
 }
 
 /**
- * The form two texts must share to be the same notice. Lower case, canonical dates and
- * times, single spaces. Only punctuation known to be harmless is dropped;
- * unknown signs are kept, so adding one counts as a change.
+ * The form two texts must share to be the same notice. Lower case (links as typed),
+ * canonical dates and times, single spaces. Only punctuation known to be harmless
+ * is dropped; any other sign is kept, so adding one counts as a change.
+ * `like` says which emoji and line breaks matter; without it, all do.
  */
-export function exactForm(raw: string): string {
-  let s = cleanCopy(raw);
-  s = s.replace(/(\p{Ll})\.(\p{Lu})/gu, "$1. $2").toLowerCase(); // "vote.Any" is a missing space; "inec.gov.ng" stays whole
+export function exactForm(raw: string, like?: { emoji: Set<string>; lines: boolean }): string {
+  const links: string[] = [];
+  let s = cleanCopy(raw, (e) => !like || like.emoji.has(e), links);
+  s = s.replace(/\n/g, like && !like.lines ? " " : " \uf8f2 ");
+  s = s.replace(/(\p{Ll})\.(\p{Lu})/gu, "$1. $2").toLowerCase(); // "vote.Any" is a missing space
   s = dropCorrectWeekday(datesToIso(s));
   s = exactTimes(s);
   s = s.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])/g, (m) => (m[0] === "0" ? m : m.replace(/,/g, ""))); // 10,000 → 10000
-  s = s.replace(/\bno\.\s*(\d)/g, "number $1").replace(/\bpu\b/g, "polling unit");
-  // Keep . , / - : _ when they join letters or digits ("9.5", "3/4", "8-12", "inec-gov.ng").
-  s = s.replace(/(?<=[\p{L}\p{M}\p{N}])[./_\-](?=[\p{L}\p{N}])|(?<=\d)[:,](?=\d)/gu, (c) => String.fromCharCode(0xe000 + c.charCodeAt(0)));
-  // Commas and sentence ends can change the meaning, so they must match ("No, voting is on"). Only the last one is free.
-  s = s.replace(/[.!…]+(?=[\s"')\]]|$)/g, " \uf8f0 ").replace(/(\d{2}[:\ue03a]\d{2}) \uf8f0/g, "$1").replace(/[,;]/g, " \uf8f1 ").replace(/[\s\uf8f0\uf8f1"')\]]+$/u, "");
-  s = s.replace(/\?/g, " ? ").replace(/[\p{Zs}\p{Zl}\p{Zp}\s]+/gu, " ");
-  s = s.replace(/[!"'(),.:;*_\-/\[\]{}…·•«»]/g, " ");
-  s = s.replace(/[]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xe000));
+  s = s.replace(/\bno\.\s?(\d)/g, "number $1").replace(/\bpu\b/g, "polling unit");
+  // Marks that join letters or digits stay as they are ("9.5", "3/4", "8-12", "can't").
+  s = s.replace(/(?<=[\p{L}\p{M}\p{N}])[./_\-'](?=[\p{L}\p{N}])|(?<=\d)[:,](?=\d)/gu, (c) => String.fromCharCode(0xe000 + c.charCodeAt(0)));
+  // Commas and sentence ends can change the meaning, so they must match. Only the last one is free.
+  // Hearing "!" or "." is the same; "?" is not.
+  s = s.replace(/(?<![.!…])[.!…]+(?=[\s"')\]]|$)/g, " \uf8f0 ").replace(/(\d{2}[:\ue03a]\d{2}) \uf8f0/g, "$1").replace(/[,;]/g, " \uf8f1 ");
+  // A dash with spaces or a colon after a word is only layout. A dash against a number is a sign.
+  s = s.replace(/(?<=\s)-{1,3}(?=\s)/g, " ").replace(/(?<=[\p{L}\p{N}):]):(?=\s|$)/gu, " ");
+  let end = s.length;
+  while (end > 0 && /[\s\uf8f0\uf8f1\uf8f2]/.test(s[end - 1])) end--;
+  s = s.slice(0, end);
+  s = s.replace(/([^\p{L}\p{M}\p{N}\s\ue000-\uf8ff])/gu, " $1 ");
+  s = s.replace(/[\ue000-\ue0ff]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xe000));
+  s = s.replace(/\uf8ea(\d+)\uf8eb/g, (_m, i) => `\uf8ea${links[+i]}\uf8eb`);
   return s.replace(/\s+/g, " ").trim();
 }
 
-/** Every check code written in the text. */
+/** Every check code written in the text, whatever dash or hidden characters it uses. */
 export function allCheckCodes(raw: string): string[] {
-  return [...raw.normalize("NFKC").matchAll(new RegExp(CHECK_CODE_RE.source, "gi"))].map((m) => `TB-${m[1].toUpperCase()}`);
+  return [...showCode(raw).matchAll(new RegExp(CHECK_CODE_RE.source, "gi"))].map((m) => `TB-${m[1].toUpperCase()}`);
 }
 
 /** True when `raw` is the signed text with harmless changes only. */
 export function isHarmlessCopy(signed: string, raw: string, checkCode: string): boolean {
   const own = allCheckCodes(signed);
+  // Emoji and line breaks the issuer signed must match. Others may be added by whoever forwards it.
+  const like = { emoji: new Set([...signed.normalize("NFKC").matchAll(DECORATION)].map((m) => emojiName(m[0]))), lines: cleanCopy(signed).includes("\n") };
   // A correct day name may be dropped, never added.
   const days = (t: string) => cleanCopy(t).match(WEEKDAYS)?.length ?? 0;
-  return days(raw) <= days(signed) && exactForm(signed) === exactForm(raw) && allCheckCodes(raw).every((c) => c === checkCode || own.includes(c));
+  return days(raw) <= days(signed) && exactForm(signed, like) === exactForm(raw, like) && allCheckCodes(raw).every((c) => c === checkCode || own.includes(c));
 }

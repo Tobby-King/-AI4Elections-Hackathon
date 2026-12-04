@@ -125,7 +125,7 @@ export class ClaimMatcher {
    * from MATCH_THRESHOLD up to 1; any other stays below it and can only be a hint.
    */
   private judge(msg: ReturnType<typeof readMessage>, r: MatchResult): MatchResult {
-    const c = checkClaim(msg, this.studied.get(r.factCheck.id)!, r.score);
+    const c = checkClaim(msg, this.studied.get(r.factCheck.id)!);
     const score = c.same ? MATCH_THRESHOLD + (1 - MATCH_THRESHOLD) * Math.min(1, r.score) : Math.min(r.score, NOT_SAME_MAX);
     return { ...r, same: c.same, reason: c.reason, score };
   }
