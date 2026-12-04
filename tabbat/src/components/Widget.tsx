@@ -196,7 +196,7 @@ function Body({ w }: { w: ResolvedWidget }) {
             const width = v === null ? 0 : (v / max) * 100;
             return (
               <div key={r.key} className={`hbar wg-bar${v === null ? " is-hidden" : v === 0 ? " is-zero" : ""}`} role="row" style={{ ["--i" as string]: ri, ["--bc" as string]: o?.tile ?? "var(--wa)" }}
-                data-tip={v === null ? `${r.label}: fewer than 5` : w.suppressed ? `${r.label}: ${fmt(v)}` : `${r.label}: ${fmt(v)} (${pct(v, total)})`}>
+                data-tip={v === null ? `${r.label}: hidden` : w.suppressed ? `${r.label}: ${fmt(v)}` : `${r.label}: ${fmt(v)} (${pct(v, total)})`}>
                 <span className="hbar-label" role="rowheader">
                   {o ? <span className="mini-icon wg-mini" style={{ background: o.tile, color: r.key === "verified" ? "var(--on-lime)" : undefined }}><Icon name={o.icon} size={13} stroke={2.3} /></span> : <span className="wg-dot" aria-hidden />}
                   <span className="wg-bar-name">{r.label}</span>
@@ -204,12 +204,12 @@ function Body({ w }: { w: ResolvedWidget }) {
                 <span className="hbar-track wg-track" aria-hidden>
                   {v === null ? <span className="wg-fill-hidden" /> : v > 0 && <span className="hbar-fill wg-fill" style={{ width: `${width}%` }} />}
                 </span>
-                <span className="hbar-val wg-val" role="cell">{v === null ? "<5" : fmt(v)}{v !== null && total > 0 && !w.suppressed && <small>{pct(v, total)}</small>}</span>
+                <span className="hbar-val wg-val" role="cell">{v === null ? "Hidden" : fmt(v)}{v !== null && total > 0 && !w.suppressed && <small>{pct(v, total)}</small>}</span>
               </div>
             );
           })}
         </div>
-        {w.suppressed && <p className="wg-note"><Icon name="lock" size={13} stroke={2.2} />Some groups under 5, so no percentages.</p>}
+        {w.suppressed && <p className="wg-note"><Icon name="lock" size={13} stroke={2.2} />Some numbers hidden, so no percentages.</p>}
       </div>
     );
   }
@@ -228,10 +228,10 @@ function Body({ w }: { w: ResolvedWidget }) {
               <tr key={r.key} style={{ ["--i" as string]: i }}>
                 <th scope="row">{r.label}</th>
                 {w.matrix!.cells[i].map((v, j) => (
-                  <td key={j} title={`${r.label} · ${w.matrix!.cols[j].label}: ${v === null ? "fewer than 5" : fmt(v)}`}
+                  <td key={j} title={`${r.label} · ${w.matrix!.cols[j].label}: ${v === null ? "hidden" : fmt(v)}`}
                     className={v === null ? "is-hidden" : v ? (v / max > 0.55 ? "is-hot" : undefined) : "is-zero"}
                     style={v ? { background: `color-mix(in srgb, var(--lime) ${Math.round(v / max > 0.55 ? 58 + (v / max) * 42 : 10 + (v / max) * 40)}%, transparent)` } : undefined}>
-                    {v === null ? "<5" : v ? fmt(v) : "–"}
+                    {v === null ? "Hidden" : v ? fmt(v) : "–"}
                   </td>
                 ))}
               </tr>

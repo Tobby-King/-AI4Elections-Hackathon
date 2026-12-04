@@ -75,6 +75,10 @@ export interface Finding {
   /** Ordinary coverage (for example a routine report) with no risky claim. Kept out of rumours. */
   neutral?: boolean;
   sample?: boolean;
+  /** Longer than Tabbat reads in one message, so it was not checked automatically. A person must read it. */
+  tooLong?: boolean;
+  /** Only the first part was kept, because the post was very long. */
+  cut?: boolean;
 }
 
 export interface ActionRec {
@@ -99,6 +103,7 @@ export interface Draft {
   createdBy: string;
   status: "draft" | "approved";
   approvedAt?: string;
+  approvedBy?: string;
   /** What approving did, e.g. "Posted as a reply to 3 posts on X". */
   outcomeNote?: string;
 }
@@ -170,6 +175,9 @@ export interface RawItem {
   media?: Media[];
   sample?: boolean;
 }
+
+/** True while a draft still has a [check: …] part that a person must confirm. */
+export const hasUnconfirmed = (...texts: (string | undefined)[]) => texts.some((t) => /\[\s*check\b/i.test(t ?? ""));
 
 export const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"];
 export const atLeast = (s: Severity, floor: Severity) => SEVERITY_ORDER.indexOf(s) <= SEVERITY_ORDER.indexOf(floor);

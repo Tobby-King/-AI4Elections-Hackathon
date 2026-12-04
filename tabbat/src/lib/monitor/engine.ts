@@ -2,11 +2,12 @@ import { createHash, randomBytes } from "node:crypto";
 import { neutralClaim } from "../debunk";
 import { identifyLanguage } from "../langid";
 import { ClaimMatcher } from "../matcher";
+import { MAX_MESSAGE } from "../message";
 import { normalize } from "../normalize";
 import { redact, verify } from "../tabbat";
 import type { Outcome } from "../types";
 import { publish } from "./bus";
-import { cleanMedia, copyImage, saveShot } from "./images";
+import { cleanMedia, copyImage, deletePictures, saveShot, sweepPictures } from "./images";
 import { isVotingProcess } from "./safety";
 import { loadMonitor, saveMonitor } from "./store";
 import { atLeast, type Finding, type RawItem, type Rumour, type Severity, type Stance, type Watchlist } from "./types";
@@ -101,6 +102,8 @@ export function scoreRumour(r: Rumour, findings: Finding[], now = Date.now()): {
 // Ingest
 
 const MAX_FINDINGS = 5000;
+/** Most characters of one post kept for staff to read. Anything this long is never checked automatically. */
+export const MAX_KEPT = 20_000;
 
 function fingerprint(w: string, item: RawItem) {
   return createHash("sha256").update(`${w}|${item.url ?? ""}|${normalize(item.text).slice(0, 400)}`).digest("base64url").slice(0, 22);
@@ -123,7 +126,9 @@ export async function ingest(watchlistId: string, items: RawItem[], actor = "col
   const copies: Finding[] = [];
   let added = 0;
   for (const item of items.slice(0, 200)) {
-    const text = String(item.text ?? "").replace(/\s+/g, " ").trim().slice(0, 4000);
+    // Never cut before checking: the cut-off part could change the answer.
+    const whole = String(item.text ?? "").replace(/\s+/g, " ").trim();
+    const text = whole.slice(0, MAX_KEPT);
     if (text.length < 12) continue;
     const id = `f_${fingerprint(w.id, { ...item, text })}`;
     if (seen.has(id)) continue;
@@ -131,7 +136,10 @@ export async function ingest(watchlistId: string, items: RawItem[], actor = "col
     const terms = matchTerms(w, `${item.title ?? ""} ${text}`);
     if (!terms.length) continue;
     seen.add(id);
-    const r = await verify(item.title && item.source === "news" ? `${item.title}. ${text}` : text, { channel: "api", enqueue: false, rerender: {} });
+    const checked = item.title && item.source === "news" ? `${item.title}. ${whole}` : whole;
+    // Too long to read completely: kept for staff to read, but not checked automatically.
+    const tooLong = checked.length > MAX_MESSAGE;
+    const r = tooLong ? null : await verify(checked, { channel: "api", enqueue: false, rerender: {} });
     const f: Finding = {
       id,
       watchlistId: w.id,
@@ -149,12 +157,13 @@ export async function ingest(watchlistId: string, items: RawItem[], actor = "col
       shot: item.shot && /^[A-Za-z0-9+/=]{100,}$/.test(item.shot) ? saveShot(item.shot) : undefined,
       media: cleanMedia(item.media),
       stance: stanceOf({ ...item, text }),
-      outcome: r.outcome,
-      checkCode: r.checkCode,
-      factCheckId: r.factCheck?.id,
-      risk: r.triage?.score ?? (r.outcome === "altered" ? 0.9 : r.outcome === "verified" ? 0 : 0.5),
+      outcome: r?.outcome ?? "unverified",
+      checkCode: r?.checkCode,
+      factCheckId: r?.factCheck?.id,
+      risk: r ? r.triage?.score ?? (r.outcome === "altered" ? 0.9 : r.outcome === "verified" ? 0 : 0.5) : 0.5,
       matchedTerms: terms,
-      opinion: r.outcome === "unverified" && isOpinion(text),
+      opinion: !tooLong && r?.outcome === "unverified" && isOpinion(text),
+      ...(tooLong ? { tooLong: true, ...(whole.length > MAX_KEPT ? { cut: true } : {}) } : {}),
       sample: item.sample,
     };
     st.findings.push(f);
@@ -177,7 +186,7 @@ export async function ingest(watchlistId: string, items: RawItem[], actor = "col
     const a = maybeAlert(w, r, before);
     if (a) newAlerts.push(a);
   }
-  if (st.findings.length > MAX_FINDINGS) st.findings.splice(0, st.findings.length - MAX_FINDINGS);
+  if (st.findings.length > MAX_FINDINGS) deletePictures(st.findings.splice(0, st.findings.length - MAX_FINDINGS), st.findings);
   st.runs.push({ at: new Date().toISOString(), watchlistId: w.id, source: items[0]?.source ?? "web", fetched: items.length, added, ok: true, detail: actor });
   if (st.runs.length > 300) st.runs.splice(0, st.runs.length - 300);
   saveMonitor();
@@ -292,10 +301,15 @@ export function rescoreAll(): void {
 /** Drops findings past retention and rumours left with nothing. */
 export function pruneMonitor(now = Date.now()): void {
   const st = loadMonitor();
-  const days = Number(process.env.MONITOR_RETENTION_DAYS ?? 30);
+  const n = Number(process.env.MONITOR_RETENTION_DAYS || 30);
+  // A bad setting means 30 days, never "delete everything".
+  const days = Number.isFinite(n) && n > 0 ? n : 30;
   const cutoff = now - days * 86_400_000;
   const keep = new Set(st.findings.filter((f) => Date.parse(f.fetchedAt) >= cutoff).map((f) => f.id));
+  const gone = st.findings.filter((f) => !keep.has(f.id));
   st.findings = st.findings.filter((f) => keep.has(f.id));
+  deletePictures(gone, st.findings);
+  sweepPictures(st.findings);
   for (const r of st.rumours) r.findingIds = r.findingIds.filter((id) => keep.has(id));
   st.rumours = st.rumours.filter((r) => r.findingIds.length || r.drafts.some((d) => d.status === "approved"));
   saveMonitor();
@@ -307,7 +321,12 @@ async function keepCopies(list: Finding[]) {
     for (const m of f.media ?? []) {
       if (m.kind !== "video" && !m.copy) {
         const c = await copyImage(m.url);
-        if (c) { m.copy = c; changed = true; }
+        if (!c) continue;
+        m.copy = c;
+        changed = true;
+        // The post may have been deleted while its picture was loading.
+        const now = loadMonitor().findings;
+        if (!now.includes(f)) deletePictures([f], now);
       }
     }
   }

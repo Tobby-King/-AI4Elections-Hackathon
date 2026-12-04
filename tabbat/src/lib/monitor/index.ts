@@ -5,13 +5,14 @@ import { publish } from "./bus";
 import { draftFor, type DraftRequest } from "./draft";
 import { ingest, pruneMonitor, rescoreAll, rid } from "./engine";
 import { spreadGraph } from "./graph";
+import { deletePictures } from "./images";
 import { alertChannels, wireNotifications } from "./notify";
 import { ACTION_LABELS, recommend } from "./recommend";
-import { LIVE_OFF, PARTISAN_REFUSAL, isPartisan, isVotingProcess, liveSearchOn } from "./safety";
+import { LIVE_OFF, PARTISAN_REFUSAL, isPartisan, isVotingTerm, liveSearchOn } from "./safety";
 import { SAMPLE_DATES, SAMPLE_PLACES, SAMPLE_RULES, sampleDatesItems, sampleLiveItems, samplePlacesItems, sampleRulesItems } from "./sample";
 import { collectNews, collectTelegram, collectX, xSearchReady } from "./sources";
 import { loadMonitor, saveMonitor } from "./store";
-import { SEVERITY_ORDER, type ActionId, type Draft, type Finding, type RawItem, type Rumour, type Severity, type SourceKind, type Watchlist } from "./types";
+import { SEVERITY_ORDER, hasUnconfirmed, type ActionId, type Draft, type Finding, type RawItem, type Rumour, type Severity, type SourceKind, type Watchlist } from "./types";
 
 export * from "./types";
 export { ACTION_LABELS };
@@ -74,10 +75,13 @@ export function saveWatchlist(input: WatchlistInput, actor: string, id?: string)
   if (terms.some((t) => t.replace(/^#/, "").length < 3)) throw new Error("Each search term needs at least 3 letters.");
   const context = cleanList(input.context, 10);
   if ([name, ...terms, ...context].some(isPartisan)) throw new Error(PARTISAN_REFUSAL);
-  if (![...terms, ...context].some(isVotingProcess)) throw new Error("Add at least one word about voting, such as polling unit, voter card or election date. Tabbat does not follow people.");
   const sites = cleanList(input.sources?.sites, 10, 300).filter(validSite);
   const base = id ? st.watchlists.find((w) => w.id === id) : undefined;
   if (id && !base) throw new Error("watchlist not found");
+  const bad = terms.filter((t) => !isVotingTerm(t) && !base?.terms.includes(t));
+  if (bad.length) throw new Error(`Add a word about voting to “${bad[0]}”, such as polling unit, voter card or election date. Tabbat does not follow people.`);
+  for (const [what, v] of [["Searching", input.active], ["News outlets", input.sources?.news], ["X search", input.sources?.x]] as const)
+    if (v !== undefined && typeof v !== "boolean") throw new Error(`${what} must be on or off (true or false).`);
   const w: Watchlist = {
     id: base?.id ?? rid("wl"),
     name,
@@ -109,7 +113,9 @@ export function deleteWatchlist(id: string, actor: string): void {
   const w = st.watchlists.find((x) => x.id === id);
   if (!w) throw new Error("watchlist not found");
   st.watchlists = st.watchlists.filter((x) => x.id !== id);
+  const gone = st.findings.filter((f) => f.watchlistId === id);
   st.findings = st.findings.filter((f) => f.watchlistId !== id);
+  deletePictures(gone, st.findings);
   st.rumours = st.rumours.filter((r) => r.watchlistId !== id);
   st.alerts = st.alerts.filter((a) => a.watchlistId !== id);
   saveMonitor();
@@ -286,11 +292,39 @@ export async function approveDraft(rumourId: string, draftId: string, actor: str
   const r = st.rumours.find((x) => x.id === rumourId);
   const d = r?.drafts.find((x) => x.id === draftId);
   if (!r || !d) throw new Error("draft not found");
-  if (d.status === "approved") return d;
+  if (d.status === "approved") throw new Error(d.approvedBy === actor ? "You already approved this draft." : "Already approved by someone else. Your text was not used.");
+  const refusal = approvalBlock(r, d.action);
+  if (refusal) throw new Error(refusal);
   if (patch) editDraft(rumourId, draftId, patch, actor);
   const fs = st.findings.filter((f) => r.findingIds.includes(f.id));
   let note = "Approved and saved. Copy it and send it through the right channel.";
-  if (d.action === "debunk" && (d.body.includes("[check:") || /^Verdict: Unproven/.test(d.body))) throw new Error("A person must confirm every [check: …] part before this is published as false.");
+  if (hasUnconfirmed(d.title, d.body)) throw new Error("A person must confirm every [check: …] part before this can be approved. Replace each one with the confirmed fact, or delete it.");
+  if (d.action === "debunk" && /^Verdict: Unproven/.test(d.body)) throw new Error("A person must confirm the verdict before this is published as false.");
+  // Claimed before anything is sent, so a second approval at the same moment is refused.
+  Object.assign(d, { status: "approved", approvedAt: new Date().toISOString(), approvedBy: actor });
+  try {
+    note = await carryOut(r, d, fs, actor, note);
+  } catch (e) {
+    Object.assign(d, { status: "draft", approvedAt: undefined, approvedBy: undefined });
+    throw e;
+  }
+  d.outcomeNote = note;
+  r.status = "actioned";
+  saveMonitor();
+  logAudit(actor, "monitor.draft.approve", r.id, `${ACTION_LABELS[d.action]}: ${note}`);
+  publish({ type: "rumour", rumourId: r.id, watchlistId: r.watchlistId });
+  return d;
+}
+
+/** Why nothing (or not this) may be approved for a rumour now, in plain words. */
+function approvalBlock(r: Rumour, action: ActionId): string | null {
+  if (r.status === "dismissed") return "This rumour was dismissed, so nothing can be approved for it.";
+  if (action === "debunk" && r.factCheckId && db().state.factChecks.some((f) => f.id === r.factCheckId)) return "This rumour already has a published fact-check. Share that one instead.";
+  return null;
+}
+
+/** Does what the approved action says, and returns what happened. */
+async function carryOut(r: Rumour, d: Draft, fs: Finding[], actor: string, note: string): Promise<string> {
   if (d.action === "debunk") {
     const fc = publishFactCheck(actor, {
       claim: r.claim,
@@ -315,14 +349,7 @@ export async function approveDraft(rumourId: string, draftId: string, actor: str
       note = "Approved. Posting replies on X is off, so copy the text and post it from your account.";
     }
   }
-  d.status = "approved";
-  d.approvedAt = new Date().toISOString();
-  d.outcomeNote = note;
-  r.status = "actioned";
-  saveMonitor();
-  logAudit(actor, "monitor.draft.approve", r.id, `${ACTION_LABELS[d.action]}: ${note}`);
-  publish({ type: "rumour", rumourId: r.id, watchlistId: r.watchlistId });
-  return d;
+  return note;
 }
 
 export function setRumourStatus(rumourId: string, status: Rumour["status"], note: string | undefined, actor: string): void {

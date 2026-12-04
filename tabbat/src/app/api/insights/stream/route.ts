@@ -1,5 +1,5 @@
 import { streamAnswer } from "@/lib/insights";
-import { body, checkOrigin, globalLimit, rateLimit, safeError, str } from "@/lib/http";
+import { body, checkOrigin, globalLimit, rateLimit, safeError, whole } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +16,9 @@ export async function POST(req: Request) {
     return Response.json({ error: status === 429 ? "You're asking very quickly. Please wait a moment and try again." : message }, { status });
   }
   const { lang, regenerate } = b;
-  const q = str(b.question, 2000).trim();
+  const q = whole(b.question).trim();
   if (!q) return Response.json({ error: "Type or say a question first." }, { status: 400 });
+  if (q.length > 2000) return Response.json({ error: "Please ask in 2,000 characters or fewer." }, { status: 413 });
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {

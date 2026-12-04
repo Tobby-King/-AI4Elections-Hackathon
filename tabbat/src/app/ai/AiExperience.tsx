@@ -312,9 +312,9 @@ export function AiExperience() {
       if (b.kind === "text") { lines.push("", b.text); continue; }
       const w = b.widget;
       lines.push("", w.title + (w.subtitle ? ` (${w.subtitle})` : ""));
-      if (w.kind === "kpi") lines.push(w.value === null || w.value === undefined ? "fewer than 5" : String(w.value));
-      w.rows?.forEach((r) => lines.push(`- ${r.label}: ${r.value === null ? "fewer than 5" : r.value}`));
-      if (w.matrix) w.matrix.rows.forEach((r, i) => lines.push(`- ${r.label}: ${w.matrix!.cols.map((c, j) => `${c.label} ${w.matrix!.cells[i][j] ?? "<5"}`).join(", ")}`));
+      if (w.kind === "kpi") lines.push(w.value === null || w.value === undefined ? "hidden" : String(w.value));
+      w.rows?.forEach((r) => lines.push(`- ${r.label}: ${r.value === null ? "hidden" : r.value}`));
+      if (w.matrix) w.matrix.rows.forEach((r, i) => lines.push(`- ${r.label}: ${w.matrix!.cols.map((c, j) => `${c.label} ${w.matrix!.cells[i][j] ?? "hidden"}`).join(", ")}`));
       w.stats?.forEach((x) => lines.push(`- ${x.label}: ${x.value}${x.foot ? ` (${x.foot})` : ""}`));
       w.statuses?.forEach((x) => lines.push(`- ${x.label}: ${x.ok ? "yes" : "no"}, ${x.note}`));
       w.items?.forEach((x) => lines.push(`- ${x.title}: ${x.detail}${x.badge ? ` (${x.badge})` : ""}`));
