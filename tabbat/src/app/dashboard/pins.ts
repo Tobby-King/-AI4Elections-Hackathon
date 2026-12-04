@@ -5,7 +5,9 @@ const PINS_KEY = "tabbat.dashboard.pins";
 export function loadPins(): WidgetPlan[] | null {
   try {
     const raw = localStorage.getItem(PINS_KEY);
-    return raw ? (JSON.parse(raw) as WidgetPlan[]) : null;
+    const saved: unknown = raw ? JSON.parse(raw) : null;
+    // Damaged saved views must not break the page.
+    return Array.isArray(saved) ? saved.filter((p): p is WidgetPlan => Boolean(p) && typeof p === "object" && Array.isArray((p as WidgetPlan).groupBy)) : null;
   } catch {
     return null;
   }

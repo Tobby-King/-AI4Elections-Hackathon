@@ -181,11 +181,12 @@ export function AiExperience() {
   useEffect(() => {
     const saved = loadPins();
     if (saved) setPins(saved);
-    else fetch("/api/insights").then((r) => r.json()).then((r: { defaultPins: WidgetPlan[] }) => setPins(r.defaultPins)).catch(() => undefined);
+    else fetch("/api/insights").then((r) => r.json()).then((r: { defaultPins: WidgetPlan[] }) => { if (Array.isArray(r.defaultPins)) setPins(r.defaultPins); }).catch(() => undefined);
     const o = new URLSearchParams(window.location.search).get("orb");
     if (o === "aura" || o === "pixel") setOrbType(o);
   }, []);
 
+  const micStop = mic.stop;
   const speech = useSpeech((text) => {
     mic.stop();
     void ask(text);
@@ -198,8 +199,11 @@ export function AiExperience() {
 
   useEffect(() => {
     if (speech.listening) setPhase("listening");
-    else setPhase((p) => (p === "listening" ? "idle" : p));
-  }, [speech.listening]);
+    else {
+      micStop(); // the microphone must never stay on after listening ends
+      setPhase((p) => (p === "listening" ? "idle" : p));
+    }
+  }, [speech.listening, micStop]);
   useEffect(() => {
     if (speech.error) toast.show(speech.error, "warning");
   }, [speech.error, toast]);
@@ -511,7 +515,7 @@ export function AiExperience() {
                     )}
                     {t.settled && !t.error && (
                       <div className="ai-actions">
-                        {readable(t) && (
+                        {readable(t) && (!vc.ready || vc.voices.length > 0) && (
                           <button type="button" className={`ai-act${speakingId === t.id ? " is-on" : ""}`} onClick={() => read(t)} aria-pressed={speakingId === t.id}
                             aria-label={speakingId === t.id ? "Stop reading" : loadingId === t.id ? "Preparing audio, tap to cancel" : "Read this answer aloud"} title={speakingId === t.id ? "Stop" : "Read aloud"}>
                             {loadingId === t.id ? <span className="ai-spinner" /> : <Icon name={speakingId === t.id ? "stop" : "speaker"} size={17} stroke={2} />}
