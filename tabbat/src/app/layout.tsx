@@ -10,6 +10,7 @@ import "@/styles/monitor.css";
 import "@/styles/check.css";
 import "@/styles/review.css";
 import "@/styles/issuer.css";
+import "@/styles/home.css";
 import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
@@ -31,7 +32,8 @@ export const viewport: Viewport = {
 };
 
 // Applies saved display preferences before first paint (no flash).
-const prefs = `try{var d=document.documentElement,p=JSON.parse(localStorage.getItem("tabbat.display")||"{}");if(p.theme&&p.theme!=="system")d.dataset.theme=p.theme;if(p.text)d.dataset.text=p.text;if(p.contrast)d.dataset.contrast=p.contrast;}catch(e){}`;
+// Inside the Android app ("TabbatApp/<theme>" in the user agent) the app's own navigation and theme are used.
+const prefs = `try{var d=document.documentElement,p=JSON.parse(localStorage.getItem("tabbat.display")||"{}");if(p.theme&&p.theme!=="system")d.dataset.theme=p.theme;if(p.text)d.dataset.text=p.text;if(p.contrast)d.dataset.contrast=p.contrast;var u=navigator.userAgent,k=u.indexOf("TabbatApp/");if(k>=0){d.dataset.embed="1";var t=u.slice(k+10).split(" ")[0];if(t==="light"||t==="dark")d.dataset.theme=t;}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
