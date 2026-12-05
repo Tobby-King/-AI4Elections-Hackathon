@@ -36,6 +36,12 @@ enum Settings {
         set { store.set(newValue, forKey: "speak") }
     }
 
+    /// The introduction has been seen.
+    static var onboarded: Bool {
+        get { store.bool(forKey: "onboarded") }
+        set { store.set(newValue, forKey: "onboarded") }
+    }
+
     /// Accepts https anywhere, and plain http only on this device or the local network.
     static func clean(_ raw: String) -> String? {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)

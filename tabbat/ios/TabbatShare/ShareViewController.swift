@@ -62,7 +62,7 @@ struct ShareScreen: View {
             .background(Color.bg).navigationTitle("Tabbat").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done", action: close) } }
         }
-        .tint(.brand).task { text = await load() }
+        .tint(.brand).closesKeyboard().task { text = await load() }
     }
 
     private func run() {
