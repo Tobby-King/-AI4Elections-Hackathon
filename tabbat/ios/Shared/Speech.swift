@@ -1,0 +1,37 @@
+import AVFoundation
+import Foundation
+
+/// Reads answers aloud with the phone's own voice. Nothing leaves the phone.
+@MainActor enum Speaker {
+    private static let synth = AVSpeechSynthesizer()
+
+    static func say(_ text: String, lang: Lang) {
+        synth.stopSpeaking(at: .immediate)
+        let u = AVSpeechUtterance(string: text)
+        // Nigerian English first; Hausa, Yorùbá and Igbo voices are rare, so fall back to the phone's voice.
+        let want = lang == .en || lang == .pcm ? "en-NG" : lang.rawValue
+        u.voice = AVSpeechSynthesisVoice(language: want) ?? AVSpeechSynthesisVoice(language: "en-GB")
+        synth.speak(u)
+    }
+
+    static func stop() { synth.stopSpeaking(at: .immediate) }
+}
+
+extension Checked {
+    var failure: String? { if case .failed(let why) = proof { return why } else { return nil } }
+
+    /// What the answer says, in plain sentences, for reading aloud and sharing.
+    var spoken: String {
+        if let why = failure { return "Not confirmed. \(why) Do not treat this message as official." }
+        if proof == .codeOnly { return "Compare the words. This code belongs to a signed notice. It does not prove your message." }
+        return [BigWords.word(for: result) + ".", result.lang != .en ? result.headline : nil, result.body].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// The text shared from the answer. The checked message itself is not included.
+    var shareText: String {
+        var s = "Tabbat says: \(spoken)"
+        if let m = result.message { s += "\n\nSigned notice: \(m.title) (\(m.checkCode), \(m.issuer.name))" }
+        if let t = result.ticket { s += "\nTicket: \(t)" }
+        return s + "\n\nDemo with invented data. Not an INEC service."
+    }
+}
