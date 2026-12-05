@@ -150,6 +150,14 @@ struct SettingsScreen: View {
                     Button("Forget the trusted list", role: .destructive) { ask = "pin" }
                     if let dataNote { Text(dataNote).font(.footnote) }
                 }
+                Section {
+                    Button("Show the introduction") { app.intro = true }
+                }
+                Section(header: Note("Photo credits")) {
+                    ForEach(OnboardingCredits.full, id: \.1) { text, link in
+                        Link(text, destination: URL(string: link)!).font(.footnote)
+                    }
+                }
                 Section(header: Note("What this is")) {
                     Text("A hackathon prototype by 10x Brains. The notices, keys and the date 20 February 2027 are invented. INEC has not endorsed it. Do not use it for real voting decisions.")
                 }

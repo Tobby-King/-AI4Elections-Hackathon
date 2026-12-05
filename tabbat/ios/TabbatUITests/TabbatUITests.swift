@@ -7,7 +7,7 @@ final class TabbatUITests: XCTestCase {
 
     func launch(_ args: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-server", server] + args
+        app.launchArguments = ["-server", server, "-intro", "NO"] + args
         app.launch()
         return app
     }
@@ -54,6 +54,29 @@ final class TabbatUITests: XCTestCase {
         }
         app.buttons["web-/transparency"].tap()
         XCTAssertTrue(app.otherElements["TopBrowserBar"].waitForExistence(timeout: 10) || app.buttons["Done"].waitForExistence(timeout: 10))
+    }
+
+    func testOnboardingPagesAndKeyboard() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-server", server, "-intro", "YES", "-tab", "1"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Check before you forward"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.otherElements["Page 1 of 3"].exists)
+        app.buttons["onboard-next"].tap()
+        XCTAssertTrue(app.staticTexts["Only a signature says official"].waitForExistence(timeout: 3))
+        app.buttons["onboard-next"].tap()
+        XCTAssertTrue(app.staticTexts["Not sure? A person checks"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["onboard-skip"].exists)
+        app.buttons["onboard-next"].tap()
+        // The keyboard closes when tapping away from the field.
+        let box = app.textFields["Message to check"]
+        XCTAssertTrue(box.waitForExistence(timeout: 5))
+        box.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
+        app.staticTexts["Did INEC really send this?"].tap()
+        let gone = NSPredicate(format: "exists == false")
+        expectation(for: gone, evaluatedWith: app.keyboards.firstMatch)
+        waitForExpectations(timeout: 3)
     }
 
     func testAccessibilityAudit() throws {
