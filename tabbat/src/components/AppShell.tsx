@@ -18,7 +18,8 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: "For voters",
     items: [
-      { href: "/", label: "Check a Message", short: "Check", icon: "seal", tint: "var(--green)" },
+      { href: "/", label: "Home", short: "Home", icon: "globe", tint: "var(--green)" },
+      { href: "/check", label: "Check a Message", short: "Check", icon: "seal", tint: "var(--green)" },
       { href: "/phone", label: "Basic Phone", short: "Phone", icon: "phone", tint: "var(--teal)" },
       { href: "/social", label: "Social Feed", short: "Social", icon: "at", tint: "var(--tint)" },
     ],
@@ -43,7 +44,7 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
 ];
 
 const ALL = SECTIONS.flatMap((s) => s.items);
-const TABS = ["/", "/phone", "/social", "/review"];
+const TABS = ["/", "/check", "/phone", "/social"];
 
 function isActive(path: string, href: string) {
   return href === "/" ? path === "/" : path.startsWith(href);
