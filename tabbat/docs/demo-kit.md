@@ -1,6 +1,6 @@
 # Demo kit
 
-Use this with [demo-script.md](demo-script.md).
+Use this with [demo-script.md](demo-script.md). On the day itself, also bring the [Demo Day kit](demo-day-kit.md): the offline fallback (local Docker run and recorded clip) and a one-page answer sheet for hard judge questions. The video plan is in [demo-video-script.md](demo-video-script.md).
 
 > **The demo's election date, 20 February 2027, is made up. It is NOT the real date. Say so.**
 
@@ -27,7 +27,7 @@ Staff passcode for a local copy: `tabbat-demo`. Never use it on a public server.
 | Wrong answer on screen | Say so. Do not explain it away. Show the registry instead |
 | Draft is poor | Good. Show that a person has to fix it |
 | Sign-in fails | Check that you are on `http://localhost`. Too many wrong passcodes lock it for 15 minutes |
-| Laptop fails | Use the second laptop, or the recorded video. If neither works, use the pictures below and tell the story |
+| Laptop fails | Use the second laptop, or the recorded video. If neither works, use the pictures below and tell the story. Steps: [demo-day-kit.md](demo-day-kit.md), Part A |
 
 **Still to make:** the recorded video and a second laptop with the app ready. Test the no-internet plan with Wi-Fi off. We only saw that no outside request was made; we did not unplug the network.
 
