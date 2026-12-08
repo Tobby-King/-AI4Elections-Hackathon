@@ -1,3 +1,4 @@
+import CryptoKit
 import XCTest
 @testable import Tabbat
 
@@ -78,6 +79,45 @@ final class TabbatTests: XCTestCase {
         Pin.save(reg, server: s)
         XCTAssertTrue(Pin.matches(reg, server: s))
         XCTAssertFalse(Pin.matches(try Registry(json: "{\"entries\":[]}", rules: rules), server: s))
+    }
+
+    // Built-in operator key. These pass the key in, so they do not depend on Config/Pinning.xcconfig.
+    var genesisKey: String { reg.entries[0].fields["publicKey"]! }
+
+    func testMatchingBuiltInKeyIsAccepted() throws {
+        let r = try Registry(json: json, rules: rules, pinnedKey: genesisKey)
+        XCTAssertTrue(r.ok); XCTAssertFalse(r.wrongKey)
+        XCTAssertEqual(r.prove(result(pub(notice)), sent: notice.fields["text"]!, now: now), .confirmed)
+    }
+
+    func testOtherRegistryKeyIsRejected() throws {
+        let other = Curve25519.Signing.PrivateKey().publicKey.rawRepresentation.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        let r = try Registry(json: json, rules: rules, pinnedKey: other)
+        XCTAssertFalse(r.ok); XCTAssertTrue(r.wrongKey)
+        XCTAssertEqual(r.problems.first?.seq, 0)
+        guard case .failed(let why) = r.prove(result(pub(notice)), sent: notice.fields["text"]!, now: now) else { return XCTFail("not rejected") }
+        XCTAssertTrue(why.contains("not from the registry this app was built for"), why)
+    }
+
+    func testSwappedGenesisKeyIsRejected() throws {
+        // A server that starts the list with its own key fails, even if the rest is self-consistent.
+        let pin = genesisKey
+        let forged = Curve25519.Signing.PrivateKey().publicKey.rawRepresentation.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        XCTAssertTrue(try Registry(json: json.replacingOccurrences(of: pin, with: forged), rules: rules, pinnedKey: pin).wrongKey)
+    }
+
+    func testTamperedEntryIsRejectedWithBuiltInKey() throws {
+        let r = try Registry(json: json.replacingOccurrences(of: "20 February 2027", with: "27 February 2027"), rules: rules, pinnedKey: genesisKey)
+        XCTAssertFalse(r.ok); XCTAssertFalse(r.wrongKey)
+        XCTAssertTrue(failed(r.prove(result(pub(notice)), sent: notice.fields["text"]!, now: now)))
+    }
+
+    func testBlankBuiltInKeyMeansNotPinned() {
+        XCTAssertNil(Pinning.clean("")); XCTAssertNil(Pinning.clean("  \n")); XCTAssertNil(Pinning.clean(nil))
+        XCTAssertFalse(Registry.sameKey("not a key", "not a key"))
+        XCTAssertTrue(Registry.sameKey(genesisKey, genesisKey))
     }
 
     func testServerAddressRules() {
