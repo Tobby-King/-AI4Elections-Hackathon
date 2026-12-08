@@ -1,11 +1,17 @@
 import * as T from "@/lib/tabbat";
-import { safeError } from "@/lib/http";
+import { rateLimit, safeError } from "@/lib/http";
 import { listVoices } from "@/lib/tts";
 
 export const dynamic = "force-dynamic";
 
 /** Liveness for Docker and load balancers. Never exposes secrets. */
-export async function GET() {
+export async function GET(req: Request) {
+  try {
+    rateLimit(req, 120);
+  } catch (e) {
+    const { status, message } = safeError(e);
+    return Response.json({ ok: false, error: message }, { status });
+  }
   let chain: ReturnType<typeof T.chainReport>;
   try {
     chain = T.chainReport();

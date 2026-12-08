@@ -31,7 +31,7 @@ test("in the public demo the server says so, refuses posts, and still answers As
   const post = (p: string, b: object) => new Request(`http://localhost/api/${p}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
   const x = await import("../src/app/api/x/route");
   assert.equal((await x.POST(post("x", { text: "@TabbatCheck is this true?" }))).status, 403);
-  const voices = await (await (await import("../src/app/api/tts/voices/route")).GET()).json();
+  const voices = await (await (await import("../src/app/api/tts/voices/route")).GET(new Request("http://localhost/api/tts/voices"))).json();
   assert.equal(voices.available, false);
   const stream = await (await import("../src/app/api/insights/stream/route")).POST(post("insights/stream", { question: "What did voters get told?", lang: "en" }));
   assert.equal(stream.status, 200);
