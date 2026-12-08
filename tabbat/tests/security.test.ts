@@ -568,3 +568,25 @@ test("page rules, build and container settings", async () => {
   assert.ok(ignored.includes("data") && ignored.includes(".env*"));
   assert.match(readFileSync("Dockerfile", "utf8"), /^USER tabbat$/m);
 });
+
+// --- Public demo: staff pages, channels and limits ------------------------------
+
+test("public demo: staff pages send everyone to /staff-closed, signed in or not", async () => {
+  const { STAFF_PAGES } = await import("../src/lib/staff-page");
+  (globalThis as { React?: unknown }).React ??= (await import("react")).default; // the pages use JSX without importing React
+  const pages = await Promise.all(STAFF_PAGES.map(async (p) => [p, (await import(path.join(process.cwd(), "src/app", p, "page.tsx"))).default as () => unknown] as const));
+  const where = (fn: () => unknown): string | null => {
+    try {
+      fn();
+      return null;
+    } catch (e) {
+      return String((e as { digest?: string }).digest ?? e);
+    }
+  };
+  await login();
+  for (const [p, Page] of pages) assert.equal(where(Page), null, `${p} opens outside the demo`);
+  await inDemo(async () => {
+    for (const [p, Page] of pages) assert.match(where(Page) ?? "", /NEXT_REDIRECT.*\/staff-closed/, p);
+  });
+  for (const p of STAFF_PAGES) assert.match(readFileSync(path.join("src/app", p, "page.tsx"), "utf8"), /force-dynamic/, `${p} is decided when it is opened, not at build time`);
+});
