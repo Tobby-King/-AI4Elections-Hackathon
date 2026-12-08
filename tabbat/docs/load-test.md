@@ -26,9 +26,9 @@ Signed notices, check codes, changed notices and known rumours. 600 requests per
 | 50 | 771.6 | 61.4 ms | 86.2 ms | 121.6 ms | 0 |
 | 100 | 876.4 | 110.6 ms | 122.1 ms | 125.8 ms | 0 |
 
-## Opening the home page
+## Opening the check page
 
-600 requests per row.
+600 requests per row. This ran on 3 December 2026, when the checker was the first page at `/`. It now lives at `/check`, and the script asks for `/check`.
 
 | Requests at once | Pages per second | Half within | 95% within | 99% within | Errors |
 |---:|---:|---:|---:|---:|---:|

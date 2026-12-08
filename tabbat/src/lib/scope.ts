@@ -26,7 +26,7 @@ export interface ScopeReply {
 
 const ASK = (label: string): ScopeAction => ({ label, ask: label });
 const STARTERS = [ASK("What did voters get told?"), ASK("What is spreading right now?"), ASK("How accurate is Tabbat?")];
-const CHECK_PAGE: ScopeAction = { label: "Check a message", href: "/" };
+const CHECK_PAGE: ScopeAction = { label: "Check a message", href: "/check" };
 
 const t = (q: string) => ` ${q.toLowerCase().normalize("NFC").replace(/[’']/g, "'").replace(/\s+/g, " ").trim()} `;
 const has = (q: string, re: RegExp) => re.test(q);
@@ -79,7 +79,7 @@ export function scopeOf(question: string, lang?: string): ScopeReply | null {
         ? "Checking a message gives you a verified answer: whether it was signed by the issuer, changed, outdated, or already fact-checked. Ask Tabbat only answers questions about Tabbat's own figures."
         : "Paste the message on the Check page and Tabbat will tell you whether it was signed by the issuer, changed, outdated, or already fact-checked.",
       // A long message is pasted by hand: a cut copy could hide the changed part.
-      actions: hasMessage && (code ?? text).length <= 1500 ? [{ label: "Check this message", href: `/?text=${encodeURIComponent(code ?? text)}` }] : [CHECK_PAGE],
+      actions: hasMessage && (code ?? text).length <= 1500 ? [{ label: "Check this message", href: `/check?text=${encodeURIComponent(code ?? text)}` }] : [CHECK_PAGE],
     };
   }
   if (has(q, PARTISAN)) {

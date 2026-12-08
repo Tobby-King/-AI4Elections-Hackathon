@@ -140,7 +140,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
       document.removeEventListener("keydown", close);
     };
   }, [menuOpen]);
-  // Arriving from Ask Tabbat with a message (/?text=...): check it straight away.
+  // Arriving from Ask Tabbat with a message (/check?text=...): check it straight away.
   const arrived = useRef(false);
   useEffect(() => {
     if (arrived.current) return;
