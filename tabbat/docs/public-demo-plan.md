@@ -10,7 +10,7 @@
 | Try the SMS and USSD simulator | Posting on the simulated feed |
 | Read the registry and the results | Monitoring, AI and voice services |
 
-`TABBAT_PUBLIC_DEMO=true` closes the second column. It is on by default in Docker. We called the sign-in and posting routes directly with it on: both were refused, and checking messages still worked. We did not test Docker. Staff screens are shown in the video and the live demo on our own laptop.
+`TABBAT_PUBLIC_DEMO=true` closes the second column. It is on by default in Docker. Staff pages send visitors to `/staff-closed`, and WhatsApp and Telegram are off. `docker-compose.demo.yml` runs the public demo with this forced on; the steps are in [aws-deploy.md](aws-deploy.md#deploy-the-public-demo). We called the sign-in and posting routes directly with it on: both were refused, and checking messages still worked. We did not test Docker. Staff screens are shown in the video and the live demo on our own laptop.
 
 ## Rules
 
