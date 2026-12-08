@@ -47,9 +47,24 @@ The server's word is not enough. For any answer that cites a signed notice, the 
 
 It remembers the newest entry it saw from each server. If that entry later disappears or changes, it warns you. `npm run reset` on a demo server also causes this warning.
 
+## Built-in registry key
+
+A build can carry the registry operator's public key. Then the phone accepts only a signed list whose first entry (the "genesis") holds that key and is signed by it. A hacked or fake server cannot make its own list pass. The phone shows **Wrong registry** and no answer is called proven.
+
+From the `tabbat` folder, read the key from your own server, or from a saved copy of its `/api/registry`:
+
+```bash
+npx tsx scripts/pin-operator-key.mts https://your-server.example
+npx tsx scripts/pin-operator-key.mts --clear     # back to no built-in key
+```
+
+It checks the whole list first, then writes `ios/Config/Pinning.xcconfig` and `android/pinning.properties`. Compare the printed key with the one your server shows before you ship. Only a public key goes in the app, never a private one. A new operator key needs a new build. The Registry screen says whether the build has a key.
+
+The builds in this repository have **no** built-in key, so they work with any demo server.
+
 ## Limits
 
-- The first time, the phone must trust the list the server gives it. A fake server could give a fake list.
+- Without a built-in key, the phone must trust the list the server gives it the first time. A fake server could give a fake list.
 - Fact-checks and "In review" answers come from the server and are not proved on the phone.
 - It needs a connection. Nothing works offline.
 - Buttons and labels are in English. Only answers are in five languages, and four of those await review.

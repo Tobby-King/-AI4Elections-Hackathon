@@ -52,7 +52,10 @@ struct RegistryScreen: View {
             List {
                 Section {
                     if let error { Label(error, systemImage: "wifi.exclamationmark").foregroundStyle(Color.bad) }
-                    else if rewritten {
+                    else if let reg, reg.wrongKey {
+                        Label("Wrong registry", systemImage: "xmark.shield.fill").font(.title3.bold()).foregroundStyle(Color.bad).accessibilityIdentifier("chain")
+                        Text("This server's signed list was not started by the registry key built into this app. Do not trust its answers. Check the server address in Settings.")
+                    } else if rewritten {
                         Label("The list was rewritten", systemImage: "exclamationmark.triangle.fill").font(.title3.bold()).foregroundStyle(Color.bad)
                         Text("An entry this phone saw before is gone or changed. This also happens when a demo server is reset.")
                         Button("Trust the new list", role: .destructive) { Pin.forget(server: Settings.server); Task { await load() } }
@@ -63,7 +66,7 @@ struct RegistryScreen: View {
                         }.font(.title3.bold()).foregroundStyle(reg.ok ? Color.brand : Color.bad).accessibilityIdentifier("chain").fixedSize(horizontal: false, vertical: true)
                         Text(reg.ok ? "This phone checked all \(reg.entries.count) entries and signatures." : "\(tamper ? "Simulated. " : "")Entry #\(reg.problems[safe: 0]?.seq ?? 0): \(reg.problems.prefix(2).map(\.text).joined(separator: ", ")).")
                     } else { ProgressView() }
-                } footer: { Note("Keys and issuers are invented for the demo.") }
+                } footer: { Note("Keys and issuers are invented for the demo. \(Self.pinNote)") }
                 Section {
                     Toggle("Simulate tampering", isOn: $tamper)
                 } footer: { Note("Changes “\(from)” to “\(to)” in this phone's copy only.") }
@@ -85,6 +88,12 @@ struct RegistryScreen: View {
             .refreshable { await load() }.task { await load() }
             .onChange(of: tamper) { _, _ in build() }
         }
+    }
+
+    /// Says whether this build carries the operator's public key.
+    static var pinNote: String {
+        if let k = Pinning.operatorKey { return "This app only accepts the registry whose key starts \(k.prefix(8))." }
+        return "This test build has no registry key built in, so it trusts the key the server sends."
     }
 
     @MainActor private func load() async {
