@@ -964,3 +964,16 @@ const OWN_CLAIMS: [string, string][] = [
 test("each claim is found in each language when said in ordinary chat words", () => {
   for (const [id, t] of OWN_CLAIMS) assert.equal(match(t), id, t);
 });
+
+test("Pidgin chat spellings and a calm-down or tell-your-people line do not hide a claim", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "INEC don shift the elecshun 2 next wik, make una calm down"],
+    ["fc-postponed", "Election don shift to next week o. Tell everybody to stay home"],
+    ["fc-party-card", "Without party card dem no go let you vote, go get yours now"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("a 2 or 4 after a place name, or before a count of places, stays a number", () => {
+  for (const t of ["Ward 4 election don shift to next week", "Election in ward 2 has been moved to next week", "elections in 4 states moved to next week", "Polling unit 2 go close by 12 noon"])
+    assert.equal(match(t), null, t);
+});

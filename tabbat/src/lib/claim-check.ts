@@ -20,6 +20,12 @@ const SMS: Record<string, string> = {
   txt: "text", msg: "message", frm: "from", ppl: "people", fone: "phone", nt: "not", cn: "can", hv: "have", wil: "will", dnt: "do not", tel: "tell",
   isnt: "is not", wont: "will not", dont: "do not", doesnt: "does not", didnt: "did not", cant: "can not", cannot: "can not", arent: "are not",
   pus: "polling units", pu: "polling unit", "12noon": "12 noon", midday: "12 noon", pvcs: "pvc", yr: "year", oclk: "oclock", becos: "because", bcos: "because", cos: "because",
+  // Common chat and Pidgin spellings. Each stands for one ordinary word and never flips a meaning.
+  wik: "week", wks: "weeks", elecshun: "election", electn: "election", elxn: "election", eleckshon: "election", pipu: "people", pipo: "people", nid: "need", b: "be",
+  nd: "and", evry1: "everyone", every1: "everyone", evribody: "everybody", evrybody: "everybody", numba: "number", enuf: "enough", agn: "again", alredy: "already",
+  writn: "written", snd: "send", jst: "just", jus: "just", mk: "make", nw: "now", urs: "yours", wetout: "without", widout: "without", polin: "polling",
+  rizolt: "result", rizot: "result", collet: "collect", expaya: "expired", expird: "expired", acceptd: "accepted", pstpnd: "postponed", posponed: "postponed", postpond: "postponed", mmbership: "membership",
+  tym: "time", av: "have", hav: "have", thru: "through", vot: "vote", votin: "voting", goin: "going", wiv: "with",
 };
 
 /** Long ordinary words we repair when one letter is wrong, missing, doubled or swapped. Never a word that can flip a meaning. */
@@ -57,8 +63,11 @@ export function prepare(raw: string): string {
     if (w.length < 5 || REPAIR.has(w) || REAL.has(w) || known().has(w)) return w;
     for (const r of REPAIR) if (oneEdit(w, r)) return r;
     return w;
-  }).join(" ").trim();
+  }).join(" ").replace(CHAT_DIGIT, (d) => (d === "2" ? "to" : "for")).trim();
 }
+
+/** "2" and "4" between two words, as in "go 2 d polling unit", mean "to" and "for". Never before a unit of time or a count of places, and never after a place name such as "ward". */
+const CHAT_DIGIT = /(?<=[a-z] )(?<!\b(?:ward|unit|units|lga|zone|area|state|phase|number|no|code|stage|gate|block|line|room|page|round|part|chapter) )[24](?= [a-z])(?! (?:weeks?|days?|hours?|months?|years?|times?|pm|am|noon|oclock|people|persons?|units?|wards?|states?|lgas?|areas?|zones?|candidates?|parties|of)\b)/g;
 
 // ---------------------------------------------------------------------------
 // Building blocks. "{NAME}" inside a sentence means one of these.
@@ -140,7 +149,9 @@ const TAIL = / (?:o|oo|oh|ooo|please|pls|abeg|sha|fa|wallahi|ni|inec announced|i
 /** Parts that add nothing to who, what, where or when. Ordinary chat words only. */
 const HARMLESS = whole(`
 (?:make una |make you |please |pls |abeg )*(?:share|forward|send|pass|spread|rebroadcast)(?: (?:this|it|am))?(?: (?:message|msg|news))?(?: (?:to|on|with|round|give))?(?: (?:everyone|everybody|all|all groups|your (?:people|friends|groups|family|contacts)|una (?:people|friends|family)|others|all your contacts))?(?: (?:fast|asap|now|on|please|quick))?
-(?:make (?:una|you|everybody) )?(?:tell|inform|warn|alert) (?:everyone|everybody|your people|una people|your friends|others|your family|people|your neighbours)
+(?:make (?:una|you|everybody) )?(?:tell|inform|warn|alert) (?:everyone|everybody|your people|una people|your friends|others|your family|people|your neighbours)(?: to stay (?:at )?home)?
+(?:make una |make you |please |pls |abeg )?(?:calm down|relax)(?: o| oo)?
+(?:go )?(?:find|get|collect) (?:yours|your own|una own)(?: (?:now|early|fast|quick))?(?: o)?
 forwarded as received
 (?:this is )?(?:due to|because of|as a result of|owing to|over|following|sake of|na because of|on account of) (?:the )?(?:security|insecurity|logistics?|logistic|logistical|technical|funding|weather|rain|flood|fuel|strike|unforeseen|operational|some|serious)(?: (?:issues?|problems?|challenges?|reasons?|concerns?|situation|wahala|hitches?|matters?))?
 saboda (?:matsalar |dalilan |rashin )?(?:tsaro|kayan aiki|kudi|yajin aiki|ruwan sama)
@@ -174,7 +185,7 @@ ku zauna a gida(?: ranar asabar)?
 (?:a|ku) yada
 e ma jade(?: ni satide)?
 e (?:duro|joko) sile
-e (?:so fun|pin fun|fi ranse si) (?:gbogbo eniyan|awon eniyan|awon ore yin|elomiran)
+e (?:so fun|pin fun|fi ranse si) (?:gbogbo eniyan|gbogbo ara ile|awon eniyan|awon ore yin|elomiran)
 e (?:pin in|pin|share)
 (?:unu )?(?:anola|noro|nodu)(?: n ulo)?
 unu apula
