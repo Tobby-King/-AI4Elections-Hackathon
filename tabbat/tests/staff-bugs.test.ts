@@ -384,3 +384,11 @@ test("every measured percentage in Ask Tabbat says how many it was measured on, 
     if (/precision/i.test(s.label)) assert.match(s.foot ?? "", /recall \d/, s.label);
   }
 });
+
+test("Ask Tabbat sends a pasted message to the checker at /check, not the home page", () => {
+  const withText = scopeOf("Is this true: INEC says all polling units in Surulere have moved to the LGA secretariat");
+  assert.equal(withText?.kind, "check");
+  for (const a of withText!.actions) assert.match(a.href ?? "", /^\/check(\?text=|$)/, a.label);
+  const bare = scopeOf("check this");
+  for (const a of bare?.actions ?? []) if (a.href) assert.match(a.href, /^\/check(\?|$)/, a.label);
+});
