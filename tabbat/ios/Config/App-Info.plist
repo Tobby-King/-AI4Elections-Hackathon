@@ -29,6 +29,8 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Lets Tabbat reach a demo server on your own network.</string>
+	<key>TabbatOperatorKey</key>
+	<string>$(TABBAT_OPERATOR_KEY)</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
