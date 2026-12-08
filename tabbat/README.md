@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Demo data appears by itself. On this local copy, the staff passcode is `tabbat-demo`.
+Open http://localhost:3000. The checker is at http://localhost:3000/check. Demo data appears by itself. On this local copy, the staff passcode is `tabbat-demo`.
 
 ```bash
 npm test       # automatic checks
@@ -39,7 +39,8 @@ npm run eval   # rebuild the main evaluation reports
 
 | Screen | Path | Use |
 |---|---|---|
-| Check | `/` | Check a message or ticket |
+| Home | `/` | What Tabbat does, in three steps |
+| Check | `/check` | Check a message or ticket |
 | Phone | `/phone` | Try simulated SMS and USSD |
 | Social | `/social` | Try a simulated X feed |
 | Issuers | `/issuer` | Sign and withdraw notices |
