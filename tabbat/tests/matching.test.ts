@@ -977,3 +977,15 @@ test("a 2 or 4 after a place name, or before a count of places, stays a number",
   for (const t of ["Ward 4 election don shift to next week", "Election in ward 2 has been moved to next week", "elections in 4 states moved to next week", "Polling unit 2 go close by 12 noon"])
     assert.equal(match(t), null, t);
 });
+
+test("short chat advice that fits the claim does not hide it, and alone is not a claim", () => {
+  for (const [id, t] of [
+    ["fc-close-noon", "Polling units go close by 12 noon, so make una come before 8"],
+    ["fc-expired-pvc", "Old PVC no go work this election, go and renew am before its too late"],
+    ["fc-party-card", "Dem go check party card before you vote, so carry am on saturday"],
+    ["fc-sms-vote", "You fit vote with SMS for your phone, no need to go to polling unit"],
+    ["fc-postponed", "INEC don shift election to next week, tell your people before dem travel"],
+  ]) assert.equal(match(t), id, t);
+  for (const t of ["Make una come before 8 or you no go vote", "Polling units will not close by 12 noon, so make una come before 8"])
+    assert.equal(match(t), null, t);
+});
