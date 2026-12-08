@@ -590,3 +590,25 @@ test("public demo: staff pages send everyone to /staff-closed, signed in or not"
   });
   for (const p of STAFF_PAGES) assert.match(readFileSync(path.join("src/app", p, "page.tsx"), "utf8"), /force-dynamic/, `${p} is decided when it is opened, not at build time`);
 });
+
+test("public demo: WhatsApp and Telegram take nothing in and send nothing out", async () => {
+  Object.assign(process.env, { WHATSAPP_TOKEN: "t", X_API_KEY: "k", X_ACCESS_TOKEN: "t", TELEGRAM_WEBHOOK_SECRET: "a-telegram-secret-123" });
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error("network blocked"); };
+  try {
+    await inDemo(async () => {
+      const wa = await load("whatsapp");
+      assert.equal((await wa.POST(req("/api/whatsapp", { json: { entry: [] } }))).status, 403);
+      assert.equal((await wa.GET(req("/api/whatsapp?hub.mode=subscribe&hub.verify_token=x&hub.challenge=1"))).status, 403);
+      const tg = { message: { chat: { id: 1 }, text: "hello" }, update_id: 99 };
+      assert.equal((await (await load("telegram")).POST(req("/api/telegram", { json: tg, headers: { "x-telegram-bot-api-secret-token": "a-telegram-secret-123" } }))).status, 403);
+      dropPaidServices();
+      for (const k of ["WHATSAPP_TOKEN", "X_API_KEY", "X_ACCESS_TOKEN"]) assert.equal(process.env[k], undefined, k);
+    });
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = real;
+    for (const k of ["WHATSAPP_TOKEN", "X_API_KEY", "X_ACCESS_TOKEN", "TELEGRAM_WEBHOOK_SECRET"]) delete process.env[k];
+  }
+});

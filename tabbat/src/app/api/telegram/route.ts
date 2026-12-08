@@ -1,6 +1,7 @@
 import * as T from "@/lib/tabbat";
 import { safeEqual } from "@/lib/crypto";
 import { body, safeError, whole, takeToken } from "@/lib/http";
+import { publicDemo } from "@/lib/llm";
 import { problemReply, ticketLine } from "@/lib/channels";
 import { isBlank, parseTicket } from "@/lib/message";
 
@@ -26,6 +27,8 @@ async function answer(text: string): Promise<string> {
 }
 
 export async function POST(req: Request) {
+  // The public demo has no real channels: nothing comes in and no reply goes out.
+  if (publicDemo()) return new Response("off in the public demo", { status: 403 });
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
   if (!secret && process.env.NODE_ENV === "production") return new Response("not set up", { status: 503 });
   if (secret && !safeEqual(req.headers.get("x-telegram-bot-api-secret-token") ?? "", secret)) return new Response("forbidden", { status: 403 });
