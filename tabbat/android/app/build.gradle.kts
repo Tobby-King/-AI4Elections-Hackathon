@@ -1,4 +1,16 @@
 import com.android.build.api.variant.HasDeviceTests
+import java.util.Properties
+
+/**
+ * The registry operator's PUBLIC key for this build, from pinning.properties or -Ptabbat.operatorKey=...
+ * Set it with scripts/pin-operator-key.mts. Empty means not pinned. Never put a private key here.
+ */
+val operatorKey: String = (findProperty("tabbat.operatorKey") as String?
+    ?: Properties().apply { rootProject.file("pinning.properties").takeIf { it.exists() }?.reader()?.use { load(it) } }
+        .getProperty("tabbat.operatorKey", "")).trim()
+require(operatorKey.isEmpty() || Regex("^[A-Za-z0-9_-]{43}$").matches(operatorKey)) {
+    "tabbat.operatorKey must be a 43-character base64url Ed25519 public key, or empty."
+}
 
 plugins {
     id("com.android.application")
@@ -17,6 +29,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "OPERATOR_KEY", "\"$operatorKey\"")
     }
 
     buildTypes {
@@ -33,7 +46,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
 }
 
 kotlin {
