@@ -1,0 +1,56 @@
+# Tabbat public demo: the web app and Caddy (HTTPS) only. No model, no voices.
+#
+#   docker compose -f docker-compose.demo.yml up -d --build
+#
+# Public demo mode is forced on here and cannot be turned off from .env:
+# staff pages and sign-in are closed, AI, voices, WhatsApp, Telegram and X
+# are off, and every visitor gets their own rate limits (Caddy is the one
+# proxy in front of the app). The data is the invented seed data only.
+# Fits a 1 to 2 GB machine. See docs/aws-deploy.md, "Deploy the public demo".
+
+services:
+  app:
+    build: .
+    image: tabbat-app:latest
+    restart: unless-stopped
+    environment:
+      TABBAT_DATA_DIR: /app/data
+      TABBAT_PUBLIC_DEMO: "true"
+      TABBAT_REQUIRE_STRONG_PASSCODE: "true"
+      TABBAT_TRUSTED_PROXY_HOPS: "1"
+      # Unreviewed messages visitors paste are deleted after 2 days.
+      TABBAT_RETENTION_DAYS: "2"
+      MONITOR_LIVE_SEARCH: "false"
+      X_LIVE_ENABLED: "false"
+      TABBAT_PUBLIC_URL: ${TABBAT_PUBLIC_URL:-}
+    volumes:
+      - tabbat-demo-data:/app/data
+    expose:
+      - "3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${TABBAT_APP_MEM:-768m}
+
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      TABBAT_DOMAIN: ${TABBAT_DOMAIN:-:80}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  tabbat-demo-data:
+  caddy-data:
+  caddy-config:
