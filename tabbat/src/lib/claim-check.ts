@@ -25,7 +25,7 @@ const SMS: Record<string, string> = {
   nd: "and", evry1: "everyone", every1: "everyone", evribody: "everybody", evrybody: "everybody", numba: "number", enuf: "enough", agn: "again", alredy: "already",
   writn: "written", snd: "send", jst: "just", jus: "just", mk: "make", nw: "now", urs: "yours", wetout: "without", widout: "without", polin: "polling",
   rizolt: "result", rizot: "result", collet: "collect", expaya: "expired", expird: "expired", acceptd: "accepted", pstpnd: "postponed", posponed: "postponed", postpond: "postponed", mmbership: "membership",
-  tym: "time", av: "have", hav: "have", thru: "through", vot: "vote", votin: "voting", goin: "going", wiv: "with",
+  tym: "time", av: "have", hav: "have", thru: "through", vot: "vote", votin: "voting", goin: "going", wiv: "with", "2moro": "tomorrow", "2morrow": "tomorrow", "2day": "today", "2nite": "tonight",
 };
 
 /** Long ordinary words we repair when one letter is wrong, missing, doubled or swapped. Never a word that can flip a meaning. */
@@ -84,7 +84,7 @@ const B: Record<string, string> = {
   CANNOT: "can not|will not|will not be able to|will not be allowed to|are not allowed to|no fit|no go fit|no go|may not|shall not",
   WHEN: "(?: (?:this (?:year|time|election|saturday)|on (?:election day|the day|saturday)|for election(?: day)?|for (?:this|the) election|(?:at|in|for) the (?:next|coming|2027) election|in 2027|now|again|at all|today))*",
   MEANS: "(?:the |an? |your |una |their |ur )?(?:new |official )?(?:inec )?(?:sms|text|text messages?|online voting app|voting app|e voting app|online app|mobile app|app|application|mobile application|phone|phones|mobile phone|handset|internet|website|online|whatsapp|ussd|ussd code|short code)",
-  ALLMEANS: "{MEANS}(?: (?:and|or|abi) (?:(?:by|with|through|on|via) )?{MEANS})*",
+  ALLMEANS: "{MEANS}(?: (?:and|or|abi) (?:(?:by|with|through|on|via) )?{MEANS})*(?: (?:for|on|from) (?:your|una) (?:phone|phones|mobile phone|handset))?",
   PVC: "(?:the |your |una |all |any )?(?:pvc|permanent voters? cards?|voters? cards?)",
   PVCNUM: "(?:your |una |their |the |ur )?(?:pvc|voters? card|permanent voters? card|voter id|vin|voter identification number)(?: (?:number|numbers|no|details))?",
   BVN: "(?:your |una |their |the |ur )?(?:bvn|bank verification number|bank verification no)(?: (?:number|no|details))?",
@@ -149,7 +149,7 @@ const TAIL = / (?:o|oo|oh|ooo|please|pls|abeg|sha|fa|wallahi|ni|inec announced|i
 /** Parts that add nothing to who, what, where or when. Ordinary chat words only. */
 const HARMLESS = whole(`
 (?:make una |make you |please |pls |abeg )*(?:share|forward|send|pass|spread|rebroadcast)(?: (?:this|it|am))?(?: (?:message|msg|news))?(?: (?:to|on|with|round|give))?(?: (?:everyone|everybody|all|all groups|your (?:people|friends|groups|family|contacts)|una (?:people|friends|family)|others|all your contacts))?(?: (?:fast|asap|now|on|please|quick))?
-(?:make (?:una|you|everybody) )?(?:tell|inform|warn|alert) (?:everyone|everybody|your people|una people|your friends|others|your family|people|your neighbours)(?: to stay (?:at )?home)?
+(?:make (?:una|you|everybody) )?(?:tell|inform|warn|alert) (?:everyone|everybody|your people|una people|your friends|others|your family|people|your neighbours)(?: (?:to stay (?:at )?home|before (?:they|dem|you|una) travel))?
 (?:make una |make you |please |pls |abeg )?(?:calm down|relax)(?: o| oo)?
 (?:go )?(?:find|get|collect) (?:yours|your own|una own)(?: (?:now|early|fast|quick))?(?: o)?
 forwarded as received
@@ -274,6 +274,7 @@ const KINDS: Record<string, Kind> = {
       i gaghi aga ebe ntuli ?aka(?: ozo)?
       (?:make (?:una|you) )?(?:just )?send {PVCNUM}(?: to a short code)?
       no need (?:to )?(?:queue|go polling unit|go to polling units?|go out|stand in line|go anywhere){WHEN}
+      no need (?:for|to go to|to go) (?:the |una )?polling units?(?: again)?
       no (?:more )?queue{WHEN}
       download (?:it|the app|am)(?: (?:and|then) vote(?: from (?:your |una )?(?:house|home))?)?
     `),
@@ -318,6 +319,7 @@ const KINDS: Record<string, Kind> = {
     also: whole(`
       (?:so )?(?:go and |go |make una go )?(?:collect|get|register for|find) (?:your |una )?(?:own |party card|one)(?: (?:now|before saturday|before election day|quick))?
       that is the (?:new )?(?:rule|law|directive)
+      (?:so )?(?:hold|carry|bring) (?:it|am|yours|una own|your own)(?: (?:tomorrow|on saturday|on election day|with you))?
     `),
   },
   noon: {
@@ -350,7 +352,8 @@ const KINDS: Record<string, Kind> = {
     also: whole(`
       (?:if|when) you late (?:you|una) no go vote
       (?:do not|no|make una no|make you no) (?:come |be )?late
-      (?:come|go) early or you will not vote
+      (?:come|go) (?:early|before (?:[1-9]|1[01])(?: oclock| am)?) or (?:you|una) (?:will not|can not|no go|no fit) vote
+      (?:so )?make (?:you|una) (?:go|come|reach|wake up) (?:early|before (?:[1-9]|1[01])(?: oclock| am)?)(?: o| oh)?
       (?:if you come late|if you are late) you (?:will not|can not) vote
       kada ku makara
       ku (?:fito|fita|zo) da wuri
@@ -394,7 +397,7 @@ const KINDS: Record<string, Kind> = {
       inec (?:akagbuola|kagbuola|ewepula) {GOLD}{GWHEN}
     `)],
     also: whole(`
-      (?:go |make una |please )?(?:renew|change) (?:yours|it|am|una own)(?: (?:now|before voting))?
+      (?:go |go and |go n |make una |please )?(?:renew|change) (?:yours|it|am|una own)(?: (?:now|before voting|before (?:its|it is) (?:to|too) late))?
       dem no go accept am{WHEN}
       (?:go |go and |make una go |please )?(?:collect|get|do|register for) (?:a )?new (?:one|card|pvc)(?: now)?
       ku (?:je ku )?sabunta
