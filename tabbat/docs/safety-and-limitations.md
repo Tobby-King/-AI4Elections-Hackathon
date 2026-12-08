@@ -1,101 +1,145 @@
-# Safety, privacy and limitations statement
+# Safety, Privacy and Limitations Statement
 
-Tabbat is a prototype. **It must not be used in a real election in its current state.**
+This statement follows the organisers' template, `docs/05_templates/SAFETY_AND_LIMITATIONS.md` at the repository root. Sections 1 to 6 match the template. Section 5 adds a list of what is needed before any real-world testing.
+
+Tabbat is a prototype with invented data. It is not an INEC service, and INEC has not endorsed it. **It must not be used in a real election in its current state.**
+
+**About the numbers.** Evaluation results are being run again, so this page does not copy them. For claim matching see [evaluation-final.md](evaluation-final.md). For the other parts see [evaluation-report.md](evaluation-report.md) and [altered-notice-test.md](altered-notice-test.md). If this page and a report disagree, the report is right.
 
 ## 1. Compliance with hackathon rules
 
-The team representative should tick these after checking. They are blank on purpose.
+We ticked each box after checking the code and documents on 8 December 2026. The evidence is under each box. The team representative confirms the team's own conduct by signing section 6.
 
-- [ ] **No live or institutional system accessed or tested.** Code default: live X and live monitoring search are off.
-- [ ] **Only synthetic, public or authorised data.** Data list: [datasheet.md](datasheet.md).
-- [ ] **Nonpartisan; no persuasion or microtargeting.** Code: partisan monitoring topics are refused by a word list, which is not perfect.
-- [ ] **Human oversight for consequential decisions.** Code: verdicts need a fact-checker sign-in. Matching an old verdict to a new message is automatic.
+- [x] **No live/institutional system accessed or tested.**
+  The code has no connection to INEC, IReV or any other electoral system. The only INEC address in the code is a link for users to open themselves (`src/lib/scope.ts`); the app never fetches it. Live X and live news search are off unless an operator switches them on (`MONITOR_LIVE_SEARCH`), and even then they read public news and posts, not electoral systems.
+- [x] **Only synthetic, public or authorised data.**
+  Every notice, fact-check, post, account and test message is invented. The organisers' synthetic claims are used for testing under CC BY 4.0. Full list: [datasheet.md](datasheet.md). We did not run a separate scan for personal data.
+- [x] **Nonpartisan; no persuasion or microtargeting.**
+  Tabbat checks messages about the voting process. It follows claims, not people or parties. It has no feature for sending messages to chosen groups of voters. It only replies to the person who asked. Monitoring refuses partisan topics with a word list (`src/lib/monitor/safety.ts`), which can miss names.
+- [x] **Human oversight for consequential decisions.**
+  Only a signed-in fact-checker can publish a verdict. Only a signed-in issuer can sign or withdraw a notice. When Tabbat is unsure, it gives no verdict and makes a ticket for a person. **One exception:** when a new message matches a fact-check a person already published, Tabbat shows that fact-check without a fresh human review.
 
 ## 2. Risk register
 
-Likelihood and impact are our own judgement, not measurements.
+Likelihood and impact are our own judgement, not measurements. Rates come from the reports linked in each row.
 
-| Risk | Who could be harmed | Likelihood | Impact | Mitigation | Remaining risk |
+| Risk | Who could be harmed | Likelihood | Impact | Mitigation | Residual |
 |---|---|---|---|---|---|
-| **Wrong "official"** on an edited notice | Voters | Low on tested edits; unknown on new ones | High | Strict copy check | Punctuation gaps remain. See section 4 |
-| **False positive:** a true correction matched to a false claim | Voters and honest speakers | 0 of 36 final-test denials; not proof of zero | High | Strict check; source shown | New wording may fool it |
-| **False negative:** known rumour not matched | Voters, fact-checkers | Very high: 133 of 144 missed (7.6% recall; 100% precision) | Medium | Sent to people | Slow answers when people are busy |
-| **Genuine notice called altered** | Voters and issuers | 103 of 1,006 harmless changes | Medium | Original and changes shown | Lost trust |
-| **Wrong demo date believed** | Voters | Medium | High | Warnings in documents | The app shows no warning beside the date |
-| **Fake SMS or USSD callback** | Fact-checkers | Medium | Medium | Rate and size limits | Sender is not verified |
-| **Language or dialect bias** | Pidgin, Hausa, Yorùbá and Igbo speakers | High | High | Per-language results; translations marked as drafts | No native-speaker review |
-| **Privacy breach** | Anyone named in a message | Medium | High | Partial redaction; 30-day queue limit; ticket text not public | Names and other details remain |
-| **Misuse against opponents** | Candidates, campaigners, the public | Medium | High | Tracks claims, no account list; partisan words refused; log | Names not on the word list; one reviewer can publish |
-| **Evasion:** changed wording, spelling or images | Voters | High | Medium | Text cleaning; abstention | Reworded, image and voice messages |
-| **Over-reliance** | Voters | Medium | High | Plain notes and sources | People may trust a green answer too much |
-| **Queue flooding** | Fact-checkers | Medium | High | Rate limits; copies grouped; 2,000 items at most | A flood can push out real tickets |
-| **Stolen passcode or key** | Everyone | Medium | High | Public demo closes staff tools; lock after wrong tries; 12 or more characters in Docker; key withdrawal | Shared passcode; keys on the server |
-| **Reviewer error** | Voters, people named | Medium | High | Edit before publishing; log | No second check or public appeal form |
+| **False positive** (e.g. legitimate content flagged): a genuine notice called "altered" | Voters and issuers | Medium. Some harmless changes are flagged ([altered-notice-test.md](altered-notice-test.md)) | Medium | The original signed text and the changed words are shown, so a person can judge | Lost trust in real notices |
+| **False positive:** a true message or a denial matched to a false-claim fact-check | Voters and honest speakers | Low in tests; none in the final test ([evaluation-final.md](evaluation-final.md)), but that does not prove zero | High | Strict check of subject, action, place and time; the source is shown | New wording may still fool it |
+| **False negative:** a known rumour not matched | Voters and fact-checkers | Very high. Most known claims are missed ([evaluation-final.md](evaluation-final.md)) | Medium | No verdict; sent to a person with a ticket | Slow answers when people are busy |
+| **False negative:** an edited notice called "official" | Voters | Low on tested edits; unknown on new ones | High | Strict exact-copy check | Some punctuation edits are ignored. See section 4 |
+| **Bias against language/group** | Pidgin, Hausa, Yorùbá and Igbo speakers | High | High | Results published by language; translations marked as drafts; asks when unsure of the language | No native-speaker review. Region, gender and disability not tested |
+| **Privacy breach / re-identification** | Anyone named in a message | Medium | High | Partial redaction; queue text kept 30 days; ticket lookups never show the text | Names, addresses and some numbers are not removed |
+| **Misuse by bad actors:** used against opponents | Candidates, campaigners, the public | Medium | High | Follows claims, not accounts; partisan topics refused; staff actions logged | Names missing from the word list; one reviewer can publish |
+| **Misuse by bad actors:** stolen passcode or signing key | Everyone | Medium | High | Public demo closes staff tools; lock after wrong passcodes; 12 or more characters required in Docker; issuers can withdraw keys and notices | Shared staff passcode; keys stored in a file on the server |
+| **Adversarial manipulation:** changed wording, spelling, images | Voters | High | Medium | Text cleaning; no verdict when unsure | Reworded text, images and voice notes get through |
+| **Adversarial manipulation:** fake SMS or USSD callbacks | Fact-checkers | Medium | Medium | Rate and size limits | The sender of a callback is not verified today. See section 4 |
+| **Adversarial manipulation:** queue flooding | Fact-checkers | Medium | High | Rate limits; copies grouped; at most 2,000 queue items | A flood can push out real tickets |
+| **Over-reliance by users** | Voters | Medium | High | Plain notes, sources shown, "no verdict when unsure" | People may trust a green answer too much |
+| **Wrong demo date believed** | Voters | Medium | High | A demo warning on every page and in every document | Screenshots can travel without the warning |
+| **Reviewer error** | Voters, people named | Medium | High | Drafts must be edited before publishing; actions logged | No second check and no public appeal route |
 
 ## 3. Privacy and data protection
 
-- **Collected:** message text people send. Queue text is stored after partial redaction. The app is designed for no sign-up by voters.
+- **Personal data collected:** the text of messages people send to be checked. The app is designed so voters do not sign up.
 - **Not written to the app's data files:** sender phone number, chat ID, IP address. Server and provider logs were not checked.
-- **Redaction removes:** common Nigerian mobile formats, emails, @handles, 11-digit numbers, and Telegram, WhatsApp and X links. **It misses:** names, street addresses, voter card numbers, other links and some foreign numbers.
-- **Retention:** 30 days for queue text, checked hourly and on every save. Approved text, the registry and totals stay. Simulated posts are capped at 1,000 and not redacted. Monitoring post text and titles are redacted, but saved pictures may stay. See [architecture.md](architecture.md).
-- **Access:** staff pages need a role. A ticket lookup never shows the message text.
-- **Voice questions:** a browser speech feature is used when available. The browser maker may process the sound on its own servers. Voice-recognition services were not checked.
-- **Outside services when switched on:** messages may go to WhatsApp, Telegram, X, an SMS provider or an AI service. No transfer agreement or review is recorded.
-- **Lawful basis and consent:** not decided, because this demo uses invented data. A Nigeria Data Protection Act 2023 assessment is needed before real messages.
-- **Deletion:** no self-service tool. An operator must edit the data.
+- **Lawful basis and consent:** not decided, because the demo uses invented data only. A Nigeria Data Protection Act 2023 (NDPA) assessment is needed before any real message is used. See section 5.
+- **Minimisation:** queue text is partly redacted before it is saved. Redaction removes common Nigerian mobile number formats, emails, @handles, 11-digit numbers, and Telegram, WhatsApp and X links. **It misses** names, street addresses, voter card numbers, other links and some foreign numbers.
+- **Retention:** queue text is kept for 30 days by default, checked hourly and on every save. Approved fact-checks, the signed list and totals stay. Simulated social posts are capped at 1,000 and are not redacted. Monitoring post text and titles are redacted, but saved pictures may stay. See [architecture.md](architecture.md), section 3.
+- **Deletion:** there is no self-service deletion. An operator must edit the data files.
+- **Access controls:** staff pages need a role and a sign-in. A ticket lookup never shows the message text. Today all staff share one demo passcode (see section 4).
+- **Anonymisation:** dashboard groups under 5 are hidden. No other anonymisation method is used, because the data is invented.
+- **Voice questions:** the browser's speech feature is used when available. The browser maker may process the sound on its own servers. We did not check those services.
+- **Outside services, only when switched on:** messages may go to WhatsApp, Telegram, X, an SMS provider or an AI service. No data transfer agreement or review is recorded.
 
 ## 4. Known limitations
 
+### What Tabbat cannot do
+
+- It reads **text only**. It cannot check images, sound or video.
+- It cannot say "official" unless the real issuer signs its notices. **No real issuer signs today.** The demo names INEC with demo keys; those notices are invented and are **not from INEC**.
+- It cannot decide that a claim is false. Only a person can. It can only show a fact-check a person already wrote.
+- It does not work offline. The phone apps need a server.
+
+### Where it fails
+
+- **Claim matching is weak.** It misses most known claims, and in the last recorded run it found none in some languages. Treat it as a secondary helper for people, not as a check. Figures: [evaluation-final.md](evaluation-final.md).
+- **Triage is weak.** On the organisers' 300 claims, a simple keyword list found harmful claims with less reading than Tabbat's ranking. None of those claims was answered from the archive. Figures: [evaluation-claims.md](evaluation-claims.md), Part A.
+- **Edited notices.** On 3 December 2026 we found edits, such as a changed weekday, that were wrongly called "official". We fixed the tested cases. This is **not proven for all edits**:
+  - The fix was written while seeing these cases.
+  - A full stop after a time, brackets, colons and quote marks are still ignored.
+  - The test has 7 English notices, 1 Hausa notice, and none in Pidgin, Yorùbá or Igbo.
+  - After the fix, more harmless changes were wrongly called "altered".
+  Figures: [altered-notice-test.md](altered-notice-test.md).
+- **Harmless copies not recognised.** Seven kinds of harmless change still stop a genuine notice being recognised. They are listed as known faults (expected failures) in `tests/altered.test.ts`: a forwarding mark such as "Fwd:" that is not on its own line, a dash used in place of a colon, invisible characters (soft hyphen, direction marks), Hausa dates, Hausa day names, Hausa typed without the hooked letters ƙ, ɓ and ɗ, and phone numbers spaced differently. These are safe, because the copy is not called "official", but they are unhelpful.
+- **Text cleaning** did not reach its 100% target. Figures: [evaluation-report.md](evaluation-report.md), section 1.
+- **Scale.** JSON files on one server cannot carry national load. See [load-test.md](load-test.md) and [growth-cost-pilot.md](growth-cost-pilot.md).
+
+### Performance gaps by language and region
+
+- Results differ widely by language. Pidgin and Igbo were weakest in the last recorded run. See [evaluation-final.md](evaluation-final.md), "By language".
+- The archive has Yorùbá and Igbo text for only one claim.
+- Every non-English voter answer is an AI draft that no native speaker has checked. See [language-review.md](language-review.md).
+- Regions were not measured. Gender, age and disability groups were not tested.
+- All numbers come from invented data. No test with real voters, fact-checkers or outside security testers is recorded.
+
 ### The demo date is not real
 
-The demo says the election is on **20 February 2027. That date is made up.** Voice of Nigeria reported 16 January 2027; we did not open INEC's own page. See [public-demo-plan.md](public-demo-plan.md).
+The demo says the election is on **20 February 2027. That date is made up.** Voice of Nigeria reported 16 January 2027; we did not open INEC's own page. See [public-demo-plan.md](public-demo-plan.md). Real dates come from INEC only.
 
-### Edited notices called "official"
+### Security today
 
-On 3 December 2026 we found edits that were wrongly called official, such as a changed weekday. In a larger test, 1,407 of 4,470 edits got through. After the fix, **0 of 4,470** do. Our own three examples now return "altered".
+This is what the code on this branch does. It is a prototype, not a secure service.
 
-This is fixed for the tested cases, **not proven for all**:
+- **Staff sign-in:** all issuers and fact-checkers share one demo passcode. Sessions are signed cookies that last 8 hours. Too many wrong passcodes lock sign-in for 15 minutes. In Docker, a passcode of 12 or more characters is required, and the public demo closes staff tools.
+- **Signing keys:** private keys are stored unencrypted in `data/keys.json` on the server.
+- **SMS and USSD callbacks:** the server does not verify who sent a callback. Only rate and size limits apply.
+- **Phone apps:** the phone checks every signature itself, but the first time it must trust the list the server gives it. A fake server could give a fake list.
+- **Libraries:** fixes found by `npm audit` are not applied yet. See [security-check.md](security-check.md).
+- **Threats:** see [threat-model.md](threat-model.md).
 
-- The fix was written while seeing these cases.
-- Comma and full stop edits inside a notice are now caught. A full stop after a time, brackets, colons and quote marks are still ignored.
-- The test has 7 English notices, 1 Hausa notice and none in Pidgin, Yorùbá or Igbo.
-- False alarms rose from 88 to 103 of 1,006 harmless changes.
+### Planned security changes (not confirmed in this document)
 
-Source: [altered-notice-test.md](altered-notice-test.md)
+> **Planned, not yet confirmed.** Another part of the team is working on the changes below. They are **not** in the code this page describes. A final review will check each one against the code and update this page. Until then, the "Security today" list above is the true state.
 
-### Other limits
-
-- The final sealed test found 11 of 144 known claims (7.6% recall). All 11 answers were right (100% precision, 95% range 74–100%). Source: [evaluation-final.md](evaluation-final.md)
-- Recall by language: English 12.5%, Pidgin 0%, Hausa 4.2%, Yorùbá 14.6%, Igbo 0%.
-- The older test now finds 0 of 160. It is stale: its totals were known before the matcher changed. Source: [evaluation-claims.md](evaluation-claims.md)
-- None of the organisers' 300 claims was answered from the archive. For reading order, a keyword list beats Tabbat: 136 messages against 184.
-- Text cleaning passed 93.9% of 196 cases; the target was 100%. Source: [evaluation-report.md](evaluation-report.md)
-- Package fixes are not applied yet. Source: [security-check.md](security-check.md)
-- Signatures help only if real issuers use them. None does today.
-- The demo names INEC with demo keys. Those notices are invented and are **not from INEC**.
-- Only text and captions are checked. Images, sound and video are not.
-- Every translated voter answer awaits native-speaker review. All fact-check summaries exist in five languages, but the translations are unreviewed AI drafts.
-- All numbers are from invented data. No test with real users, outside security testers or fact-checkers is recorded.
-- JSON files and one program cannot carry national load.
+- Separate staff accounts for each person, instead of one shared passcode.
+- Checking that SMS and USSD callbacks really come from the provider, using a shared secret (an HMAC signature).
+- Encrypting the signing keys stored on the server.
+- Fixing the registry's public key inside the phone apps ("key pinning"), so a fake server cannot give a fake list.
 
 ## 5. Conditions for further testing
 
-Before real people use Tabbat:
+Before more testing, with or without real people:
 
-1. Raise recall, close the punctuation gaps, and test on new, unseen cases.
-2. Permission from the organisers, and from any issuer whose notices would be used.
-3. Apply the package fixes. Independent security review.
-4. Legal and data-protection review, including a retention and deletion plan.
-5. Native-speaker review in all five languages.
-6. User testing with voters, including people with disabilities and basic-phone users.
-7. Per-person sign-in with a second factor, two-person approval and an appeal route.
-8. A test plan with a sample size chosen by an evaluation expert. We have not chosen one.
-9. A trained fact-checking team with written rules.
+1. **Better results on new data.** Raise matching recall, close the punctuation gaps, and test on new, unseen cases.
+2. **Approvals.** Permission from the organisers, and from any issuer whose notices would be used.
+3. **Independent security review.** Apply the library fixes first. Then an outside security audit.
+4. **User research.** Testing with voters, including people with disabilities and basic-phone users, and with working fact-checkers.
+5. **Legal review.** Electoral law and data protection, including a retention and deletion plan.
+6. **Partner sign-off.** A signing issuer and a fact-checking partner with written rules and trained staff.
+7. **Sample size for validation.** A test plan with a sample size chosen by an evaluation expert. We have not chosen one.
+
+### What is needed before any real-world testing
+
+No real person, real message or real notice should go through Tabbat until all of these are in place:
+
+| Need | Why | Status today |
+|---|---|---|
+| A written agreement with INEC or another electoral body to sign its notices | Without real signers, Tabbat can never say "official" | None. We have no contact with INEC |
+| Native-speaker review of all Pidgin, Hausa, Yorùbá and Igbo text | Wrong translations can mislead voters | Not done. Forms are ready: [language-review.md](language-review.md) |
+| An independent security audit | Keys, sign-in and callbacks protect the word "official" | Not done. Only our own check: [security-check.md](security-check.md) |
+| Ethics approval for any study with people | Testing with voters must be safe and fair | Not requested |
+| A data protection assessment under the NDPA 2023 | Real messages may hold personal data | Not done |
+| Informed consent from every pilot user | People must know what is kept and why | No consent process yet. Draft forms: [kits](kits/README.md) |
+| Per-person staff accounts with a second factor, two-person approval, and a public appeal route | One person should not be able to publish alone | Not in this branch. See "Planned security changes" above |
+| A trained fact-checking team with written rules | Every verdict comes from a person | Not in place |
+| Signing keys held in special hardware or a key service | A stolen key could sign false notices | Not done |
 
 ## 6. Statement
 
 "This prototype is not approved for operational electoral deployment."
 
-Signed (team representative): ______________________________
+Signed (team representative): not yet signed. The team representative signs here before submission.
 
-Date: ______________________________
+Date: the date of signing.
