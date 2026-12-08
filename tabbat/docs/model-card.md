@@ -1,102 +1,173 @@
-# Model and system card: Tabbat
+# Model / System Card: Tabbat
+
+This card follows the organisers' template, `docs/05_templates/MODEL_CARD.md` at the repository root. Every section of the template is here, in the same order.
+
+> **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo election date, 20 February 2027, is made up and is not the real date.
+
+**About the numbers.** Evaluation results are being run again. So this card does not copy them. It points to the report that holds each one: [evaluation-final.md](evaluation-final.md) for claim matching, and [evaluation-report.md](evaluation-report.md) for the other parts. If this card and a report disagree, the report is right.
 
 ## Summary
 
-Tabbat has small checking tools and optional AI writing help. Version 0.1.0; card date 3 December 2026. Team: 10x Brains (Jhmeel Mikail and Oluwatobi Olatunji).
+**What it does.** Tabbat checks whether an election message was signed by the body it names. If it was not, Tabbat looks for a fact-check that a person already published. If there is none, it gives no verdict and sends the message to a person.
 
-| Part | Type | Output |
-|---|---|---|
-| 1. Altered-notice check | MinHash (128 values, 32 bands) on 5-letter pieces; exact overlap check; word differences | Closest signed notice and changes, at score 0.5 or more |
-| 2. Claim matcher | TF-IDF on letters and words, then a strict check of subject, action, place and time | Published fact-check, or no answer |
-| 3. Triage | Logistic regression on 7 features; rule floor of 0.8 | Reading order and reasons |
-| 4. Language detector | Weighted words and letters | One of five languages, or asks |
-| 5. Draft writer, optional | Qwen3-4B through llama.cpp (Compose default), or `claude-opus-5-5`; template otherwise | Draft for a person |
-| 6. Dashboard planner, optional AI | Same choices; built-in rules otherwise | Chart plan and, with Claude, a short note |
+**Model type.** Tabbat is a system of small checking tools, not one large model. Only part 1 below can say "official", and it does that with signatures and exact text, not with machine learning. Parts 2 and 3 are **secondary helpers** for people. Parts 5 and 6 are optional and off unless set up.
 
-None of these checks a signature. Exact signed text does that. An old human verdict can be matched automatically.
+| Part | Type | Output | Role |
+|---|---|---|---|
+| 0. Signature check | Ed25519 signatures on a hash-chained public list. Ed25519 is a standard digital signature method. A hash chain links each entry to the one before, so a change breaks the chain | Official, outdated, withdrawn, or not signed | **Main check.** The only part that can say "official" |
+| 1. Altered-notice check | MinHash (128 values, 32 bands) on 5-letter pieces, then an exact overlap check and a word-by-word comparison | Closest signed notice and the words that differ, at score 0.5 or more | Main check for edited copies |
+| 2. Claim matcher | TF-IDF on letters and words, then a strict check of subject, action, place and time. TF-IDF scores words by how rare and frequent they are | A published fact-check, or no answer | **Secondary helper.** Finds few claims |
+| 3. Triage | Logistic regression on 7 features, with a rule floor of 0.8 | Reading order and reasons for fact-checkers | **Secondary helper.** A simple keyword list did better on the organisers' claims |
+| 4. Language detector | Weighted words and letters | One of five languages, or asks the user | Chooses the reply language |
+| 5. Draft writer (optional) | Qwen3-4B through llama.cpp (Docker default), or `claude-opus-5-5`; a fixed template otherwise | A draft that a person must edit and approve | Helper for fact-checkers |
+| 6. Dashboard planner (optional) | Same choices as part 5; built-in rules otherwise | A chart plan and, with Claude, a short note | Helper for staff |
+
+None of parts 1 to 6 checks a signature. A matched old fact-check is shown without a fresh human check (see [Human oversight](#human-oversight)).
+
+**Version and date.** Version 0.1.0 (`package.json`). Card updated 8 December 2026.
+
+**Authors.** 10x Brains: Jhmeel Mikail (team lead, AI/ML) and Oluwatobi Olatunji (research, evaluation and languages). AI tools helped write code, data and documents; see [ai-assistance-disclosure.md](ai-assistance-disclosure.md).
 
 ## Intended use
 
-Voters, fact-checkers and notice issuers in a demo with invented data.
+**Primary users.** In this demo: voters who receive election messages, fact-checkers who answer them, and notice issuers who sign their notices. All accounts and notices are invented.
 
-**Not for:** saying a message is false without a person, declaring results, deciding who may vote, political persuasion, profiling people, removing posts, real elections or spotting fake images, sound or video.
+**Intended tasks.**
+
+- Show whether a message matches a notice signed by the body it names.
+- Show what changed in an edited copy of a signed notice.
+- Point to a fact-check that a person already published.
+- Give a ticket and pass the message to a person when there is no answer.
+- Help fact-checkers choose what to read first.
+
+**Out-of-scope uses.** Do not use Tabbat to:
+
+- say a message is false without a person deciding;
+- declare or predict election results;
+- decide who may vote;
+- persuade voters, or target them with political messages;
+- profile people, campaigners or parties;
+- remove or block posts;
+- run a real election in its current state;
+- detect fake images, sound or video. It reads text only.
 
 ## Training and data
 
-See [datasheet.md](datasheet.md). All listed test and training data is synthetic.
+Full details: [datasheet.md](datasheet.md). All training and test data listed there is synthetic (invented). The proportion of real data is zero.
 
-- The triage model trains when the app starts on 60 messages.
-- The matcher learns word weights from 8 fact-checks and 26 variants, plus the 8 English claims.
-- The altered-notice check uses the signed notices in the registry.
-- Tabbat did not train the language models or read-aloud voices. Their own training data is described by their makers and was not checked here.
-- Independent review of triage labels has not been confirmed.
+| Part | Data | Size | Languages |
+|---|---|---|---|
+| Triage | `src/lib/triage-data.ts`, trained when the app starts | 60 messages (30 harmful, 30 not) | Mostly English, with some Pidgin and Hausa |
+| Claim matcher | Word weights from the seed fact-check archive and its variants, plus the English claims | 8 fact-checks, 26 variants | English, Pidgin, Hausa; Yorùbá and Igbo for one claim only |
+| Altered-notice check | The signed notices in the registry | 8 seed notices | 7 English, 1 Hausa |
+| Language detector | Built-in word and letter weights | Not a trained set | Five languages |
+| Draft writer and planner | Not trained by us. Their makers describe their own training data. We did not check it | | |
+
+**Collection method.** Written for the demo by the team, with AI help. No messages were collected from real people or live platforms.
+
+**Licences.** Our data is MIT, with the code. The organisers' 300 synthetic claims, used only for testing, are CC BY 4.0 according to their data pack.
+
+**Known gaps.**
+
+- Yorùbá and Igbo have archive text for only one claim.
+- Non-English text is AI-drafted and no native speaker has checked it.
+- Independent review of the triage labels has not been done. An AI check found no label that looked wrong, but that is not a human review.
 
 ## Evaluation
 
-Final sealed matching test, run once: 288 scored texts, 144 known claims. 11 right, 0 wrong. 0 of 36 denials matched.
+The figures live in the reports. This section says what was tested and where to find each result.
 
-| Slice | n | Precision (95% range) | Recall (95% range) | F1 | Note |
-|---|---:|---:|---:|---:|---|
-| English | 48 | 100% (44–100%) | 12.5% (4–31%) | 22.2% | Few answers |
-| Pidgin | 48 | none | 0% (0–14%) | none | No answers |
-| Hausa | 48 | 100% (21–100%) | 4.2% (1–20%) | 8.0% | One answer |
-| Yorùbá | 96 | 100% (65–100%) | 14.6% (7–27%) | 25.5% | Few answers |
-| Igbo | 48 | none | 0% (0–14%) | none | No answers |
-| **All** | 288 | **100% (74–100%)** | **7.6% (4–13%)** | 14.2% | 96.2% no answer |
-| Word-overlap baseline | 288 | 41.9% | 12.5% | 19.3% | Finds more, more wrong |
+**Claim matching: final sealed test, run once.** 288 scored texts, half of which should match a fact-check. Results by language, with 95% ranges, are in [evaluation-final.md](evaluation-final.md), section "By language".
 
-Source: [evaluation-final.md](evaluation-final.md). The older test now finds 0 of 160, but is stale: its totals were known before the matcher changed ([evaluation-claims.md](evaluation-claims.md)). The 116-case development set gives 55.6% recall and 100% precision, but it was used for tuning ([evaluation-report.md](evaluation-report.md)).
+| Slice (language) | n | Precision | Recall | F1 | Notes |
+|---|---:|---|---|---|---|
+| English | 48 | See evaluation-final.md, "By language" | same | same | |
+| Nigerian Pidgin | 48 | same | same | same | |
+| Hausa | 48 | same | same | same | |
+| Yorùbá | 96 | same | same | same | Also tested with and without tone marks: "Yorùbá with and without marks" |
+| Igbo | 48 | same | same | same | |
+| All | 288 | See "Results" | same | same | Includes the share of texts with no answer |
+| Word-overlap baseline | 288 | See "Tabbat against each baseline on the same texts" | same | same | A simple comparison method on the same texts |
 
-| Other part | Result | Warning |
-|---|---|---|
-| Edited notices | 1,407 wrongly official before; 0 of 4,470 now | Fix written while seeing these cases; punctuation gaps remain |
-| Harmless notice changes | 88 wrongly rejected before; 103 of 1,006 now | More false alarms |
-| Text cleaning | 93.9% of 196 | Target was 100% |
-| Triage | Top 20% all harmful (random 50%); 27 read instead of 48 | Trained and tested by leave-one-out on 60 invented messages |
-| Triage on organisers' claims | 184 read to find 80% of false claims; keyword list 136 | **The keyword list wins**; 9 sentence patterns |
-| Organisers' claims, matching | 0 of 300 answered | 300 sent to people |
-| Language detection | 30 of 30 | Small set |
-| Dashboard built-in planner | 58.3% of 12 held-out questions | AI planner not measured |
-| Draft writer | Not measured | |
+Precision means: of the answers given, how many were right. Recall means: of the claims that should be found, how many were found. F1 combines the two.
 
-**Leakage checks.** The final test was sealed and run once, and its file hash is recorded. The organisers' data repeats patterns, so a random split would be misleading.
+In the last recorded run, precision was high, but recall was very low in every language and zero in some. **Matching is not good enough for real use.** Check the current figures in the report.
+
+**Region, gender and other groups.** Not tested. The data does not record them.
+
+**Test set construction.** An AI agent drafted the final set and its labels on 3 December 2026. Each text was written for one archive claim, or to match none. It includes paraphrases, informal text, mixed languages, text without accents, denials, related claims and unrelated text. Details: [evaluation-final.md](evaluation-final.md) and [datasheet.md](datasheet.md).
+
+**Leakage checks.** The final set was sealed and run once, and its file hash is recorded in [datasheet.md](datasheet.md). The development set was used for tuning, so its results are not a fair test. The older held-out set is stale: its totals were known before the matcher changed ([evaluation-claims.md](evaluation-claims.md)). The organisers' claims repeat a few sentence patterns, so a random split would be misleading.
+
+**Confidence intervals.** The reports give 95% Wilson ranges. Wilson is a standard way to give a range for a rate from a small sample. With few right answers, the ranges are wide.
+
+**Comparison to baselines.** Matching is compared with word overlap and other simple methods in [evaluation-final.md](evaluation-final.md). Triage is compared with a random queue and a keyword list in [evaluation-report.md](evaluation-report.md), section 4, and [evaluation-claims.md](evaluation-claims.md), Part A.
+
+**Other parts.**
+
+| Part | What was tested | Where | Warning |
+|---|---|---|---|
+| Altered-notice check | Thousands of scripted edits and harmless changes to the seed notices | [altered-notice-test.md](altered-notice-test.md), [evaluation-report.md](evaluation-report.md) section 2 | The fix was written while seeing these cases. Some punctuation changes are still ignored. Harmless changes are sometimes called altered |
+| Text cleaning | 196 cases | [evaluation-report.md](evaluation-report.md), section 1 | Target of 100% not met |
+| Triage | Leave-one-out on 60 invented messages; also the organisers' 300 claims | [evaluation-report.md](evaluation-report.md) section 4; [evaluation-claims.md](evaluation-claims.md) Part A | **On the organisers' claims a simple keyword list did better than Tabbat.** Treat triage as a secondary helper |
+| Matching on the organisers' claims | 300 claims | [evaluation-claims.md](evaluation-claims.md), Part A | None answered from the archive; all sent to people |
+| Language detection | 30 texts | [evaluation-report.md](evaluation-report.md), section 5 | Small set |
+| Dashboard planner | 12 held-out questions, built-in rules only | [evaluation-report.md](evaluation-report.md), section 6 | AI planner not measured |
+| Draft writer | Not measured | | |
 
 ## Error analysis
 
-| Failure | Example | Who bears it |
-|---|---|---|
-| Reworded rumour missed | 1 of 40 reworded claims found in the final test | Voters wait; fact-checkers do more work |
-| Pidgin or Igbo rumour missed | None found in the final test | Speakers of those languages |
-| Typo hides a rumour | Recall fell from 7.6% to 2.1% | Voters |
-| Genuine notice called altered | 103 of 1,006 harmless changes | Voters and issuers |
-| Edit called "official" | A full stop after a time, brackets, colons or quote marks changed | Voters |
-| Harmless item ranked high, or harmful item low | Cash-for-ballot claim scored 0.15 and was not marked "look first" | Fact-checkers and voters |
+| Failure mode | Example | Consequence | Who bears it |
+|---|---|---|---|
+| **False negative:** a reworded rumour is missed | A paraphrase of a known claim gets no answer. Most reworded claims in the final test were missed | The voter waits for a person; more work for fact-checkers | Voters and fact-checkers |
+| Rumour in a weak language missed | Pidgin and Igbo had no correct matches in the last recorded run | Speakers of those languages get fewer quick answers | Pidgin and Igbo speakers |
+| Typo hides a rumour | Recall fell further on texts with typos ("Robustness" in evaluation-final.md) | Fewer quick answers | Voters |
+| **False positive:** a genuine notice called altered | A harmless change, such as a different date format, is flagged | The voter may distrust a real notice | Voters and issuers |
+| **False positive:** an edited notice called "official" | A full stop after a time, brackets, colons or quote marks changed | The voter may act on a changed notice | Voters |
+| Wrong fact-check matched | A denial or a related claim matched to a false claim. None matched in the final test, but that does not prove it cannot happen | A true message could look false | Honest speakers and voters |
+| Triage ranks a harmful item low | A cash-for-ballot claim scored 0.15 and was not marked "look first" | Harm spreads before a person reads it | Voters |
 
-More failures: [matching-errors.md](matching-errors.md), [evaluation-claims.md](evaluation-claims.md). Wrong "official" details: [safety-and-limitations.md](safety-and-limitations.md).
+More examples: [matching-errors.md](matching-errors.md), [evaluation-claims.md](evaluation-claims.md), [altered-notice-test.md](altered-notice-test.md).
 
 ## Fairness and bias
 
-Five languages were tested. Results differ widely, and the number of matches is too small to rank languages with confidence. Non-English test wording has not been reviewed by native speakers. Region, gender, age and disability groups were not tested. Keyword features favour words the team thought of.
+- **Languages tested:** English, Nigerian Pidgin, Hausa, Yorùbá and Igbo. Results differ widely by language. The number of correct matches is too small to rank languages with confidence.
+- **Dialects:** not tested separately. Yorùbá was tested with and without tone marks.
+- **Groups:** region, gender, age and disability were not tested.
+- **Disparities found:** in the last recorded run, Pidgin and Igbo had no correct matches. The archive has much less Yorùbá and Igbo text than English and Pidgin.
+- **Mitigations in place:** per-language results are published; translated answers are marked as drafts; when Tabbat is unsure of the language, it asks.
+- **Not yet done:** native-speaker review of all non-English text, and testing with voters from different regions and with disabilities. Keyword features in triage favour words the team thought of.
 
 ## Uncertainty and abstention
 
-The match score is similarity, **not the chance of being right**. On the final test its raw calibration error was 0.100 and its Brier score 0.192 (0.205 for a constant guess).
+**How confidence is calculated.** The match score is a similarity score. It is **not the chance of being right**. Its calibration, meaning how well the score tracks how often answers are right, is reported in [evaluation-final.md](evaluation-final.md), section "Is the score a probability?".
 
-If the strict check fails, the matcher gives no answer and sends the item to people. Triage scores only set reading order.
+**Threshold.** A fact-check is shown only if the similarity is high enough **and** a strict check agrees on subject, action, place and time. For the altered-notice check, the closest signed notice must score 0.5 or more before differences are shown.
+
+**On low confidence.** Tabbat gives **no verdict**. The voter sees "Not verified, sent to fact-checkers" and gets a ticket. If Tabbat is unsure of the language, it asks the user to choose. Triage scores only set reading order; they never decide anything.
 
 ## Human oversight
 
-A signed-in fact-checker edits, approves or dismisses. Their demo account ID is logged. One approval is enough. Matched old verdicts are shown without a fresh review.
+- **Who reviews:** a signed-in fact-checker edits, approves or dismisses each queued message. A signed-in issuer signs or withdraws notices.
+- **Override:** the fact-checker can rewrite the AI draft, change the rating, or dismiss the item. An issuer can withdraw a notice, and the answer changes to "withdrawn".
+- **Audit log:** staff actions are logged with the demo account ID. Signed notices are on the public hash-chained list.
+- **Limits:** one approval is enough to publish. A matched old fact-check is shown without a fresh review: the person approved the original verdict, not the match. Staff in this demo share one passcode. See [architecture.md](architecture.md), section 5.
 
 ## Ethical and legal considerations
 
-- Nonpartisan word rules and voting-process topics limit misuse; they can miss names.
-- Data-protection work under the Nigeria Data Protection Act 2023 and election-law review have not been done.
-- Draft evidence can be wrong or unrelated. The template starts as "missing context", but a tired reviewer could still accept it too fast.
-- Optional AI receives claim text and signed notices when drafting. Dashboard questions receive a question and calculated totals.
+- **Nonpartisan design:** Tabbat follows claims, not people or parties. Monitoring refuses partisan topics with a word list, which can miss names. See [monitoring.md](monitoring.md).
+- **Data protection (NDPA 2023):** a Nigeria Data Protection Act 2023 assessment has **not** been done. It is needed before any real messages are used. Current privacy steps are in [safety-and-limitations.md](safety-and-limitations.md), section 3.
+- **Electoral-law constraints:** no legal review has been done. Tabbat does not contact INEC, IReV or any live electoral system. Only real issuers can sign real notices, and none does today.
+- **Misuse risks:** a stolen key could sign false notices; a wrong fact-check match could make a true message look false; a tired reviewer could accept a poor draft. Draft evidence can be unrelated; the template starts as "missing context" to slow this down.
+- **Outside AI:** if switched on, the draft writer receives the claim text and signed notices, and the dashboard planner receives a question and calculated totals.
 
-Risks and steps: [safety-and-limitations.md](safety-and-limitations.md).
+Full risk register: [safety-and-limitations.md](safety-and-limitations.md), section 2.
+
+**Before any real-world testing**, the conditions in [safety-and-limitations.md](safety-and-limitations.md), section 5, must be met. They include an agreement with INEC or another electoral body to sign notices, native-speaker review, a security audit, ethics approval, an NDPA 2023 assessment and consent from pilot users.
 
 ## Maintenance
 
-No monitoring, retraining schedule or named maintainer is set. Re-run `npm run eval` after a model or archive change, and use unseen data for a new claim. Report issues in the repository.
+- **Monitoring:** none in place for model quality. The app has a monitoring page for rumours, not for its own accuracy.
+- **Retraining plan:** none on a schedule. Triage retrains from `src/lib/triage-data.ts` each time the app starts. After any change to the matcher, the archive or the text rules, run `npm run eval` and `npm test`. Test a new claim only on data the matcher has not seen.
+- **Maintainers:** the 10x Brains team, Jhmeel Mikail and Oluwatobi Olatunji. No one is funded to maintain Tabbat after the hackathon.
+- **Contact for issues:** open an issue on the project's public GitHub repository.
