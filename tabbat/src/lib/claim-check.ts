@@ -13,7 +13,6 @@
  * fact-check matching, never for signatures.
  */
 import { stripArtefacts } from "./normalize";
-import { buildFrame, checkSlots, globalBlock, type SlotFrame } from "./claim-slots";
 import type { FactCheck } from "./types";
 
 const SMS: Record<string, string> = {
@@ -593,30 +592,23 @@ const sequence = (text: string) => {
     .join(" ").split(/\s+/).filter((w) => w && !SMALL.has(w)).join(" ");
 };
 
-/** The pieces between commas and full stops, with chat openers and closers taken off. */
-const partsOf = (text: string) => text.split(/[|,]/).map((p) => { const t = trimmed(p.trim()); return t[t.length - 1].trim(); }).filter(Boolean);
-/** Harmless parts for one kind of claim. */
-const extraFor = (kind: string | null) => (p: string) => fits(HARMLESS, p) || ONLY_LEAD(p) || (kind !== null && fits(KINDS[kind]?.also, p));
-
-interface Reading { kind: string | null; seq: string; doubt: boolean; parts: string[]; block: string | null }
+interface Reading { kind: string | null; seq: string; doubt: boolean }
 /** Everything we need to know about one message. Built once, then compared with each archived claim. */
 export function readMessage(raw: string): Reading {
   // A very long message is never just one known claim.
-  if (raw.length > 1200) return { kind: null, seq: "", doubt: false, parts: [], block: "too long" };
+  if (raw.length > 1200) return { kind: null, seq: "", doubt: false };
   const text = prepare(raw);
-  return { kind: kindOf(text), seq: sequence(text), doubt: DOUBT_SIGN.test(raw), parts: partsOf(text), block: globalBlock(text) };
+  return { kind: kindOf(text), seq: sequence(text), doubt: DOUBT_SIGN.test(raw) };
 }
 
-interface Archived { kind: string | null; seqs: Set<string>; doubt: boolean; frame: SlotFrame | null }
+interface Archived { kind: string | null; seqs: Set<string>; doubt: boolean }
 /** What an archived claim says. Built once per fact-check. */
 export function studyFactCheck(fc: FactCheck): Archived {
   const texts = [fc.claim, ...fc.variants.map((v) => v.text)];
-  const kind = readMessage(fc.claim).kind;
   return {
-    kind,
+    kind: readMessage(fc.claim).kind,
     seqs: new Set(texts.map((t) => readMessage(t).seq).filter((s) => s.split(" ").length >= 4)),
     doubt: texts.some((t) => DOUBT_SIGN.test(t)),
-    frame: buildFrame(texts.filter((t) => !DOUBT_SIGN.test(t)).map((t) => partsOf(prepare(t))), extraFor(kind)),
   };
 }
 
@@ -631,10 +623,5 @@ export function checkClaim(msg: Reading, a: Archived): ClaimCheck {
   if (msg.doubt && !a.doubt) return { same: false, reason: "carries a sign that questions or crosses out the claim" };
   if (msg.seq && a.seqs.has(msg.seq)) return { same: true, reason: "the same words as an archived text" };
   if (msg.kind && msg.kind === a.kind) return { same: true, reason: `says the same thing: ${msg.kind}` };
-  // Second way: the same meaning slots (claim-slots.ts).
-  if (a.frame && msg.parts.length && msg.parts.length <= 12) {
-    if (msg.block) return { same: false, reason: `slots: ${msg.block}` };
-    return checkSlots(msg.parts, a.frame, extraFor(a.kind));
-  }
   return { same: false, reason: "not every part of the message is clearly the archived claim" };
 }

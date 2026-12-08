@@ -6,10 +6,6 @@
  * Reads only scripts/eval-data.ts and scripts/eval-sets/validation.jsonl (tuning)
  * and the organisers' 300 claims (already studied: a regression check, not a
  * test). It never reads the held-out sets.
- *
- * It never prints a validation message, with or without typos: only totals and
- * counts of reasons. Texts are printed only for the old development set and the
- * organisers' claims.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -49,11 +45,8 @@ async function run(dir: string) {
   const { SEED_FACTCHECKS } = await import(pathToFileURL(path.join(dir, "src/lib/seed-data.ts")).href);
   const m = new ClaimMatcher(SEED_FACTCHECKS as FactCheck[]);
   return cases.map((c) => {
-    const all = m.rank(c.text, Infinity);
-    const top = all[0];
-    // The reason given for the expected claim (or for the top one when none is expected).
-    const why = (c.expect ? all.find((r: { factCheck: { id: string } }) => r.factCheck.id === c.expect) : top) ?? top;
-    return { ...c, got: top && top.score >= MATCH_THRESHOLD ? (top.factCheck.id as string) : null, top: top?.factCheck.id as string, reason: why?.reason as string | undefined };
+    const top = m.rank(c.text, 1)[0];
+    return { ...c, got: top && top.score >= MATCH_THRESHOLD ? (top.factCheck.id as string) : null, top: top?.factCheck.id as string, reason: top?.reason as string | undefined };
   });
 }
 type Row = Awaited<ReturnType<typeof run>>[number];
@@ -77,9 +70,7 @@ const before = beforeDir ? await run(path.resolve(beforeDir)) : undefined;
 if (before) report(before, "Before");
 const now = await run(process.cwd());
 report(now, before ? "After" : "Now");
-/** Validation texts are never printed, so they cannot shape the word lists. */
-const hidden = (r: Row) => r.set === "validation" || r.set.startsWith("typos");
-const show = (r: Row) => hidden(r) ? `[${r.set}, ${r.lang}, ${r.kind}] expected ${r.expect ?? "no match"}, got ${r.got ?? "no answer"}${r.reason ? ` (${r.reason})` : ""}` : `[${r.set}, ${r.lang}, ${r.kind}] expected ${r.expect ?? "no match"}, got ${r.got ?? "no answer"}${r.reason ? ` (${r.reason})` : ""}: ${r.text}`;
+const show = (r: Row) => `[${r.set}, ${r.lang}, ${r.kind}] expected ${r.expect ?? "no match"}, got ${r.got ?? "no answer"}${r.reason ? ` (${r.reason})` : ""}: ${r.text}`;
 if (before) {
   const lost = now.filter((r, i) => r.expect && before[i].got === r.expect && r.got !== r.expect);
   const gained = now.filter((r, i) => r.expect && before[i].got !== r.expect && r.got === r.expect);
@@ -89,12 +80,6 @@ if (before) {
   for (const s of new Set(now.map((r) => r.set))) console.log(`  ${s}: gained ${gained.filter((r) => r.set === s).length}, lost ${lost.filter((r) => r.set === s).length}, wrong removed ${fixed.filter((r) => r.set === s).length}, wrong new ${newWrong.filter((r) => r.set === s).length}`);
   console.log(`\nLost:\n${lost.map(show).join("\n") || "none"}\n\nNew wrong:\n${newWrong.map(show).join("\n") || "none"}`);
 }
-// Why the expected claim got no answer: counts only.
-const missed = now.filter((r) => r.expect && r.got !== r.expect && !r.set.startsWith("typos"));
-const reasons = new Map<string, number>();
-for (const r of missed) { const k = `${r.set} ${r.lang}: ${r.reason ?? "no reason"}`; reasons.set(k, (reasons.get(k) ?? 0) + 1); }
-console.log(`\nWhy known claims got no answer (counts only, ${missed.length} messages):`);
-for (const [k, n] of [...reasons].sort((a, b) => a[0].localeCompare(b[0]) || b[1] - a[1])) console.log(`  ${n}  ${k}`);
 const errs = now.filter((r) => r.got !== r.expect);
-console.log(`\nAll errors (${errs.length}), texts only where allowed:\n${errs.filter((r) => !r.set.startsWith("typos") && (r.got || !hidden(r))).map(show).join("\n")}`);
-if (arg("--json")) writeFileSync(arg("--json")!, JSON.stringify({ now: now.map((r) => (hidden(r) ? { ...r, text: undefined } : r)), before: before?.map((r) => (hidden(r) ? { ...r, text: undefined } : r)) }, null, 1));
+console.log(`\nAll errors (${errs.length}):\n${errs.filter((r) => !r.set.startsWith("typos")).map(show).join("\n")}`);
+if (arg("--json")) writeFileSync(arg("--json")!, JSON.stringify({ now, before }, null, 1));
