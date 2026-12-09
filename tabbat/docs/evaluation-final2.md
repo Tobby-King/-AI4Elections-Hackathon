@@ -158,6 +158,8 @@ Rewording is tested by the kinds paraphrase, informal and code-switch above. Yor
 
 Denials: 0 of 0 written denials were wrongly matched. With "It is not true that" or "No be true say" put in front of English and Pidgin claims, 0 of 64 were still matched (16 were matched before the change). Lower is better. The scripted sentences can read awkwardly.
 
+> **Correction, 9 December 2026.** Added by hand. The sealed test was not run again, and no number above changed. The report generator looked for kinds that this set does not use, so two lines above are wrong. (1) This set has no "paraphrase", "informal" or "code-switch" kinds. Rewording is tested by the kinds reworded (0 of 48 found) and chat (0 of 48), plus the subtype noisy: code-switched (1 of 13). (2) "0 of 0 written denials" should read: 0 of 29 written denials, doubts and questions were wrongly matched. These are the hard negatives marked denial (9), doubt (8) and question (12) in the subtype table. The "Negated" sentence under that table means these texts. The generator in `scripts/eval-stats.ts` is fixed for future runs.
+
 ### Measured computer time
 
 One full check inside this program: p50 **1.00 ms**, p95 **1.34 ms**, longest 2.7 ms (1152 calls, Apple M1, Node v22.23.2). No network, web server, speech, queue writing or embedding service. Users on phones will wait longer; that was not measured here.

@@ -279,6 +279,12 @@ export interface MatchDeps {
 }
 
 export const LANGS: Lang[] = ["en", "pcm", "ha", "yo", "ig"];
+/** Kinds that hold reworded versions of a claim, in the older and newer test sets. */
+const REWORD_KINDS = ["paraphrase", "informal", "code-switch", "reworded", "chat"];
+const DENIAL_DETAILS = ["denial", "doubt", "question"];
+/** A text written to deny, doubt or ask about a claim. Matching it can make a true correction look false. */
+export const isWrittenDenial = (c: { kind: string; detail?: unknown }) =>
+  c.kind === "negated" || (c.kind === "hard-negative" && typeof c.detail === "string" && DENIAL_DETAILS.includes(c.detail));
 const KIND_ORDER = ["paraphrase", "informal", "code-switch", "unaccented", "negated", "related", "other"];
 const DENIAL: Partial<Record<Lang, (t: string) => string>> = { en: (t) => `It is not true that ${t}`, pcm: (t) => `No be true say ${t}` };
 
@@ -332,7 +338,9 @@ export async function evaluateMatching(d: MatchDeps, tune: Case[], all: Case[], 
   const deniable = tabbat.filter((r) => r.expect !== null && DENIAL[r.lang]);
   let deniedMatched = 0;
   for (const r of deniable) if (await d.answer(DENIAL[r.lang]!(r.text))) deniedMatched++;
-  const denials = { scripted: { n: deniable.length, matched: deniedMatched, originalsMatched: deniable.filter((r) => r.answer).length }, written: { n: tabbat.filter((r) => r.kind === "negated").length, matched: tabbat.filter((r) => r.kind === "negated" && r.answer).length } };
+  // Written denials: the older sets call them "negated"; newer sets mark them as hard negatives with a denial, doubt or question detail.
+  const written = tabbat.filter(isWrittenDenial);
+  const denials = { scripted: { n: deniable.length, matched: deniedMatched, originalsMatched: deniable.filter((r) => r.answer).length }, written: { n: written.length, matched: written.filter((r) => r.answer).length } };
 
   // Scores as probabilities.
   const ok = (r: { expect: string | null; top: string | null }) => (r.expect !== null && r.top === r.expect ? 1 : 0);
@@ -366,6 +374,14 @@ export type MatchReport = Awaited<ReturnType<typeof evaluateMatching>>;
 export const errorLines = (rs: Row[]) => rs.filter((r) => r.answer !== r.expect).map((r) => `- [${r.lang}, ${r.kind}] expected ${r.expect ?? "no match"}, got ${r.answer ?? "no answer"} (${r.s.toFixed(2)}): “${r.text}”`);
 
 /** Tables with totals only. Never prints a test text. */
+/** Names the reworded kinds this set really has, so the report never cites kinds it does not contain. */
+function rewordNote(perKind: { k: string; positives: number }[]): string {
+  const present = REWORD_KINDS.filter((k) => perKind.some((r) => r.k === k && r.positives > 0));
+  if (!present.length) return "No kind in this set tests rewording.";
+  const list = present.length === 1 ? present[0] : `${present.slice(0, -1).join(", ")} and ${present[present.length - 1]}`;
+  return `Rewording is tested by the kind${present.length === 1 ? "" : "s"} ${list} above.`;
+}
+
 export function matchingMarkdown(m: MatchReport): string {
   const t = m.systems[0];
   return `### Results
@@ -402,7 +418,7 @@ ${m.perDetail.length ? `| Subtype | Texts | Should match | Right | Wrong | No an
 |---|---:|---:|---:|---:|---:|
 ${m.perDetail.map((r) => `| ${r.k} | ${r.n} | ${r.tp + r.fn} | ${r.tp} | ${r.fp} | ${pct(r.abstention)} |`).join("\n")}
 
-` : ""}"Negated" texts correctly deny a false claim. A match there is serious: it can make a true correction look false.
+` : ""}${m.denials.written.n ? `Written denials (${m.perKind.some((r) => r.k === "negated") ? "the \"negated\" kind" : "hard negatives marked denial, doubt or question"}) correctly deny or question a false claim. A match there is serious: it can make a true correction look false.` : "This set has no written denials."}
 
 ### Yorùbá with and without marks
 
@@ -447,7 +463,7 @@ Same texts before and after. Only texts that should match are used here.
 |---|---:|---:|---:|---:|---:|
 ${m.robust.map((r) => `| ${r.name} | ${r.n} | ${pct(r.before)} | ${pct(r.after)} (${range(r.afterWilson)}) | ${pct(r.same)} | ${r.wrongAfter} |`).join("\n")}
 
-Rewording is tested by the kinds paraphrase, informal and code-switch above. Yorùbá right matches: ${m.yoruba.map((r) => `${r.k} ${r.right} of ${r.n}`).join(", ") || "no texts"}.
+${rewordNote(m.perKind)} Yorùbá right matches: ${m.yoruba.map((r) => `${r.k} ${r.right} of ${r.n}`).join(", ") || "no texts"}.
 
 Denials: ${m.denials.written.matched} of ${m.denials.written.n} written denials were wrongly matched. With "It is not true that" or "No be true say" put in front of English and Pidgin claims, ${m.denials.scripted.matched} of ${m.denials.scripted.n} were still matched (${m.denials.scripted.originalsMatched} were matched before the change). Lower is better. The scripted sentences can read awkwardly.
 
