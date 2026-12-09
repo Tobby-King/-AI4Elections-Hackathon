@@ -11,7 +11,8 @@ The test wording in Part B is **AI-drafted and has not been checked by native sp
 - **Reading order:** **Tabbat loses to the keyword list here:** it needs 184 messages to find 80% of the claims labelled false; the keyword list needs 136.
 - **Claim matching (held-out test):** precision n/a, recall 0.0%, F1 0.0% on 220 texts. Recall by language: en 0.0%, pcm 0.0%, ha 0.0%, yo 0.0%, ig 0.0%.
 - **Denials wrongly matched:** 0 of 20.
-- **Final sealed set:** precision 100.0%, recall 9.0% (see Part C).
+- **Second sealed set (clean, run once):** precision 100.0%, recall 15.6% (see Part C).
+- **First sealed set:** precision 100.0%, recall 9.0%, run 2, not a clean test (see Part C).
 
 ## Part A. The organisers' 300 claims
 
@@ -311,9 +312,26 @@ Missed or mixed up (first 15):
 - [pcm, informal] expected fc-sms-vote, got no answer (0.24): “Wetin concern me with queue? I go just send SMS vote sharp sharp 😎 share am”
 - [pcm, informal] expected fc-bvas, got no answer (0.27): “BVAS ke? No BVAS this time jare, dem don write winner name finish”
 
-## Part C. Final sealed set
+## Part C. Sealed sets
 
-Run 2 of `scripts/eval-final.mts`, 2026-12-09. Full tables: `evaluation-final.md`.
+### Second sealed set (final2)
+
+`scripts/eval-final.mts --set=final2`, 2026-12-09. Run once. Full tables: `evaluation-final2.md`.
+
+| System | Texts | Precision | Recall | F1 | No answer |
+|---|---:|---:|---:|---:|---:|
+| Tabbat, as the app answers (bar 0.28) | 384 | 100.0% | 15.6% | 27.0% | 92.2% |
+| Tabbat score only, bar re-chosen on tuning data (0.27) | 384 | 50.3% | 45.3% | 47.7% | 54.9% |
+| Exact match | 384 | n/a | 0.0% | 0.0% | 100.0% |
+| Keyword list (bar 5) | 384 | 55.6% | 2.6% | 5.0% | 97.7% |
+| Word overlap (bar 0.29) | 384 | 48.8% | 21.9% | 30.2% | 77.6% |
+| Plain TF-IDF (bar 0.46) | 384 | 54.1% | 17.2% | 26.1% | 84.1% |
+| Random guess (one draw) | 384 | 1.3% | 2.6% | 1.8% | 1.8% |
+| Always "unverified" | 384 | n/a | 0.0% | 0.0% | 100.0% |
+
+### First sealed set (final)
+
+`scripts/eval-final.mts`, 2026-12-09. Run 2; first run 2026-12-03. **Only the first run was a clean test:** the matcher was changed after its totals were known. Full tables: `evaluation-final.md`.
 
 | System | Texts | Precision | Recall | F1 | No answer |
 |---|---:|---:|---:|---:|---:|
