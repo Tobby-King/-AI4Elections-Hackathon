@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon, TabbatMark, type IconName } from "@/components/Icon";
-import { VerdictCard } from "@/components/Verdict";
+import { VerdictCard, answerAnnouncement } from "@/components/Verdict";
 import { api } from "@/components/ui";
 import { LABELS, STRINGS, fill, nameText, type Label } from "@/lib/i18n";
 import { isBlank, parseTicket } from "@/lib/message";
@@ -92,6 +92,8 @@ function TurnView({ t, onShown }: { t: Turn; onShown: () => void }) {
 
   return (
     <div className="chk-turn">
+      {/* Present from the start of the turn, so screen readers announce the answer when it appears. */}
+      <p className="sr-only" role="status" lang={t.result?.lang ?? t.lang}>{shown && t.result ? answerAnnouncement(t.result) : ""}</p>
       <details className="tile chk-me">
         <summary>
           <span className="tile-label" lang={t.result?.lang ?? t.lang}>{LABELS[t.result?.lang ?? t.lang].message} <Icon name="chevron" size={13} className="chk-chev" /></span>
