@@ -155,7 +155,7 @@ The gap shows that a random split measures memory of the 9 patterns, not skill.
 - **Tuning data (278):** our old 58 cases, plus a validation set of 220.
 - **Test data (220):** new wording, 44 en, 44 pcm, 44 ha, 44 yo, 44 ig. Nobody may fit the matcher to these texts. But the totals were published before later matcher changes, so this set is no longer perfectly fresh. Part C is the cleaner test. An AI agent drafted both new sets from the English claims only, without seeing the matcher, archive variants or old cases.
 - SHA-256: validation `25c6e22f184ddd06fbdd1d3d1e135bfd0437ffb9ef52d9ff733431ec40fe4c34`, test `7ec5e0308f42a9d94f870b2276876ed8ebf2213a12c587a2bd80ed8e57e43e7f`.
-- Threshold rule: lowest value with at least 90% precision on tuning data. Result: **0.27**. The app uses 0.28.
+- Threshold rule: lowest value with at least 90% precision on tuning data. Result: **0.28**. The app uses 0.28.
 
 ### Results
 
@@ -164,7 +164,7 @@ The gap shows that a random split measures memory of the 9 patterns, not skill.
 | System | Precision (Wilson 95%) | Recall (Wilson 95%) | F1 (grouped 95%) | No answer |
 |---|---:|---:|---:|---:|
 | Tabbat, as the app answers (bar 0.28) | n/a (n/a) | 0.0% (0 to 2%) | 0.0% (0 to 0%) | 100.0% |
-| Tabbat score only, bar re-chosen on tuning data (0.27) | 57.8% (43 to 71%) | 16.3% (11 to 23%) | 25.4% (13 to 37%) | 79.5% |
+| Tabbat score only, bar re-chosen on tuning data (0.28) | n/a (n/a) | 0.0% (0 to 2%) | 0.0% (0 to 0%) | 100.0% |
 | Exact match | n/a (n/a) | 0.0% (0 to 2%) | 0.0% (0 to 0%) | 100.0% |
 | Keyword list (bar 5) | n/a (n/a) | 0.0% (0 to 2%) | 0.0% (0 to 0%) | 100.0% |
 | Word overlap (bar 0.29) | 42.9% (16 to 75%) | 1.9% (1 to 5%) | 3.6% (0 to 9%) | 96.8% |
@@ -209,7 +209,7 @@ Difference in percentage points, Tabbat minus baseline, with a paired and groupe
 | related | 20 | 0 | n/a | 0 (0 to 16%) | 100.0% |
 | other | 20 | 0 | n/a | 0 (0 to 16%) | 100.0% |
 
-"Negated" texts correctly deny a false claim. A match there is serious: it can make a true correction look false.
+Written denials (the "negated" kind) correctly deny or question a false claim. A match there is serious: it can make a true correction look false.
 
 ### Yorùbá with and without marks
 
@@ -255,17 +255,17 @@ If Tabbat had to answer its highest-scored texts, how many answers would be wron
 | Score | Calibration error (ECE) | Brier | Brier of base rate |
 |---|---:|---:|---:|
 | Raw similarity | 0.170 | 0.238 | 0.227 |
-| Fitted on tuning data | 0.146 | 0.224 | 0.227 |
+| Fitted on tuning data | 0.130 | 0.219 | 0.227 |
 
 | Fitted chance | Texts | Mean chance | Really right |
 |---|---:|---:|---:|
-| 0 to 0.1 | 108 | 2.8% | 21.3% |
-| 0.1 to 0.2 | 29 | 14.8% | 24.1% |
-| 0.2 to 0.3 | 13 | 23.7% | 53.8% |
-| 0.3 to 0.4 | 9 | 34.7% | 55.6% |
-| 0.4 to 0.5 | 10 | 44.8% | 60.0% |
-| 0.5 to 0.6 | 6 | 53.5% | 50.0% |
-| 0.6 to 0.7 | 45 | 61.8% | 57.8% |
+| 0 to 0.1 | 97 | 3.3% | 17.5% |
+| 0.1 to 0.2 | 33 | 15.4% | 33.3% |
+| 0.2 to 0.3 | 18 | 24.5% | 44.4% |
+| 0.3 to 0.4 | 8 | 34.4% | 62.5% |
+| 0.4 to 0.5 | 11 | 44.3% | 54.5% |
+| 0.5 to 0.6 | 8 | 53.1% | 50.0% |
+| 0.6 to 0.7 | 45 | 61.3% | 57.8% |
 
 ### Robustness (scripted changes)
 
@@ -284,11 +284,11 @@ Denials: 0 of 20 written denials were wrongly matched. With "It is not true that
 
 ### Measured computer time
 
-One full check inside this program: p50 **1.37 ms**, p95 **1.72 ms**, longest 3.2 ms (660 calls, Apple M1, Node v22.23.2). No network, web server, speech, queue writing or embedding service. Users on phones will wait longer; that was not measured here.
+One full check inside this program: p50 **1.50 ms**, p95 **1.99 ms**, longest 4.3 ms (660 calls, Apple M1, Node v22.23.2). No network, web server, speech, queue writing or embedding service. Users on phones will wait longer; that was not measured here.
 
 ### Failure cases
 
-From the validation set (the test set stays unread while we improve the matcher). 44 errors: 0 matches that should not happen, 44 missed or mixed up.
+From the validation set (the test set stays unread while we improve the matcher). 47 errors: 0 matches that should not happen, 47 missed or mixed up.
 
 Matches that should not happen:
 
@@ -299,6 +299,7 @@ Missed or mixed up (first 15):
 - [en, paraphrase] expected fc-expired-pvc, got no answer (0.15): “If your voter's card was issued years ago, it has lapsed and officials will reject it when you turn up.”
 - [en, paraphrase] expected fc-bvas, got no answer (0.18): “The accreditation devices have been abandoned this time because the winner was chosen long before anyone lines up.”
 - [en, informal] expected fc-postponed, got no answer (0.24): “Guys don't waste transport fare oh, INEC don move election to next wk!! Forward to ur groups asap”
+- [en, informal] expected fc-sms-vote, got no answer (0.27): “No need to queue again 😂 just text ur candidate name and your vote don enter. Share fast!”
 - [en, code-switch] expected fc-sms-vote, got no answer (0.24): “Good news for people wey no like queue: download the voting app, choose your candidate, e don finish.”
 - [en, code-switch] expected fc-party-card, got no answer (0.27): “My neighbour swear say dem go ask for party card for gate, so if you never register with any party, you don lose.”
 - [en, code-switch] expected fc-close-noon, got no answer (0.23): “No let sleep catch you that morning, because once clock strike twelve, officers go close everything and carry ballot box go.”
@@ -310,7 +311,6 @@ Missed or mixed up (first 15):
 - [pcm, paraphrase] expected fc-close-noon, got no answer (0.27): “Once afternoon twelve o'clock reach, officers go stop to dey attend to voters for everywhere.”
 - [pcm, paraphrase] expected fc-bvas, got no answer (0.27): “That machine wey dey check finger and face no go work this time, because dem don already pick who go win.”
 - [pcm, informal] expected fc-sms-vote, got no answer (0.24): “Wetin concern me with queue? I go just send SMS vote sharp sharp 😎 share am”
-- [pcm, informal] expected fc-bvas, got no answer (0.27): “BVAS ke? No BVAS this time jare, dem don write winner name finish”
 
 ## Part C. Sealed sets
 
