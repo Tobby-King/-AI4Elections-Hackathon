@@ -1,7 +1,7 @@
 /** Private keys at rest: AES-256-GCM with a key from the environment. */
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
@@ -28,7 +28,13 @@ function makeData() {
   return d.keys.operator.privateKeyPem;
 }
 
-const keysFile = () => readFileSync(path.join(dir, "keys.json"), "utf8");
+/** Everything on disk for keys.db, side files included, as text. */
+const keysFile = () =>
+  ["keys.db", "keys.db-wal"]
+    .map((f) => path.join(dir, f))
+    .filter(existsSync)
+    .map((f) => readFileSync(f).toString("latin1"))
+    .join("\n");
 
 test("sealed text opens with the same key only, and any change is caught", () => {
   const key = randomBytes(32);
@@ -41,17 +47,17 @@ test("sealed text opens with the same key only, and any change is caught", () =>
   assert.notEqual(seal("secret text", key).iv, box.iv, "a new random IV every time");
 });
 
-test("with the key set, keys.json never holds a private key in plain text", () => {
+test("with the key set, keys.db never holds a private key in plain text", () => {
   env[KEY_ENV] = KEY;
   const pem = makeData();
   const file = keysFile();
   assert.doesNotMatch(file, /PRIVATE KEY|sessionSecret/);
-  assert.equal(JSON.parse(file).enc, "aes-256-gcm");
+  assert.match(file, /aes-256-gcm/);
   resetDbCache();
   assert.equal(loadDb(generateEd25519).keys.operator.privateKeyPem, pem, "reads back after a restart");
 });
 
-test("a plain-text keys.json is encrypted when it is first loaded with a key", () => {
+test("a plain-text keys.db is encrypted when it is first loaded with a key", () => {
   const pem = makeData();
   assert.match(keysFile(), /PRIVATE KEY/);
   resetDbCache();
@@ -86,4 +92,33 @@ test("production refuses to start without the key; a badly formed key is never i
   assert.throws(encryptionKey, /32 bytes/);
   env[KEY_ENV] = randomBytes(32).toString("base64url");
   assert.equal(encryptionKey()?.length, 32, "base64url is accepted too");
+});
+
+test("an old plain keys.json is moved into an encrypted keys.db", () => {
+  const pem = makeData();
+  const d = loadDb(generateEd25519);
+  resetDbCache();
+  // Make an older data folder: the same data as JSON files, no .db files.
+  const old = mkdtempSync(path.join(tmpdir(), "tabbat-enc-old-"));
+  writeFileSync(path.join(old, "state.json"), JSON.stringify(d.state));
+  writeFileSync(path.join(old, "keys.json"), JSON.stringify(d.keys));
+  env.TABBAT_DATA_DIR = dir = old;
+  env[KEY_ENV] = KEY;
+  assert.equal(loadDb(generateEd25519).keys.operator.privateKeyPem, pem);
+  assert.doesNotMatch(keysFile(), /PRIVATE KEY/);
+});
+
+test("saving unchanged keys does not write a new sealed box", () => {
+  env[KEY_ENV] = KEY;
+  makeData();
+  resetDbCache();
+  const d = loadDb(generateEd25519);
+  const before = keysFile().match(/"iv":"[^"]+"/)?.[0];
+  d.state.metrics.x = 1;
+  d.save();
+  assert.ok(before);
+  assert.equal(keysFile().match(/"iv":"[^"]+"/g)?.at(-1), before);
+  d.keys.issuers.test = [];
+  d.save();
+  assert.notEqual(keysFile().match(/"iv":"[^"]+"/g)?.at(-1), before, "a change makes a new box");
 });
