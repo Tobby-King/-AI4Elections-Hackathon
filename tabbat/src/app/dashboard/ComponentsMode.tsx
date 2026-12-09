@@ -141,7 +141,7 @@ export function ComponentsMode() {
       </div>
 
       {!loaded ? (
-        <div className="wg-grid" aria-busy="true" aria-label="Loading views">
+        <div className="wg-grid" role="status" aria-busy="true" aria-label="Loading views">
           <div className="kpi-row wg-kpis" data-cols={Math.min(kpiCount, 4)}>
             {Array.from({ length: Math.min(kpiCount, 4) }, (_, i) => (
               <div key={i} className="tile dash-skel dash-skel-kpi">

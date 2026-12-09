@@ -178,7 +178,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
             </div>
 
             <div className="ph-bezel">
-              <div className="ph-screen" ref={screenRef} aria-live="polite" aria-label="Phone screen">
+              <div className="ph-screen" ref={screenRef} role="region" aria-live="polite" aria-label="Phone screen">
                 <div className="ph-status" aria-hidden>
                   <span className="ph-bars"><i /><i /><i /><i /></span>
                   <span>MTN-sim</span>
@@ -206,7 +206,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
                         </div>
                       ))
                     )}
-                    {busy && <div className="ph-msg them ph-typing" aria-label="Tabbat is replying"><i /><i /><i /></div>}
+                    {busy && <div className="ph-msg them ph-typing" role="img" aria-label="Tabbat is replying"><i /><i /><i /></div>}
                   </div>
                 ) : (
                   <div className="ph-ussd">
@@ -264,7 +264,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
 
             <div className="ph-keys">
               {KEYS.map(([k, s]) => (
-                <button key={k} className={`ph-key${flash === k ? " is-flash" : ""}`} onClick={() => key(k)} aria-label={`Key ${k}`}>
+                <button key={k} className={`ph-key${flash === k ? " is-flash" : ""}`} onClick={() => key(k)}>
                   <span className="ph-digit">{k}</span>
                   {s && <small aria-hidden>{s}</small>}
                 </button>

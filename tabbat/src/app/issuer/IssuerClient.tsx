@@ -231,7 +231,7 @@ export function IssuerClient() {
                 </label>
               </div>
 
-              {(title.trim() || text.trim()) && <div className="is-preview" aria-label="Broadcast preview">
+              {(title.trim() || text.trim()) && <div className="is-preview" role="group" aria-label="Broadcast preview">
                 <div className="is-preview-head"><span className="tile-label">Preview</span></div>
                 <div className="is-bubble">
                   {title.trim() && <strong className="is-bubble-title">{title}</strong>}
@@ -323,7 +323,7 @@ export function IssuerClient() {
               <span className="is-reveal-core"><Icon name="check" size={36} stroke={2.6} /></span>
             </div>
             <div className="tile-label">Signed and published</div>
-            <div className="is-code" aria-label={`Check code ${signed.checkCode}`}>
+            <div className="is-code" role="img" aria-label={`Check code ${signed.checkCode}`}>
               {signed.checkCode.split("").map((ch, i) => <span key={i} style={{ animationDelay: `${0.25 + i * 0.08}s` }} aria-hidden>{ch}</span>)}
             </div>
             <p className="subhead secondary" style={{ margin: 0 }}>#{signed.seq} · valid until {fmtDate(signed.validUntil)}</p>

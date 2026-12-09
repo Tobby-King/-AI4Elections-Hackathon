@@ -129,9 +129,11 @@ export function Widget({ w: given, action, full, animate = false, brief = false 
           {w.subtitle && <p className="panel-sub wg-sub">{w.subtitle}</p>}
         </div>
         {showTotal && (
-          <div className="wg-total" aria-label={`Total ${fmt(w.total!)}`}>
-            <span className="wg-total-label">Total</span>
-            <span className="wg-total-value"><CountUp value={w.total!} /></span>
+          <div className="wg-total">
+            {/* Screen readers get the final number, not the count-up. */}
+            <span className="sr-only">Total {fmt(w.total!)}</span>
+            <span className="wg-total-label" aria-hidden>Total</span>
+            <span className="wg-total-value" aria-hidden><CountUp value={w.total!} /></span>
           </div>
         )}
         {action && <div className="wg-action">{action}</div>}
