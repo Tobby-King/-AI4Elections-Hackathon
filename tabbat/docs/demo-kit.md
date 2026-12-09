@@ -48,8 +48,11 @@ Staff passcode for a local copy: `tabbat-demo`. Never use it on a public server.
 | Said "demo key" and "made up"? | | | |
 | Problem found | | | |
 | Fixed by | | | |
+| Backup laptop tested by | | | |
+| Video saved at | | | |
+| Pictures saved at | | | |
 
-Backup laptop tested by: ____________ Video saved at: ____________ Pictures saved at: ____________
+This table is a record form. Write in it during each rehearsal. Empty cells mean that rehearsal has not happened yet.
 
 ## Six hard questions
 

@@ -61,7 +61,7 @@ Full details: [datasheet.md](datasheet.md). All training and test data listed th
 | Claim matcher | Word weights from the seed fact-check archive and its variants, plus the English claims | 8 fact-checks, 26 variants | English, Pidgin, Hausa; Yorùbá and Igbo for one claim only |
 | Altered-notice check | The signed notices in the registry | 8 seed notices | 7 English, 1 Hausa |
 | Language detector | Built-in word and letter weights | Not a trained set | Five languages |
-| Draft writer and planner | Not trained by us. Their makers describe their own training data. We did not check it | | |
+| Draft writer and planner | Not trained by us. Their makers describe their own training data. We did not check it | Not known to us | Not known to us |
 
 **Collection method.** Written for the demo by the team, with AI help. No messages were collected from real people or live platforms.
 
