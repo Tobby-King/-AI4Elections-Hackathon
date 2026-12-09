@@ -62,12 +62,76 @@ enum Pinning {
     }
 }
 
+/// The list replayed in order, keeping what messageStatus in src/lib/registry.ts needs (see buildIndex there).
+/// An issuer can replace or withdraw only its own notices, and a replacement counts only from its start.
+struct StatusIndex {
+    private var notices: [String: Entry] = [:]       // messageId -> latest notice signed with it
+    private var revokedAt: [Int: String] = [:]       // notice seq -> when its own issuer withdrew it
+    private var replacements: [String: [Entry]] = [:] // messageId -> same-issuer notices replacing it, oldest first
+    private var keyStatus: [String: [String: String]] = [:] // issuerId -> keyId -> active, rotated or revoked
+    private var keyRevokedAt: [String: String] = [:] // keyId -> when it was revoked
+
+    init(_ entries: [Entry]) {
+        for e in entries {
+            let f = e.fields
+            switch e.type {
+            case "issuer.register":
+                if let iss = f["issuerId"] { keyStatus[iss] = f["keyId"].map { [$0: "active"] } ?? [:] }
+            case "key.rotate":
+                guard let iss = f["issuerId"], var keys = keyStatus[iss] else { break }
+                if let old = f["oldKeyId"], keys[old] != nil { keys[old] = "rotated" }
+                if let new = f["newKeyId"], keys[new] == nil { keys[new] = "active" }
+                keyStatus[iss] = keys
+            case "key.revoke":
+                guard let id = f["keyId"] else { break }
+                if let iss = f["issuerId"], keyStatus[iss]?[id] != nil { keyStatus[iss]?[id] = "revoked" }
+                keyRevokedAt[id] = e.ts
+            case "message.sign":
+                guard let id = f["messageId"] else { break }
+                notices[id] = e
+                if let target = f["supersedes"], let old = notices[target], old.actor == e.actor { replacements[target, default: []].append(e) }
+            case "message.revoke":
+                if let id = f["messageId"], let m = notices[id], m.actor == e.actor { revokedAt[m.seq] = e.ts }
+            default: break
+            }
+        }
+    }
+
+    /// Before or at, as the server compares times. A time that does not read is never before.
+    private static func atOrBefore(_ a: String?, _ b: Date) -> Bool {
+        guard let a, let d = Dates.parse(a) else { return false }
+        return d <= b
+    }
+
+    /// The newest replacement that has taken effect. One withdrawn, or whose key was revoked, before its start never did.
+    func replacedBy(_ m: Entry, now: Date) -> Entry? {
+        guard let id = m.fields["messageId"] else { return nil }
+        return replacements[id]?.last { r in
+            guard let starts = Dates.parse(r.fields["validFrom"] ?? ""), starts <= now else { return false }
+            return !Self.atOrBefore(revokedAt[r.seq], starts) && !Self.atOrBefore(keyRevokedAt[r.keyId], starts)
+        }
+    }
+
+    /// Same order as messageStatus in src/lib/registry.ts. Dates that do not read count as expired.
+    func status(_ m: Entry, now: Date = Date()) -> String {
+        if revokedAt[m.seq] != nil { return "revoked" }
+        // A notice signed with a key that was later revoked is treated as revoked: the key may be compromised.
+        if keyStatus[m.actor]?[m.keyId] == "revoked" { return "revoked" }
+        if replacedBy(m, now: now) != nil { return "superseded" }
+        guard let until = Dates.parse(m.fields["validUntil"] ?? ""), let from = Dates.parse(m.fields["validFrom"] ?? "") else { return "expired" }
+        if until < now { return "expired" }
+        return from > now ? "not-yet-valid" : "current"
+    }
+}
+
 struct Registry {
     let entries: [Entry]
     let problems: [Problem]
     let rules: PhoneRules
     /// The operator key this list must start with, or nil when the build has none.
     let pinnedKey: String?
+    /// The list replayed for notice status, as buildIndex does on the server.
+    let statusIndex: StatusIndex
 
     static let wrongKeyProblem = "registry key is not the one built into this app"
 
@@ -77,6 +141,7 @@ struct Registry {
         self.pinnedKey = Pinning.clean(pinnedKey)
         entries = try rules.prepare(json)
         problems = Self.check(entries, pinnedKey: self.pinnedKey)
+        statusIndex = StatusIndex(entries)
     }
 
     var ok: Bool { problems.isEmpty && !entries.isEmpty }
@@ -143,16 +208,8 @@ struct Registry {
         return out
     }
 
-    /// Same order as messageStatus in src/lib/registry.ts.
-    func status(_ m: Entry, now: Date = Date()) -> String {
-        let id = m.fields["messageId"]
-        if entries.contains(where: { $0.type == "message.revoke" && $0.fields["messageId"] == id }) { return "revoked" }
-        if entries.contains(where: { $0.type == "key.revoke" && $0.fields["keyId"] == m.keyId }) { return "revoked" }
-        if notices.contains(where: { $0.fields["supersedes"] == id }) { return "superseded" }
-        guard let until = Dates.parse(m.fields["validUntil"] ?? ""), let from = Dates.parse(m.fields["validFrom"] ?? "") else { return "expired" }
-        if until < now { return "expired" }
-        return from > now ? "not-yet-valid" : "current"
-    }
+    /// Same rules as messageStatus in src/lib/registry.ts.
+    func status(_ m: Entry, now: Date = Date()) -> String { statusIndex.status(m, now: now) }
 
     func issuerName(_ id: String) -> String { entries.last { $0.type == "issuer.register" && $0.fields["issuerId"] == id }?.fields["name"] ?? id }
 
