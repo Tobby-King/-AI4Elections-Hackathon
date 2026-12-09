@@ -51,19 +51,37 @@ enum LocalProof: Equatable {
     case notNeeded
 }
 
+/// The registry operator's public key, built into the app from Config/Pinning.xcconfig.
+/// Only a public key is ever built in. With none, the app trusts the key the server sends.
+enum Pinning {
+    static let infoKey = "TabbatOperatorKey"
+    static var operatorKey: String? { clean(Bundle.main.object(forInfoDictionaryKey: infoKey) as? String) }
+    static func clean(_ s: String?) -> String? {
+        let t = (s ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? nil : t
+    }
+}
+
 struct Registry {
     let entries: [Entry]
     let problems: [Problem]
     let rules: PhoneRules
+    /// The operator key this list must start with, or nil when the build has none.
+    let pinnedKey: String?
 
-    /// Same checks as verifyChain in src/lib/registry.ts.
-    init(json: String, rules: PhoneRules) throws {
+    static let wrongKeyProblem = "registry key is not the one built into this app"
+
+    /// Same checks as verifyChain in src/lib/registry.ts, plus the built-in operator key.
+    init(json: String, rules: PhoneRules, pinnedKey: String? = Pinning.operatorKey) throws {
         self.rules = rules
+        self.pinnedKey = Pinning.clean(pinnedKey)
         entries = try rules.prepare(json)
-        problems = Self.check(entries)
+        problems = Self.check(entries, pinnedKey: self.pinnedKey)
     }
 
     var ok: Bool { problems.isEmpty && !entries.isEmpty }
+    /// The list was started by another registry operator than the one this app was built for.
+    var wrongKey: Bool { problems.contains { $0.text == Self.wrongKeyProblem } }
     var head: Entry? { entries.last }
     var notices: [Entry] { entries.filter { $0.type == "message.sign" } }
 
@@ -75,12 +93,18 @@ struct Registry {
         return Data(base64Encoded: t)
     }
 
+    /// Two base64url public keys are the same 32 bytes.
+    static func sameKey(_ a: String, _ b: String) -> Bool {
+        guard let x = base64url(a), let y = base64url(b), x.count == 32 else { return false }
+        return x == y
+    }
+
     static func signatureOK(_ key: String, _ text: String, _ sig: String) -> Bool {
         guard let k = base64url(key), let s = base64url(sig), let pub = try? Curve25519.Signing.PublicKey(rawRepresentation: k) else { return false }
         return pub.isValidSignature(s, for: Data(text.utf8))
     }
 
-    private static func check(_ entries: [Entry]) -> [Problem] {
+    static func check(_ entries: [Entry], pinnedKey: String?) -> [Problem] {
         struct Key { let pub: String; let owner: String; var revoked = false }
         var keys: [String: Key] = [:]
         var operatorKey: String?
@@ -98,6 +122,9 @@ struct Registry {
                     keys[e.keyId] = Key(pub: f["publicKey"] ?? "", owner: "registry")
                 } else { bad("registry start is not first") }
             } else if i == 0 { bad("registry start is missing") }
+            // The first entry names the operator key, and every other key hangs off it.
+            // A build with a key built in accepts only a list started by that key.
+            if i == 0, let pin = pinnedKey, !(e.type == "registry.genesis" && sameKey(pin, f["publicKey"] ?? "")) { bad(wrongKeyProblem) }
             if let k = keys[e.keyId] {
                 if !signatureOK(k.pub, e.bytes, e.sig) { bad("signature invalid") }
                 if k.owner != e.actor { bad("key not owned by actor") }
@@ -143,6 +170,7 @@ struct Registry {
         if shown.isEmpty {
             return r.outcome == .verified || r.outcome == .altered || r.outcome == .outdated ? .failed("The server named no signed notice.") : .notNeeded
         }
+        guard !wrongKey else { return .failed("This server's signed list is not from the registry this app was built for.") }
         guard ok else { return .failed("The signed list did not pass the check on this phone.") }
         for m in shown where signed(m) == nil { return .failed("The notice shown is not in the signed list.") }
         guard r.outcome == .verified else { return .noticeConfirmed }

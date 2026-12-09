@@ -115,6 +115,7 @@ fun HomeScreen(onCheck: () -> Unit, onCheckText: (String) -> Unit, onTickets: ()
                 when {
                     e != null -> StatusLine("Can't reach the server", Icons.Filled.Warning, t.bad)
                     r == null -> CircularProgressIndicator(Modifier.size(22.dp), color = t.ink2, strokeWidth = 2.dp)
+                    r?.wrongKey == true -> StatusLine("Signed list is from another registry", Icons.Filled.Warning, t.bad)
                     rewritten -> StatusLine("Signed list was rewritten", Icons.Filled.Warning, t.bad)
                     r.ok -> StatusLine("Signed list checked · ${r.notices.count { r.status(it) == "current" }} notices", Icons.Filled.CheckCircle, t.brand)
                     else -> StatusLine("Signed list is broken", Icons.Filled.Warning, t.bad)

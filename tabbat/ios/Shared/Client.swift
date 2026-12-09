@@ -146,6 +146,7 @@ final class Client: NSObject, URLSessionTaskDelegate {
         do {
             let json = String(decoding: try await send(server, "/api/registry"), as: UTF8.self)
             let reg = try Registry(json: json, rules: PhoneRules())
+            if reg.wrongKey { return reg.prove(r, sent: sent) }
             guard Pin.matches(reg, server: server) else { return .failed("The signed list was rewritten since this phone last saw it. See Registry.") }
             let p = reg.prove(r, sent: sent)
             if reg.ok { Pin.save(reg, server: server) }

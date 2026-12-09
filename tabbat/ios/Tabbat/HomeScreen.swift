@@ -69,7 +69,8 @@ struct HomeScreen: View {
                 Spacer()
                 Button("Retry") { self.error = nil; Task { await load() } }.foregroundStyle(Color.ink2).accessibilityHint(error)
             } else if let reg {
-                if rewritten { line("Signed list was rewritten", "exclamationmark.triangle.fill", .bad) }
+                if reg.wrongKey { line("Signed list is from another registry", "xmark.shield.fill", .bad) }
+                else if rewritten { line("Signed list was rewritten", "exclamationmark.triangle.fill", .bad) }
                 else if reg.ok { line("Signed list checked · \(reg.notices.filter { reg.status($0) == "current" }.count) notices", "checkmark.seal.fill", .brand) }
                 else { line("Signed list is broken", "exclamationmark.triangle.fill", .bad) }
                 Spacer()
