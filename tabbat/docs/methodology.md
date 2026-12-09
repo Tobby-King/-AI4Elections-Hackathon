@@ -45,7 +45,7 @@ We compare with simple baselines: exact text, word overlap, a keyword list, rand
 
 ## 4. Current results
 
-All evaluations were run on 9 December 2026, on commit `8e1d987`, the code we submit. Precision is how many answers were right. Recall is how many known claims were found. Ranges are 95% ranges.
+All evaluations were run on 9 December 2026, on commit `8e1d987`. The load test is the exception: it ran on `cd7f94f` (before) and `a8b2dd6` (after). Since then, the code has changed only in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, and in the report scripts. `git diff 8e1d987 -- tabbat/src/lib` lists every change. <!-- UPDATE-AFTER-MERGE --> Later safety-only changes to the claim check can only hold back answers: they cannot add a match, but they could lower recall a little. Precision is how many answers were right. Recall is how many known claims were found. Ranges are 95% ranges.
 
 | Test | Result | Source |
 |---|---|---|
@@ -82,7 +82,7 @@ All evaluations were run on 9 December 2026, on commit `8e1d987`, the code we su
 
 ## 6. Run it again
 
-With Node.js 22 or newer, in the `tabbat` folder:
+With Node.js 22.13 or newer, in the `tabbat` folder:
 
 ```bash
 npm install

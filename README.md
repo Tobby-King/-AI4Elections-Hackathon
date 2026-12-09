@@ -12,8 +12,8 @@
 
 ## What sets Tabbat apart
 
-- **It checks signatures.** As far as we know, it is the only entry that checks whether a message really came from the electoral body, using cryptographic signatures. (A signature is a code that only the real sender can make, and that anyone can check.)
-- **Native iPhone and Android apps.** The phone apps check the signatures on the device itself. They do not just trust the server. See [iPhone](tabbat/ios/README.md) and [Android](tabbat/android/README.md).
+- **It checks signatures.** Issuers sign each notice with Ed25519 and add it to a public, hash-chained registry ([`src/lib/registry.ts`](tabbat/src/lib/registry.ts)). Anyone, including the phone apps, can check the whole list again. (A signature is a code that only the real sender can make, and that anyone can check.) The keys are demo keys: no real issuer signs notices yet.
+- **Native iPhone and Android apps.** The phone apps check the signatures on the device itself. The builds in this repository are not pinned: they trust whatever registry key the server sends. A build with the operator's key built in ([`scripts/pin-operator-key.mts`](tabbat/scripts/pin-operator-key.mts)) refuses any other registry. See [iPhone](tabbat/ios/README.md) and [Android](tabbat/android/README.md).
 - **Feature phones too.** People without smartphones can check by USSD and SMS. In this prototype these run in a simulator at `/phone`, and through test webhooks.
 - **A person decides when it is unsure.** Tabbat never calls a claim false on its own. If there is no signature and no earlier fact-check, it says "not verified" and opens a ticket for a person.
 
@@ -69,9 +69,11 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 | **Basic phone over USSD, in Hausa** | **Results published openly, weak spots included** |
 | ![USSD check in Hausa](tabbat/docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](tabbat/docs/screenshots/web-transparency.png) |
 
-| iPhone: official, checked on the phone | iPhone: a server with the wrong key is refused | Android: a changed notice |
+| iPhone: official, checked on the phone | iPhone test build pinned to another key: this server is refused | Android: a changed notice |
 |---|---|---|
 | ![iPhone verified](tabbat/docs/screenshots/ios-check-verified.png) | ![iPhone wrong registry](tabbat/docs/screenshots/ios-registry-wrong-key.png) | ![Android altered](tabbat/docs/screenshots/android-check-altered.png) |
+
+The builds in this repository are not pinned. They trust whatever registry key the server sends. Only a build with the operator's key built in refuses another registry, as in the middle picture.
 
 A known failure, shown on purpose: the same "election postponed" rumour in Hausa is **not** matched and goes to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)).
 
@@ -85,28 +87,30 @@ A known failure, shown on purpose: the same "election postponed" rumour in Hausa
 | Test sets | [tabbat/scripts/eval-sets/](tabbat/scripts/eval-sets/) and [tabbat/scripts/eval-data.ts](tabbat/scripts/eval-data.ts). All synthetic (invented) |
 | Failure cases | [tabbat/docs/matching-errors.md](tabbat/docs/matching-errors.md), and "Main limits" in [tabbat/README.md](tabbat/README.md#main-limits) |
 | Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/README.md): 36 pictures of web, USSD/SMS, iPhone and Android, failure cases marked |
-| Model card | [tabbat/docs/model-card.md](tabbat/docs/model-card.md) |
-| Safety and limitations | [tabbat/docs/safety-and-limitations.md](tabbat/docs/safety-and-limitations.md), [threat model](tabbat/docs/threat-model.md) |
-| Datasheet | [tabbat/docs/datasheet.md](tabbat/docs/datasheet.md) |
-| Architecture and API | [tabbat/docs/architecture.md](tabbat/docs/architecture.md), [tabbat/docs/api.md](tabbat/docs/api.md) |
+| Model/System Card (template `MODEL_CARD.md`) | [tabbat/docs/model-card.md](tabbat/docs/model-card.md) |
+| Safety and Limitations (template `SAFETY_AND_LIMITATIONS.md`) | [tabbat/docs/safety-and-limitations.md](tabbat/docs/safety-and-limitations.md), [threat model](tabbat/docs/threat-model.md) |
+| Data Sheet (template `DATASHEET.md`) | [tabbat/docs/datasheet.md](tabbat/docs/datasheet.md) |
+| Architecture (template `ARCHITECTURE.md`) and API | [tabbat/docs/architecture.md](tabbat/docs/architecture.md), [tabbat/docs/api.md](tabbat/docs/api.md) |
 | Demo script | [tabbat/docs/demo-script.md](tabbat/docs/demo-script.md), [3-minute video script and shot list](tabbat/docs/demo-video-script.md), [Demo Day kit and answers to hard questions](tabbat/docs/demo-day-kit.md) |
 | Demo video | Coming soon (link added before 13 Dec) |
-| AI use | [tabbat/docs/ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) |
-| Licence | [MIT](tabbat/LICENSE) for our own work. Other files keep their own licence (see below) |
+| AI use | [tabbat/docs/ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) (a draft until the team signs it) |
+| Licence | [MIT](LICENSE) for our own work, also in [tabbat/LICENSE](tabbat/LICENSE). Other files keep their own licence: see [NOTICE](NOTICE) and below |
 
 ## Results
 
-Measured on 9 December 2026, on commit `8e1d987`, the code we submit. All test data is synthetic. Ranges are 95% ranges. Full table and caveats: [tabbat/README.md](tabbat/README.md#results).
+Measured on 9 December 2026, on commit `8e1d987`. All test data is synthetic. Ranges are 95% ranges. Full table and caveats: [tabbat/README.md](tabbat/README.md#results).
+
+Since then, the code has changed only in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, and in the report scripts. `git diff 8e1d987 -- tabbat/src/lib` lists every change. <!-- UPDATE-AFTER-MERGE --> Later safety-only changes to the claim check can only hold back answers: they cannot add a match, but they could lower recall a little.
 
 | Test | Result |
 |---|---|
-| Signature check | Only exact signed text is called official. 0 of 4,470 edited notices were wrongly called official |
+| Signature check | Only the signed text is called official. A short list of harmless forwarding changes is allowed (spacing, capitals, forwarding banners, common emoji added when forwarding, *bold* marks, date and time formats, a dropped correct weekday). 0 of 4,470 edited notices were wrongly called official. Some punctuation changes are still ignored ([Main limits](tabbat/README.md#main-limits)) |
 | Altered-notice check | All 4,470 edits caught. 103 of 1,006 harmless changes wrongly called altered (10.2%) |
 | Claim matching, second sealed test, run once (the clean result) | 30 of 192 known claims found: **recall 15.6% (11–21%)**. All 30 answers right: **precision 100% (89–100%)**. 0 wrong on 144 hard negatives. Reworded 0 of 48, chat style 0 of 48 |
 | Same, by language | English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5% |
 | Claim matching, first sealed test | Run 2: recall 9.0% (5–15%), precision 100% (77–100%). **Not clean:** the matcher was changed after run 1. Run 1 (3 Dec, clean): recall 7.6%, precision 100% |
 | Triage (reading order) | A secondary helper. A plain keyword list does better: 136 reads to find 80% of false claims, Tabbat 184 |
-| Load test, before and after SQLite | 100 checks at once: about 230–300 answers a second before, 865–1,048 after, 0 errors. One laptop, demo scale |
+| Load test, before (`cd7f94f`) and after SQLite (`a8b2dd6`) | 100 checks at once: about 230–300 answers a second before, 865–1,048 after, 0 errors. One laptop, demo scale |
 | `npm audit` | 0 known problems |
 
 Matching finds few claims, so most messages go to a person. That is safe, but slow.
@@ -128,5 +132,5 @@ This repository started from the organisers' public repository for the **#AI4Ele
 
 ## Licences
 
-- **Tabbat (the `tabbat/` folder):** [MIT](tabbat/LICENSE), except the fonts in `tabbat/public/fonts/` (SIL Open Font License 1.1) and the npm packages, which keep their own licences.
+- **Tabbat (the `tabbat/` folder):** [MIT](LICENSE) (same text in [tabbat/LICENSE](tabbat/LICENSE)), except the fonts in `tabbat/public/fonts/` (SIL Open Font License 1.1) and the npm packages, which keep their own licences.
 - **Organisers' files:** code under MIT, documentation and synthetic data under CC BY 4.0, as stated in [their README](docs/00_hackathon_template_README.md#licences).

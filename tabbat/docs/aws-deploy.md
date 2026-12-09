@@ -235,4 +235,4 @@ git pull && docker compose up -d --build
 docker run --rm -v tabbat_tabbat-data:/d -v $PWD:/b alpine tar czf /b/tabbat-data-$(date +%F).tgz -C /d .
 ```
 
-The data volume holds the registry, signing keys and review queue, so back it up regularly and keep copies off the machine. These backups are not encrypted and contain private keys, so protect them.
+The data volume holds the registry, signing keys and review queue, so back it up regularly and keep copies off the machine. The backups hold the key file `keys.db`, which is encrypted, and the rest of the data, which is not. Back up `TABBAT_KEY_ENCRYPTION_KEY` separately and securely: without it the keys cannot be read, and anyone with both can read them. Keep it away from the data backups.

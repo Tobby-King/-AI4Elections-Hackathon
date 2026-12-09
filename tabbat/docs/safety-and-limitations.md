@@ -4,7 +4,7 @@ This statement follows the organisers' template, `docs/05_templates/SAFETY_AND_L
 
 Tabbat is a prototype with invented data. It is not an INEC service, and INEC has not endorsed it. **It must not be used in a real election in its current state.**
 
-**About the numbers.** All evaluations were run on 9 December 2026, on commit `8e1d987`, the code we submit. All test data is synthetic. For claim matching see [evaluation-final2.md](evaluation-final2.md) (the clean sealed test) and [evaluation-final.md](evaluation-final.md). For the other parts see [evaluation-report.md](evaluation-report.md) and [altered-notice-test.md](altered-notice-test.md). If this page and a report disagree, the report is right.
+**About the numbers.** All evaluations were run on 9 December 2026, on commit `8e1d987`. The load test is the exception: it ran on `cd7f94f` (before) and `a8b2dd6` (after). Since then, the code has changed only in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, and in the report scripts. `git diff 8e1d987 -- tabbat/src/lib` lists every change. <!-- UPDATE-AFTER-MERGE --> Later safety-only changes to the claim check can only hold back answers: they cannot add a match, but they could lower recall a little. All test data is synthetic. For claim matching see [evaluation-final2.md](evaluation-final2.md) (the clean sealed test) and [evaluation-final.md](evaluation-final.md). For the other parts see [evaluation-report.md](evaluation-report.md) and [altered-notice-test.md](altered-notice-test.md). If this page and a report disagree, the report is right.
 
 ## 1. Compliance with hackathon rules
 
@@ -37,7 +37,7 @@ Likelihood and impact are our own judgement, not measurements. Rates come from t
 | **Adversarial manipulation:** fake SMS, USSD, WhatsApp or Telegram callbacks | Fact-checkers | Medium | Medium | Each callback must carry a signature: HMAC-SHA256 with a 5-minute window and one-time nonce (SMS, USSD), Meta's signature (WhatsApp) or the webhook secret (Telegram). Unsigned ones are refused outside a local test copy; rate and size limits | Real SMS gateways need a small signing proxy, not yet tried. Used nonces are kept in memory, so a restart forgets them |
 | **Adversarial manipulation:** queue flooding | Fact-checkers | Medium | High | Rate limits; copies grouped; at most 2,000 queue items | A flood can push out real tickets |
 | **Over-reliance by users** | Voters | Medium | High | Plain notes, sources shown, "no verdict when unsure" | People may trust a green answer too much |
-| **Wrong demo date believed** | Voters | Medium | High | A demo warning on every page and in every document | Screenshots can travel without the warning |
+| **Wrong demo date believed** | Voters | Medium | High | A demo warning on every page of the web app, in both READMEs, the model card and this statement, and on the phone apps' About screens | Screenshots can travel without the warning |
 | **Reviewer error** | Voters, people named | Medium | High | Drafts must be edited before publishing; actions logged | No second check and no public appeal route |
 
 ## 3. Privacy and data protection

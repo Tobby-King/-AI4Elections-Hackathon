@@ -76,7 +76,7 @@ A stolen key could sign false notices until it is withdrawn. Today keys sit on t
 
 ## Pictures needed (after all fixes)
 
-No pictures have been taken for the repository yet. Take these from the final version, with an empty data folder. Show no password.
+The pictures taken so far, with captions, are in [screenshots/README.md](screenshots/README.md). This was the original list. Retake any that changed in the final version, with an empty data folder. Show no password.
 
 1. Check a Message, before any check
 2. Official answer

@@ -22,7 +22,7 @@ interface Report {
     matching: { threshold: number; precision: number | null; recall: number | null; perLang: { lang: string; precision: number | null; recall: number | null; n: number }[] };
     triage: { topShare: number; baseRate: number; reviewed: number; randomReviewed: number };
     language?: { accuracy: number; certainAccuracy: number; asked: number; n: number };
-    planner?: { accuracy: number; engine: string; n: number }; fresh?: { organisers: { claims: number; answered: number; close: number }; heldOut: { n: number; precision: number | null; recall: number | null; answered: number; positives: number; date?: string; runs?: number } };
+    planner?: { accuracy: number; engine: string; n: number }; fresh?: { organisers: { claims: number; answered: number; close: number; reads?: { tabbat: number; keyword: number } }; heldOut: { n: number; precision: number | null; recall: number | null; answered: number; positives: number; date?: string; runs?: number } };
   } | null;
 }
 
@@ -169,7 +169,8 @@ export function TransparencyClient() {
                 </div>
               </Revealed>
               <p className="footnote secondary tr-note">
-                Trained on {r?.triageModel.trainedOn} labelled claims. Reviewers reach 80% of harmful claims after {ev.triage.reviewed} items instead of {ev.triage.randomReviewed}.
+                Trained and tested (leave-one-out) on our own {r?.triageModel.trainedOn} invented messages: reviewers reach 80% of harmful claims after {ev.triage.reviewed} items instead of {ev.triage.randomReviewed}. That set favours the model.
+                {ev.fresh?.organisers.reads && <> On the organisers&rsquo; {ev.fresh.organisers.claims} claims a plain keyword list did better: {ev.fresh.organisers.reads.keyword} messages read to find 80% of the false claims, against {ev.fresh.organisers.reads.tabbat} for Tabbat. Triage is a secondary helper.</>}
               </p>
             </div>
           </div>

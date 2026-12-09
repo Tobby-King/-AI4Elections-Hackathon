@@ -1,0 +1,19 @@
+Licences in this repository
+
+- Tabbat (the tabbat/ folder) is our own work, under the MIT License in
+  LICENSE. The same text is in tabbat/LICENSE.
+
+- Exceptions inside tabbat/:
+  - The fonts in tabbat/public/fonts/ (Space Grotesk and JetBrains Mono) are
+    under the SIL Open Font License 1.1. Their licence texts are in that folder.
+  - npm packages keep their own licences.
+
+- The organisers' files keep the organisers' terms. These are the files from
+  the #AI4Elections Hackathon template by Rise Networks: data/, docs/,
+  notebooks/, src/, tools/ and requirements.txt. (docs/PR_DESCRIPTION_*.md
+  is ours.) As stated under "Licences" in docs/00_hackathon_template_README.md:
+  code is under the MIT License, and documentation and synthetic data are
+  under CC BY 4.0.
+
+Tabbat is a hackathon prototype with invented data. It is not an INEC service,
+and INEC has not endorsed it.
