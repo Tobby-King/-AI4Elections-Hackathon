@@ -254,3 +254,4 @@
   .vd details.trace summary, .vd .vd-layers { padding-left: 18px; padding-right: 18px; }
 }
 @media (max-width: 559px) { .chk-scan-step { grid-template-columns: minmax(0, 1fr); align-content: start; } .chk-scan-bar { order: -1; } }
+.chk-langs-note { margin: -12px 0 0; color: inherit; }

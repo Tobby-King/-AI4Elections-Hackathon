@@ -16,6 +16,7 @@ import type { IconName } from "@/components/Icon";
 import type { ScopeReply } from "@/lib/scope";
 import { identifyLanguage } from "@/lib/langid";
 import { LANG_NAMES, LANGS, type Lang } from "@/lib/types";
+import { reviewNote } from "@/lib/language-review";
 import { loadPins, planKey, savePins, toPlan } from "../dashboard/pins";
 import { SPEEDS, speakText, useMicLevel, useSpeech, useVoices, type VoiceOption } from "../dashboard/voice";
 
@@ -559,7 +560,7 @@ export function AiExperience() {
                   <div className="lang-menu-head">Which language?</div>
                   {[...new Set([...(live?.ranked.map((r) => r.lang) ?? []), ...LANGS])].map((l, i) => (
                     <button key={l} type="button" className="lang-item" onClick={() => { setOverride(l); setVoiceLang(l); setMenuOpen(false); }}>
-                      <span>{LANG_NAMES[l]}</span>{i === 0 && <span className="caption tertiary">Best guess</span>}
+                      <span>{LANG_NAMES[l]}{reviewNote(l) && <span className="lang-review-note">{reviewNote(l)}</span>}</span>{i === 0 && <span className="caption tertiary">Best guess</span>}
                     </button>
                   ))}
                 </div>
