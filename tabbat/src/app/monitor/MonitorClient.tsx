@@ -358,7 +358,7 @@ export function MonitorClient() {
           {detail && detail.rumour.id === sel ? (
             <RumourDetail key={detail.rumour.id} d={detail} onBack={() => setSel(null)} onChanged={() => { void load(); void loadDetail(detail.rumour.id); }} toast={toast.show} />
           ) : sel ? (
-            <div className="card mon-d mon-d-skel" aria-busy="true" aria-label="Loading rumour">
+            <div className="card mon-d mon-d-skel" role="status" aria-busy="true" aria-label="Loading rumour">
               <div className="mon-d-skel-head"><div className="skeleton mon-d-skel-ring" /><div style={{ flex: 1 }}><div className="skeleton" style={{ width: "40%" }} /><div className="skeleton" style={{ width: "90%", height: 22, marginTop: 12 }} /><div className="skeleton" style={{ width: "65%", height: 22, marginTop: 8 }} /></div></div>
               <div className="skeleton" style={{ width: 320, maxWidth: "100%", height: 38, marginTop: 22 }} />
               <div className="mon-d-skel-graph"><Radar size={180} /><span className="caption">Mapping how it spread…</span></div>
@@ -432,7 +432,7 @@ function RumourCard({ r, on, fresh, onClick }: { r: Summary; on: boolean; fresh:
       </div>
       <div className="mon-card-body">
         <p className="mon-claim">{brief(r.claim, 11)}</p>
-        <span className={`mon-score sev-${r.severity}`} style={{ ["--v" as string]: r.score }} aria-label={`Harm score ${r.score} out of 100`}><b>{r.score}</b></span>
+        <span className={`mon-score sev-${r.severity}`} style={{ ["--v" as string]: r.score }} role="img" aria-label={`Harm score ${r.score} out of 100`}><b>{r.score}</b></span>
       </div>
       <div className="mon-card-meta">
         <PlatformChips list={r.platforms} />
@@ -476,7 +476,7 @@ function RumourDetail({ d, onBack, onChanged, toast }: { d: Detail; onBack: () =
     <div className={`card mon-d sev-${r.severity}`}>
       <button className="btn btn-plain btn-sm mon-back" onClick={onBack}><Icon name="chevron" size={16} style={{ transform: "rotate(180deg)" }} />Rumours</button>
       <div className="mon-d-head">
-        <div className={`mon-ring sev-${r.severity}`} style={{ ["--v" as string]: r.score }} aria-label={`Severity ${SEV_LABEL[r.severity]}, ${r.score} out of 100`}><span><CountUp value={r.score} /></span><small>{SEV_LABEL[r.severity]}</small></div>
+        <div className={`mon-ring sev-${r.severity}`} style={{ ["--v" as string]: r.score }} role="img" aria-label={`Severity ${SEV_LABEL[r.severity]}, ${r.score} out of 100`}><span><CountUp value={r.score} /></span><small>{SEV_LABEL[r.severity]}</small></div>
         <div className="row-main">
           <div className="hstack wrap" style={{ gap: 6, marginBottom: 8 }}>
             <span className={`pill ${OUTCOME[r.outcome]?.cls ?? ""}`}>{OUTCOME[r.outcome]?.label}</span>

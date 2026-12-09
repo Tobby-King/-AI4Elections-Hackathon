@@ -217,7 +217,7 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
         </div>
       ) : (
         <div className="sg-stage">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className={reduce ? "reduce" : undefined}>
+          <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={label} className={reduce ? "reduce" : undefined}>
             <defs>
               <pattern id="sg-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r=".9" fill="rgba(255,255,255,.12)" /></pattern>
               <radialGradient id="sg-core" cx="50%" cy="50%" r="50%">
@@ -310,9 +310,9 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
                 >
                   <circle cx={p.x} cy={p.y} r={p.r + 6} fill={color} opacity={on ? 0.28 : 0.1} />
                   <circle cx={p.x} cy={p.y} r={p.r} fill="#18181b" stroke={color} strokeWidth={on ? 3 : 2} />
-                  <text x={p.x} y={p.y + 4} textAnchor="middle" className="sg-initial">{n.label.slice(0, 1).toUpperCase()}</text>
+                  <text x={p.x} y={p.y + 4} textAnchor="middle" className="sg-initial" aria-hidden>{n.label.slice(0, 1).toUpperCase()}</text>
                   <circle cx={p.x + p.r * 0.72} cy={p.y + p.r * 0.72} r="7.5" fill="#0a0a0b" stroke={color} strokeWidth="1.5" />
-                  <text x={p.x + p.r * 0.72} y={p.y + p.r * 0.72 + 3.4} textAnchor="middle" className="sg-badge" fill={color}>{n.stance === "debunking" ? "✓" : PLATFORM[n.platform].glyph}</text>
+                  <text x={p.x + p.r * 0.72} y={p.y + p.r * 0.72 + 3.4} textAnchor="middle" className="sg-badge" fill={color} aria-hidden>{n.stance === "debunking" ? "✓" : PLATFORM[n.platform].glyph}</text>
                 </g>
               );
             })}
@@ -335,7 +335,7 @@ export function SpreadGraph({ graph, severity, score, selected, onSelect, rumour
       )}
 
       <div className="sg-foot">
-        <div className="sg-legend" aria-label="Legend">
+        <div className="sg-legend" role="group" aria-label="Legend">
           {kinds.map((k) => <span key={k}><svg viewBox="0 0 22 4" aria-hidden><path d="M1 2H21" stroke={EDGE[k].color} strokeWidth="2.4" strokeDasharray={EDGE[k].dash} /></svg>{EDGE[k].name}</span>)}
         </div>
         {!list && (

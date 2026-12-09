@@ -150,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Icon name={i.icon} size={21} />
                 {i.label}
                 {i.href === "/monitor" && unread && unread.count > 0 && (
-                  <span className={`side-badge${unread.critical ? " critical" : ""}`} aria-label={`${unread.count} unread alert${unread.count === 1 ? "" : "s"}`}>{unread.count > 99 ? "99+" : unread.count}</span>
+                  <span className={`side-badge${unread.critical ? " critical" : ""}`} role="img" aria-label={`${unread.count} unread alert${unread.count === 1 ? "" : "s"}`}>{unread.count > 99 ? "99+" : unread.count}</span>
                 )}
               </Link>
             ))}
@@ -165,8 +165,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       <div className="main">
-        <p className="demo-strip">Demo. Made-up data, dates too. Not INEC. Do not share private details.</p>
-        <div className="navbar" data-scrolled={scrolled}>
+        <aside className="demo-strip" aria-label="Demo notice">Demo. Made-up data, dates too. Not INEC. Do not share private details.</aside>
+        <header className="navbar" data-scrolled={scrolled}>
           <div className="navbar-inner">
             <Link href="/" className="navbar-mobile-brand" aria-label="Tabbat home">
               <span className="brand-logo" style={{ width: 32, height: 32, borderRadius: 10 }}><TabbatMark size={19} color="#0b0f00" accent="#4e6e00" /></span>
@@ -182,7 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
           </div>
-        </div>
+        </header>
         <main id="content" className="page" tabIndex={-1}>{children}</main>
       </div>
 

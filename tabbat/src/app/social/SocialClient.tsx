@@ -102,11 +102,11 @@ function Post({ p, chain = [], closed, onCheck, onReply, checking, isReply, hasN
             <span className="soc-act-ic"><Icon name="reply" size={17} /></span>
             {replyCount ? <span className="tabular">{compact(replyCount)}</span> : null}
           </button>
-          <button type="button" className={`soc-act soc-act-repost${reposted ? " on" : ""}`} onClick={onRepost} aria-pressed={reposted} aria-label={`Repost, ${p.reposts + (reposted ? 1 : 0)} reposts`}>
+          <button type="button" className={`soc-act soc-act-repost${reposted ? " on" : ""}`} onClick={onRepost} aria-pressed={reposted} aria-label={`Repost, ${compact(p.reposts + (reposted ? 1 : 0))} reposts`}>
             <span className="soc-act-ic"><Icon name="repost" size={17} /></span>
             <span className="tabular" key={String(reposted)}>{compact(p.reposts + (reposted ? 1 : 0))}</span>
           </button>
-          <button type="button" className={`soc-act soc-act-like${liked ? " on" : ""}`} onClick={onLike} aria-pressed={liked} aria-label={`Like, ${p.likes + (liked ? 1 : 0)} likes`}>
+          <button type="button" className={`soc-act soc-act-like${liked ? " on" : ""}`} onClick={onLike} aria-pressed={liked} aria-label={`Like, ${compact(p.likes + (liked ? 1 : 0))} likes`}>
             <span className="soc-act-ic">
               <Icon name="heart" size={17} />
               <i className="soc-burst" aria-hidden />
@@ -114,7 +114,7 @@ function Post({ p, chain = [], closed, onCheck, onReply, checking, isReply, hasN
             <span className="tabular" key={String(liked)}>{compact(p.likes + (liked ? 1 : 0))}</span>
           </button>
           {onCheck && (
-            <button className="soc-ask" aria-label={`Ask @TabbatCheck about the post by ${p.author}`} onClick={onCheck} disabled={checking || closed}>
+            <button className="soc-ask" aria-label={`Ask Tabbat about the post by ${p.author}`} onClick={onCheck} disabled={checking || closed}>
               {checking ? <span className="soc-spin" /> : <Icon name="at" size={15} stroke={2.2} />}
               Ask Tabbat
             </button>

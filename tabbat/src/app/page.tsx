@@ -12,11 +12,11 @@ const STEPS: { icon: IconName; t: string; s: string }[] = [
 ];
 
 const ANSWERS: { icon: IconName; t: string; c: string }[] = [
-  { icon: "seal", t: "Official", c: "var(--green)" },
-  { icon: "warning", t: "Altered", c: "var(--red)" },
-  { icon: "clock", t: "Outdated", c: "var(--orange)" },
-  { icon: "search", t: "Fact-checked", c: "var(--indigo)" },
-  { icon: "tray", t: "In review", c: "var(--gray)" },
+  { icon: "seal", t: "Official", c: "var(--green-text)" },
+  { icon: "warning", t: "Altered", c: "var(--red-text)" },
+  { icon: "clock", t: "Outdated", c: "var(--orange-text)" },
+  { icon: "search", t: "Fact-checked", c: "var(--indigo-text)" },
+  { icon: "tray", t: "In review", c: "var(--label-2)" },
 ];
 
 const WAYS: { href: string; icon: IconName; t: string }[] = [
@@ -87,7 +87,7 @@ export default function Home() {
         {STEPS.map((s, i) => (
           <div key={s.t} className="card card-pad home-step">
             <span className="home-step-icon"><Icon name={s.icon} size={22} /></span>
-            <h3>{i + 1}. {s.t}</h3>
+            <h2 className="home-step-title">{i + 1}. {s.t}</h2>
             <p className="tertiary">{s.s}</p>
           </div>
         ))}
