@@ -117,7 +117,10 @@ export interface UserChange {
   disabled?: boolean;
 }
 
-/** Changes roles, name, or turns an account off or on. The last active admin cannot be removed. */
+/**
+ * Changes roles, name, or turns an account off or on. The last active admin
+ * cannot be removed. Nobody can change their own roles or issuer.
+ */
 export function updateUser(id: string, change: UserChange, actor: string): PublicUser {
   const u = findUser(id);
   if (!u) throw new Error("account not found");
@@ -132,6 +135,8 @@ export function updateUser(id: string, change: UserChange, actor: string): Publi
   const wasAdmin = !u.disabled && u.roles.includes("admin");
   const staysAdmin = !next.disabled && next.roles.includes("admin");
   if (wasAdmin && !staysAdmin && activeAdmins().length <= 1) throw new Error("this is the last admin: add another admin first");
+  // Admin gives no other power on its own, so nobody may change their own roles or issuer.
+  if (actor === u.id && (next.roles.join() !== u.roles.join() || next.issuerId !== u.issuerId)) throw new Error("you cannot change your own roles: another admin must change them");
   const what = [
     next.name !== u.name && `name: ${next.name}`,
     next.roles.join() !== u.roles.join() && `roles: ${next.roles.join(", ")}`,

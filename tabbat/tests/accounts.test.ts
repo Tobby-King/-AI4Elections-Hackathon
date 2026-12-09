@@ -99,6 +99,24 @@ test("roles are checked: known roles only, issuers need an issuer, the last admi
   assert.ok(listUsers().find((u) => u.id === admin.id)!.roles.includes("admin"));
 });
 
+test("an admin cannot give itself other roles or another issuer; another admin can", async () => {
+  const ada = listUsers().find((u) => u.username === "ada")!;
+  const issuers = T.issuersPublic().map((i) => i.id);
+  const own = /cannot change your own roles: another admin/;
+  assert.throws(() => updateUser(ada.id, { roles: ["admin", "approver"] }, ada.id), own);
+  assert.throws(() => updateUser(ada.id, { roles: ["admin", "issuer"], issuerId: issuers[0] }, ada.id), own);
+  assert.deepEqual(listUsers().find((u) => u.id === ada.id)!.roles, ["admin"]);
+  // Its name can change, and sending its roles unchanged is fine.
+  updateUser(ada.id, { name: "Ada Obi", roles: ["admin"] }, ada.id);
+  const bea = await createUser({ username: "bea", name: "Bea", roles: ["admin"], password: PW }, ada.id);
+  updateUser(ada.id, { roles: ["admin", "issuer"], issuerId: issuers[0] }, bea.id);
+  assert.throws(() => updateUser(ada.id, { issuerId: issuers[1] }, ada.id), own);
+  assert.throws(() => updateUser(bea.id, { roles: ["admin", "approver"] }, bea.id), own);
+  updateUser(ada.id, { roles: ["admin"] }, bea.id);
+  assert.deepEqual(listUsers().find((u) => u.id === ada.id)!.roles, ["admin"]);
+  assert.equal(listUsers().find((u) => u.id === ada.id)!.issuerId, undefined);
+});
+
 test("account changes go in the audit log with who did it and when", async () => {
   const admin = listUsers().find((u) => u.username === "ada")!;
   const kemi = listUsers().find((u) => u.username === "kemi")!;
