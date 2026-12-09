@@ -95,7 +95,7 @@ This is what the code on this branch does. It is a prototype, not a secure servi
 - **Staff sign-in:** all issuers and fact-checkers share one demo passcode. Sessions are signed cookies that last 8 hours. Too many wrong passcodes lock sign-in for 15 minutes. In Docker, a passcode of 12 or more characters is required, and the public demo closes staff tools.
 - **Signing keys:** private keys are stored unencrypted in `data/keys.json` on the server.
 - **SMS and USSD callbacks:** the server does not verify who sent a callback. Only rate and size limits apply.
-- **Phone apps:** the phone checks every signature itself, but the first time it must trust the list the server gives it. A fake server could give a fake list.
+- **Phone apps:** the phone checks every signature itself. A build can carry the registry operator's public key (the "built-in key", also called key pinning). Then the phone accepts only a list signed with that key, and shows "Wrong registry" for any other list. The builds in this repository have **no** built-in key yet, so they still trust the key the server sends the first time. A fake server could give a fake list to those builds. Details: [threat-model.md](threat-model.md), item 20.
 - **Libraries:** fixes found by `npm audit` are not applied yet. See [security-check.md](security-check.md).
 - **Threats:** see [threat-model.md](threat-model.md).
 
@@ -106,7 +106,7 @@ This is what the code on this branch does. It is a prototype, not a secure servi
 - Separate staff accounts for each person, instead of one shared passcode.
 - Checking that SMS and USSD callbacks really come from the provider, using a shared secret (an HMAC signature).
 - Encrypting the signing keys stored on the server.
-- Fixing the registry's public key inside the phone apps ("key pinning"), so a fake server cannot give a fake list.
+- Shipping phone builds with the built-in key set. The code for this is in place (see "Phone apps" above), but no build in this repository has a key set.
 
 ## 5. Conditions for further testing
 
