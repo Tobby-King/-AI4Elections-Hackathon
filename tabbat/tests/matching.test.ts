@@ -1040,3 +1040,24 @@ test("the new Igbo ways still give no answer when the claim is denied or only ha
     "Mgbe elekere iri na abụọ kụrụ, anyị ga-eri nri",
   ]) assert.equal(match(t), null, t);
 });
+
+test("Hausa, and Hausa mixed with English, ways of saying an archived claim are understood", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "Hukumar zaɓe ta ɗage zaɓen shugaban ƙasa. Yanzu sai mako mai zuwa"],
+    ["fc-party-card", "Ba katin jam'iyya ba zaɓe"],
+    ["fc-close-noon", "Da ƙarfe 12 na rana za su rufe rumfunan zaɓe"],
+    ["fc-expired-pvc", "Tsofaffin katunan zaɓe ba su da amfani yanzu"],
+    ["fc-bvas", "Ba za a yi amfani da na'urar tantance masu zaɓe ba. An riga an san wanda zai ci zaɓe"],
+    ["fc-nin-only", "Sai mai NIN kaɗai zai yi zaɓe"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("the new Hausa ways still give no answer when the claim is denied or only half said", () => {
+  for (const t of [
+    "Ba gaskiya ba ne cewa an ɗage zaɓe sai mako mai zuwa",
+    "Tsofaffin katunan zaɓe suna da amfani",
+    "Za a yi amfani da na'urar tantance masu zaɓe",
+    "Da ƙarfe 12 na rana za mu ci abinci",
+    "Mota kyauta ranar zaɓe? Kar ku ba da BVN",
+  ]) assert.equal(match(t), null, t);
+});
