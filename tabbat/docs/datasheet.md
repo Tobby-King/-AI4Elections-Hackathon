@@ -12,7 +12,7 @@ This datasheet follows the organisers' template, `docs/05_templates/DATASHEET.md
 
 ## 2. Composition
 
-**Synthetic, public or authorised?** All sets below are synthetic. The organisers' claims are also synthetic and are published in their data pack under CC BY 4.0.
+**Synthetic, public or authorised?** All sets below are synthetic, except the 35 public fact-checks (see section 2a), which are real published articles. The organisers' claims are also synthetic and are published in their data pack under CC BY 4.0.
 
 **Personal or sensitive data?** No, by design. All account names are invented. The only phone number in a notice is the dummy `0800 000 0000`. On 8 December 2026 we ran a simple pattern search for phone numbers, email addresses and web links over `src/lib/seed-data.ts`, `src/lib/triage-data.ts`, `src/lib/demo-traffic.ts`, `scripts/eval-data.ts` and `scripts/eval-sets/validation.jsonl`. It found only the dummy number above. A pattern search cannot find names or other details written in words, and we did not open the sealed test sets for it.
 
@@ -21,7 +21,8 @@ Counts were checked against the files, except the sealed test sets. We did not o
 | Set | File | Size | What each record is | Labels |
 |---|---|---|---|---|
 | Signed notices | `src/lib/seed-data.ts` | 8 notices from 5 issuers; 7 English, 1 Hausa | Title, text, dates, issuer | Current, replaced, expired or withdrawn |
-| Fact-check archive | `src/lib/seed-data.ts` | 8 claims with 26 variants (English 10, Pidgin 9, Hausa 5, Yorùbá 1, Igbo 1); a summary for each claim in five languages | Claim, variants, summary, source | All 8 are rated "false" |
+| Fact-check archive, invented | `src/lib/seed-data.ts` | 8 claims with 26 variants (English 10, Pidgin 9, Hausa 5, Yorùbá 1, Igbo 1); a summary for each claim in five languages | Claim, variants, summary, source | All 8 are rated "false" |
+| Fact-check archive, public (real) | `src/lib/factchecks-public.ts` | 35 claims with 82 variants (English 69, Pidgin 13); English summary only | Claim, variants, summary, outlet, outlet's label, date, link | 21 false, 8 true, 3 misleading, 3 missing context |
 | Development matching | `scripts/eval-data.ts` | 58 cases (36 should match, 22 should not); typo copies make 116 | Text, language | Expected fact-check or none |
 | Validation | `scripts/eval-sets/validation.jsonl` | 220 (44 per language; 160 should match, 60 should not) | One message | Expected fact-check or none |
 | Older held-out test (stale: its totals were known before the matcher changed) | `scripts/eval-sets/test.jsonl` | 220, same layout as validation | Same | Same |
@@ -62,12 +63,48 @@ Counts were checked against the files, except the sealed test sets. We did not o
 - The fact-check archive has Yorùbá and Igbo variants for only one claim.
 - All fact-check summaries exist in five languages, but the four non-English ones are AI drafts that no native speaker has checked.
 - Region, gender, age and disability are not recorded in any set.
+- The 35 public fact-check summaries are in English only.
+
+## 2a. Public fact-checks (real)
+
+The archive holds **8 invented + 35 public** fact-checks. The public ones are real articles by Nigerian fact-checkers. They are the only real data in Tabbat. Signed INEC notices stay invented and labelled so.
+
+**Outlets.** CDD West Africa's fact-check desk (cddfactcheck.org, 22 items), DUBAWA (dubawa.org, 12 items), and one item by The FactCheckHub that DUBAWA republished (credited to both). Dates run from February 2019 to November 2026.
+
+**What we store for each:** the claim, in our own words; a one or two sentence summary, in our own words; the outlet's verdict mapped to a Tabbat rating, plus the outlet's own label; the outlet's name; the date it published; and the link to the article. Every answer from these names the outlet. The web answer card and the WhatsApp reply also give the link; SMS, USSD and X replies give the name only, to stay short.
+
+**What we never store:** article text, headlines beyond what names the piece, images, screenshots, video or anything else from the page. We add no party or candidate names; a test checks this.
+
+**Ratings.** "False" and "Incorrect" become *false*. "True", "Correct" and "Confirmed" become *true*. "Misleading" stays *misleading*. "No evidence" becomes *missing context*, because the outlet found no proof either way. The outlet's own word is kept and shown beside the rating.
+
+**Languages.** Summaries are English only. In Pidgin, Hausa, Yorùbá and Igbo the app shows the English summary inside the translated sentence around it. Claim versions are ones we wrote: English, and Pidgin where it sounds natural. No native speaker has checked the Pidgin.
+
+**Checked:** every link was opened on **8 December 2026**, and its title, date and verdict were read from the page.
+
+**How we chose them.** A team member approved this rule: from a list of 66 candidates, keep only links we opened and confirmed (49) with low or medium partisan risk (45). Then drop repeated claims, rules that are out of date, and reports of a single local incident that people are unlikely to forward. That left 35. Each entry in `src/lib/factchecks-public.ts` notes its candidate number. Dropped:
+- Not opened and confirmed (17): cand-50 to cand-66.
+- High partisan risk (4): cand-28, 45, 48, 49.
+- Same claim as one we kept (2): cand-01 (voting without a PVC; we keep cand-31), cand-46 (same Etsako East result sheet as cand-10).
+- Out of date (4): cand-36, 37 and 38 (2019, before BVAS; electronic result upload has since changed), cand-42 (2021 card collection in Anambra).
+- A single local incident (3): cand-05, 11, 12.
+- No verdict; the outlet only reported that a quote was disowned (1): cand-16.
+
+We kept two other PVC claims (cand-02, using your VIN; cand-30, using a printout) because they spread as separate tips. The 16-states claim appears once (cand-34).
+
+**Licence: not yet confirmed.** We have not confirmed that these outlets allow reuse. We store facts (claim, verdict, date) with credit and a link, not their writing. **Before any public launch we must ask each outlet for permission** and follow its terms.
+
+**Limits.**
+- Some checks are about one polling unit or one event. They say what happened there, not a general rule.
+- Rules change. The 2019 item (which finger to use) reflects INEC guidance at the time.
+- Verdicts are the outlets'. Tabbat did not check the facts again.
+- The matcher is strict. A message must state the same claim to get one of these answers; many rewordings get no answer and go to people.
+
 
 **Forms for people.** The [kits](kits/README.md) are blank forms. They are not data and not evidence of testing.
 
 ## 3. Collection process
 
-- **Sources:** nothing was collected from real people or live platforms. Notices, fact-checks, posts and triage messages were written for the demo by the team, with AI help.
+- **Sources:** nothing was collected from real people or live platforms. Notices, the 8 invented fact-checks, posts and triage messages were written for the demo by the team, with AI help. The 35 public fact-checks were read from the outlets' own websites (section 2a).
 - **Sampling:** no sampling from a real population. Test texts were written to cover each fact-check, each language and each kind of text listed above.
 - **Tools:** AI agents drafted the validation, held-out and sealed test sets. A program in `scripts/` makes the edited-notice cases and the typo copies.
 - **Time frame:** the validation, held-out and first sealed sets were drafted on 3 December 2026. The first Tabbat commit is dated 3 December 2026; earlier work was not saved in this repository. Exact drafting dates for the seed data, and how much of it a person or an AI wrote, were not recorded.
@@ -102,7 +139,7 @@ Counts were checked against the files, except the sealed test sets. We did not o
 
 ## 6. Distribution
 
-- **Licence:** our data is under [MIT](../LICENSE). The organisers' data keeps its own licence (CC BY 4.0).
+- **Licence:** our data is under [MIT](../LICENSE). The organisers' data keeps its own licence (CC BY 4.0). MIT does not cover the outlets' articles: the public fact-checks only link to them, and their reuse terms are not yet confirmed (section 2a).
 - **Access and hosting:** in this repository, in the project's public GitHub fork. Nothing is hosted elsewhere.
 - **Versioning:** use the git commit. The sealed sets must not change; their hashes are below.
 - **Checksums (SHA-256):**
@@ -133,4 +170,4 @@ Counts were checked against the files, except the sealed test sets. We did not o
   - The organisers' 105 `pcm` records are in English, and their 300 claims come from 9 sentence patterns ([evaluation-claims.md](evaluation-claims.md)).
   - Harmful triage records have more copies on average (10.6) than harmless ones (2.7). The model uses copies, so this test favours it.
   - Some triage wording repeats archive claims.
-  - All test sets were written from the same 8 fact-checks the app uses, so they cannot show how Tabbat handles new kinds of rumour.
+  - All test sets were written from the 8 invented fact-checks, so they cannot show how Tabbat handles new kinds of rumour. No test set covers the 35 public fact-checks, so matching on those is not measured.

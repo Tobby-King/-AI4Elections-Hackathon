@@ -53,19 +53,19 @@ None of parts 1 to 6 checks a signature. A matched old fact-check is shown witho
 
 ## Training and data
 
-Full details: [datasheet.md](datasheet.md). All training and test data listed there is synthetic (invented). The proportion of real data is zero.
+Full details: [datasheet.md](datasheet.md). All training and test data listed there is synthetic (invented), except the archive's 35 public fact-checks: real articles by CDD West Africa and DUBAWA, stored as our own short summary with a link.
 
 | Part | Data | Size | Languages |
 |---|---|---|---|
 | Triage | `src/lib/triage-data.ts`, trained when the app starts | 60 messages (30 harmful, 30 not) | Mostly English, with some Pidgin and Hausa |
-| Claim matcher | Word weights from the seed fact-check archive and its variants, plus the English claims | 8 fact-checks, 26 variants | English, Pidgin, Hausa; Yorùbá and Igbo for one claim only |
+| Claim matcher | Word weights from the fact-check archive and its variants, plus the English claims | 8 invented + 35 public fact-checks; 108 variants (26 invented, 82 we wrote for the public ones) | English, Pidgin, Hausa; Yorùbá and Igbo for one claim only |
 | Altered-notice check | The signed notices in the registry | 8 seed notices | 7 English, 1 Hausa |
 | Language detector | Built-in word and letter weights | Not a trained set | Five languages |
 | Draft writer and planner | Not trained by us. Their makers describe their own training data. We did not check it | Not known to us | Not known to us |
 
-**Collection method.** Written for the demo by the team, with AI help. No messages were collected from real people or live platforms.
+**Collection method.** Written for the demo by the team, with AI help. No messages were collected from real people or live platforms. The 35 public fact-checks were read from the outlets' websites on 8 December 2026 (see the datasheet, section 2a).
 
-**Licences.** Our data is MIT, with the code. The organisers' 300 synthetic claims, used only for testing, are CC BY 4.0 according to their data pack.
+**Licences.** Our data is MIT, with the code. The organisers' 300 synthetic claims, used only for testing, are CC BY 4.0 according to their data pack. The outlets' reuse terms for the public fact-checks are not yet confirmed; permission must be sought before any public launch.
 
 **Known gaps.**
 
