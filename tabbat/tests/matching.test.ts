@@ -745,11 +745,32 @@ test("a wrong code with an odd dash or hidden character is not official", async 
 test("very long rows of one sign do not freeze the checker", () => {
   const jobs: [string, (t: string) => unknown][] = [["normalize", N.normalize], ["exactForm", N.exactForm], ["tokenize", N.tokenize], ["isHarmlessCopy", (t) => N.isHarmlessCopy(E, t, "TB-7K3Q")],
     ["isBareCheckCode", N.isBareCheckCode], ["looksLikeCheckCode", N.looksLikeCheckCode], ["readMessage", readMessage]];
+  // Other test files run at the same time, so a fixed time limit is unreliable.
+  // Instead: four times the text may take at most about four times as long
+  // (8x and 25 ms allow for noise, memory and garbage collection; a slowdown
+  // that grows with the square of the length would take 16x), plus a generous
+  // cap that only a freeze would break. A busy computer can spoil one round of
+  // timings, so up to three rounds are tried; a real slowdown fails all three.
+  const time = (f: (t: string) => unknown, t: string) => { const s = performance.now(); f(t); return performance.now() - s; };
   for (const [name, f] of jobs) for (const u of ["-", "\n", ">", "*", "~", " ", "_", "1"]) {
-    const t = `x${u.repeat(60000)}x`;
-    // Best of three, so a busy computer does not fail the test.
-    const best = Math.min(...[0, 1, 2].map(() => { const s = performance.now(); f(t); return performance.now() - s; }));
-    assert.ok(best < 100, `${name} ${JSON.stringify(u)} ${best}`);
+    const short = `x${u.repeat(15000)}x`, long = `x${u.repeat(60000)}x`;
+    f(short); f(long);
+    let what = "";
+    for (let round = 0; round < 3; round++) {
+      let t15 = Infinity, t60 = Infinity;
+      for (let i = 0; i < 5; i++) { t15 = Math.min(t15, time(f, short)); t60 = Math.min(t60, time(f, long)); }
+      assert.ok(t60 < 2000, `${name} ${JSON.stringify(u)} 60k: ${t60.toFixed(1)} ms`);
+      what = t60 < 8 * t15 + 25 ? "" : `${name} ${JSON.stringify(u)} 15k: ${t15.toFixed(1)} ms, 60k: ${t60.toFixed(1)} ms`;
+      if (!what) break;
+    }
+    assert.equal(what, "", "grows faster than the text");
+  }
+  // readMessage gives up on texts over 1200 characters, so test it just under that.
+  for (const t of [...["-", "\n", ">", "*", "~", " ", "_", "1", ",", "|"].map((u) => `x${u.repeat(1190)}x`), "-a".repeat(595), "a ".repeat(595), "a,".repeat(595)]) {
+    assert.ok(t.length <= 1200);
+    readMessage(t);
+    const best = Math.min(...[0, 1, 2].map(() => time(readMessage, t)));
+    assert.ok(best < 1000, `readMessage ${JSON.stringify(t.slice(0, 4))} ${best.toFixed(1)} ms`);
   }
 });
 
