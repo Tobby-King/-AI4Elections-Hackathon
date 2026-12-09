@@ -1,6 +1,6 @@
 # Public demo plan
 
-**Nothing is online. The team must approve before anyone deploys.** Apply the package fixes in [security-check.md](security-check.md) first. Deploying also costs money. See the estimate in [growth-cost-pilot.md](growth-cost-pilot.md).
+**The public demo is online at https://tabbat-production.up.railway.app/check** (team-approved, 9 December 2026). It runs on Railway: see [railway-deploy.md](railway-deploy.md). The team pays for it; the hackathon gives only Azure credits. Any other deployment also costs money. See the estimate in [growth-cost-pilot.md](growth-cost-pilot.md).
 
 ## What visitors may do
 
@@ -36,7 +36,7 @@
 | 8 | Name two people who watch the site | Names and hours filled in | |
 | 9 | Open the link to the judges | | |
 
-Docker was not installed on our test laptop, so the Docker image was **not tested** there. Use a machine that has Docker. The full setup is in [aws-deploy.md](aws-deploy.md).
+Docker was not installed on our test laptop, so `docker compose` was **not tested** there. Railway builds a near copy of the image (`tabbat/Dockerfile.railway`) and it runs. Use a machine that has Docker. The full setup is in [aws-deploy.md](aws-deploy.md).
 
 ## Switch it off when
 

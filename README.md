@@ -4,7 +4,7 @@
 
 - **Track:** 1, Information Integrity (AI and Trustworthy Electoral Information)
 - **Team:** 10x Brains
-- **Live demo:** coming soon (link added before 13 Dec)
+- **Live demo:** https://tabbat-production.up.railway.app/check (public demo mode: invented data, no sign-in, staff tools closed; [how it is hosted](tabbat/docs/railway-deploy.md))
 - **Demo video:** coming soon (link added before 13 Dec)
 - **App folder:** [`tabbat/`](tabbat/). Full guide: [tabbat/README.md](tabbat/README.md)
 
@@ -55,7 +55,7 @@ echo "TABBAT_KEY_ENCRYPTION_KEY=$(openssl rand -base64 32)" > .env   # encrypts 
 docker compose -f docker-compose.demo.yml up -d --build
 ```
 
-Then open http://localhost/check. To stop it: `docker compose -f docker-compose.demo.yml down`. We could not test the Docker image ourselves, because Docker was not installed on our laptop. See [tabbat/docs/aws-deploy.md](tabbat/docs/aws-deploy.md) for the full setup and how to put the public demo online.
+Then open http://localhost/check. To stop it: `docker compose -f docker-compose.demo.yml down`. Docker was not installed on our laptop, so we did not run `docker compose` ourselves. The live demo is built from a near copy of the same image on Railway ([railway-deploy.md](tabbat/docs/railway-deploy.md)). See [tabbat/docs/aws-deploy.md](tabbat/docs/aws-deploy.md) for the full setup and how to put the public demo online.
 
 ## Screenshots
 

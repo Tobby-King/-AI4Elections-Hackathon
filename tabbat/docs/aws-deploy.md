@@ -1,12 +1,12 @@
 # Deploying Tabbat on AWS EC2
 
-> **Docker was not tested.** Read [public-demo-plan.md](public-demo-plan.md) first. The team must approve the cost and deployment. The election date in the demo is made up. Package fixes in [security-check.md](security-check.md) are not applied yet.
+> **`docker compose` was not tested.** The live demo on Railway builds a near copy of the image ([railway-deploy.md](railway-deploy.md)). Read [public-demo-plan.md](public-demo-plan.md) first. The team must approve the cost and deployment. The election date in the demo is made up.
 
 One machine runs everything: the web app, Tabbat's own model (Qwen3 via llama.cpp), the read-aloud voices (Kokoro), and Caddy for HTTPS. Only ports 80 and 443 are public; the model and voice servers sit on Docker's internal network and need a shared key.
 
 ## Deploy the public demo
 
-**The user runs these steps. Nothing has been deployed, and no cloud resources exist yet.** Docker was not installed on our test laptop, so the image has not been built there. We checked the same settings by running the built app with `TABBAT_PUBLIC_DEMO=true` (see "What we checked" below).
+**The user runs these steps. Nothing has been deployed on AWS.** The live demo runs on Railway instead: see [railway-deploy.md](railway-deploy.md). Docker was not installed on our test laptop, so the image has not been built there. We checked the same settings by running the built app with `TABBAT_PUBLIC_DEMO=true` (see "What we checked" below).
 
 The public demo needs no model and no voices. Its only secret is `TABBAT_KEY_ENCRYPTION_KEY`, made on the machine in step 2. It runs only the app and Caddy (for HTTPS) from `docker-compose.demo.yml`. That file forces public demo mode on, so it cannot be switched off by mistake in `.env`.
 
