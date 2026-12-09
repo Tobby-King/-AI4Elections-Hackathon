@@ -76,7 +76,7 @@ Source: [altered-notice-test.md](altered-notice-test.md)
 - Only text and captions are checked. Images, sound and video are not.
 - Every translated voter answer awaits native-speaker review. All fact-check summaries exist in five languages, but the translations are unreviewed AI drafts.
 - All numbers are from invented data. No test with real users, outside security testers or fact-checkers is recorded.
-- JSON files and one program cannot carry national load.
+- SQLite files on one server and one program cannot carry national load.
 
 ## 5. Conditions for further testing
 
