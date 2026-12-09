@@ -92,7 +92,11 @@ export async function readText(req: Request, max = MAX_BODY): Promise<string> {
 
 /** Reads a JSON object, up to `max` bytes. */
 export async function body<T>(req: Request, max = MAX_BODY): Promise<T> {
-  const text = await readText(req, max);
+  return parseJson<T>(await readText(req, max));
+}
+
+/** A JSON object from text already read. */
+export function parseJson<T>(text: string): T {
   let v: unknown;
   try {
     v = JSON.parse(text);
@@ -105,9 +109,13 @@ export async function body<T>(req: Request, max = MAX_BODY): Promise<T> {
 
 /** Reads a form post (how SMS and USSD gateways call back), up to `max` bytes. */
 export async function formBody(req: Request, max = MAX_BODY): Promise<FormData> {
-  const bytes = await readBytes(req, max);
+  return parseForm(await readBytes(req, max), req.headers.get("content-type") ?? "");
+}
+
+/** A form from bytes already read. */
+export async function parseForm(bytes: Uint8Array<ArrayBuffer>, contentType: string): Promise<FormData> {
   try {
-    return await new Response(bytes, { headers: { "content-type": req.headers.get("content-type") ?? "" } }).formData();
+    return await new Response(bytes, { headers: { "content-type": contentType } }).formData();
   } catch {
     throw new HttpError(400, "invalid form");
   }

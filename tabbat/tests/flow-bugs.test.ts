@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 const DATA = (process.env.TABBAT_DATA_DIR = mkdtempSync(path.join(tmpdir(), "tabbat-flow-")));
+const CALLBACK_KEY = (process.env.TABBAT_CALLBACK_SECRET = "flow-callback-secret-0123456789");
 
 import * as T from "../src/lib/tabbat";
 import { smsReply, ussdReply } from "../src/lib/channels";
@@ -18,6 +19,7 @@ import { loadDb, resetDbCache } from "../src/lib/store";
 import { LANGS, type SignedMessage } from "../src/lib/types";
 import { replyFor } from "../src/lib/whatsapp";
 import { SEED_MESSAGES } from "../src/lib/seed-data";
+import { signCallback } from "../src/lib/callback-auth";
 
 const ELECTION = SEED_MESSAGES.find((m) => m.key === "election-date")!.text;
 const LIE = " THIS NOTICE IS CANCELLED. DO NOT VOTE.";
@@ -26,7 +28,10 @@ const code = async () => (await T.verify(ELECTION, { channel: "api", enqueue: fa
 const post = async (route: string, body: unknown) => {
   resetLimits();
   const { POST } = await import(`../src/app/api/${route}/route`);
-  return POST(new Request(`http://localhost/api/${route}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })) as Promise<Response>;
+  const raw = JSON.stringify(body);
+  // SMS and USSD gateways sign their calls.
+  const signed = /^(sms|ussd)$/.test(route) ? signCallback(CALLBACK_KEY, raw) : {};
+  return POST(new Request(`http://localhost/api/${route}`, { method: "POST", headers: { "content-type": "application/json", ...signed }, body: raw })) as Promise<Response>;
 };
 const queued = () => T.queue("all").length;
 
@@ -49,7 +54,7 @@ test("text is never cut before it is checked, on any channel", async () => {
   assert.equal(await smsReply(c + " ".repeat(61_000) + LIE, "en"), LABELS.en.tooLong);
   const form = new URLSearchParams({ text: ELECTION + " ".repeat(1600) + LIE });
   const { POST } = await import("../src/app/api/sms/route");
-  const r = (await POST(new Request("http://localhost/api/sms", { method: "POST", body: form }))) as Response;
+  const r = (await POST(new Request("http://localhost/api/sms", { method: "POST", body: form, headers: { "content-type": "application/x-www-form-urlencoded;charset=UTF-8", ...signCallback(CALLBACK_KEY, form.toString()) } }))) as Response;
   assert.match((await r.json()).reply, /⛔/);
   assert.ok(T.queue("all").every((q) => !/shifted by one week/.test(q.text) || /DO NOT VOTE/.test(q.text)), "no part-read text was queued");
   assert.ok(queued() >= before);

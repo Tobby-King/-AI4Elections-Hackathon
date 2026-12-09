@@ -15,6 +15,8 @@ process.env.TABBAT_DATA_DIR = DATA;
 process.env.MONITOR_SCHEDULER = "off";
 process.env.WHATSAPP_APP_SECRET = "test-app-secret";
 process.env.TABBAT_TRUSTED_PROXY_HOPS = "1";
+process.env.TABBAT_CALLBACK_SECRET = "test-callback-secret-0123456789";
+delete process.env.TABBAT_ALLOW_UNSIGNED_CALLBACKS;
 for (const k of ["TABBAT_PUBLIC_DEMO", "TABBAT_DEMO_PASSCODE", "TABBAT_SESSION_SECRET", "TABBAT_REQUIRE_STRONG_PASSCODE", "TELEGRAM_WEBHOOK_SECRET", "MONITOR_LIVE_SEARCH"]) delete process.env[k];
 
 // A pretend cookie jar, because there is no web server here.
@@ -35,18 +37,22 @@ import { dropPaidServices, llmConfig, publicDemo } from "../src/lib/llm";
 import { listVoices } from "../src/lib/tts";
 import { handlePayload, sendText, validSignature, verifySubscription } from "../src/lib/whatsapp";
 import { workerAuthorized } from "../src/lib/monitor/worker-auth";
+import { checkCallback, resetCallbackMemory, signCallback } from "../src/lib/callback-auth";
 
 const API = path.join(process.cwd(), "src/app/api");
 type Handler = (req: Request, ctx?: unknown) => Promise<Response>;
 const load = (p: string) => import(path.join(API, p, "route.ts")) as Promise<Record<string, Handler>>;
 const ctx = (params: Record<string, string>) => ({ params: Promise.resolve(params) });
 
-function req(url: string, init: { method?: string; json?: unknown; raw?: BodyInit; headers?: Record<string, string>; ip?: string } = {}) {
+// Calls to the SMS and USSD gateway routes are signed like a real gateway would, unless a test says otherwise.
+const GATEWAY = /^\/api\/(sms|ussd)$/;
+function req(url: string, init: { method?: string; json?: unknown; raw?: BodyInit; headers?: Record<string, string>; ip?: string; unsigned?: boolean } = {}) {
   const raw = init.raw ?? (init.json !== undefined ? JSON.stringify(init.json) : undefined);
+  const signed = GATEWAY.test(url) && !init.unsigned && typeof raw === "string" ? signCallback(process.env.TABBAT_CALLBACK_SECRET ?? "", raw) : {};
   return new Request(`http://localhost${url}`, {
     method: init.method ?? (raw === undefined ? "GET" : "POST"),
     body: raw,
-    headers: { host: "localhost", "content-type": "application/json", "x-forwarded-for": init.ip ?? "10.1.1.1", ...init.headers },
+    headers: { host: "localhost", "content-type": "application/json", "x-forwarded-for": init.ip ?? "10.1.1.1", ...signed, ...init.headers },
     ...(raw instanceof ReadableStream ? { duplex: "half" } : {}),
   } as RequestInit);
 }
@@ -78,6 +84,7 @@ async function inDemo<R>(fn: () => Promise<R>): Promise<R> {
 beforeEach(() => {
   jar.clear();
   H.resetLimits();
+  resetCallbackMemory();
   T.db();
 });
 
@@ -280,7 +287,7 @@ const STAFF: [string, string, string, Record<string, string>?][] = [
   ["monitor/rumours/[id]/drafts", "POST", "reviewer", { id: "r" }], ["monitor/rumours/[id]/drafts/[draftId]", "PATCH", "reviewer", { id: "r", draftId: "d" }], ["monitor/rumours/[id]/drafts/[draftId]", "POST", "reviewer", { id: "r", draftId: "d" }],
   ["monitor/watchlists", "POST", "reviewer"], ["monitor/watchlists/[id]", "PUT", "reviewer", { id: "w" }], ["monitor/watchlists/[id]", "DELETE", "reviewer", { id: "w" }],
 ];
-const PUBLIC = ["channels", "health", "insights", "insights/render", "insights/stream", "issuers", "monitor/sample/[kind]/[file]", "registry", "session", "sms", "telegram", "ticket/[code]", "transparency", "trends", "tts", "tts/voices", "ussd", "verify", "whatsapp", "x", "x/[id]/check"];
+const PUBLIC = ["channels", "health", "insights", "insights/render", "insights/stream", "issuers", "monitor/sample/[kind]/[file]", "phone", "registry", "session", "sms", "telegram", "ticket/[code]", "transparency", "trends", "tts", "tts/voices", "ussd", "verify", "whatsapp", "x", "x/[id]/check"];
 const SECRET = ["monitor/worker", "x/live/poll"];
 
 async function callStaff([p, method, , params]: (typeof STAFF)[number]) {
@@ -382,6 +389,56 @@ test("Telegram: closed in production without a secret, checks it, ignores repeat
     assert.equal(answered, 20);
   } finally {
     delete process.env.TELEGRAM_WEBHOOK_SECRET;
+  }
+});
+
+test("SMS and USSD callbacks: only signed, fresh, once", async () => {
+  const sms = (json: unknown, extra: { headers?: Record<string, string>; unsigned?: boolean } = {}) => load("sms").then((m) => m.POST(req("/api/sms", { json, ...extra })));
+  const ussd = (json: unknown, extra: { headers?: Record<string, string>; unsigned?: boolean } = {}) => load("ussd").then((m) => m.POST(req("/api/ussd", { json, ...extra })));
+  assert.equal((await sms({ text: "help" })).status, 200, "signed");
+  assert.equal((await sms({ text: "help" }, { unsigned: true })).status, 401, "unsigned");
+  const u = await ussd({ text: "" }, { unsigned: true });
+  assert.equal(u.status, 401);
+  assert.match(await u.text(), /^END /);
+  assert.match(await (await ussd({ text: "" })).text(), /^CON/);
+  // Signed with another secret, or for another body.
+  const body = JSON.stringify({ text: "help" });
+  assert.equal((await sms({ text: "help" }, { headers: signCallback("another-secret-0123456789", body) })).status, 401);
+  assert.equal((await sms({ text: "help" }, { headers: signCallback(process.env.TABBAT_CALLBACK_SECRET!, JSON.stringify({ text: "menu" })) })).status, 401);
+  // Too old, from the future, or a copy.
+  assert.equal((await sms({ text: "help" }, { headers: signCallback(process.env.TABBAT_CALLBACK_SECRET!, body, Date.now() - 6 * 60_000) })).status, 401);
+  assert.equal((await sms({ text: "help" }, { headers: signCallback(process.env.TABBAT_CALLBACK_SECRET!, body, Date.now() + 6 * 60_000) })).status, 401);
+  const once = signCallback(process.env.TABBAT_CALLBACK_SECRET!, body);
+  assert.equal((await sms({ text: "help" }, { headers: once })).status, 200);
+  assert.equal((await sms({ text: "help" }, { headers: once })).status, 409, "the same call sent again");
+  // A form post (how Africa's Talking calls) is signed over its raw body too.
+  const form = new URLSearchParams({ from: "+2348012345678", text: "help" }).toString();
+  assert.equal((await (await load("sms")).POST(req("/api/sms", { raw: form, headers: { "content-type": "application/x-www-form-urlencoded" } }))).status, 200);
+  assert.equal((await (await load("sms")).POST(req("/api/sms", { raw: form, unsigned: true, headers: { "content-type": "application/x-www-form-urlencoded" } }))).status, 401);
+});
+
+test("SMS callbacks: no secret means closed; the local-test flag never works in production", async () => {
+  const env = process.env as Record<string, string | undefined>;
+  const key = env.TABBAT_CALLBACK_SECRET;
+  const call = (r: Request) => () => checkCallback(r, "{}");
+  const unsigned = new Request("http://localhost/api/sms", { method: "POST" });
+  try {
+    delete env.TABBAT_CALLBACK_SECRET;
+    assert.throws(call(unsigned), (e: HttpError) => e.status === 503);
+    env.TABBAT_CALLBACK_SECRET = "short";
+    assert.throws(call(unsigned), (e: HttpError) => e.status === 503, "a short secret counts as none");
+    env.TABBAT_ALLOW_UNSIGNED_CALLBACKS = "true";
+    assert.doesNotThrow(call(unsigned), "local test flag");
+    const was = env.NODE_ENV;
+    env.NODE_ENV = "production";
+    try {
+      assert.throws(call(unsigned), HttpError, "flag ignored in production");
+    } finally {
+      if (was === undefined) delete env.NODE_ENV; else env.NODE_ENV = was;
+    }
+  } finally {
+    env.TABBAT_CALLBACK_SECRET = key;
+    delete env.TABBAT_ALLOW_UNSIGNED_CALLBACKS;
   }
 });
 
@@ -550,6 +607,9 @@ test("public demo: voters can still check messages, look up tickets and read the
     assert.match(await (await (await load("ussd")).POST(req("/api/ussd", { json: { text: "" } }))).text(), /^CON/);
     const form = new URLSearchParams({ from: "+2348012345678", text: notice.checkCode }).toString();
     assert.ok((await (await (await load("sms")).POST(req("/api/sms", { raw: form, headers: { "content-type": "application/x-www-form-urlencoded" } }))).json()).reply.length > 10);
+    // The basic-phone simulator on the website needs no gateway signature.
+    assert.ok((await (await (await load("phone")).POST(req("/api/phone", { json: { channel: "sms", text: notice.checkCode } }))).json()).reply.length > 10);
+    assert.match((await (await (await load("phone")).POST(req("/api/phone", { json: { channel: "ussd", text: "" } }))).json()).reply, /^CON/);
   });
   assert.doesNotMatch(readFileSync(path.join(DATA, "state.json"), "utf8"), /2348012345678/);
 });
