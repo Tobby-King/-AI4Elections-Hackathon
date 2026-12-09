@@ -10,8 +10,7 @@ Licences in this repository
 
 - The organisers' files keep the organisers' terms. These are the files from
   the #AI4Elections Hackathon template by Rise Networks: data/, docs/,
-  notebooks/, src/, tools/ and requirements.txt. (docs/PR_DESCRIPTION_*.md
-  is ours.) As stated under "Licences" in docs/00_hackathon_template_README.md:
+  notebooks/, src/, tools/ and requirements.txt. As stated under "Licences" in docs/00_hackathon_template_README.md:
   code is under the MIT License, and documentation and synthetic data are
   under CC BY 4.0.
 
