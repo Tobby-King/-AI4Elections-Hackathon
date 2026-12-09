@@ -6,16 +6,19 @@ This is a plan. Nothing here has been bought, agreed or started. No partner has 
 
 ### Today
 
-Everything public is in one file, `state.json`. Keys are in `keys.json`. Monitoring has its own file. See `src/lib/store.ts` and `src/lib/monitor/store.ts`.
+The public data is in one SQLite file, `state.db`. Keys are in a second file, `keys.db`. SQLite is a small database kept in a file. It is built into Node 22.13 and newer, so there is nothing to install. Monitoring still has its own JSON file. See `src/lib/store.ts`, `src/lib/doc-file.ts` and `src/lib/monitor/store.ts`.
 
 | Good | Problem |
 |---|---|
-| Nothing to install | One server only. Two would overwrite each other |
-| A new file replaces the old one in one step | Every check writes the whole file again |
+| Nothing to install | One server only. A second server would have its own copy of the data in memory |
+| A save writes only the rows that changed, in one step (a transaction) | All data is still loaded into memory at start |
+| WAL mode: reading never waits for a save | New messages are still compared with every open message |
+| Several processes can save to the same file without losing rows (tested) | Plain settings and totals: the last save wins |
 | Lists have limits | 2,000 review messages at most, then some are dropped |
-| Private keys are in a separate file | They are still on the server |
+| Private keys are in a separate file | They are still on the server, not encrypted |
+| Old `state.json` and `keys.json` are moved in once, and kept as a backup | |
 
-In our test, 10 new messages at once took 97.6 ms (half) with a short list and 1,180.6 ms with a full one. See [load-test.md](load-test.md).
+In our test, with 10 new messages at once and 2,000 already waiting, half the answers came within about 73 to 77 ms with SQLite, against 113 to 135 ms with the old JSON file (two runs each). See [load-test.md](load-test.md).
 
 ### Move to PostgreSQL
 
@@ -28,7 +31,7 @@ In our test, 10 new messages at once took 97.6 ms (half) with a short list and 1
 | `audit` | `audit_events`, add-only | Staff actions must never be lost |
 | `metrics` | `daily_counts` | Add 1, instead of writing a whole file |
 | `monitor.json` | five tables: watchlists, findings, rumours, alerts, runs | Keep staff data apart from public data |
-| `keys.json` | **not in the database** | Use a key service or hardware key |
+| `keys.db` | **not in the database** | Use a key service or hardware key |
 | Rate limits and open sign-ins (in memory) | Shared store with expiry | Needed for more than one server |
 
 Two rules:
@@ -40,11 +43,64 @@ Two rules:
 
 Order of work:
 
-1. Add a storage layer and tests, with the JSON store still behind it.
+1. Add a storage layer and tests, with the SQLite store still behind it.
 2. Move fact-checks, review items and counts.
 3. Move the registry. Check that every hash matches before and after.
 4. Move the keys out of the server.
 5. Run the load test again. Try restoring a backup. Only then add a second server.
+
+The SQLite store already writes one row per item, with one transaction per save. Each list maps to one table above, so moving the rows is a copy, not a redesign.
+
+### Cost of the PostgreSQL setup (estimate)
+
+**These are estimates, not quotes.** Nothing has been bought.
+
+- **Prices:** AWS on-demand prices for **Africa (Cape Town), `af-south-1`**, in US dollars before tax. We read them on **9 December 2026** from AWS's public price list files. Those files were published on 8 December 2026 (database and servers), 25 November 2026 (load balancer) and 19 November 2026 (data out). **Check them again before any decision.** Prices change.
+- **Why Cape Town:** it is the only full AWS region in Africa. A European region may be cheaper or closer by network; we did not compare. There is an AWS Local Zone in Lagos, but we did not check whether it offers a managed database. Where the data may be kept must also be checked under the Nigeria Data Protection Act 2023.
+- **Hours:** 730 a month. No discounts for paying ahead (reserved or savings plans); those would lower the cost.
+- **Server sizes are guesses.** We have not load-tested PostgreSQL or more than one server. The matcher must first find similar messages by index (see the rules above), or more servers will not help.
+- **Not included:** SMS, USSD, WhatsApp, AI, monitoring tools, domain, staff, security tests, legal advice, tax. People will likely cost the most.
+
+| Price | Amount | Source |
+|---|---|---|
+| App server `t4g.medium` (2 CPUs, 4 GB) | $0.0434 an hour | [EC2 prices](https://aws.amazon.com/ec2/pricing/on-demand/) |
+| App server `m7g.large` (2 CPUs, 8 GB) | $0.108 an hour | same |
+| PostgreSQL `db.t4g.medium` (2 CPUs, 4 GB), with a standby copy in a second data centre (Multi-AZ) | $0.164 an hour | [RDS for PostgreSQL prices](https://aws.amazon.com/rds/postgresql/pricing/) |
+| PostgreSQL `db.m6g.xlarge` (4 CPUs, 16 GB), Multi-AZ | $0.834 an hour | same |
+| Database disk (gp3), Multi-AZ | $0.302 per GB a month | same |
+| Extra backup space (beyond the free amount) | $0.113 per GB a month | same |
+| Load balancer (spreads visitors across servers) | $0.03 an hour, plus $0.0095 per capacity unit an hour | [Load balancer prices](https://aws.amazon.com/elasticloadbalancing/pricing/) |
+| Data sent to the internet | First 100 GB a month free (all regions together). Then $0.154 per GB for the first 10 TB | [Data transfer prices](https://aws.amazon.com/ec2/pricing/on-demand/#Data_Transfer) |
+
+The machine-readable files we read: `https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<AmazonRDS, AmazonEC2, AWSELB or AWSDataTransfer>/current/af-south-1/index.json`.
+
+**Pilot on PostgreSQL, one month**
+
+| Item | Sum | Cost |
+|---|---|---:|
+| 2 app servers `t4g.medium` | 2 × 0.0434 × 730 | $63.36 |
+| PostgreSQL `db.t4g.medium`, Multi-AZ | 0.164 × 730 | $119.72 |
+| Database disk, 50 GB | 50 × 0.302 | $15.10 |
+| Extra backups, we guess 50 GB | 50 × 0.113 | $5.65 |
+| Load balancer, we guess 1 capacity unit on average | 0.03 × 730 + 0.0095 × 730 | $28.84 |
+| Data out, we guess 200 GB | (200 − 100) × 0.154 | $15.40 |
+| **Total** | | **$248.07** |
+
+**National election month, one month**
+
+| Item | Sum | Cost |
+|---|---|---:|
+| 4 app servers `m7g.large` | 4 × 0.108 × 730 | $315.36 |
+| PostgreSQL `db.m6g.xlarge`, Multi-AZ | 0.834 × 730 | $608.82 |
+| Database disk, 200 GB | 200 × 0.302 | $60.40 |
+| Extra backups, we guess 400 GB | 400 × 0.113 | $45.20 |
+| Load balancer, we guess 10 capacity units on average | 0.03 × 730 + 10 × 0.0095 × 730 | $91.25 |
+| Data out, we guess 2 TB (2,048 GB) | (2,048 − 100) × 0.154 | $299.99 |
+| **Total** | | **$1,421.02** |
+
+How we sized the disk: one review message took about 650 bytes in the load test. A million messages, with indexes and room to grow, fit in a few GB. 200 GB leaves a wide margin. Outside the election weeks, the national setup can shrink back to the pilot size.
+
+For comparison, the SQLite setup today needs one server. One `t4g.large` (2 CPUs, 8 GB, $0.0867 an hour) with a 50 GB disk ($0.1047 per GB a month) in Cape Town is about 0.0867 × 730 + 50 × 0.1047 = **$68.53** a month.
 
 ## 2. Cost estimate
 

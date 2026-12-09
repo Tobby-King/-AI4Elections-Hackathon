@@ -1,7 +1,8 @@
 /** Faults found by a tester in the voter, ticket, signing and storage flows. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -279,7 +280,10 @@ test("a message with a phone number is answered after its fact-check, but not wi
   T.approve(item.id, "reviewer-amina", { claim: "Paying makes a vote count double in Kontagora.", rating: "false", summary: { en: "Each vote counts once." } });
   assert.equal((await web(text)).outcome, "factcheck");
   assert.equal((await web(text.replace("08031112222", "08031113333"))).outcome, "unverified");
-  const saved = readFileSync(path.join(DATA, "state.json"), "utf8");
+  T.db().save();
+  // The raw bytes of the database and its write-ahead log, so old copies of a row count too.
+  const saved = ["state.db", "state.db-wal"].filter((f) => existsSync(path.join(DATA, f))).map((f) => readFileSync(path.join(DATA, f)).toString("latin1")).join("");
+  assert.ok(saved.includes("Kontagora"), "the test reads the right file");
   assert.ok(!saved.includes("8031112222"));
 });
 
@@ -291,11 +295,16 @@ test("damaged data stops the app with a clear message and is never replaced", as
   };
   const use = (dir: string) => { resetDbCache(); process.env.TABBAT_DATA_DIR = dir; };
   try {
-    for (const file of ["state.json", "keys.json"]) for (const how of ["empty", "short", "missing", "{}"]) {
+    for (const file of ["state.db", "keys.db"]) for (const how of ["empty", "short", "missing", "{}"]) {
       const dir = copy(), f = path.join(dir, file);
-      const whole = readFileSync(f, "utf8");
+      // Everything saved is in the main file, so cutting it really loses data.
+      const c = new DatabaseSync(f);
+      c.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+      c.close();
+      const whole = readFileSync(f);
       if (how === "missing") rmSync(f);
-      else writeFileSync(f, how === "empty" ? "" : how === "short" ? whole.slice(0, whole.length / 2) : "{}");
+      else writeFileSync(f, how === "empty" ? "" : how === "short" ? whole.subarray(0, whole.length / 2) : "{}");
+      const before = existsSync(f) ? readFileSync(f) : undefined;
       use(dir);
       assert.throws(() => loadDb(generateEd25519), (e: Error) => e.name === "DataError" && e.message.includes(file), `${file} ${how}`);
       const r = await post("verify", { text: ELECTION });
@@ -304,15 +313,19 @@ test("damaged data stops the app with a clear message and is never replaced", as
       const { GET } = await import("../src/app/api/health/route");
       assert.equal((await GET(new Request("http://localhost/api/health"))).status, 503);
       assert.match(await smsReply(ELECTION, "en"), /cannot check messages/);
+      assert.deepEqual(existsSync(f) ? readFileSync(f) : undefined, before, `${file} ${how} was not replaced`);
     }
     // One changed word in the middle of the registry.
-    const dir = copy(), f = path.join(dir, "state.json");
-    const s = JSON.parse(readFileSync(f, "utf8"));
-    const entry = s.registry.find((e: { body: { text?: string } }) => e.body.text === ELECTION);
+    const dir = copy(), c = new DatabaseSync(path.join(dir, "state.db"));
+    const rows = c.prepare("SELECT rid, json FROM rows WHERE field = 'registry' ORDER BY ord, rid").all() as { rid: number; json: string }[];
+    const registry = rows.map((r) => JSON.parse(r.json));
+    const at = registry.findIndex((e: { body: { text?: string } }) => e.body.text === ELECTION);
+    const entry = registry[at];
     entry.body.text = ELECTION.replace("20 February", "27 February");
-    writeFileSync(f, JSON.stringify(s));
+    c.prepare("UPDATE rows SET json = ? WHERE rid = ?").run(JSON.stringify(entry), rows[at].rid);
+    c.close();
     use(dir);
-    assert.equal(verifyChain(s.registry).ok, false);
+    assert.equal(verifyChain(registry).ok, false);
     for (const t of [entry.body.text, ELECTION, entry.body.checkCode]) assert.equal((await post("verify", { text: t })).status, 503);
     assert.throws(() => sign("INEC Kano: a normal notice that should not be signed."), /safety check/);
     // An undamaged folder from before still opens.
