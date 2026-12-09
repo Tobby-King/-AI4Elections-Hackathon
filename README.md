@@ -63,7 +63,7 @@ Then open http://localhost/check. To stop it: `docker compose -f docker-compose.
 |---|---|
 | Problem statement | [tabbat/docs/problem-statement.md](tabbat/docs/problem-statement.md) |
 | Methodology | [tabbat/docs/methodology.md](tabbat/docs/methodology.md) |
-| Evidence and evaluation (with metrics) | [Final matching test](tabbat/docs/evaluation-final.md), [evaluation report](tabbat/docs/evaluation-report.md), [claims tests](tabbat/docs/evaluation-claims.md), [edited notices test](tabbat/docs/altered-notice-test.md), [load test](tabbat/docs/load-test.md) |
+| Evidence and evaluation (with metrics) | [Second sealed matching test](tabbat/docs/evaluation-final2.md) (the clean result), [first sealed test](tabbat/docs/evaluation-final.md), [evaluation report](tabbat/docs/evaluation-report.md), [claims tests](tabbat/docs/evaluation-claims.md), [edited notices test](tabbat/docs/altered-notice-test.md), [load test](tabbat/docs/load-test.md) |
 | Test sets | [tabbat/scripts/eval-sets/](tabbat/scripts/eval-sets/) and [tabbat/scripts/eval-data.ts](tabbat/scripts/eval-data.ts). All synthetic (invented) |
 | Failure cases | [tabbat/docs/matching-errors.md](tabbat/docs/matching-errors.md), and "Main limits" in [tabbat/README.md](tabbat/README.md#main-limits) |
 | Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/) (being added) |
@@ -76,7 +76,22 @@ Then open http://localhost/check. To stop it: `docker compose -f docker-compose.
 | AI use | [tabbat/docs/ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) |
 | Licence | [MIT](tabbat/LICENSE) for our own work. Other files keep their own licence (see below) |
 
-The evaluation numbers are being run again. Read them in [tabbat/docs/evaluation-final.md](tabbat/docs/evaluation-final.md), not here.
+## Results
+
+Measured on 9 December 2026, on commit `8e1d987`, the code we submit. All test data is synthetic. Ranges are 95% ranges. Full table and caveats: [tabbat/README.md](tabbat/README.md#results).
+
+| Test | Result |
+|---|---|
+| Signature check | Only exact signed text is called official. 0 of 4,470 edited notices were wrongly called official |
+| Altered-notice check | All 4,470 edits caught. 103 of 1,006 harmless changes wrongly called altered (10.2%) |
+| Claim matching, second sealed test, run once (the clean result) | 30 of 192 known claims found: **recall 15.6% (11–21%)**. All 30 answers right: **precision 100% (89–100%)**. 0 wrong on 144 hard negatives. Reworded 0 of 48, chat style 0 of 48 |
+| Same, by language | English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5% |
+| Claim matching, first sealed test | Run 2: recall 9.0% (5–15%), precision 100% (77–100%). **Not clean:** the matcher was changed after run 1. Run 1 (3 Dec, clean): recall 7.6%, precision 100% |
+| Triage (reading order) | A secondary helper. A plain keyword list does better: 136 reads to find 80% of false claims, Tabbat 184 |
+| Load test, before and after SQLite | 100 checks at once: about 230–300 answers a second before, 865–1,048 after, 0 errors. One laptop, demo scale |
+| `npm audit` | 0 known problems |
+
+Matching finds few claims, so most messages go to a person. That is safe, but slow.
 
 ## Rules we follow
 
