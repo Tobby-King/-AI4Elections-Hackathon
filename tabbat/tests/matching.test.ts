@@ -989,3 +989,32 @@ test("short chat advice that fits the claim does not hide it, and alone is not a
   for (const t of ["Make una come before 8 or you no go vote", "Polling units will not close by 12 noon, so make una come before 8"])
     assert.equal(match(t), null, t);
 });
+
+test("common English and Pidgin ways of saying an archived claim are understood", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "Dem don shift the election, e go hold next week"],
+    ["fc-postponed", "The election no hold this Saturday again, na next week now"],
+    ["fc-postponed", "INEC don adjust the election date by one whole week"],
+    ["fc-party-card", "Carry your party card before Saturday or una no go vote"],
+    ["fc-close-noon", "All voting stops at 12 noon. If you late you don miss"],
+    ["fc-expired-pvc", "That PVC wey you collect in 2011 don expire. Dem no go collect am from your hand again"],
+    ["fc-expired-pvc", "Your voter card is expired if you registered before 2015"],
+    ["fc-bvas", "Dem no go even bring BVAS. Dem don write the results finish"],
+    ["fc-free-bus", "Free bus don land, send your BVN and PVC number make dem keep seat for you"],
+    ["fc-nin-only", "No NIN, no vote. PVC alone is useless now"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("the new English and Pidgin ways still give no answer when the claim is denied or only half said", () => {
+  for (const t of [
+    "The election go hold this Saturday, e no go hold next week",
+    "Election no hold this Saturday again",
+    "Carry your party card if you want, nobody go ask for am",
+    "All voting stops at 2:30 pm. If you late you don miss",
+    "That PVC wey you collect in 2011 still dey valid",
+    "Dem go use BVAS. Nobody don write any result",
+    "Free bus don land? Na scam, no send your BVN and PVC number",
+    "PVC alone is enough, you no need NIN",
+    "Even if you hold a valid voters card, make una check your name",
+  ]) assert.equal(match(t), null, t);
+});

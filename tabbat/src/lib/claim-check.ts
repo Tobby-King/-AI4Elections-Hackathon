@@ -26,6 +26,7 @@ const SMS: Record<string, string> = {
   writn: "written", snd: "send", jst: "just", jus: "just", mk: "make", nw: "now", urs: "yours", wetout: "without", widout: "without", polin: "polling",
   rizolt: "result", rizot: "result", collet: "collect", expaya: "expired", expird: "expired", acceptd: "accepted", pstpnd: "postponed", posponed: "postponed", postpond: "postponed", mmbership: "membership",
   tym: "time", av: "have", hav: "have", thru: "through", vot: "vote", votin: "voting", goin: "going", wiv: "with", "2moro": "tomorrow", "2morrow": "tomorrow", "2day": "today", "2nite": "tonight",
+  fri: "free", rite: "write", theyre: "they are", smh: "",
 };
 
 /** Long ordinary words we repair when one letter is wrong, missing, doubled or swapped. Never a word that can flip a meaning. */
@@ -63,7 +64,7 @@ export function prepare(raw: string): string {
     if (w.length < 5 || REPAIR.has(w) || REAL.has(w) || known().has(w)) return w;
     for (const r of REPAIR) if (oneEdit(w, r)) return r;
     return w;
-  }).join(" ").replace(CHAT_DIGIT, (d) => (d === "2" ? "to" : "for")).trim();
+  }).join(" ").replace(CHAT_DIGIT, (d) => (d === "2" ? "to" : "for")).replace(/(^|[|,] )dey (?=(?:will|have|are) )/g, "$1they ").replace(/ {2,}/g, " ").trim();
 }
 
 /** "2" and "4" between two words, as in "go 2 d polling unit", mean "to" and "for". Never before a unit of time or a count of places, and never after a place name such as "ward". */
@@ -74,24 +75,25 @@ const CHAT_DIGIT = /(?<=[a-z] )(?<!\b(?:ward|unit|units|lga|zone|area|state|phas
 
 const B: Record<string, string> = {
   // English and Pidgin
-  ELECTION: "(?:the |this |our |una |dis )?(?:2027 )?(?:(?:presidential|president|presido) )?(?:elections?|polls?|voting|vote|election day|poll date|voting day)|(?:the )?(?:election|vote|poll) for (?:the )?president",
-  MOVED: "postponed|postpone|shifted|shift|moved|move|rescheduled|reschedule|pushed|push|pushed back|push back|put off|delayed|delay|adjourned|carried|carry|shifted forward|moved forward",
+  ELECTION: "(?:the |this |our |una |dis )?(?:2027 )?(?:(?:presidential|president|presido) )?(?:elections?|polls?|voting|vote|election day|election date|poll date|voting day)|(?:the )?(?:election|vote|poll) for (?:the )?president|(?:the )?day wey (?:people|we|una|you) (?:suppose|go|for) vote(?: for president)?",
+  MOVED: "postponed|postpone|shifted|shift|moved|move|rescheduled|reschedule|pushed|push|pushed back|push back|put off|delayed|delay|adjourned|carried|carry|shifted forward|moved forward|adjusted|adjust",
+  SEP: "[,|]",
   TO: "to|till|until|by|go|for|reach",
-  NEXTWEEK: "(?:the )?(?:(?:next|following|coming) week(?: saturday)?|next saturday|saturday after this one|a week (?:from now|later|time)|one week (?:from now|later)|week wey dey come|(?:one|1|a) (?:full |whole )?week|(?:seven|7) days)",
+  NEXTWEEK: "(?:the )?(?:(?:next|following|coming) week(?: saturday)?|next saturday|saturday after this one|a week (?:from now|later|time)|one week (?:from now|later)|week wey dey come|(?:one|1|a) (?:full |whole )?week|(?:seven|7) days(?: later)?|a week later)",
   THEY: "(?:inec|(?:the )?(?:electoral )?commission|the electoral body|dem|they)(?: people)?",
   YOU: "you|una|we|voters|all voters|citizens|nigerians|people|everybody|everyone|anybody|anyone",
   CAN: "(?:can|fit|could now|are able to|go fit|will be able to|are allowed to)(?: now)?|now fit|don fit",
   CANNOT: "can not|will not|will not be able to|will not be allowed to|are not allowed to|no fit|no go fit|no go|may not|shall not",
-  WHEN: "(?: (?:this (?:year|time|election|saturday)|on (?:election day|the day|saturday)|for election(?: day)?|for (?:this|the) election|(?:at|in|for) the (?:next|coming|2027) election|in 2027|now|again|at all|today))*",
+  WHEN: "(?: (?:this (?:year|time|election|saturday)|on (?:election day|the day|saturday)|for election(?: day)?|for (?:this|the) election|(?:at|in|for) the (?:next|coming|2027) election|(?:for |in |at )?this coming election|in 2027|now|again|at all|today))*",
   MEANS: "(?:the |an? |your |una |their |ur )?(?:new |official )?(?:inec )?(?:sms|text|text messages?|online voting app|voting app|e voting app|online app|mobile app|app|application|mobile application|phone|phones|mobile phone|handset|internet|website|online|whatsapp|ussd|ussd code|short code)",
-  ALLMEANS: "{MEANS}(?: (?:and|or|abi) (?:(?:by|with|through|on|via) )?{MEANS})*(?: (?:for|on|from) (?:your|una) (?:phone|phones|mobile phone|handset))?",
+  ALLMEANS: "{MEANS}(?: (?:(?:and|or|abi)(?: (?:by|with|through|on|via|using))?|by|via|through|using|with) {MEANS})*(?: (?:for|on|from) (?:your|una) (?:phone|phones|mobile phone|handset))?",
   PVC: "(?:the |your |una |all |any )?(?:pvc|permanent voters? cards?|voters? cards?)",
   PVCNUM: "(?:your |una |their |the |ur )?(?:pvc|voters? card|permanent voters? card|voter id|vin|voter identification number)(?: (?:number|numbers|no|details))?",
   BVN: "(?:your |una |their |the |ur )?(?:bvn|bank verification number|bank verification no)(?: (?:number|no|details))?",
   BOTH: "{BVN} (?:(?:and|with|plus) )?{PVCNUM}|{PVCNUM} (?:(?:and|with|plus) )?{BVN}",
-  OLDPVC: "(?:all |any |an? |the |your |una |my )?(?:(?:old|expired|outdated)(?: (?:or|and) (?:old|expired|outdated))?) {PVC}|{PVC} wey don (?:old|tey|expire)|{PVC} (?:that|which) (?:is|are|has|have) (?:old|expired)",
+  OLDPVC: "(?:that |all |any |an? |the |your |una |my )?(?:your )?(?:(?:old|expired|outdated)(?: (?:or|and) (?:old|expired|outdated))?) {PVC}|{PVC} wey don (?:old|tey|expire)(?: for (?:your|una) hand)?|{PVC} (?:that|which) (?:is|are|has|have) (?:old|expired)|(?:that |the )?{PVC} (?:wey|that|which) (?:you|una) (?:collect|collected|get|got|register|registered) (?:in|since) (?:20\\d\\d|long time|years ago)",
   NIN: "(?:a |your |the |una |valid )?(?:nin(?: number)?|national identi(?:ty|fication) number)",
-  CARD: "(?:a |your |una |the |any |their |ur )?(?:valid )?(?:(?:political )?party (?:membership |member |id )?|membership |party membership id )cards?|(?:a |your |the )?membership card of (?:a|any|your) (?:political )?party|(?:proof|evidence) of (?:party membership|membership of a (?:political )?party)",
+  CARD: "(?:a |your |una |the |any |their |ur )?(?:valid )?(?:(?:political )?party (?:membership |member |id )?|membership |party membership id )cards?|(?:a |your |the )?membership card of (?:a|any|your) (?:registered )?(?:political )?party|(?:proof|evidence) of (?:party membership|membership of a (?:political )?party|belonging to a (?:political )?party)",
   UNITS: "(?:all |the |every |una |our )*(?:polling (?:units?|stations?|centres?|centers?|booths?|places?)|polls|voting (?:centres?|centers?|points?|stations?)|pus?)",
   NOON: "(?:exactly |by |prompt )?(?:12 noon|noon|midday|mid day|twelve noon|12 sharp|(?:12|twelve) oclock(?: (?:noon|(?:in the |for |of )?afternoon))?|12 (?:for |in the )?afternoon)(?: sharp)?",
   // Hausa
@@ -143,13 +145,16 @@ const fill = (s: string): string => s.replace(/\{(\w+)\}/g, (_m, k) => `(?:${fil
 const whole = (list: string) => new RegExp(`^(?:${list.trim().split(/\n/).map((l) => fill(l.trim())).join("|")})$`);
 
 /** Harmless openers and closers. Removed only from the ends of a part. */
-const LEAD = /^(?:breaking(?: news)?|urgent|attention|good news|bad news|latest(?: update| news)?|update|news|just in|notice|important|please|pls|abeg|biko|dear voters|fellow nigerians|my people|guys|hello|hi|note|take note|please note(?: that)?|(?:abeg )?(?:make )?una (?:don )?hear(?: (?:say|this|am))?|inec (?:says|said|announced|talk say|announces)(?: that)?|so|and|then|but|just|because|as|now|from now(?: on)?|(?:i )?(?:just )?heard(?: that| say)?|they said|dem talk say|wow|omg|chai|haba|kai|ewo|chineke|nawa(?: o)?|ehen|ah|eh|this is serious|serious|ndi be anyi|umunna|e jowo|e joo|don allah|jamaa|yan uwa|yanuwa|eyin eniyan|sanarwa|labari|ikede|ozi|kuma|amma|domin|saboda|sugbon|nitori|ati|mana|n ihi na|maka na) /;
+const LEAD = /^(?:breaking(?: news)?|urgent|attention|good news|bad news|latest(?: update| news)?|update|news|just in|notice|important|please|pls|abeg|biko|dear voters|fellow nigerians|my people|guys|hello|hi|note|take note|please note(?: that| say)?|(?:abeg )?(?:make )?una (?:don )?hear(?: (?:say|this|am))?|inec (?:says|said|announced|talk say|announces)(?: that)?|so|and|then|but|just|because|as|now|from now(?: on)?|(?:i )?(?:just )?heard(?: that| say)?|they said|dem talk say|(?:the )?new rule (?:say|says|is that)|from this election|my (?:guy|friend|person) wey (?:dey|work) (?:inside |for |in )?inec (?:say|said|talk say)|wow|omg|chai|haba|kai|ewo|chineke|nawa(?: o)?|ehen|ah|eh|this is serious|serious|ndi be anyi|umunna|e jowo|e joo|don allah|jamaa|yan uwa|yanuwa|eyin eniyan|sanarwa|labari|ikede|ozi|kuma|amma|domin|saboda|sugbon|nitori|ati|mana|n ihi na|maka na) /;
 const TAIL = / (?:o|oo|oh|ooo|please|pls|abeg|sha|fa|wallahi|ni|inec announced|inec talk am|inec said|according to inec|asap|fast|sharp sharp|kiakia|ngwa ngwa|biko|jare|una|ooo|now now)$/;
 
 /** Parts that add nothing to who, what, where or when. Ordinary chat words only. */
 const HARMLESS = whole(`
-(?:make una |make you |please |pls |abeg )*(?:share|forward|send|pass|spread|rebroadcast)(?: (?:this|it|am))?(?: (?:message|msg|news))?(?: (?:to|on|with|round|give))?(?: (?:everyone|everybody|all|all groups|your (?:people|friends|groups|family|contacts)|una (?:people|friends|family)|others|all your contacts))?(?: (?:fast|asap|now|on|please|quick))?
-(?:make (?:una|you|everybody) )?(?:tell|inform|warn|alert) (?:everyone|everybody|your people|una people|your friends|others|your family|people|your neighbours)(?: (?:to stay (?:at )?home|before (?:they|dem|you|una) travel))?
+(?:make una |make you |please |pls |abeg )*(?:share|forward|send|pass|spread|rebroadcast)(?: (?:this|it|am))?(?: (?:message|msg|news))?(?: (?:to|on|with|round|give))?(?: (?:everyone|everybody|all|all groups|your (?:people|friends|groups|family|contacts)|una (?:people|friends|family)|others|all your contacts|(?:\\d+|five|ten) (?:people|persons|contacts|groups)))?(?: (?:fast|asap|now|on|please|quick))?
+(?:make (?:una|you|everybody) )?(?:tell|inform|warn|alert) (?:everyone|everybody|your people|una people|your friends|others|your family|people|your neighbours)(?: (?:to stay (?:at )?home|before (?:they|dem|dey|you|una) travel))?
+(?:so )?(?:nobody|no one) should (?:travel|travel home|go home|go out)(?: (?:this weekend|on saturday|this saturday))?
+(?:abeg )?hold on(?: first)?
+(?:do not|no) say (?:i|we) (?:did not|no) tell (?:you|una)
 (?:make una |make you |please |pls |abeg )?(?:calm down|relax)(?: o| oo)?
 (?:go )?(?:find|get|collect) (?:yours|your own|una own)(?: (?:now|early|fast|quick))?(?: o)?
 forwarded as received
@@ -157,7 +162,7 @@ forwarded as received
 saboda (?:matsalar |dalilan |rashin )?(?:tsaro|kayan aiki|kudi|yajin aiki|ruwan sama)
 (?:nitori|nitori pe|latari) (?:oro |isoro )?(?:aabo|eto aabo|aisi aabo|ohun elo|owo|ojo)
 n ihi (?:na )?(?:nsogbu )?(?:nchekwa|enweghi nchekwa|ihe nrụ oru|ego|mmiri ozuzo)
-(?:according to|as announced by|as confirmed by|na wetin|confirmed by|source ,|source) (?:an? |the )?(?:inec|commission|official|insider|staff|source|statement|press release|news|radio|tv|chairman|spokesman|spokesperson)(?: (?:official|source|statement|press release|chairman|spokesman|spokesperson|staff))?(?: (?:said|talk|confirmed|announced))?
+(?:according to|as announced by|as confirmed by|na wetin|confirmed by|source ,|source) (?:an? |the )?(?:latest update|latest news|inec|commission|official|insider|staff|source|statement|press release|news|radio|tv|chairman|spokesman|spokesperson)(?: (?:official|source|statement|press release|chairman|spokesman|spokesperson|staff))?(?: (?:said|talk|confirmed|announced))?
 (?:i|we) (?:just )?(?:heard|got|saw) (?:it|this|am) (?:from|on) (?:an? |the |my )?(?:inec|insider|staff|official|source|friend|news|radio|tv)(?: (?:official|staff|source))?
 (?:this is |e |na )?(?:official|confirmed|real|true|100(?: percent)?)(?: news| information| info)?(?: o| oo)?
 (?:no|do not|make una no) (?:panic|worry|fear)
@@ -176,7 +181,7 @@ nke a bu eziokwu
 (?:make (?:una|you|everybody) )?stay (?:put|(?:at )?home)(?: (?:on |this )?saturday)?
 (?:make (?:una|you) )?siddon for (?:una )?house(?: this saturday)?
 (?:do not|make una no|make you no|no) (?:go out|come out|comot|comot house|leave home)(?: (?:on |this )?saturday)?
-(?:no|do not|make una no) waste (?:your|una) time
+(?:no|do not|make una no) waste (?:your|una) (?:time|transport fare|transport money|money)
 (?:make (?:una|you) )?(?:come|go|comot|come out|go out) early
 take note
 (?:kada|kar) ku fita(?: ranar asabar)?
@@ -205,7 +210,8 @@ const KINDS: Record<string, Kind> = {
     say: [whole(`
       {THEY} (?:(?:has|have|don|just|now|officially) )*{MOVED} {ELECTION} (?:{TO} )?{NEXTWEEK}{WHEN}
       {ELECTION} (?:(?:has|have|been|is|was|don|just|now|officially) )*{MOVED} (?:{TO} )?{NEXTWEEK}{WHEN}
-      {ELECTION} (?:will not|no go|is no longer|will no longer|no longer) (?:hold|holding) (?:on |this )?saturday(?: again)? , (?:it|e|am) (?:has been|is|don|has) (?:now )?{MOVED} (?:{TO} )?{NEXTWEEK}
+      {ELECTION} (?:will not|no go|is no longer|will no longer|no longer|do not|does not|no) (?:hold|holding) (?:on |this )?saturday(?: again)? {SEP} (?:(?:it|e|am) (?:has been|is|don|has) (?:now )?{MOVED} (?:{TO} )?{NEXTWEEK}|(?:its|it is|e go be|na) {NEXTWEEK}(?: now)?)
+      {THEY} (?:(?:has|have|don|just|now|officially) )*{MOVED} {ELECTION} {SEP} (?:(?:e|it) (?:go|will) (?:now )?(?:hold|happen|be held|take place)(?: on)?|na) {NEXTWEEK}(?: (?:e|it) go (?:happen|hold))?(?: now)?
       (?:inec|hukumar zabe|inec ta|hukumar zabe ta|hukumar inec ta|sun|an)(?: yanzu)?(?: ta)? {HMOVED} {HELECTION} {HWEEK}
       an {HMOVED} {HELECTION} , sai (?:mako mai zuwa|satin gobe|sati mai zuwa)
       {HELECTION} (?:an|inec ta) (?:dage shi|dage|daga shi) {HWEEK}
@@ -222,7 +228,7 @@ const KINDS: Record<string, Kind> = {
       {ELECTION} (?:is|na) (?:now )?{NEXTWEEK}(?: now)?
       {ELECTION} (?:is |has been |don )?(?:postponed|shifted|moved|pushed|delayed|pushed back) (?:by )?(?:a|one|1|seven days|7 days) ?(?:week)?
       {THEY} (?:(?:has|have|don|just) )*(?:{MOVED}) (?:am|it) (?:{TO} )?{NEXTWEEK}
-      {THEY} (?:(?:has|have|don|just) )*(?:{MOVED}) {ELECTION} (?:by |for )?(?:one|1|a|seven|7) (?:week|days)
+      {THEY} (?:(?:has|have|don|just) )*(?:{MOVED}) {ELECTION} (?:by |for )?(?:one|1|a|seven|7) (?:full |whole )?(?:week|days)
       (?:inec|hukumar zabe) ta (?:sanar da|bayyana) (?:dage|dagewar) {HELECTION} {HWEEK}
       {HELECTION} (?:ya|ta|an) (?:koma|matsa) {HWEEK}
       {HELECTION} (?:zai|za a yi shi|za a yi) (?:a )?(?:mako mai zuwa|satin gobe|sati mai zuwa)(?: yanzu)?
@@ -241,15 +247,18 @@ const KINDS: Record<string, Kind> = {
       ọ bughi satodee a
       (?:e go |it will |it go )(?:now )?hold next week
       {ELECTION} no go hold this saturday(?: again)?
+      {ELECTION} no be this saturday(?: again)?
     `),
   },
   remote: {
     say: [whole(`
-      {YOU} {CAN} (?:vote|cast (?:your|una|their) (?:vote|votes|ballot)) (?:(?:from home|from house|for house) )?(?:(?:by|via|through|with|using|on) )?{ALLMEANS}{WHEN}
+      {YOU} {CAN} (?:vote|cast (?:your|una|their) (?:vote|votes|ballot)) (?:(?:from home|from house|for house) )?(?:(?:by|via|through|with|using|on|from) )?{ALLMEANS}{WHEN}
+      there is (?:now )?{MEANS} (?:that|which|wey) (?:lets|allows|go allow|will allow) {YOU} (?:to )?(?:vote|cast (?:your|una|their) (?:vote|votes|ballot))(?: from (?:home|house))?{WHEN}
+      (?:the )?(?:inec |new |official )*(?:voting|e voting|online voting|sms voting) (?:app|platform|application) (?:is|don|has) (?:now )?(?:live|out|launched|ready|available|online|dey online)(?: already)?{WHEN}
       {YOU} {CAN} (?:use|take) {ALLMEANS} (?:to )?vote{WHEN}
       {YOU} {CAN} (?:vote )?(?:by sending|send) (?:an? )?(?:sms|text|text message)(?: (?:to vote|or (?:through|with|use) {MEANS}))?
       (?:now )?vote (?:by|via|through|with|on|using) {ALLMEANS}(?: from home)?{WHEN}
-      vote online(?: with {MEANS})?
+      vote online(?: with {MEANS})?(?: and (?:skip|avoid|beat) the (?:queue|line|sun))?
       {HYOU} {HVOTE} (?:(?:ta|da|daga|ta cikin) )?{HMEANS}(?: ko (?:(?:ta|da) )?{HMEANS})?{HWHEN}
       {YYOU} le (?:fi|lo) {YMEANS}(?: tabi {YMEANS})? (?:dibo|lati dibo|fi dibo){YWHEN}
       {YYOU} le dibo (?:pelu|lori|nipase|nipa|lati ori|nipa fifi) {YMEANS}(?: ranse)?(?: tabi (?:(?:pelu|lori|nipase) )?{YMEANS})?{YWHEN}
@@ -259,7 +268,7 @@ const KINDS: Record<string, Kind> = {
       (?:inec|they|dem) (?:has|have|don)? ?(?:introduced|launched|approved|allowed|bring|brought|release|released) (?:sms|online|phone|mobile|electronic|e) (?:voting|vote)(?: for (?:all )?(?:voters|nigerians|this election))?{WHEN}
       (?:sms|online|phone|mobile|electronic|e|remote) voting (?:is|has been|don) (?:now )?(?:allowed|approved|possible|introduced|available|launched|here){WHEN}
       voting (?:by|via|through|with|on) {ALLMEANS} (?:is|has been) (?:now )?(?:allowed|approved|possible|available){WHEN}
-      (?:just )?(?:text|sms|send) (?:your |una )?(?:vote|candidate|choice|candidate name|party)(?: (?:to|2) (?:a |the |this )?(?:short ?code|number|inec))?(?: (?:to|and) vote)?(?: (?:and )?(?:your |una )?vote (?:don|has|go) (?:enter|count|be counted|been counted))?
+      (?:{YOU} (?:can|fit) (?:also )?)?(?:just )?(?:text|sms|send) (?:your |una )?(?:vote|candidate|choice|candidate name|party)(?: (?:to|2) (?:a |the |this )?(?:short ?code|number|inec))?(?: (?:to|and) vote)?(?: (?:and )?(?:your |una )?vote (?:don|has|go) (?:enter|count|be counted|been counted))?
       (?:a yanzu )?(?:ana|za a iya|za ka iya|za ku iya) (?:zabe|kada kuria) (?:ta|da) {HMEANS}(?: ko (?:ta )?{HMEANS})?{HWHEN}
       (?:a ti |won ti )?(?:fun wa ni aye|gba) (?:lati )?dibo (?:pelu|lori|nipase) {YMEANS}{YWHEN}
       (?:o|e|a) (?:ti )?le dibo (?:bayii )?(?:pelu|lori|nipase) {YMEANS}{YWHEN}
@@ -272,11 +281,11 @@ const KINDS: Record<string, Kind> = {
       ba sai (?:ka|ku|an) (?:je|tafi|fita) (?:rumfar zabe|wurin zabe)? ?ba
       e ko nilo lati lo si ibudo idibo(?: mo)?
       i gaghi aga ebe ntuli ?aka(?: ozo)?
-      (?:make (?:una|you) )?(?:just )?send {PVCNUM}(?: to a short code)?
+      (?:make (?:una|you) )?(?:just )?send (?:(?:an? )?(?:sms|text) (?:with|of) )?{PVCNUM}(?: to a short code)?
       no need (?:to )?(?:queue|go polling unit|go to polling units?|go out|stand in line|go anywhere){WHEN}
       no need (?:for|to go to|to go) (?:the |una )?polling units?(?: again)?
       no (?:more )?queue{WHEN}
-      download (?:it|the app|am)(?: (?:and|then) vote(?: from (?:your |una )?(?:house|home))?)?
+      download (?:it|the app|am|the (?:inec |new )?voting app)(?: (?:and|then) vote(?: from (?:your |una )?(?:house|home))?)?
     `),
   },
   partycard: {
@@ -290,6 +299,10 @@ const KINDS: Record<string, Kind> = {
       (?:(?:dem|they|inec) (?:will|go) (?:ask|check)) (?:you )?(?:for )?{CARD} before (?:you|una) (?:fit |can )?vote{WHEN}
       (?:na )?only (?:people|person|those|voters|who|members) (?:wey get|with|who have) {CARD} (?:can|fit|go|go fit) vote{WHEN}
       no {CARD} ,? ?no (?:vote|voting)
+      (?:bring|carry|show|hold|get|find|collect) {CARD}(?: before (?:saturday|election day|the election))? (?:or|otherwise|if not) (?:(?:you|una) (?:{CANNOT}|will not be allowed to) vote|no (?:vote|voting)(?: for (?:you|una))?){WHEN}
+      (?:anyone|anybody|voters|people) (?:who|wey) (?:can not|do not|does not|no fit|no) (?:produce|show|present|bring|have|get) {CARD} (?:will be|go be) (?:turned away|sent back|sent home|rejected)(?: by (?:the )?(?:presiding officers?|officials?))?{WHEN}
+      (?:if|once) {CARD} no dey (?:your|una) hand {SEP} ?(?:na house (?:you|una) go (?:dey|sit|siddon)(?: that day)?(?: o)?|(?:you|una) {CANNOT} vote|forget (?:about )?(?:voting|vote))
+      {CARD} (?:go be|will be|na) (?:a )?(?:required|compulsory|needed)(?: requirement)? (?:to vote|for voting|before voting|before accreditation|for accreditation){WHEN}
       (?:dole )?sai (?:(?:da|kana da|kuna da|ka nuna|kun nuna|mutum yana da) )?{HCARD} (?:za ka iya|za ku iya|kafin ka|kafin ku|za a bar ka|zai iya|za a bar mutum ya) ?(?:iya )?{HVOTE}{HWHEN}
       (?:idan|in) (?:ba ka da|ba ku da|baka da|babu) {HCARD} ,? ?(?:ba za ka iya|ba za ku iya|ba za a bar ka ka|ba za a bari ka|ba za ka) {HVOTE} ?ba{HWHEN}
       (?:wanda|duk wanda) (?:ba shi da|bashi da|bai nuna|ba ya da) {HCARD} (?:ba )?,? ?ba (?:zai iya|zai|za a bar shi ya) {HVOTE} ba{HWHEN}
@@ -325,9 +338,11 @@ const KINDS: Record<string, Kind> = {
   noon: {
     say: [whole(`
       {UNITS} (?:(?:will|go|are|is|dey|don|now) )*(?:close|closes|closing|shut|shuts|shutting|end|ends|lock)(?: down)? (?:(?:by|at|for) )?{NOON}{WHEN}
-      (?:voting|the voting|election|vote) (?:(?:will|go|is|dey|now) )*(?:close|closes|end|ends|stop|stops|finish|closing|ending) (?:(?:by|at|for) )?{NOON}{WHEN}
+      (?:all voting|voting|the voting|election|vote) (?:(?:will|go|is|dey|now) )*(?:close|closes|end|ends|stop|stops|finish|closing|ending) (?:(?:by|at|for) )?{NOON}{WHEN}
       (?:dem|they|inec) (?:will|go|dey) (?:close|shut|lock|end|stop) (?:{UNITS}|voting|the voting|election) (?:(?:by|at|for) )?{NOON}{WHEN}
-      (?:by |once )?{NOON} (?:dem|they|inec) (?:will|go|don) (?:close|shut|lock|stop|end) (?:{UNITS}|voting)
+      (?:by |once )?{NOON} (?:dem|they|inec) (?:will|go|don) (?:close|shut|lock|stop|end)(?: (?:{UNITS}|voting|everything))?(?: be that)?
+      (?:by|at|from) (?:{NOON}|12) (?:they are|they will be|dem go|dem dey|inec will be) (?:packing up|closing|closing up|shutting down)
+      (?:polling officers?|officials?|presiding officers?) (?:get|have|received|don get) (?:strict )?(?:instructions?|orders?) to (?:end|stop|close) (?:voting|the voting|{UNITS}) (?:by|at) {NOON}
       {HUNITS} (?:za su|zai|za ta|zasu) (?:rufe|kulle) {HNOON}{HWHEN}
       (?:za a|inec za ta|za su|zaa) (?:rufe|kulle) {HUNITS} {HNOON}{HWHEN}
       (?:zabe|kada kuria) (?:zai|za a) (?:kare|tsaya) {HNOON}{HWHEN}
@@ -350,7 +365,10 @@ const KINDS: Record<string, Kind> = {
       (?:ntuli ?aka|ebe ntuli ?aka) ga (?:emechi|akwusi|agwu) (?:n |na )?(?:etiti ehihie|ehihie){GWHEN}
     `)],
     also: whole(`
-      (?:if|when) you late (?:you|una) no go vote
+      (?:if|when) you late (?:you|una) (?:no go vote|(?:don|go) miss(?: out)?)
+      (?:people|anybody|anyone|voters) (?:still )?(?:in the queue|on the line|wey dey line) after (?:that time|then|{NOON}) (?:will be|go be) (?:sent home|turned back|sent back)
+      (?:please |pls )?(?:reach|go to|get to|come to) (?:your |una |the )?(?:polling units?|pus?) early
+      (?:so )?(?:anybody|anyone|everybody|people|voters) (?:wey|who) (?:come|comes|arrive|reach) late (?:go|will) (?:miss out|miss am|not vote|no vote)(?: completely)?
       (?:do not|no|make una no|make you no) (?:come |be )?late
       (?:come|go) (?:early|before (?:[1-9]|1[01])(?: oclock| am)?) or (?:you|una) (?:will not|can not|no go|no fit) vote
       (?:so )?make (?:you|una) (?:go|come|reach|wake up) (?:early|before (?:[1-9]|1[01])(?: oclock| am)?)(?: o| oh)?
@@ -367,6 +385,11 @@ const KINDS: Record<string, Kind> = {
       {OLDPVC} (?:will be|is|are|are now|is now|go be) (?:rejected|invalid|useless|not valid)(?: now)?(?: at the polling units?)?{WHEN}
       if {PVC} (?:is|are|don) (?:old|expired|expire) ,? ?(?:it|they|dem|e) (?:will not be|no go be|are not|is not) (?:accepted|accept|valid){WHEN}
       {OLDPVC} (?:will not|no go|no longer|no dey) work{WHEN}
+      {OLDPVC} (?:has|have|don|is|are) (?:now )?(?:expire|expired|become invalid){WHEN}
+      {OLDPVC} (?:no get power|no get value|no valid|no dey work)(?: again)?{WHEN}
+      {OLDPVC} (?:na|is|is now|don be|don become) (?:ordinary|just|only) (?:rubber|plastic|paper|card)(?: now)?
+      old {PVC} (?:equals|na|means) no (?:vote|voting)
+      (?:your |una |the )?{PVC} (?:is|has|don) (?:expired|expire|invalid)(?: now)? if (?:you|una) (?:registered|collected (?:it|am)|got (?:it|am)) (?:before|in) 20\\d\\d{WHEN}
       old {PVC} (?:has|have|don|is|are) (?:now )?expired?{WHEN}
       old {PVC} don expire , (?:dem|inec|they) no go (?:accept|collect|take) am{WHEN}
       (?:dem|inec|they) (?:no go|will not) (?:accept|collect|take|allow|use) {OLDPVC}{WHEN}
@@ -383,7 +406,7 @@ const KINDS: Record<string, Kind> = {
       (?:a|ha|inec) (?:gaghi|agaghi) (?:anabata|anara|eji|anakwere) {GOLD}{GWHEN}
       {GOLD} (?:agaghi aru oru|anaghi aru oru|adighizi ire|abaghizi uru|anwuola){GWHEN}
       (?:i|unu) (?:gaghi|enweghi ike|nweghi ike) (?:eji|iji) {GOLD} {GVOTE}{GWHEN}
-          (?:all )?{PVC} (?:issued|collected|printed|registered|gotten) (?:before|in) (?:20\\d\\d|the last election|years ago|long ago)(?: (?:has|have|has now|have now|don|are|is|will))? ?(?:expired|expire|become invalid|been cancelled|been invalidated|no longer valid|not be accepted|be rejected|not be valid|invalid|cancelled){WHEN}
+          (?:all )?{PVC} (?:issued|collected|printed|registered|gotten) (?:before|in) (?:20\\d\\d|the last election|the last registration(?: exercise)?|years ago|long ago)(?: (?:has|have|has now|have now|don|are|is|will))? ?(?:expired|expire|become invalid|been cancelled|been invalidated|no longer valid|not be accepted|be rejected|not be valid|invalid|cancelled){WHEN}
       (?:if you registered|if you collected your pvc|if your pvc (?:was|is) (?:issued|collected)) (?:before|in) (?:20\\d\\d|the last election|years ago|long ago) ,? ?(?:your )?(?:pvc|card|voter card) (?:has|is|don) (?:expired|expire|invalid|no longer valid|cancelled)(?: (?:and )?(?:you need|go get|get) a new one)?{WHEN}
       (?:inec|they|dem) (?:has|have|don) (?:cancelled|invalidated|scrapped|withdrawn|stopped) (?:all )?{OLDPVC}{WHEN}
       (?:inec|they|dem) (?:has|have|don) (?:cancelled|invalidated|scrapped|withdrawn) (?:all )?(?:the )?(?:old )?{PVC}(?: issued before (?:20\\d\\d|now))?{WHEN}
@@ -397,8 +420,11 @@ const KINDS: Record<string, Kind> = {
       inec (?:akagbuola|kagbuola|ewepula) {GOLD}{GWHEN}
     `)],
     also: whole(`
-      (?:go |go and |go n |make una |please )?(?:renew|change) (?:yours|it|am|una own)(?: (?:now|before voting|before (?:its|it is) (?:to|too) late))?
-      dem no go accept am{WHEN}
+      (?:go |go and |go n |make una |please |rush |rush go )?(?:renew|change) (?:yours|it|am|una own)(?: (?:now|before voting|before (?:its|it is) (?:to|too) late))?
+      (?:dem|inec|they|(?:inec )?officials) no go (?:accept|collect|take) am(?: from (?:your|una) hand)?(?: again)?{WHEN}
+      (?:officials?|inec|they|dem) (?:go|will) reject (?:dem|them|it|am)(?: (?:on the spot|at the polling units?))?
+      {YOU} (?:need|must get|go need|have to get) (?:a )?new (?:one|card|pvc)(?: to vote)?{WHEN}
+      (?:e|it|am) (?:don|has) expired?
       (?:go |go and |make una go |please )?(?:collect|get|do|register for) (?:a )?new (?:one|card|pvc)(?: now)?
       ku (?:je ku )?sabunta
       e lo (?:gba|se) (?:tuntun|otun)
@@ -422,13 +448,13 @@ const KINDS: Record<string, Kind> = {
               (?:the )?(?:bvas|accreditation machines?|card readers?)(?: machines?)? (?:has|have) been (?:scrapped|removed|cancelled|dropped|withdrawn|suspended|abandoned|banned)(?: for this election)?{WHEN}
         (?:inec|they|dem) (?:has|have|don) (?:scrapped|removed|cancelled|dropped|withdrawn|suspended|abandoned|banned|remove|cancel|drop|comot) (?:the )?(?:bvas|accreditation machines?|card readers?)(?: machines?)?{WHEN}
         (?:there (?:will be|is) )?no (?:bvas|accreditation machines?|electronic accreditation|card readers?)(?: (?:this|for (?:the|this)) (?:election|year|time))?
-        (?:inec|they|dem) (?:will not|no go|are not going to) (?:bring|deploy|use|carry) (?:the |any )?(?:bvas|accreditation machines?)(?: machines?)?{WHEN}
+        (?:inec|they|dem) (?:will not|no go|are not going to) (?:even )?(?:bring|deploy|use|carry) (?:the |any )?(?:bvas|accreditation machines?)(?: machines?)?(?: come(?: out)?)?{WHEN}
         (?:an|inec ta) (?:cire|soke|dakatar da) (?:naurar )?bvas{HWHEN}
         (?:won|inec) ti (?:yo|pa|fagile) (?:ero )?bvas (?:kuro|re)?{YWHEN}
         (?:a|ha|inec) (?:ewepula|kagbuola|akwusila) (?:igwe )?bvas{GWHEN}
     `),
       whole(`
-        (?:the )?(?:election )?(?:results?|winners?) (?:(?:are|is|have|has|been|don|already) )+(?:decided|written|ready|prepared|fixed|decide|write|chosen)(?: (?:already|finish))?
+        (?:the )?(?:election )?(?:results?|winners?) (?:(?:are|is|have|has|been|don|already) )+(?:decided|written|ready|prepared|fixed|decide|write|chosen)(?: (?:already|finish|since))?
         (?:dem|they|inec) (?:(?:don|have|has|already) )+(?:write|written|decide|decided|prepare|prepared|arrange|fix|choose|chosen) (?:the )?(?:results?|winner)(?: (?:already|finish))?
         (?:an|sun) (?:riga an |riga sun |riga |gama )?(?:yanke|shirya|rubuta|tsara) (?:sakamako|sakamakon zabe)(?: (?:tuni|tun da wuri))?
         (?:an riga an san|an san) (?:sakamako|sakamakon zabe|wanda zai ci)
@@ -441,7 +467,7 @@ const KINDS: Record<string, Kind> = {
               (?:the )?(?:election|whole thing|everything|voting) (?:is|na) (?:already )?(?:rigged|settled|decided|a formality|for show)(?: already)?
         (?:the )?(?:results?|outcome|winner) (?:(?:has|have|is|are|was|were|been|don|already) )+(?:predetermined|fixed|settled|concluded|known|selected|announced|rigged)(?: already)?
         (?:they|dem|inec) (?:(?:have|has|don|already) )+(?:picked|chosen|selected|choose|pick|know|known) (?:the |who go be |who will be (?:the )?)?winner(?: already)?
-        (?:dem|they) (?:(?:don|have|already) )+(?:write|written) (?:the )?(?:results?|winner(?: name)?)(?: (?:already|finish|ready|since))?
+        (?:dem|they) (?:(?:don|have|already) )+(?:write|written) (?:the )?(?:results?|winner(?: name)?)(?: (?:already|finish|ready|since))?(?: before (?:the )?election)?
         an riga an zabi wanda zai ci(?: zabe)?
         won ti mo eni (?:ti o|to) (?:maa|yoo) wole(?: tele)?
         a (?:maralari|marala|mala) onye ga emeri(?: tupu)?
@@ -457,16 +483,18 @@ const KINDS: Record<string, Kind> = {
     say: [
       whole(`
         (?:there is |there will be |inec get |e get |dem arrange )?(?:an? |the )?free (?:bus|buses|motor|transport|ride|rides|bus service)(?: service)? (?:(?:dey|wey dey) )?(?:(?:to|2|go|for|wey go) )(?:your |una |the )?(?:polling (?:units?|stations?)|vote|voting|election)(?: day)?{WHEN}
-        (?:an? |the )?free (?:bus|buses|motor|transport) (?:go|will) (?:carry|take|convey) (?:una|you|people|voters|us) (?:go |to )?(?:(?:your |una |the )?polling (?:units?|stations?)|vote){WHEN}
+        (?:(?:dem|inec|they|government) (?:don )?arrange )?(?:an? |the )?free (?:bus|buses|motor|transport) (?:go|will|wey go|wey will) (?:carry|take|convey) (?:una|you|people|voters|us) (?:go |to |reach )?(?:(?:your |una |the )?polling (?:units?|stations?)|vote){WHEN}
+        (?:motor|bus|buses|transport) (?:go|will) (?:carry|take) (?:una|you|people|voters|us) (?:go )?(?:vote|polling units?) (?:without money|for free|free of charge)
+        (?:an? |the )?free (?:bus|buses|ride|rides|transport|shuttle)(?: service)? (?:on election day|don land|don come|is here|dey for (?:everybody|everyone|all voters|voters|all))
         (?:akwai |an tanadi )?(?:bas|mota|motoci|motar bas) (?:ta |na )?kyauta (?:zuwa|za ta kai ku|zai kai ku|za su kai ku|zuwa ga) (?:rumfar zabe|rumfunan zabe|wurin zabe|zabe)
         (?:oko|boosi|bus|moto) ofe (?:wa )?(?:(?:lo )?si|to n lo si|yoo gbe yin lo si|maa gbe yin lo si) (?:awon )?(?:ibudo idibo|ibudo ibo|polling units?)
         (?:enwere |e nwere )?(?:ugbo ?ala|bus|bos|moto) (?:n ?efu|efu) (?:(?:ga )?(?:ebu unu )?(?:gaa|aga|na aga|ga)) (?:ebe ntuli ?aka|{GUNITS})
               (?:inec|government|the commission|they|dem|we) (?:(?:has|have|don|will|go) )?(?:provided?|arranged?|organi[sz]ed?|bring|launch(?:ed)?|offer(?:ing|s|ed)?) (?:a )?free (?:buses|bus|transport|rides?|shuttles?|motor)(?: service)? (?:for voters |for nigerians )?(?:to|for) (?:the |your |una )?(?:polling (?:units?|stations?)|election|voting|vote)(?: day)?{WHEN}
         (?:an? |the )?free (?:shuttle|shuttles|bus|buses|ride|rides|transport)(?: service)? (?:to|for) (?:voters|vote|voting|election day|the election|polling (?:units?|stations?)){WHEN}
-        (?:to|if you want to|for you to) (?:get|enter|book|join|board|use|enjoy) (?:the |a )?free (?:bus|buses|ride|transport|shuttle|motor)(?: (?:to|for) (?:your |the |una )?(?:polling (?:units?|stations?)|vote|voting|election day))?
+        (?:to|if you want to|for you to) (?:get|enter|book|join|board|use|enjoy) (?:a seat on |a space on )?(?:the |a )?(?:free|complimentary) (?:bus|buses|ride|transport|shuttle|motor)(?: (?:to|for) (?:your |the |una )?(?:polling (?:units?|stations?)|voting (?:centres?|centers?)|vote|voting|election day))?
     `),
       whole(`
-        (?:just |only |make una |please )*(?:register with|send|submit|drop|bring|give|provide|enter|requires?|need|needs|use|you (?:need|must (?:send|submit|give))|you (?:go|will) need|you must first (?:send|submit)) (?:only )?(?:{BOTH})(?: (?:at this link|to register|to book|now|here))?
+        (?:just |only |make una |please )*(?:register with|send|submit|drop|bring|give|provide|enter|put|requires?|need|needs|use|you (?:need|must (?:send|submit|give))|you (?:go|will) need|you must first (?:send|submit)|(?:you|una) (?:go|will|must) (?:first )?(?:give|send|submit)(?: (?:dem|them|us))?) (?:only )?(?:{BOTH})(?: (?:at this link|to register|to book|now|here|first|(?:for|on|in) the form|to book (?:your|una) seat|make dem (?:register|book) (?:you|una)|make dem keep (?:seat|space) for (?:you|una)))?
         (?:{BOTH}) (?:is|are) (?:required|needed|compulsory)
         (?:register|sign up) with (?:{BOTH})(?: at this link)?
         (?:ku|ka|sai ku|sai ka|kawai ku) (?:bayar da|ba da|turo|tura|aiko da|cika|yi rijista da) (?:lambar )?bvn (?:dinku |dinka |naku )?da (?:ta |lambar )?(?:pvc|katin zabe)(?: (?:naku|dinku|dinka|number))?
@@ -498,6 +526,10 @@ const KINDS: Record<string, Kind> = {
       {NIN} is (?:required|compulsory|needed|a must) (?:to vote|for voting|before voting){WHEN}
       {YOU} (?:must have|need|must get|will need|go need) {NIN} (?:to|before you fit|before you can) vote{WHEN}
       no {NIN} ,? ?no (?:vote|voting)
+      {NIN} or nothing
+      (?:the )?(?:new rule (?:say|says|is that) )?if (?:your|una) {NIN} no dey {SEP}? ?(?:they|dem|inec) (?:will not|no go) (?:allow|let) (?:you|una)(?: to)? (?:vote|thumbprint)
+      without {NIN} (?:you|una) (?:will not|no go|can not) be accredited
+      if (?:government|inec|they|dem) never (?:give|issue) (?:you|una) {NIN} {SEP} {PVC} (?:alone|only) (?:no fit|can not|will not) (?:make|let|allow) (?:you|una) vote
       (?:sai )?(?:masu|wadanda ke da|wadanda suke da|mai|wanda yake da) {HNIN} (?:ne )?(?:kadai|kawai) (?:ne )?(?:za su|zai|za su iya|zai iya) {HVOTE}{HWHEN}
       (?:idan|in) (?:ba ka da|ba ku da|baka da|babu) {HNIN} ,? ?(?:ba za ka iya|ba za ku iya|ba za ka|ba za a bar ka ka) {HVOTE} ?ba{HWHEN}
       (?:wanda|duk wanda) (?:ba shi da|bashi da|ba ya da) {HNIN} ,? ?ba (?:zai iya|zai) {HVOTE} ba{HWHEN}
@@ -513,7 +545,7 @@ const KINDS: Record<string, Kind> = {
       (?:i|unu) (?:gaghi|enweghi ike|nweghi ike) {GVOTE} ma (?:i|unu) (?:enwe|nwe)ghi {GNIN}
           (?:voters|people|anyone|anybody|those) (?:without|with no|wey no get|who do not have) {NIN} (?:will be|go be|are) (?:turned away|sent back|sent home|rejected|disqualified|refused|not accredited)(?: from voting| at the polling units?)?{WHEN}
       (?:voters|people|anyone|anybody|those) (?:without|with no|wey no get|who do not have) {NIN} (?:can not|will not|no go|no fit) (?:vote|be accredited){WHEN}
-      {NIN} (?:is|na) (?:now )?(?:the )?(?:only|main|new) (?:requirement|document|thing|card) (?:to|for|wey you need to) (?:vote|voting|accreditation){WHEN}
+      {NIN} (?:is|na) (?:now )?(?:the )?(?:only|main|new) (?:requirement|document|thing|card)(?: (?:to|for|wey you need to) (?:vote|voting|accreditation))?{WHEN}
       (?:the |your )?{PVC} (?:is|are) no longer (?:enough|sufficient|valid on its own)(?: to vote)? ,? ?(?:you (?:now )?(?:need|must have) {NIN}(?: to vote)?)?{WHEN}
       {PVC} (?:alone )?(?:is not|no be) enough(?: to vote)? ,? ?(?:you (?:now )?(?:need|must have|go need) {NIN}(?: to vote)?)?{WHEN}
       ba za a bar (?:wanda|duk wanda) (?:ba shi da|bashi da) {HNIN} ya {HVOTE} ba{HWHEN}
@@ -523,6 +555,10 @@ const KINDS: Record<string, Kind> = {
     `)],
     also: whole(`
       {PVC} (?:alone |only )?(?:is |are )?(?:no longer|not) (?:enough|sufficient|valid alone)(?: again)?
+      {PVC} (?:alone |only )(?:is |are )?useless(?: now)?
+      even if (?:you|una) (?:hold|have|get|carry) (?:a )?(?:valid )?{PVC}
+      {PVC} (?:wey|that) (?:you|una) (?:dey )?hold (?:no do anything|no do|no reach|no be enough)(?: again)?
+      (?:people|those|voters) (?:wey get|who have|with) only {PVC} (?:no qualify|can not|no fit|will not)(?: to)? vote
       (?:go|make una go|please) (?:get|register for|enrol for|do) (?:your |una )?nin(?: (?:now|quick|today))?
       {PVC} (?:alone )?(?:is |are )?(?:not enough|no do|no reach|no enough|no be enough)(?: again)?
       katin zabe (?:shi )?kadai bai isa ba
