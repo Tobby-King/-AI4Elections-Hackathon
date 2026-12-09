@@ -1,6 +1,6 @@
 # AI assistance disclosure
 
-> **DRAFT. The team must complete, correct and sign off this page.** A blank means we do not yet know. Do not guess.
+> **DRAFT. The team must check, correct and sign off this page.** "Not recorded" means the repository holds no record of it. We did not guess.
 
 ## What is already known
 
@@ -13,26 +13,27 @@ The repository records two related facts:
 
 We have no complete record of how much each person or tool wrote. Work existed before it was saved in this repository; the first Tabbat commit is dated 3 December 2026 and is not the start date of the project.
 
-## Tools used (team to fill in)
+## Tools used
 
 | Tool and version | Who used it | Used for | Dates |
 |---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
+| Claude Code, with the Claude Opus 5.5 model | Oluwatobi Olatunji (commit author) | Documents: demo video script, Demo Day kit, model card, safety statement, datasheet and this checklist work | 8 December 2026. Each such commit carries a `Co-Authored-By: Claude Opus 5.5` line |
+| Other AI tools used before 8 December 2026 | Not recorded | Code, tests, data and text (see "What is already known") | Not recorded. Git does not name the tools for earlier commits |
 
-## By part (team to fill in)
+## By part
+
+"Not recorded" means the repository does not say. The team should replace it with what really happened.
 
 | Part | AI helped? | What people wrote or changed | How a person checked it | Checked by |
 |---|---|---|---|---|
-| Idea and problem choice | | | | |
-| App code | Yes | | | |
-| Tests and evaluation scripts | Yes | | | |
-| Demo and test data | Yes | | | |
-| Voter translations | | | Native review not done | |
-| Documents | Yes | | | |
-| Design and pictures | | | | |
-| Demo video and speech | | | | |
+| Idea and problem choice | Not recorded | Not recorded | Not recorded | Not recorded |
+| App code | Yes | Not recorded | Automated tests, type check and build. No record of a line-by-line human review | Not recorded |
+| Tests and evaluation scripts | Yes | Not recorded | Tests run on every change. Sealed test sets were not used for tuning ([evaluation-final.md](evaluation-final.md)) | Not recorded |
+| Demo and test data | Yes | Not recorded | Labelled as invented. No record of a human read-through | Not recorded |
+| Voter translations | Not recorded | Not recorded | Native review not done ([language-review.md](language-review.md)) | Nobody yet |
+| Documents | Yes | Not recorded | Checked against the code by the AI agent that wrote them. A team member must still read them | Not yet |
+| Design and pictures | Not recorded | Not recorded | Not recorded | Not recorded |
+| Demo video and speech | The script was drafted with AI help ([demo-video-script.md](demo-video-script.md)) | The video is not recorded yet | Not yet | Not yet |
 
 Automated tests can find some code errors. They do not prove that a person has read the code or that facts and translations are right.
 
@@ -49,6 +50,6 @@ The demo does not need these services. See [model-card.md](model-card.md).
 
 The team is responsible for checking this work and for what it submits.
 
-Completed by: ______________________________
+Completed by: not yet signed. A team member signs here before submission.
 
-Date: ______________________________
+Date: the date of signing.
