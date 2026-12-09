@@ -311,7 +311,7 @@ export function SocialClient() {
                       {replyCode && (
                         <p id="reply-code" className="soc-codehint" role="status">
                           <Icon name="info" size={15} />
-                          <span>A code proves only the original notice. @TabbatCheck checks the post above. <a href={`/?text=${replyCode}`}>Check code {replyCode}</a></span>
+                          <span>A code proves only the original notice. @TabbatCheck checks the post above. <a href={`/check?text=${replyCode}`}>Check code {replyCode}</a></span>
                         </p>
                       )}
                     </form>

@@ -1,5 +1,8 @@
 import * as T from "@/lib/tabbat";
-import { route } from "@/lib/http";
+import { rateLimit, route } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
-export const GET = route(async () => T.issuersPublic());
+export const GET = route(async (req: Request) => {
+  rateLimit(req, 120);
+  return T.issuersPublic();
+});
