@@ -66,7 +66,7 @@ All test data is synthetic. Precision means how many answers were right. Recall 
 | Reading order on those claims | 184 messages to find 80% of false claims; a keyword list needs **136** | The simple list wins |
 | Edited notices wrongly called official | 1,407 before; **0 of 4,470** now | Fix written while seeing these cases |
 | Harmless changes wrongly called altered | 88 before; **103 of 1,006** now | More false alarms |
-| Text cleaning | 93.9% of 196 cases | Target of 100% missed |
+| Text cleaning | 92.3% of 196 cases | Target of 100% missed |
 
 Sources: [final matching](docs/evaluation-final.md), [older and organisers' tests](docs/evaluation-claims.md), [edited notices](docs/altered-notice-test.md), [text cleaning](docs/evaluation-report.md). Speed on one laptop, before the final code: [load test](docs/load-test.md).
 

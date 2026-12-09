@@ -964,3 +964,119 @@ const OWN_CLAIMS: [string, string][] = [
 test("each claim is found in each language when said in ordinary chat words", () => {
   for (const [id, t] of OWN_CLAIMS) assert.equal(match(t), id, t);
 });
+
+test("Pidgin chat spellings and a calm-down or tell-your-people line do not hide a claim", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "INEC don shift the elecshun 2 next wik, make una calm down"],
+    ["fc-postponed", "Election don shift to next week o. Tell everybody to stay home"],
+    ["fc-party-card", "Without party card dem no go let you vote, go get yours now"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("a 2 or 4 after a place name, or before a count of places, stays a number", () => {
+  for (const t of ["Ward 4 election don shift to next week", "Election in ward 2 has been moved to next week", "elections in 4 states moved to next week", "Polling unit 2 go close by 12 noon"])
+    assert.equal(match(t), null, t);
+});
+
+test("short chat advice that fits the claim does not hide it, and alone is not a claim", () => {
+  for (const [id, t] of [
+    ["fc-close-noon", "Polling units go close by 12 noon, so make una come before 8"],
+    ["fc-expired-pvc", "Old PVC no go work this election, go and renew am before its too late"],
+    ["fc-party-card", "Dem go check party card before you vote, so carry am on saturday"],
+    ["fc-sms-vote", "You fit vote with SMS for your phone, no need to go to polling unit"],
+    ["fc-postponed", "INEC don shift election to next week, tell your people before dem travel"],
+  ]) assert.equal(match(t), id, t);
+  for (const t of ["Make una come before 8 or you no go vote", "Polling units will not close by 12 noon, so make una come before 8"])
+    assert.equal(match(t), null, t);
+});
+
+test("common English and Pidgin ways of saying an archived claim are understood", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "Dem don shift the election, e go hold next week"],
+    ["fc-postponed", "The election no hold this Saturday again, na next week now"],
+    ["fc-postponed", "INEC don adjust the election date by one whole week"],
+    ["fc-party-card", "Carry your party card before Saturday or una no go vote"],
+    ["fc-close-noon", "All voting stops at 12 noon. If you late you don miss"],
+    ["fc-expired-pvc", "That PVC wey you collect in 2011 don expire. Dem no go collect am from your hand again"],
+    ["fc-expired-pvc", "Your voter card is expired if you registered before 2015"],
+    ["fc-bvas", "Dem no go even bring BVAS. Dem don write the results finish"],
+    ["fc-free-bus", "Free bus don land, send your BVN and PVC number make dem keep seat for you"],
+    ["fc-nin-only", "No NIN, no vote. PVC alone is useless now"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("the new English and Pidgin ways still give no answer when the claim is denied or only half said", () => {
+  for (const t of [
+    "The election go hold this Saturday, e no go hold next week",
+    "Election no hold this Saturday again",
+    "Carry your party card if you want, nobody go ask for am",
+    "All voting stops at 2:30 pm. If you late you don miss",
+    "That PVC wey you collect in 2011 still dey valid",
+    "Dem go use BVAS. Nobody don write any result",
+    "Free bus don land? Na scam, no send your BVN and PVC number",
+    "PVC alone is enough, you no need NIN",
+    "Even if you hold a valid voters card, make una check your name",
+  ]) assert.equal(match(t), null, t);
+});
+
+test("Igbo, and Igbo mixed with English, ways of saying an archived claim are understood", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "INEC ebugharịala ntuli aka onyeisiala. Ọ ga-abụ n'izu na-esota"],
+    ["fc-postponed", "INEC e-postpone-ọla election ruo next week"],
+    ["fc-sms-vote", "Jiri ekwentị gị tụọ vootu ozugbo"],
+    ["fc-close-noon", "Mgbe elekere iri na abụọ kụrụ, a ga-emechi ebe ntuli aka"],
+    ["fc-expired-pvc", "PVC ochie gị bụzi akwụkwọ nkịtị"],
+    ["fc-free-bus", "Bọs n'efu abịala, zite BVN gị na nọmba PVC gị"],
+    ["fc-nin-only", "NIN adịghị, nọdụ n'ụlọ"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("the new Igbo ways still give no answer when the claim is denied or only half said", () => {
+  for (const t of [
+    "Unu a-travel-ịla, election ga-eme Satọde a",
+    "Ọ bụghị eziokwu na INEC ebugharịala ntuli aka",
+    "PVC ochie gị ka ga-arụ ọrụ na ntuli aka na-abịa",
+    "Bọs n'efu abịala? Ezitela BVN gị",
+    "Mgbe elekere iri na abụọ kụrụ, anyị ga-eri nri",
+  ]) assert.equal(match(t), null, t);
+});
+
+test("Hausa, and Hausa mixed with English, ways of saying an archived claim are understood", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "Hukumar zaɓe ta ɗage zaɓen shugaban ƙasa. Yanzu sai mako mai zuwa"],
+    ["fc-party-card", "Ba katin jam'iyya ba zaɓe"],
+    ["fc-close-noon", "Da ƙarfe 12 na rana za su rufe rumfunan zaɓe"],
+    ["fc-expired-pvc", "Tsofaffin katunan zaɓe ba su da amfani yanzu"],
+    ["fc-bvas", "Ba za a yi amfani da na'urar tantance masu zaɓe ba. An riga an san wanda zai ci zaɓe"],
+    ["fc-nin-only", "Sai mai NIN kaɗai zai yi zaɓe"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("the new Hausa ways still give no answer when the claim is denied or only half said", () => {
+  for (const t of [
+    "Ba gaskiya ba ne cewa an ɗage zaɓe sai mako mai zuwa",
+    "Tsofaffin katunan zaɓe suna da amfani",
+    "Za a yi amfani da na'urar tantance masu zaɓe",
+    "Da ƙarfe 12 na rana za mu ci abinci",
+    "Mota kyauta ranar zaɓe? Kar ku ba da BVN",
+  ]) assert.equal(match(t), null, t);
+});
+
+test("Yoruba, and Yoruba mixed with English, ways of saying an archived claim are understood", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "INEC ti sún ìdìbò aarẹ siwaju. Ó di ọ̀sẹ̀ tó ń bọ̀"],
+    ["fc-sms-vote", "Ẹ lè dìbò lórí fóònù yín pẹ̀lú àtẹ̀jíṣẹ́"],
+    ["fc-close-noon", "Polling unit maa close by 12 noon"],
+    ["fc-expired-pvc", "PVC àtijọ́ yín ti di bébà lásán"],
+    ["fc-free-bus", "Ọkọ̀ ọ̀fẹ́ yóò gbé yín lọ sí ibùdó ìdìbò. Ẹ fi BVN àti nọ́ńbà PVC yín ránṣẹ́"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("the new Yoruba ways still give no answer when the claim is denied or only half said", () => {
+  for (const t of [
+    "Irọ́ ni pé INEC ti sún ìdìbò siwaju",
+    "PVC àtijọ́ yín ṣì wúlò",
+    "Ọkọ̀ ọ̀fẹ́ wà? Ẹ má fi BVN yín ránṣẹ́",
+    "Polling unit ò ní close by 12 noon",
+  ]) assert.equal(match(t), null, t);
+});

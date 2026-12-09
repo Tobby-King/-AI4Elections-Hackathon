@@ -298,15 +298,17 @@ ${matchErrors.length ? matchErrors.map((m) => `- ${m}`).join("\n") : "None."}
 
 ## 4. Harm triage (layer 3)
 
+**Triage is a secondary helper, not a strength.** It only sets the order in which people read. On the organisers' 300 claims a plain keyword list does better: it needs 136 messages to find 80% of the false claims, and Tabbat needs 184 (see evaluation-claims.md). The numbers below come from our own 60 invented messages. Harmful ones were given more copies, and the model uses the copy count, so this test favours it. Every message still goes to a person; triage never hides one.
+
 Set: ${TRIAGE_TRAINING.length} labelled synthetic messages (${harmfulTotal} harmful), leave-one-out cross-validation.
 
 | Metric | Tabbat | Random queue |
 |---|---:|---:|
-| Harmful share of the top 20% | **${pct(topShare)}** | ${pct(baseRate)} |
+| Harmful share of the top 20% | ${pct(topShare)} | ${pct(baseRate)} |
 | Harmful items found in the top 20% | ${pct(recallAtTop)} | 20.0% |
-| Items a reviewer reads to find 80% of harmful items | **${reviewed}** | ${randomReviewed} |
+| Items a reviewer reads to find 80% of harmful items | ${reviewed} | ${randomReviewed} |
 
-Simulated reviewer time saved to reach 80% of harmful items: **${pct(1 - reviewed / randomReviewed)}**.
+Simulated reviewer time saved to reach 80% of harmful items, on these 60 messages only: ${pct(1 - reviewed / randomReviewed)}.
 
 ## 5. Language identification
 
