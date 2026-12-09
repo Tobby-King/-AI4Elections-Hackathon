@@ -67,7 +67,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
     setInput("");
     setBusy(true);
     try {
-      const r = await api<{ reply: string }>("/api/sms", { json: { text: t, lang } });
+      const r = await api<{ reply: string }>("/api/phone", { json: { channel: "sms", text: t, lang } });
       setSms((x) => [...x, { me: false, text: r.reply }]);
     } catch (e) {
       setSms((x) => [...x, { me: false, text: `Error: ${(e as Error).message}` }]);
@@ -82,8 +82,7 @@ export function PhoneClient({ codes }: { codes: { code: string; title: string }[
     const id = ++session.current;
     setBusy(true);
     try {
-      const res = await fetch("/api/ussd", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: path.join("*") }) });
-      const body = await res.text();
+      const body = (await api<{ reply: string }>("/api/phone", { json: { channel: "ussd", text: path.join("*") } })).reply;
       if (id !== session.current) return;
       setUssdScreen(body.slice(4));
       setUssdPath(body.startsWith("END") ? null : path);
