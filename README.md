@@ -27,7 +27,7 @@ Only a signature can say "official". Only a person can decide that a claim is fa
 
 ## Run it
 
-You need Node.js 22 or newer. No database, paid service or internet connection is needed.
+You need Node.js 22.13 or newer (check with `node -v`). Older versions lack the built-in SQLite module the app uses. No database, paid service or internet connection is needed.
 
 ```bash
 cd tabbat

@@ -20,7 +20,7 @@ Only a signature can say "official". Only a person can decide that a claim is fa
 
 ## Try it
 
-You need Node.js 22 or newer. You do not need a database or a paid service.
+You need Node.js 22.13 or newer (check with `node -v`). Older versions lack the built-in SQLite module the app uses. You do not need a database or a paid service.
 
 ```bash
 cd tabbat
