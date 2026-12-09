@@ -104,7 +104,7 @@ export function StaffGate({ eyebrow, title, accent, sub, points, children }: { e
 /** Skeleton shown while the session loads. */
 export function StaffSkeleton() {
   return (
-    <div className="si-skel" aria-busy="true" aria-label="Loading">
+    <div className="si-skel" role="status" aria-busy="true" aria-label="Loading">
       <div className="skeleton" style={{ width: 120, height: 12 }} />
       <div className="skeleton" style={{ width: "min(420px, 80%)", height: 40, marginTop: 14 }} />
       <div className="skeleton" style={{ width: "min(560px, 95%)", height: 14, marginTop: 14 }} />
@@ -180,7 +180,7 @@ export function SignIn({ role, info, onDone }: { role: Session["role"]; info: Se
         )}
         {err && <p className="si-err footnote" role="alert"><Icon name="warning" size={15} />{err}</p>}
         <button className="btn btn-filled btn-lg btn-block si-submit" disabled={busy || !id}>
-          {busy ? <span className="si-spin" aria-label="Signing in" /> : ok ? <><Icon name="check" size={18} stroke={2.6} />Signed in</> : <>Sign In<Icon name="chevron" size={16} stroke={2.4} className="si-arrow" /></>}
+          {busy ? <span className="si-spin" role="img" aria-label="Signing in" /> : ok ? <><Icon name="check" size={18} stroke={2.6} />Signed in</> : <>Sign In<Icon name="chevron" size={16} stroke={2.4} className="si-arrow" /></>}
         </button>
       </form>}
       <div className="si-foot caption tertiary"><Icon name="shield" size={13} />Actions are logged</div>
