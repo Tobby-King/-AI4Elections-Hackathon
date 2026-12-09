@@ -45,7 +45,7 @@ We compare with simple baselines: exact text, word overlap, a keyword list, rand
 
 ## 4. Current results
 
-All evaluations were run on 9 December 2026, on commit `8e1d987`. The load test is the exception: it ran on `cd7f94f` (before) and `a8b2dd6` (after). Since then, the code has changed only in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, and in the report scripts. `git diff 8e1d987 -- tabbat/src/lib` lists every change. <!-- UPDATE-AFTER-MERGE --> Later safety-only changes to the claim check can only hold back answers: they cannot add a match, but they could lower recall a little. Precision is how many answers were right. Recall is how many known claims were found. Ranges are 95% ranges.
+All evaluations were run on 9 December 2026, on commit `8e1d987`. The load test is the exception: it ran on `cd7f94f` (before) and `a8b2dd6` (after). Since then, the code has changed in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, in the report scripts, and in one safety change to the claim check (`8c104c4`). `git diff 8e1d987 -- tabbat/src/lib` lists every change. That change makes the check stricter. A fact-check's doubt flag now comes from its claim only, and laughing signs (😂 😆 💀) count as doubt, like 🤣. It can only hold back answers, never add one. On the development set (validation) it cost 3 true matches (recall 72.5% to 70.6%) and added no wrong ones. We did not re-run the sealed sets, so their recall on today's code may be a little lower than shown. Precision is how many answers were right. Recall is how many known claims were found. Ranges are 95% ranges.
 
 | Test | Result | Source |
 |---|---|---|
@@ -78,6 +78,7 @@ All evaluations were run on 9 December 2026, on commit `8e1d987`. The load test 
 - Thirty answers are too few to promise high precision. The lower end of the 95% range is 89%.
 - Between the two runs of the first sealed test we added hand-written phrasings, tuned on the validation set. That raised validation recall from 10 to 116 of 160, but the older held-out test stayed at 0 of 160 ([matching-errors.md](matching-errors.md)). The sealed sets show a smaller gain, and none on reworded or chat-style text.
 - The 35 real public fact-checks (CDD West Africa, DUBAWA) were added after the sealed sets were written. No test set covers them.
+- Only `scripts/eval-final.mts` can score a sealed set. `eval-claims.mts` refuses any set named `final*`, any set with a seal file, and any copy whose SHA-256 is in a seal file. From the next sealed run on, `eval-final.mts` also records the git commit, whether the code had uncommitted changes, and the SHA-256 of `normalize.ts`, `similarity.ts`, `seed-data.ts` and `factchecks-public.ts`.
 - No test with users or disabled people, and no outside security review, is recorded. We have a program-run [accessibility check](accessibility-check.md) and our own [security check](security-check.md).
 
 ## 6. Run it again

@@ -95,7 +95,7 @@ Full card: [model-card.md](model-card.md).
 - Dismiss a queue item or write a draft: the fact-checker role.
 - Publish a fact-check, or approve a monitoring draft: the approver role. One approver is enough.
 - Sign or withdraw a notice: the issuer role, for the one issuer the account is linked to.
-- Add people and change roles: the admin role, on the Staff Accounts page. Admin gives no other power.
+- Add people and change roles: the admin role, on the Staff Accounts page. Admin gives no other power: an admin cannot change its own roles or issuer, and the Staff page greys out those boxes on your own account.
 - The audit log records the person's account id and the time of each decision.
 - Replace an issuer key: in the demo the issuer can do this. A real service needs an operator and a separate identity check.
 - No reviewer available: the voter keeps seeing "not verified" and the ticket stays open. No verdict is made by itself.
