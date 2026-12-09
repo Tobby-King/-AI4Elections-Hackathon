@@ -87,10 +87,12 @@ export interface FactCheck {
   variants: { lang: Lang; text: string }[];
   rating: Rating;
   summary: Partial<Record<Lang, string>> & { en: string };
-  source: { name: string; url?: string };
+  /** label: the verdict in the outlet's own words, kept beside Tabbat's rating. */
+  source: { name: string; url?: string; label?: string };
   publishedAt: string;
   reviewerId: string;
-  origin: "seed" | "queue";
+  /** seed: invented demo data. public: a real outlet's published check. queue: approved by a Tabbat reviewer. */
+  origin: "seed" | "public" | "queue";
   queueItemId?: string;
 }
 
@@ -197,7 +199,7 @@ export interface VerifyResult {
   outdatedReason?: "expired" | "superseded" | "revoked" | "not-yet-valid";
   diff?: DiffOp[];
   similarity?: number;
-  factCheck?: { id: string; claim: string; rating: Rating; summary: string; source: { name: string; url?: string }; publishedAt: string; score: number };
+  factCheck?: { id: string; claim: string; rating: Rating; summary: string; source: { name: string; url?: string; label?: string }; publishedAt: string; score: number };
   ticket?: string;
   claimedIssuer?: string;
   triage?: { score: number; reasons: string[] };

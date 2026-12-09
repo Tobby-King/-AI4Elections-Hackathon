@@ -54,7 +54,7 @@ const LABELS: Record<string, Record<string, string>> = {
   status: { open: "Open", resolved: "Published", dismissed: "Dismissed", current: "Current", expired: "Expired", superseded: "Superseded", revoked: "Revoked", "not-yet-valid": "Not yet valid" },
   risk: { high: "High risk (70+)", medium: "Medium (40–69)", low: "Low (under 40)" },
   rating: { false: "False", misleading: "Misleading", "missing-context": "Missing context", true: "True" },
-  origin: { seed: "Archive", queue: "From the review queue" },
+  origin: { seed: "Demo archive (invented)", public: "Public fact-checkers", queue: "From the review queue" },
 };
 const ORDER: Partial<Record<Dim, string[]>> = { outcome: OUTCOMES, channel: CHANNELS, lang: LANGS_ORDER, risk: ["high", "medium", "low"], status: ["open", "resolved", "dismissed", "current", "expired", "superseded", "revoked", "not-yet-valid"] };
 
