@@ -19,6 +19,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import path from "node:path";
 import type { AuditEvent, FactCheck, QueueItem, RegistryEntry, XPost } from "./types";
 import type { KeyPair } from "./crypto";
+import type { StaffUser } from "./accounts";
 import { DataError } from "./message";
 import { DamagedFileError, DocFile } from "./doc-file";
 import { encryptionKey, isSealed, KEY_ENV, KeyEncryptionError, requireKeyInProduction, seal, unseal, type SealedFile } from "./key-encryption";
@@ -41,6 +42,8 @@ export interface KeyStore {
   operator: KeyPair;
   issuers: Record<string, KeyPair[]>;
   sessionSecret: string;
+  /** Staff accounts with their password hashes (see accounts.ts). Kept here, never in the public state. */
+  users?: StaffUser[];
 }
 
 export interface Db {

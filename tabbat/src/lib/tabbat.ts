@@ -198,16 +198,17 @@ function signInternal(d: Db, issuerId: string, req: SignRequest, ts?: string): S
   return buildIndexFrom(d).messages.get(messageId) ?? ({ messageId, checkCode, seq: e.seq } as SignedMessage);
 }
 
-export function signMessage(issuerId: string, req: SignRequest): PublicMessage {
+/** `actor` is the person who signed (their account id); the registry records only the issuer. */
+export function signMessage(issuerId: string, req: SignRequest, actor = issuerId): PublicMessage {
   requireSoundRegistry();
   const d = db();
   const m = signInternal(d, issuerId, req);
-  audit(d, issuerId, "message.sign", m.checkCode, req.title);
+  audit(d, actor, "message.sign", m.checkCode, `${issuerId}: ${req.title}`);
   d.save();
   return toPublic(m, index());
 }
 
-export function revokeMessage(issuerId: string, messageId: string, reason: string): PublicMessage {
+export function revokeMessage(issuerId: string, messageId: string, reason: string, actor = issuerId): PublicMessage {
   requireSoundRegistry();
   const d = db();
   const idx = index();
@@ -215,13 +216,13 @@ export function revokeMessage(issuerId: string, messageId: string, reason: strin
   if (!m || m.issuerId !== issuerId) throw new Error("message not found for this issuer");
   if (m.revoked) throw new Error("already revoked");
   append(d, "message.revoke", issuerId, activeKey(d, issuerId), { messageId, reason: reason.trim().slice(0, 300) || "Withdrawn by issuer" });
-  audit(d, issuerId, "message.revoke", m.checkCode, reason);
+  audit(d, actor, "message.revoke", m.checkCode, `${issuerId}: ${reason}`);
   d.save();
   return toPublic(index().messages.get(messageId)!, index());
 }
 
 /** Operator action: replace an issuer's key. Old messages stay valid; revoke instead if compromised. */
-export function rotateKey(issuerId: string, compromised = false): { keyId: string } {
+export function rotateKey(issuerId: string, compromised = false, actor = "registry"): { keyId: string } {
   requireSoundRegistry();
   const d = db();
   const old = activeKey(d, issuerId);
@@ -229,7 +230,7 @@ export function rotateKey(issuerId: string, compromised = false): { keyId: strin
   d.keys.issuers[issuerId].push(k);
   append(d, "key.rotate", "registry", d.keys.operator, { issuerId, oldKeyId: old.keyId, newKeyId: k.keyId, publicKey: k.publicKey });
   if (compromised) append(d, "key.revoke", "registry", d.keys.operator, { issuerId, keyId: old.keyId, reason: "reported compromised" });
-  audit(d, "registry", compromised ? "key.revoke" : "key.rotate", issuerId, old.keyId);
+  audit(d, actor, compromised ? "key.revoke" : "key.rotate", issuerId, old.keyId);
   d.save();
   return { keyId: k.keyId };
 }
