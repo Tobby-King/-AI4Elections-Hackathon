@@ -5,7 +5,8 @@
  * and MUST be reviewed by a native speaker before any pilot; see
  * docs/language-review.md for the review checklist and status.
  */
-import type { Lang, Rating } from "./types";
+import { LANGS, type Lang, type Rating } from "./types";
+import { isReviewed } from "./language-review";
 import { identifyLanguage } from "./langid";
 
 type Strings = {
@@ -218,8 +219,8 @@ export const BIG_WORDS: Record<Lang, Record<BigWord, string>> = {
   ig: { verified: "Ezigbo, e binyere aka", altered: "A gbanwere ya", outdated: "Oge ya agafeela", factcheck: "E nyochara ya", unverified: "A na-enyocha ya", revoked: "E wepụrụ ya", "not-yet-valid": "Ọ malitebeghị", "no-match": "Ahụghị ya" },
 };
 
-/** Languages whose strings a native speaker has approved. Add one only with a named reviewer in docs/language-review.md. */
-export const REVIEWED_LANGS: readonly Lang[] = ["en"];
+/** Languages whose strings people have checked. Set in src/lib/language-review.ts; see docs/language-review.md. */
+export const REVIEWED_LANGS: readonly Lang[] = LANGS.filter(isReviewed);
 
 // ---------------------------------------------------------------------------
 // Every fixed word around an answer: labels, steps, ticket lines and replies.

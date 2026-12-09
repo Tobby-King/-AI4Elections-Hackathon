@@ -8,6 +8,7 @@ import { LABELS, STRINGS, fill, nameText, type Label } from "@/lib/i18n";
 import { isBlank, parseTicket } from "@/lib/message";
 import { identifyLanguage } from "@/lib/langid";
 import { LANG_NAMES, LANGS, type Lang, type Outcome, type Rating, type VerifyResult } from "@/lib/types";
+import { isReviewed, reviewNote } from "@/lib/language-review";
 
 export interface Sample {
   label: string;
@@ -301,7 +302,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
                       <div className="chk-lang-head">Answer in:</div>
                       {options.map((l, i) => (
                         <button key={l} type="button" className="chk-lang-item" onClick={() => choose(l)}>
-                          <span>{LANG_NAMES[l]}</span>
+                          <span>{LANG_NAMES[l]}{reviewNote(l) && <span className="lang-review-note">{reviewNote(l)}</span>}</span>
                           {i === 0 && ranked.length > 0 && <span className="caption tertiary">Best guess</span>}
                         </button>
                       ))}
@@ -338,6 +339,10 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
                 <ul className="chk-langs" aria-label="Supported languages">
                   {LANGS.map((l) => <li key={l}>{LANG_NAMES[l]}</li>)}
                 </ul>
+                <p className="caption chk-langs-note">
+                  {LANGS.every(isReviewed) ? "Every language has been reviewed by a native speaker." : `${LANGS.filter((l) => !isReviewed(l)).map((l) => LANG_NAMES[l]).join(", ")}: AI draft, not yet reviewed by a native speaker.`}
+                  {LANGS.some((l) => l !== "en" && isReviewed(l)) && ` Reviewed by a native speaker: ${LANGS.filter((l) => l !== "en" && isReviewed(l)).map((l) => LANG_NAMES[l]).join(", ")}.`}
+                </p>
               </div>
             )}
             {/* Newest first, so the latest answer always sits next to the composer. */}
