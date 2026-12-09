@@ -1018,3 +1018,25 @@ test("the new English and Pidgin ways still give no answer when the claim is den
     "Even if you hold a valid voters card, make una check your name",
   ]) assert.equal(match(t), null, t);
 });
+
+test("Igbo, and Igbo mixed with English, ways of saying an archived claim are understood", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "INEC ebugharịala ntuli aka onyeisiala. Ọ ga-abụ n'izu na-esota"],
+    ["fc-postponed", "INEC e-postpone-ọla election ruo next week"],
+    ["fc-sms-vote", "Jiri ekwentị gị tụọ vootu ozugbo"],
+    ["fc-close-noon", "Mgbe elekere iri na abụọ kụrụ, a ga-emechi ebe ntuli aka"],
+    ["fc-expired-pvc", "PVC ochie gị bụzi akwụkwọ nkịtị"],
+    ["fc-free-bus", "Bọs n'efu abịala, zite BVN gị na nọmba PVC gị"],
+    ["fc-nin-only", "NIN adịghị, nọdụ n'ụlọ"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("the new Igbo ways still give no answer when the claim is denied or only half said", () => {
+  for (const t of [
+    "Unu a-travel-ịla, election ga-eme Satọde a",
+    "Ọ bụghị eziokwu na INEC ebugharịala ntuli aka",
+    "PVC ochie gị ka ga-arụ ọrụ na ntuli aka na-abịa",
+    "Bọs n'efu abịala? Ezitela BVN gị",
+    "Mgbe elekere iri na abụọ kụrụ, anyị ga-eri nri",
+  ]) assert.equal(match(t), null, t);
+});
