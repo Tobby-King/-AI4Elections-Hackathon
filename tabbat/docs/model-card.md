@@ -51,7 +51,7 @@ Source: [evaluation-final.md](evaluation-final.md). The older test now finds 0 o
 |---|---|---|
 | Edited notices | 1,407 wrongly official before; 0 of 4,470 now | Fix written while seeing these cases; punctuation gaps remain |
 | Harmless notice changes | 88 wrongly rejected before; 103 of 1,006 now | More false alarms |
-| Text cleaning | 93.9% of 196 | Target was 100% |
+| Text cleaning | 92.3% of 196 | Target was 100% |
 | Triage, our own messages | Top 20% all harmful (random 50%); 27 read instead of 48 | Leave-one-out on 60 invented messages; the copy count favours it, so this is not a fair test |
 | Triage on organisers' claims | 184 read to find 80% of false claims; keyword list 136 | **The keyword list wins**; 9 sentence patterns |
 | Organisers' claims, matching | 0 of 300 answered | 300 sent to people |

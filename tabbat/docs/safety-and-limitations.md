@@ -69,7 +69,7 @@ Source: [altered-notice-test.md](altered-notice-test.md)
 - Recall by language: English 12.5%, Pidgin 0%, Hausa 4.2%, Yorùbá 14.6%, Igbo 0%.
 - The older test now finds 0 of 160. It is stale: its totals were known before the matcher changed. Source: [evaluation-claims.md](evaluation-claims.md)
 - None of the organisers' 300 claims was answered from the archive. For reading order, a keyword list beats Tabbat: 136 messages against 184.
-- Text cleaning passed 93.9% of 196 cases; the target was 100%. Source: [evaluation-report.md](evaluation-report.md)
+- Text cleaning passed 92.3% of 196 cases; the target was 100%. Source: [evaluation-report.md](evaluation-report.md)
 - Package fixes are not applied yet. Source: [security-check.md](security-check.md)
 - Signatures help only if real issuers use them. None does today.
 - The demo names INEC with demo keys. Those notices are invented and are **not from INEC**.
