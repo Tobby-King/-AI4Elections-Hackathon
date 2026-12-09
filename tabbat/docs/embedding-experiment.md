@@ -1,6 +1,6 @@
 # Embedding experiment (development numbers, not sealed)
 
-Date: 9 Dec 2026. Code: commit `8134454`, plus the new script `scripts/eval-embeddings.mts`.
+Date: 9 Dec 2026. Code: commit `8134454`, plus the new script `scripts/eval-embeddings.mts`. This was before the stricter doubt check (`8c104c4`), so the validation baseline here is 116 of 160; on today's code it is 113 of 160. The finding does not change: embeddings add no answers.
 
 **These are development numbers, not sealed.** We used only `scripts/eval-sets/validation.jsonl` and `scripts/eval-sets/test.jsonl`. We did not open, run or tune on the sealed sets (`final.jsonl`, `final2.jsonl`). We did not run `scripts/eval-final.mts`.
 

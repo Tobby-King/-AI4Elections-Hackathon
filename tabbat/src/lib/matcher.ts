@@ -12,8 +12,9 @@
  *
  * Optional and experimental: with TABBAT_EMBEDDINGS_URL set, a multilingual
  * embedding service (services/embeddings, multilingual-e5-small) may propose
- * one more candidate. That candidate must pass the same strict check. Its
- * effect has not been measured.
+ * one more candidate. That candidate must pass the same strict check, so it
+ * cannot add an answer: on the development sets it changed 0 of 440 answers
+ * (docs/embedding-experiment.md). Recall is lost in the strict check.
  *
  * Tabbat gives no answer below the threshold. A wrong match tells a voter
  * something false; no answer only costs a fact-checker's time.
