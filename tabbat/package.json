@@ -28,7 +28,7 @@
     "thinking-orbs": "0.3.2",
     "voice-glow": "0.3.0",
     "voice-ring": "0.2.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.15.30",
@@ -37,5 +37,8 @@
     "playwright-core": "1.63.0",
     "tsx": "4.20.3",
     "typescript": "5.8.3"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
   }
 }
