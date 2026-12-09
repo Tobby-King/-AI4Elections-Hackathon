@@ -28,24 +28,24 @@ The web page and simulators work in the demo. WhatsApp and live X need keys that
 
 ## 2. Components
 
-Owner is blank where the team has not recorded one.
+No owner per component is recorded. Until the team assigns one, both team members, Jhmeel Mikail and Oluwatobi Olatunji, are responsible for every component. "Team" below means both.
 
 | Component | Job | Code | Owner |
 |---|---|---|---|
-| Pipeline | Runs the three steps and all changes | `src/lib/tabbat.ts` | |
-| Text cleaning | Removes forwarding marks; makes dates alike | `src/lib/normalize.ts` | |
-| Registry | Signs, chains and checks notices | `src/lib/registry.ts`, `crypto.ts` | |
-| Close-copy search | MinHash search and word differences | `src/lib/similarity.ts` | |
-| Claim matcher | TF-IDF search, then a strict meaning check; optional embedding service | `src/lib/matcher.ts`, `claim-check.ts`, `services/embeddings` | |
-| Triage | Ranks the queue | `src/lib/triage.ts`, `triage-data.ts` | |
-| Languages | Detects the language; holds translated text | `src/lib/langid.ts`, `i18n.ts` | |
-| Channels | SMS, USSD, WhatsApp and X | `src/lib/channels.ts`, `whatsapp.ts`, `x-live.ts` | |
-| Drafting | Optional AI drafts; template otherwise | `src/lib/debunk.ts`, `src/lib/llm.ts` | |
-| Dashboard questions | Plans charts; the server computes numbers | `src/lib/insights.ts`, `scope.ts` | |
-| Monitoring | Follows voting rumours; sample data by default | `src/lib/monitor/` | |
-| Sign-in | Demo roles and session cookies | `src/lib/auth.ts` | |
-| Storage | JSON files | `src/lib/store.ts` | |
-| Browser check of the registry | Recomputes hashes and signatures | `src/app/registry/RegistryClient.tsx` | |
+| Pipeline | Runs the three steps and all changes | `src/lib/tabbat.ts` | Team |
+| Text cleaning | Removes forwarding marks; makes dates alike | `src/lib/normalize.ts` | Team |
+| Registry | Signs, chains and checks notices | `src/lib/registry.ts`, `crypto.ts` | Team |
+| Close-copy search | MinHash search and word differences | `src/lib/similarity.ts` | Team |
+| Claim matcher | TF-IDF search, then a strict meaning check; optional embedding service | `src/lib/matcher.ts`, `claim-check.ts`, `services/embeddings` | Team |
+| Triage | Ranks the queue | `src/lib/triage.ts`, `triage-data.ts` | Team |
+| Languages | Detects the language; holds translated text | `src/lib/langid.ts`, `i18n.ts` | Team |
+| Channels | SMS, USSD, WhatsApp and X | `src/lib/channels.ts`, `whatsapp.ts`, `x-live.ts` | Team |
+| Drafting | Optional AI drafts; template otherwise | `src/lib/debunk.ts`, `src/lib/llm.ts` | Team |
+| Dashboard questions | Plans charts; the server computes numbers | `src/lib/insights.ts`, `scope.ts` | Team |
+| Monitoring | Follows voting rumours; sample data by default | `src/lib/monitor/` | Team |
+| Sign-in | Demo roles and session cookies | `src/lib/auth.ts` | Team |
+| Storage | JSON files | `src/lib/store.ts` | Team |
+| Browser check of the registry | Recomputes hashes and signatures | `src/app/registry/RegistryClient.tsx` | Team |
 
 API list: [api.md](api.md).
 

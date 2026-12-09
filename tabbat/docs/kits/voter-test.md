@@ -65,7 +65,7 @@ Task 4 only works in Pidgin and Hausa. For a Yoruba or Igbo speaker, use either 
 
 **Then tell them** which messages were false or changed, and that all were invented. Ask again whether you may keep the answers.
 
-## Group totals (fill in from real sheets only)
+## Group totals
 
 | Task | People who tried | Done | Right meaning | Stopped |
 |---|---|---|---|---|
@@ -76,4 +76,12 @@ Task 4 only works in Pidgin and Hausa. For a Yoruba or Igbo speaker, use either 
 | 5 | | | | |
 | 6 | | | | |
 
-Invited: ____ Took part: ____ Finished: ____ Withdrew: ____ Harmful misreadings: ____
+| Count | Number |
+|---|---|
+| Invited | |
+| Took part | |
+| Finished | |
+| Withdrew | |
+| Harmful misreadings | |
+
+These tables are record forms. No voter test has been run yet, so they are empty. Fill them in from real sheets only.

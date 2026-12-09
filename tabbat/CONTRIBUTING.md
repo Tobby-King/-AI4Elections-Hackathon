@@ -1,17 +1,17 @@
 # Contributing and code style
 
-This follows the organisers' template. It lists only what can be seen in this folder and its Git history. Blanks are for the team to fill in.
+This follows the organisers' template. It lists only what can be seen in this folder and its Git history. Where the team has no written rule, this page says so and describes what the history shows.
 
 ## Team practice
 
 | Question | Answer |
 |---|---|
 | Branches | `main`, and `tabbat-submission` for this work |
-| Branch names for new work | _Team to fill in_ |
-| Pull requests, and who reviews | _Team to fill in_ |
-| Who may merge | _Team to fill in_ |
-| Where issues are tracked | _Team to fill in_ |
-| Where to send questions or report a fault | _Team to fill in_ |
+| Branch names for new work | No written rule. Recent work uses short topic branches (for example `b4-sqlite-store`, `a5c1c3-docs`) that are merged into `tabbat-submission` |
+| Pull requests, and who reviews | No written rule. Before merging, run the checks below. A team member should read every change |
+| Who may merge | No written rule. Only a team member (see [LICENSE](LICENSE)) should merge |
+| Where issues are tracked | No issue tracker is set up. Known faults are listed in [safety-and-limitations.md](docs/safety-and-limitations.md) and in tests marked `TODO KNOWN FAULT` |
+| Where to send questions or report a fault | Open an issue on the public GitHub fork, or contact the team named in the [README](README.md) |
 
 ## Commits
 
@@ -63,8 +63,8 @@ Update the [README](README.md) and [API guide](docs/api.md) when behaviour chang
 
 ## Licence
 
-Code: [MIT](LICENSE). Licence for documents and data, if different: _Team to fill in_.
+Code: [MIT](LICENSE). The MIT licence also covers the documentation files in this folder. Fonts and packages keep their own licences.
 
 ## AI help
 
-See the [AI assistance disclosure](docs/ai-assistance-disclosure.md). The team still has to complete it.
+See the [AI assistance disclosure](docs/ai-assistance-disclosure.md). The team still has to check and sign it.
