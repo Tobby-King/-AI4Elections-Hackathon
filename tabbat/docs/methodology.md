@@ -56,7 +56,7 @@ Precision is how many answers were right. Recall is how many known claims were f
 | Development matching (optimistic) | 55.6% recall, 100% precision | [evaluation-report.md](evaluation-report.md), section 3 |
 | Edited notices called official | 1,407 before; 0 of 4,470 now | [altered-notice-test.md](altered-notice-test.md) |
 | Harmless changes called altered | 88 before; 103 of 1,006 now | same |
-| Text cleaning | 93.9% of 196; target of 100% missed | evaluation-report.md |
+| Text cleaning | 92.3% of 196; target of 100% missed | evaluation-report.md |
 | Organisers' claims | 0 of 300 answered from the archive; 300 sent to people | evaluation-claims.md |
 | Reading order on organisers' claims | Tabbat reads 184 to find 80% of false claims; **a keyword list reads 136 and wins** | same |
 | Triage, our messages | 27 messages read instead of 48 to find 80% of harmful ones. Our own invented set, which favours it; not a strength | evaluation-report.md, section 4 |
