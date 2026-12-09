@@ -1,0 +1,39 @@
+# Checks the Tabbat app on every push and pull request.
+# It runs the tests, the type check and the build, and builds the Docker image.
+# It never runs the sealed test sets (scripts/eval-final.mts).
+name: Tabbat checks
+
+on:
+  push:
+    paths: ["tabbat/**", ".github/workflows/tabbat-ci.yml"]
+  pull_request:
+    paths: ["tabbat/**", ".github/workflows/tabbat-ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tabbat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+          cache: npm
+          cache-dependency-path: tabbat/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Docker image
+        run: docker build -t tabbat:ci tabbat
