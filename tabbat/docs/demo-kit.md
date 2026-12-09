@@ -44,7 +44,7 @@ Staff accounts for a local copy: run `npm run staff -- demo` once. It makes samp
 | Empty data folder used? | | | |
 | All screens matched the script? | | | |
 | Passwords kept out of the recording? | | | |
-| Numbers match the final test? | | | |
+| Numbers match the second sealed test (evaluation-final2.md)? | | | |
 | Said "demo key" and "made up"? | | | |
 | Problem found | | | |
 | Fixed by | | | |
@@ -60,10 +60,10 @@ This table is a record form. Write in it during each rehearsal. Empty cells mean
 No. We have no agreement with INEC. Every notice and key is made up. The idea works only if real organisations choose to sign.
 
 **2. How good is the matching?**
-Not good enough for real use. On our final sealed test it found 11 of 144 known claims (7.6% recall). All 11 answers were right (100% precision, 95% range 74–100%). It found none in Pidgin or Igbo. It answered none of the organisers' 300 claims. The test texts are made up, and we have no record of a native-speaker check.
+Not good enough for real use. On our second sealed test, run once on 9 December 2026, it found 30 of 192 known claims (15.6% recall, 95% range 11–21%). All 30 answers were right (100% precision, 95% range 89–100%). It found none of the 48 reworded claims and none of the 48 chat-style ones. Every language found some, from Yorùbá 7.8% to Pidgin 34.4%. It answered none of the organisers' 300 claims. The test texts are made up, and we have no record of a native-speaker check.
 
 **3. Can it call a true message false?**
-Yes, if a person makes a mistake, or if it matches the wrong fact-check. In the final test it matched 0 of 36 denials, but that does not prove it never will. Also, 103 of 1,006 harmless changes to notices were wrongly called altered. We keep a log, show the source, and send unsure cases to a person. We still need an appeal route.
+Yes, if a person makes a mistake, or if it matches the wrong fact-check. In the second sealed test it matched none of the 192 texts that should get no answer, including 144 hard negatives such as denials. That does not prove it never will. Also, 103 of 1,006 harmless changes to notices were wrongly called altered. We keep a log, show the source, and send unsure cases to a person. We still need an appeal route.
 
 **4. What if nobody signs notices?**
 Then "official" answers are not possible. Tabbat can still match known rumours and send others to people. Getting signers is our biggest risk. We have none.
