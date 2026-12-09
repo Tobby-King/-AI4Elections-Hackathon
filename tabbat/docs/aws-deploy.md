@@ -121,7 +121,7 @@ Then open the site in a browser and check that the "Demo. Made-up data" line sho
 
 On 8 December 2026 we ran `npm run build` and then `next start` with `TABBAT_PUBLIC_DEMO=true`, `TABBAT_TRUSTED_PROXY_HOPS=1` and an empty data folder, and called it with `curl`:
 
-- `/`, `/check`, `/registry`: 200. `/issuer`, `/review`, `/monitor`: 307 to `/staff-closed`.
+- `/`, `/check`, `/registry`: 200. `/issuer`, `/review`, `/monitor`, `/staff`: 307 to `/staff-closed`.
 - Sign-in: 403. `/api/queue`: 403. `/api/whatsapp`: 403.
 - `/api/verify` answered "unverified" and sent the message to the review queue.
 - 70 checks a minute from one address: the last 10 got 429 ("too many checks"). A second address still got 200.
