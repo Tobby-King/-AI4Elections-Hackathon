@@ -52,6 +52,24 @@ npm run eval   # rebuild the main evaluation reports
 | Dashboard and Ask | `/dashboard`, `/ai` | See totals |
 | Transparency | `/transparency` | See public results |
 
+### Screenshots
+
+Invented demo data, not an INEC service. All 36 pictures, with captions and failure cases marked: [docs/screenshots/](docs/screenshots/README.md).
+
+| A changed "INEC notice" is caught, with the changed words | The real notice is official |
+|---|---|
+| ![Altered notice with word differences](docs/screenshots/web-check-altered-diff.png) | ![Genuine notice verified as official](docs/screenshots/web-check-genuine-official.png) |
+| **An unsigned rumour matched to a real CDD fact-check** | **No match: no verdict, handed to a person with a ticket** |
+| ![Rumour matched to a public fact-check](docs/screenshots/web-check-public-factcheck-cdd.png) | ![No match, ticket for a person](docs/screenshots/web-check-no-match-ticket.png) |
+| **Basic phone over USSD, in Hausa** | **Results published openly, weak spots included** |
+| ![USSD check in Hausa](docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](docs/screenshots/web-transparency.png) |
+
+| iPhone: official, checked on the phone | iPhone: a server with the wrong key is refused | Android: a changed notice |
+|---|---|---|
+| ![iPhone verified](docs/screenshots/ios-check-verified.png) | ![iPhone wrong registry](docs/screenshots/ios-registry-wrong-key.png) | ![Android altered](docs/screenshots/android-check-altered.png) |
+
+A known failure, shown on purpose: the same "election postponed" rumour in Hausa is **not** matched and goes to a person ([picture](docs/screenshots/web-check-hausa-rumour.png)).
+
 ## Results
 
 Measured on 9 December 2026, on commit `8e1d987`, the code we submit. All test data is synthetic (invented). Precision means how many answers were right. Recall means how many known claims were found. Ranges are 95% ranges.

@@ -57,6 +57,24 @@ docker compose -f docker-compose.demo.yml up -d --build
 
 Then open http://localhost/check. To stop it: `docker compose -f docker-compose.demo.yml down`. We could not test the Docker image ourselves, because Docker was not installed on our laptop. See [tabbat/docs/aws-deploy.md](tabbat/docs/aws-deploy.md) for the full setup and how to put the public demo online.
 
+## Screenshots
+
+Invented demo data, not an INEC service. All 36 pictures, with captions and failure cases marked: [docs/screenshots/](tabbat/docs/screenshots/README.md).
+
+| A changed "INEC notice" is caught, with the changed words | The real notice is official |
+|---|---|
+| ![Altered notice with word differences](tabbat/docs/screenshots/web-check-altered-diff.png) | ![Genuine notice verified as official](tabbat/docs/screenshots/web-check-genuine-official.png) |
+| **An unsigned rumour matched to a real CDD fact-check** | **No match: no verdict, handed to a person with a ticket** |
+| ![Rumour matched to a public fact-check](tabbat/docs/screenshots/web-check-public-factcheck-cdd.png) | ![No match, ticket for a person](tabbat/docs/screenshots/web-check-no-match-ticket.png) |
+| **Basic phone over USSD, in Hausa** | **Results published openly, weak spots included** |
+| ![USSD check in Hausa](tabbat/docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](tabbat/docs/screenshots/web-transparency.png) |
+
+| iPhone: official, checked on the phone | iPhone: a server with the wrong key is refused | Android: a changed notice |
+|---|---|---|
+| ![iPhone verified](tabbat/docs/screenshots/ios-check-verified.png) | ![iPhone wrong registry](tabbat/docs/screenshots/ios-registry-wrong-key.png) | ![Android altered](tabbat/docs/screenshots/android-check-altered.png) |
+
+A known failure, shown on purpose: the same "election postponed" rumour in Hausa is **not** matched and goes to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)).
+
 ## Submission package
 
 | Item | Where |
@@ -66,12 +84,12 @@ Then open http://localhost/check. To stop it: `docker compose -f docker-compose.
 | Evidence and evaluation (with metrics) | [Second sealed matching test](tabbat/docs/evaluation-final2.md) (the clean result), [first sealed test](tabbat/docs/evaluation-final.md), [evaluation report](tabbat/docs/evaluation-report.md), [claims tests](tabbat/docs/evaluation-claims.md), [edited notices test](tabbat/docs/altered-notice-test.md), [load test](tabbat/docs/load-test.md) |
 | Test sets | [tabbat/scripts/eval-sets/](tabbat/scripts/eval-sets/) and [tabbat/scripts/eval-data.ts](tabbat/scripts/eval-data.ts). All synthetic (invented) |
 | Failure cases | [tabbat/docs/matching-errors.md](tabbat/docs/matching-errors.md), and "Main limits" in [tabbat/README.md](tabbat/README.md#main-limits) |
-| Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/) (being added) |
+| Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/README.md): 36 pictures of web, USSD/SMS, iPhone and Android, failure cases marked |
 | Model card | [tabbat/docs/model-card.md](tabbat/docs/model-card.md) |
 | Safety and limitations | [tabbat/docs/safety-and-limitations.md](tabbat/docs/safety-and-limitations.md), [threat model](tabbat/docs/threat-model.md) |
 | Datasheet | [tabbat/docs/datasheet.md](tabbat/docs/datasheet.md) |
 | Architecture and API | [tabbat/docs/architecture.md](tabbat/docs/architecture.md), [tabbat/docs/api.md](tabbat/docs/api.md) |
-| Demo script | [tabbat/docs/demo-script.md](tabbat/docs/demo-script.md) |
+| Demo script | [tabbat/docs/demo-script.md](tabbat/docs/demo-script.md), [3-minute video script and shot list](tabbat/docs/demo-video-script.md), [Demo Day kit and answers to hard questions](tabbat/docs/demo-day-kit.md) |
 | Demo video | Coming soon (link added before 13 Dec) |
 | AI use | [tabbat/docs/ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) |
 | Licence | [MIT](tabbat/LICENSE) for our own work. Other files keep their own licence (see below) |
