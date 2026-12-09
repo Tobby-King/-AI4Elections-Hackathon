@@ -14,7 +14,7 @@ This datasheet follows the organisers' template, `docs/05_templates/DATASHEET.md
 
 **Synthetic, public or authorised?** All sets below are synthetic. The organisers' claims are also synthetic and are published in their data pack under CC BY 4.0.
 
-**Personal or sensitive data?** No, by design. All account names are invented. The only phone number in a notice is the dummy `0800 000 0000`. We did not run a separate scan for personal data.
+**Personal or sensitive data?** No, by design. All account names are invented. The only phone number in a notice is the dummy `0800 000 0000`. On 8 December 2026 we ran a simple pattern search for phone numbers, email addresses and web links over `src/lib/seed-data.ts`, `src/lib/triage-data.ts`, `src/lib/demo-traffic.ts`, `scripts/eval-data.ts` and `scripts/eval-sets/validation.jsonl`. It found only the dummy number above. A pattern search cannot find names or other details written in words, and we did not open the sealed test sets for it.
 
 Counts were checked against the files, except the sealed test sets. We did not open those, so their counts come from their reports and README files.
 
