@@ -43,6 +43,10 @@ The text rules come from `src/lib/normalize.ts`, built into `ios/Shared/phone-ru
 
 It remembers the newest entry it saw from each server. If that entry later disappears or changes, it warns you. `npm run reset` on a demo server also causes this warning.
 
+## Built-in registry key
+
+Works as on iPhone (see `../ios/README.md`). `scripts/pin-operator-key.mts` writes `pinning.properties`. For one build you can also pass `./gradlew assembleRelease -Ptabbat.operatorKey=<key>`. The build stops if the value is not a public key.
+
 ## Limits
 
 The same as the iPhone app (see `../ios/README.md`), and also:
@@ -53,7 +57,7 @@ The same as the iPhone app (see `../ios/README.md`), and also:
 ## Tests
 
 ```bash
-./gradlew testDebugUnitTest            # address rules, words, ticket answers
+./gradlew testDebugUnitTest            # address rules, words, ticket answers, built-in registry key
 ./gradlew connectedDebugAndroidTest    # signed-list checks; needs an emulator or phone
 ```
 

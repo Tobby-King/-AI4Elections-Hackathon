@@ -166,13 +166,17 @@ fun RegistryScreen(modifier: Modifier = Modifier) {
 
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = ::refresh, modifier = modifier.fillMaxSize()) {
         Screen {
-            Section(footer = "Keys and issuers are invented for the demo.") {
+            Section(footer = "Keys and issuers are invented for the demo. ${pinNote()}") {
                 val r = reg
                 val e = error
                 when {
                     e != null -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Filled.Warning, contentDescription = null, tint = t.bad, modifier = Modifier.size(20.dp))
                         Text(e, color = t.bad)
+                    }
+                    r?.wrongKey == true -> {
+                        Status("Wrong registry", false)
+                        Text("This server's signed list was not started by the registry key built into this app. Do not trust its answers. Check the server address in Settings.")
                     }
                     rewritten -> {
                         Status("The list was rewritten", false)
@@ -206,6 +210,10 @@ fun RegistryScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Says whether this build carries the operator's public key. */
+private fun pinNote(): String = Pinning.operatorKey?.let { "This app only accepts the registry whose key starts ${it.take(8)}." }
+    ?: "This test build has no registry key built in, so it trusts the key the server sends."
 
 @Composable
 private fun Status(s: String, ok: Boolean) {
