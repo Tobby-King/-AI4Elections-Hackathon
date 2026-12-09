@@ -8,7 +8,7 @@ Tabbat has small checking tools and optional AI writing help. Version 0.1.0; car
 |---|---|---|
 | 1. Altered-notice check | MinHash (128 values, 32 bands) on 5-letter pieces; exact overlap check; word differences | Closest signed notice and changes, at score 0.5 or more |
 | 2. Claim matcher | TF-IDF on letters and words, then a strict check of subject, action, place and time | Published fact-check, or no answer |
-| 3. Triage | Logistic regression on 7 features; rule floor of 0.8 | Reading order and reasons |
+| 3. Triage (secondary helper) | Logistic regression on 7 features; rule floor of 0.8 | Reading order and reasons. A keyword list does better on the organisers' claims |
 | 4. Language detector | Weighted words and letters | One of five languages, or asks |
 | 5. Draft writer, optional | Qwen3-4B through llama.cpp (Compose default), or `claude-opus-5-5`; template otherwise | Draft for a person |
 | 6. Dashboard planner, optional AI | Same choices; built-in rules otherwise | Chart plan and, with Claude, a short note |
@@ -52,7 +52,7 @@ Source: [evaluation-final.md](evaluation-final.md). The older test now finds 0 o
 | Edited notices | 1,407 wrongly official before; 0 of 4,470 now | Fix written while seeing these cases; punctuation gaps remain |
 | Harmless notice changes | 88 wrongly rejected before; 103 of 1,006 now | More false alarms |
 | Text cleaning | 93.9% of 196 | Target was 100% |
-| Triage | Top 20% all harmful (random 50%); 27 read instead of 48 | Trained and tested by leave-one-out on 60 invented messages |
+| Triage, our own messages | Top 20% all harmful (random 50%); 27 read instead of 48 | Leave-one-out on 60 invented messages; the copy count favours it, so this is not a fair test |
 | Triage on organisers' claims | 184 read to find 80% of false claims; keyword list 136 | **The keyword list wins**; 9 sentence patterns |
 | Organisers' claims, matching | 0 of 300 answered | 300 sent to people |
 | Language detection | 30 of 30 | Small set |

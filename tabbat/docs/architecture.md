@@ -37,7 +37,7 @@ Owner is blank where the team has not recorded one.
 | Registry | Signs, chains and checks notices | `src/lib/registry.ts`, `crypto.ts` | |
 | Close-copy search | MinHash search and word differences | `src/lib/similarity.ts` | |
 | Claim matcher | TF-IDF search, then a strict meaning check; optional embedding service | `src/lib/matcher.ts`, `claim-check.ts`, `services/embeddings` | |
-| Triage | Ranks the queue | `src/lib/triage.ts`, `triage-data.ts` | |
+| Triage (secondary helper) | Ranks the queue; a keyword list does better on the organisers' claims | `src/lib/triage.ts`, `triage-data.ts` | |
 | Languages | Detects the language; holds translated text | `src/lib/langid.ts`, `i18n.ts` | |
 | Channels | SMS, USSD, WhatsApp and X | `src/lib/channels.ts`, `whatsapp.ts`, `x-live.ts` | |
 | Drafting | Optional AI drafts; template otherwise | `src/lib/debunk.ts`, `src/lib/llm.ts` | |
