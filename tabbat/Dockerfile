@@ -31,6 +31,9 @@ COPY --from=build --chown=tabbat:tabbat /app/public ./public
 COPY --from=build --chown=tabbat:tabbat /app/docs/evaluation.json /app/docs/evaluation-claims.json /app/docs/evaluation-final.json /app/docs/evaluation-report.md ./docs/
 USER tabbat
 EXPOSE 3000
+# The data is in SQLite files here (state.db, keys.db and their -wal and -shm side files).
+# SQLite is built into Node 22.13 and newer, so there is nothing native to build.
+# An old state.json and keys.json in this folder are moved in once on first start, and kept.
 VOLUME ["/app/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1
 CMD ["node", "server.js"]

@@ -44,7 +44,7 @@ Owner is blank where the team has not recorded one.
 | Dashboard questions | Plans charts; the server computes numbers | `src/lib/insights.ts`, `scope.ts` | |
 | Monitoring | Follows voting rumours; sample data by default | `src/lib/monitor/` | |
 | Sign-in | Demo roles and session cookies | `src/lib/auth.ts` | |
-| Storage | JSON files | `src/lib/store.ts` | |
+| Storage | SQLite files (`state.db`, `keys.db`) in WAL mode, using Node's built-in `node:sqlite` | `src/lib/store.ts`, `doc-file.ts` | |
 | Browser check of the registry | Recomputes hashes and signatures | `src/app/registry/RegistryClient.tsx` | |
 
 API list: [api.md](api.md).
@@ -62,14 +62,14 @@ API list: [api.md](api.md).
 
 | Data | File | How long |
 |---|---|---|
-| Queue text | `data/state.json` | 30 days after last seen (`TABBAT_RETENTION_DAYS`). Checked hourly and on every save. At most 2,000 items; handled, then low-risk ones are dropped first. |
-| Approved fact-check, including the redacted message | `data/state.json` | No automatic deletion |
-| Registry | `data/state.json` | Permanent by design |
-| Totals by answer, channel and language | `data/state.json` | No automatic deletion |
-| Staff log | `data/state.json` | Last 5,000 events |
-| Simulated X posts | `data/state.json` | At most 1,000; not redacted |
+| Queue text | `data/state.db` | 30 days after last seen (`TABBAT_RETENTION_DAYS`). Checked hourly and on every save. At most 2,000 items; handled, then low-risk ones are dropped first. |
+| Approved fact-check, including the redacted message | `data/state.db` | No automatic deletion |
+| Registry | `data/state.db` | Permanent by design |
+| Totals by answer, channel and language | `data/state.db` | No automatic deletion |
+| Staff log | `data/state.db` | Last 5,000 events |
+| Simulated X posts | `data/state.db` | At most 1,000; not redacted |
 | Monitoring posts | `data/monitor/` | Post text and titles are redacted. 30 days (`MONITOR_RETENTION_DAYS`). Saved pictures are **not** deleted. A rumour with an approved draft stays. |
-| Keys | `data/keys.json` (owner-only file) | Until deleted |
+| Keys | `data/keys.db` (owner-only file) | Until deleted |
 
 There is no self-service deletion. An operator must remove data by hand.
 
@@ -122,7 +122,7 @@ STRIDE threat list: [threat-model.md](threat-model.md). Short form:
 
 ## 7. Deployment and operations
 
-Local use: Node.js 22 or newer, `npm install`, then `npm run dev`. It needs no database or key and answers offline once installed. A voter's own browser still needs to reach the server.
+Local use: Node.js 22.13 or newer, `npm install`, then `npm run dev`. It needs no database server and no key, and answers offline once installed. SQLite is built into Node. A voter's own browser still needs to reach the server.
 
 Docker Compose can add an open-weight model, voices and HTTPS. See [aws-deploy.md](aws-deploy.md). Memory sizes there are planning figures, not results from this submission.
 
@@ -130,10 +130,10 @@ Docker Compose can add an open-weight model, voices and HTTPS. See [aws-deploy.m
 
 ## 8. Scalability and sustainability
 
-- **Limit:** one process and JSON files. Every check rewrites the state file. Use one app instance only. See [load-test.md](load-test.md).
+- **Limit:** one server and SQLite files on its disk. A save writes only what changed, and several processes can save to the same files safely. But there is still one copy of the data in memory per process, so use one app instance only. See [load-test.md](load-test.md).
 - **Search limit:** the matcher compares a message with every archive entry.
 - **Cost drivers:** server, SMS and USSD fees, optional AI and fact-checkers' time. Estimates: [growth-cost-pilot.md](growth-cost-pilot.md).
-- **Next step:** a database, a queue, per-person accounts and load tests of that setup. The storage interface is small so it can be replaced, but this has not been done.
+- **Next step:** PostgreSQL, a queue, per-person accounts and load tests of that setup. The storage interface is small so it can be replaced, but this has not been done. See [growth-cost-pilot.md](growth-cost-pilot.md).
 - **Handover:** no maintainer or partner has been confirmed. The code has an [MIT licence](../LICENSE).
 
 ## 9. Decisions log
@@ -146,6 +146,7 @@ The original design dates were not recorded. Commit dates show when a change was
 | Not recorded | Give no answer below a threshold | Always give the nearest match | A wrong answer can harm a voter |
 | Not recorded | TF-IDF in the app; embeddings optional | Always use a larger model | Runs with no model download |
 | Not recorded | JSON files | PostgreSQL | Easy to run from a clean copy |
+| 2026-12-09 | SQLite (built into Node) instead of JSON files; old JSON moved once and kept as a backup | PostgreSQL now; `better-sqlite3` | Saves only what changed; still nothing to install. PostgreSQL is the next step for more than one server |
 | 2026-12-03 (`56c5de9`, `1ab6f05`) | Stricter matching and altered-notice checks | Accept similar wording | A wrong answer can harm a voter |
 | 2026-12-03 (`fb6f11d`) | Remove more personal details | Keep the older redaction | Privacy |
 | 2026-12-03 (`87ac6d6`) | Drafts call other notices only possibly related | Quote them as proof | Avoid misleading drafts |

@@ -1,5 +1,5 @@
 /**
- * Encrypts the private key file (data/keys.json) at rest.
+ * Encrypts the private key file (data/keys.db) at rest.
  *
  * AES-256-GCM: a standard cipher that also detects any change to the file.
  * The 32-byte key comes from TABBAT_KEY_ENCRYPTION_KEY (base64). Make one with:
@@ -18,7 +18,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 export const KEY_ENV = "TABBAT_KEY_ENCRYPTION_KEY";
 const ALG = "aes-256-gcm";
 /** Bound into the tag, so an encrypted file from another purpose is refused. */
-const AAD = Buffer.from("tabbat keys.json v1");
+const AAD = Buffer.from("tabbat keys v1");
 
 export interface SealedFile {
   enc: typeof ALG;
@@ -64,6 +64,6 @@ export function unseal(file: SealedFile, key: Buffer): string {
     d.setAuthTag(Buffer.from(file.tag, "base64"));
     return Buffer.concat([d.update(Buffer.from(file.data, "base64")), d.final()]).toString("utf8");
   } catch {
-    throw new KeyEncryptionError(`keys.json cannot be opened: ${KEY_ENV} is wrong, or the file was changed.`);
+    throw new KeyEncryptionError(`the keys cannot be opened: ${KEY_ENV} is wrong, or the file was changed.`);
   }
 }

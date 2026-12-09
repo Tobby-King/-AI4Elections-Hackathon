@@ -4,6 +4,9 @@
   "private": true,
   "license": "MIT",
   "description": "Tabbat: check whether an election message really came from INEC, or whoever it claims to be from.",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "next dev -H localhost -p 3000",
     "build": "next build",

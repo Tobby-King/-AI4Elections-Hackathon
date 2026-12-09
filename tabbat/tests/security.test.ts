@@ -4,13 +4,15 @@
  */
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createHmac } from "node:crypto";
 
 const DATA = mkdtempSync(path.join(tmpdir(), "tabbat-sec-"));
+/** The raw bytes of the public database and its write-ahead log, so old copies of a row count too. */
+const savedState = () => ["state.db", "state.db-wal"].filter((f) => existsSync(path.join(DATA, f))).map((f) => readFileSync(path.join(DATA, f)).toString("latin1")).join("");
 process.env.TABBAT_DATA_DIR = DATA;
 process.env.MONITOR_SCHEDULER = "off";
 process.env.WHATSAPP_APP_SECRET = "test-app-secret";
@@ -481,8 +483,12 @@ test("HTML in a message comes back as JSON only, and no page inserts raw HTML", 
 
 test("saved files are private to the server's user and the state holds no private key", () => {
   T.db().save();
-  for (const f of ["state.json", "keys.json"]) assert.equal(statSync(path.join(DATA, f)).mode & 0o077, 0, f);
-  assert.doesNotMatch(readFileSync(path.join(DATA, "state.json"), "utf8"), /PRIVATE KEY|sessionSecret/);
+  const files = readdirSync(DATA).filter((f) => /^(state|keys)\.db(-wal|-shm)?$/.test(f));
+  assert.ok(files.includes("state.db") && files.includes("keys.db"), files.join());
+  for (const f of files) assert.equal(statSync(path.join(DATA, f)).mode & 0o077, 0, f);
+  assert.match(savedState(), /registry/, "the test reads the right file");
+  assert.doesNotMatch(savedState(), /PRIVATE KEY|sessionSecret/);
+  assert.match(readFileSync(path.join(DATA, "keys.db")).toString("latin1") + (existsSync(path.join(DATA, "keys.db-wal")) ? readFileSync(path.join(DATA, "keys.db-wal")).toString("latin1") : ""), /PRIVATE KEY/, "the keys are in keys.db");
 });
 
 test("public answers hold no key, secret, cookie or someone else's message", async () => {
@@ -611,7 +617,8 @@ test("public demo: voters can still check messages, look up tickets and read the
     assert.ok((await (await (await load("phone")).POST(req("/api/phone", { json: { channel: "sms", text: notice.checkCode } }))).json()).reply.length > 10);
     assert.match((await (await (await load("phone")).POST(req("/api/phone", { json: { channel: "ussd", text: "" } }))).json()).reply, /^CON/);
   });
-  assert.doesNotMatch(readFileSync(path.join(DATA, "state.json"), "utf8"), /2348012345678/);
+  T.db().save();
+  assert.doesNotMatch(savedState(), /2348012345678/);
 });
 
 // --- Build and deploy settings -------------------------------------------------
