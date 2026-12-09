@@ -712,7 +712,7 @@ function kindOf(text: string): string | null {
 }
 
 /** Signs that cross out, mock or question what they stand next to. */
-const DOUBT_SIGN = /[❌❎🚫⛔🛑✖✗✘☒👎🤥🧢🤔❓❔🙅🙃🤡🤣‽]|~[^~\n]+~/u;
+const DOUBT_SIGN = /[❌❎🚫⛔🛑✖✗✘☒👎🤥🧢🤔❓❔🙅🙃🤡🤣😂😆💀‽]|~[^~\n]+~/u;
 
 /** Small words that never change who, what, where or when. */
 const SMALL = new Set("the a an this that on is are has have been".split(" "));
@@ -739,7 +739,8 @@ export function studyFactCheck(fc: FactCheck): Archived {
   return {
     kind: readMessage(fc.claim).kind,
     seqs: new Set(texts.map((t) => readMessage(t).seq).filter((s) => s.split(" ").length >= 4)),
-    doubt: texts.some((t) => DOUBT_SIGN.test(t)),
+    // The claim only: a variant can be a queued message that carried a doubt sign.
+    doubt: DOUBT_SIGN.test(fc.claim),
   };
 }
 

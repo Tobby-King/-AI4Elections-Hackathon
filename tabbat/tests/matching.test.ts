@@ -16,7 +16,7 @@ process.env.TABBAT_DATA_DIR = mkdtempSync(path.join(tmpdir(), "tabbat-matching-"
 import * as T from "../src/lib/tabbat";
 import { SEED_FACTCHECKS, SEED_MESSAGES } from "../src/lib/seed-data";
 import { ClaimMatcher } from "../src/lib/matcher";
-import { foldForMatching, readMessage } from "../src/lib/claim-check";
+import { checkClaim, foldForMatching, readMessage, studyFactCheck } from "../src/lib/claim-check";
 import * as N from "../src/lib/normalize";
 import { wordDiff } from "../src/lib/similarity";
 import { verifyChain } from "../src/lib/registry";
@@ -683,7 +683,21 @@ test("a published claim allows no extra words that change it", () => {
     assert.equal(x.rank(t, 1)[0].same, false, t);
 });
 
-const sign = (text: string) => T.signMessage("inec-hq", { title: "t", text, lang: "en", validFrom: "2026-11-01", validUntil: "2099-01-01" });
+test("a doubt sign in an approved queue message does not let crossed-out copies through", () => {
+  const claim = SEED_FACTCHECKS[0].claim;
+  const fc = { ...SEED_FACTCHECKS[0], id: "fc-doubt", origin: "queue" as const, variants: [{ lang: "en" as const, text: `Is this true? 🤔 ${claim}` }] };
+  assert.equal(checkClaim(readMessage(claim), studyFactCheck(fc)).same, true, "the claim itself still matches");
+  assert.equal(checkClaim(readMessage(`❌ ${claim} ❌`), studyFactCheck(fc)).same, false);
+});
+
+test("a laughing or mocking repost is not the same claim", () => {
+  const claim = SEED_FACTCHECKS[0].claim;
+  const a = studyFactCheck(SEED_FACTCHECKS[0]);
+  assert.equal(checkClaim(readMessage(claim), a).same, true);
+  for (const s of ["😂", "🤣", "😆", "💀"]) assert.equal(checkClaim(readMessage(`${claim} ${s}`), a).same, false, s);
+});
+
+const sign =(text: string) => T.signMessage("inec-hq", { title: "t", text, lang: "en", validFrom: "2026-11-01", validUntil: "2099-01-01" });
 test("one added sign is a change", () => {
   for (const [from, to] of [["20 February", "~20 February"], ["allowed", "\"allowed\""], ["allowed", "(allowed)"], ["allowed", "_allowed"], ["8:30am", "/8:30am"], ["8:30am", "-8:30am"], ["8:30am", "8:30"]])
     { const t = E.replace(from, to); assert.notEqual(t, E, from); assert.equal(N.isHarmlessCopy(E, t, "TB-7K3Q"), false, to); }
