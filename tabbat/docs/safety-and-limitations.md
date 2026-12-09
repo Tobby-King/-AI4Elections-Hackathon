@@ -4,7 +4,7 @@ This statement follows the organisers' template, `docs/05_templates/SAFETY_AND_L
 
 Tabbat is a prototype with invented data. It is not an INEC service, and INEC has not endorsed it. **It must not be used in a real election in its current state.**
 
-**About the numbers.** Evaluation results are being run again, so this page does not copy them. For claim matching see [evaluation-final.md](evaluation-final.md). For the other parts see [evaluation-report.md](evaluation-report.md) and [altered-notice-test.md](altered-notice-test.md). If this page and a report disagree, the report is right.
+**About the numbers.** All evaluations were run on 9 December 2026, on commit `8e1d987`, the code we submit. All test data is synthetic. For claim matching see [evaluation-final2.md](evaluation-final2.md) (the clean sealed test) and [evaluation-final.md](evaluation-final.md). For the other parts see [evaluation-report.md](evaluation-report.md) and [altered-notice-test.md](altered-notice-test.md). If this page and a report disagree, the report is right.
 
 ## 1. Compliance with hackathon rules
 
@@ -26,8 +26,8 @@ Likelihood and impact are our own judgement, not measurements. Rates come from t
 | Risk | Who could be harmed | Likelihood | Impact | Mitigation | Residual |
 |---|---|---|---|---|---|
 | **False positive** (e.g. legitimate content flagged): a genuine notice called "altered" | Voters and issuers | Medium. Some harmless changes are flagged ([altered-notice-test.md](altered-notice-test.md)) | Medium | The original signed text and the changed words are shown, so a person can judge | Lost trust in real notices |
-| **False positive:** a true message or a denial matched to a false-claim fact-check | Voters and honest speakers | Low in tests; none in the final test ([evaluation-final.md](evaluation-final.md)), but that does not prove zero | High | Strict check of subject, action, place and time; the source is shown | New wording may still fool it |
-| **False negative:** a known rumour not matched | Voters and fact-checkers | Very high. Most known claims are missed ([evaluation-final.md](evaluation-final.md)) | Medium | No verdict; sent to a person with a ticket | Slow answers when people are busy |
+| **False positive:** a true message or a denial matched to a false-claim fact-check | Voters and honest speakers | Low in tests: 0 of 192 should-not-match texts in the clean sealed test, 144 of them hard negatives ([evaluation-final2.md](evaluation-final2.md)), but that does not prove zero | High | Strict check of subject, action, place and time; the source is shown | New wording may still fool it |
+| **False negative:** a known rumour not matched | Voters and fact-checkers | Very high. 162 of 192 known claims were missed in the clean sealed test ([evaluation-final2.md](evaluation-final2.md)) | Medium | No verdict; sent to a person with a ticket | Slow answers when people are busy |
 | **False negative:** an edited notice called "official" | Voters | Low on tested edits; unknown on new ones | High | Strict exact-copy check | Some punctuation edits are ignored. See section 4 |
 | **Bias against language/group** | Pidgin, Hausa, Yorùbá and Igbo speakers | High | High | Results published by language; translations marked as drafts; asks when unsure of the language | No native-speaker review. Region, gender and disability not tested |
 | **Privacy breach / re-identification** | Anyone named in a message | Medium | High | Partial redaction; queue text kept 30 days; ticket lookups never show the text | Names, addresses and some numbers are not removed |
@@ -64,21 +64,21 @@ Likelihood and impact are our own judgement, not measurements. Rates come from t
 
 ### Where it fails
 
-- **Claim matching is weak.** It misses most known claims, and in the last recorded run it found none in some languages. Treat it as a secondary helper for people, not as a check. Figures: [evaluation-final.md](evaluation-final.md).
-- **Triage is weak.** On the organisers' 300 claims, a simple keyword list found harmful claims with less reading than Tabbat's ranking. None of those claims was answered from the archive. Figures: [evaluation-claims.md](evaluation-claims.md), Part A.
+- **Claim matching is weak.** On the clean sealed test it found 30 of 192 known claims (15.6% recall, 95% range 11–21%). All 30 answers were right (100% precision, 89–100%). It found **0 of 48 reworded** and **0 of 48 chat-style** claims. With typos added, recall fell to 2.1%. Treat it as a secondary helper for people, not as a check. Figures: [evaluation-final2.md](evaluation-final2.md). The first sealed set, run a second time after the matcher changed, gave 9.0% recall; that run is not a clean test ([evaluation-final.md](evaluation-final.md)).
+- **Triage is weak.** On the organisers' 300 claims, a simple keyword list found harmful claims with less reading than Tabbat's ranking (136 reads against 184 to find 80% of false claims). None of those claims was answered from the archive. Figures: [evaluation-claims.md](evaluation-claims.md), Part A.
 - **Edited notices.** On 3 December 2026 we found edits, such as a changed weekday, that were wrongly called "official". We fixed the tested cases. This is **not proven for all edits**:
   - The fix was written while seeing these cases.
   - A full stop after a time, brackets, colons and quote marks are still ignored.
   - The test has 7 English notices, 1 Hausa notice, and none in Pidgin, Yorùbá or Igbo.
-  - After the fix, more harmless changes were wrongly called "altered".
+  - After the fix, more harmless changes were wrongly called "altered": 103 of 1,006, against 88 before. 0 of 4,470 edits were wrongly called "official".
   Figures: [altered-notice-test.md](altered-notice-test.md).
 - **Harmless copies not recognised.** Seven kinds of harmless change still stop a genuine notice being recognised. They are listed as known faults (expected failures) in `tests/altered.test.ts`: a forwarding mark such as "Fwd:" that is not on its own line, a dash used in place of a colon, invisible characters (soft hyphen, direction marks), Hausa dates, Hausa day names, Hausa typed without the hooked letters ƙ, ɓ and ɗ, and phone numbers spaced differently. These are safe, because the copy is not called "official", but they are unhelpful.
-- **Text cleaning** did not reach its 100% target. Figures: [evaluation-report.md](evaluation-report.md), section 1.
+- **Text cleaning** did not reach its 100% target (92.3% of 196 cases). Figures: [evaluation-report.md](evaluation-report.md), section 1.
 - **Scale.** SQLite files on one server, used by one program, cannot carry national load. See [load-test.md](load-test.md) and [growth-cost-pilot.md](growth-cost-pilot.md).
 
 ### Performance gaps by language and region
 
-- Results differ widely by language. Pidgin and Igbo were weakest in the last recorded run. See [evaluation-final.md](evaluation-final.md), "By language".
+- Results differ widely by language. On the clean sealed test, recall was English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8% and Igbo 12.5%. Yorùbá typed without tone marks was weakest (3.1%). Pidgin and Igbo found none in the first sealed set's clean run on 3 December. See [evaluation-final2.md](evaluation-final2.md), "By language".
 - The archive has Yorùbá and Igbo text for only one claim.
 - Every non-English voter answer is an AI draft that no native speaker has checked. See [language-review.md](language-review.md).
 - Regions were not measured. Gender, age and disability groups were not tested.
