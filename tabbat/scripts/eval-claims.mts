@@ -6,6 +6,8 @@
  * only), so that matcher changes cannot be fitted to them.
  * For development: --set=validation.jsonl --out=<folder> never opens the test
  * set and never writes into docs.
+ * Sealed sets (final*, or any with a .meta.json seal) are refused: only
+ * scripts/eval-final.mts scores them.
  * Runs against a throwaway data directory; demo data is untouched.
  */
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -21,8 +23,9 @@ const SHOW_TEST = process.argv.includes("--show-test-errors");
 const opt = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const SET = opt("set") ?? "test.jsonl";
 const OUT = path.resolve(opt("out") ?? "docs");
+// Sealed sets (final*, or with a .meta.json seal) are scored only by eval-final.mts.
+(await import("./sealed")).refuseSealed(SET);
 if (SET !== "test.jsonl" && OUT === path.resolve("docs")) throw new Error("a development run must not write into docs; give --out=<folder>");
-if (SET === "final.jsonl") throw new Error("use scripts/eval-final.mts for the final set");
 
 const { LANGS, binaryMetrics, calibration, clusterBootstrap, errorLines, evaluateMatching, makeRandom, matchingMarkdown, mean, pct, points, range, recallAtK, sigmoid, typo: typoWith } = await import("./eval-stats");
 const T = await import("../src/lib/tabbat");

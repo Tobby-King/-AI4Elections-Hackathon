@@ -4,6 +4,12 @@ import {
   accentGroup, binaryMetrics, calibration, clusterBootstrap, clusterOf, coverageError, evaluateMatching, exactBaseline, fitLogistic, keywordBaseline, makeRandom,
   matchMetrics, matchingMarkdown, mcnemar, overlapBaseline, paired, pickThreshold, quantile, recallAtK, tfidfBaseline, unaccent, wilson, type Case, type Row,
 } from "../scripts/eval-stats";
+import { refuseSealed, SEALED_MESSAGE } from "../scripts/sealed";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { chmodSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 const near = (a: number, b: number, tol = 1e-3) => assert.ok(Math.abs(a - b) <= tol, `${a} is not near ${b}`);
 const row = (id: string, expect: string | null, answer: string | null, s = 0.5): Row => ({ id, lang: "en", kind: "paraphrase", text: id, expect, answer, top: answer, s });
@@ -141,4 +147,37 @@ test("whole report: ambiguous texts left out, keys the app reads are kept, no te
   assert.equal(r.systems[0].tp, 2);
   assert.equal(r.systems.at(-1)!.recall, 0);
   assert.ok(!matchingMarkdown(r).includes("SECRET"));
+});
+
+// Sealed sets are never read here: their names are refused before any file is opened.
+test("eval-claims refuses sealed sets by name, seal file or SHA-256", () => {
+  const sealed = (e: Error) => e.message === SEALED_MESSAGE;
+  for (const s of ["final.jsonl", "final2.jsonl", "final2", "FINAL2.jsonl", "final3.jsonl", "../eval-sets/final2.jsonl", path.resolve("scripts/eval-sets/final2.jsonl")])
+    assert.throws(() => refuseSealed(s), sealed, s);
+  for (const s of ["validation.jsonl", "test.jsonl"]) assert.doesNotThrow(() => refuseSealed(s), s);
+  const tmp = mkdtempSync(path.join(tmpdir(), "tabbat-sealed-"));
+  // A seal file beside the set: refused without reading the set (it cannot be read).
+  writeFileSync(path.join(tmp, "probe.jsonl"), "{}\n");
+  writeFileSync(path.join(tmp, "probe.meta.json"), "{}");
+  chmodSync(path.join(tmp, "probe.jsonl"), 0o000);
+  assert.throws(() => refuseSealed(path.join(tmp, "probe.jsonl")), sealed);
+  // A renamed copy of a sealed set (here a made-up one) is refused by its SHA-256.
+  const seals = mkdtempSync(path.join(tmpdir(), "tabbat-seals-"));
+  writeFileSync(path.join(tmp, "copy.jsonl"), "made-up sealed text\n");
+  writeFileSync(path.join(seals, "x.meta.json"), JSON.stringify({ sha256: createHash("sha256").update("made-up sealed text\n").digest("hex") }));
+  assert.throws(() => refuseSealed(path.join(tmp, "copy.jsonl"), seals), sealed);
+  writeFileSync(path.join(tmp, "other.jsonl"), "other text\n");
+  assert.doesNotThrow(() => refuseSealed(path.join(tmp, "other.jsonl"), seals));
+});
+
+test("eval-claims stops on a sealed set before it reads or scores anything", () => {
+  const tmp = mkdtempSync(path.join(tmpdir(), "tabbat-sealed-run-"));
+  const out = mkdtempSync(path.join(tmpdir(), "tabbat-sealed-out-"));
+  writeFileSync(path.join(tmp, "probe.jsonl"), "{}\n");
+  writeFileSync(path.join(tmp, "probe.meta.json"), "{}");
+  chmodSync(path.join(tmp, "probe.jsonl"), 0o000);
+  const r = spawnSync(process.execPath, ["--import", "tsx", "scripts/eval-claims.mts", `--set=${path.join(tmp, "probe.jsonl")}`, `--out=${out}`], { encoding: "utf8", timeout: 60_000 });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /only scripts\/eval-final\.mts may score it/);
+  assert.deepEqual(readdirSync(out), [], "nothing was written");
 });
