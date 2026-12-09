@@ -506,6 +506,43 @@ test("SMS and USSD callbacks: only signed, fresh, once", async () => {
   assert.equal((await (await load("sms")).POST(req("/api/sms", { raw: form, unsigned: true, headers: { "content-type": "application/x-www-form-urlencoded" } }))).status, 401);
 });
 
+test("SMS and USSD callbacks: junk from the gateway's address does not use up the gateway's limit", async () => {
+  const gw = "10.9.9.9";
+  const sms = await load("sms"), ussd = await load("ussd");
+  const smsStatus = async (extra: { unsigned?: boolean; headers?: Record<string, string> } = {}) => (await sms.POST(req("/api/sms", { json: { text: "help" }, ip: gw, ...extra }))).status;
+  // Unsigned junk, and calls with a bad signature, share a small limit per address.
+  const junk = [];
+  for (let i = 0; i < 20; i++) junk.push(await smsStatus({ unsigned: true }));
+  for (let i = 0; i < 20; i++) junk.push(await smsStatus({ headers: signCallback("another-secret-0123456789", "{}") }));
+  assert.deepEqual([...new Set(junk.slice(0, 30))], [401]);
+  assert.deepEqual([...new Set(junk.slice(30))], [429]);
+  // Signed calls from the same address still go through, more than the small limit.
+  for (let i = 0; i < 80; i++) assert.equal(await smsStatus(), 200, `signed call ${i}`);
+  for (let i = 0; i < 70; i++) await ussd.POST(req("/api/ussd", { json: { text: "" }, ip: gw, unsigned: true }));
+  assert.equal(await (await ussd.POST(req("/api/ussd", { json: { text: "" }, ip: gw, unsigned: true }))).text(), "END Tabbat is busy, please try again.");
+  for (let i = 0; i < 100; i++) assert.match(await (await ussd.POST(req("/api/ussd", { json: { text: "" }, ip: gw }))).text(), /^CON/, `signed USSD call ${i}`);
+  // Signed calls have a limit too, shared by everyone.
+  H.resetLimits();
+  const many = [];
+  for (let i = 0; i < 601; i++) many.push(await smsStatus());
+  assert.equal(many.filter((s) => s === 200).length, 600);
+  assert.equal(many.at(-1), 429);
+});
+
+test("SMS and USSD callbacks without a secret still answer 503", async () => {
+  const env = process.env as Record<string, string | undefined>;
+  const key = env.TABBAT_CALLBACK_SECRET;
+  try {
+    delete env.TABBAT_CALLBACK_SECRET;
+    assert.equal((await (await load("sms")).POST(req("/api/sms", { json: { text: "help" }, unsigned: true }))).status, 503);
+    const u = await (await load("ussd")).POST(req("/api/ussd", { json: { text: "" }, unsigned: true }));
+    assert.equal(u.status, 503);
+    assert.match(await u.text(), /^END callbacks are not set up/);
+  } finally {
+    env.TABBAT_CALLBACK_SECRET = key;
+  }
+});
+
 test("SMS callbacks: no secret means closed; the local-test flag never works in production", async () => {
   const env = process.env as Record<string, string | undefined>;
   const key = env.TABBAT_CALLBACK_SECRET;
