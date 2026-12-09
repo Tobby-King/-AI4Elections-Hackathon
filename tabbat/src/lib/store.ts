@@ -5,6 +5,8 @@
  *
  * Private keys are kept in a separate file from public state so the public
  * registry can be exported or mirrored without ever touching key material.
+ * That file is encrypted with AES-256-GCM when TABBAT_KEY_ENCRYPTION_KEY is
+ * set, and must be in production (see key-encryption.ts).
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -12,6 +14,7 @@ import { randomBytes } from "node:crypto";
 import type { AuditEvent, FactCheck, QueueItem, RegistryEntry, XPost } from "./types";
 import type { KeyPair } from "./crypto";
 import { DataError } from "./message";
+import { encryptionKey, isSealed, KEY_ENV, KeyEncryptionError, requireKeyInProduction, seal, unseal } from "./key-encryption";
 
 export interface PublicState {
   version: 1;
@@ -138,11 +141,47 @@ function readState(file: string): PublicState {
   return s;
 }
 
-function readKeys(file: string): KeyStore {
-  const k = readJson<KeyStore>(file);
-  if (!k.operator?.privateKeyPem || !k.issuers || typeof k.issuers !== "object" || !k.sessionSecret) stop("The data file keys.json is damaged: some keys are missing.");
-  return k;
+/** Stops with a message for the operator, about settings rather than damaged files. */
+function refuse(message: string): never {
+  if (told !== message) console.error(`[tabbat] ${message}`);
+  told = message;
+  throw new DataError(message);
 }
+
+/** The encryption key, or a clear stop when it is missing in production or badly formed. */
+function keyOrStop(): Buffer | null {
+  try {
+    requireKeyInProduction();
+    return encryptionKey();
+  } catch (e) {
+    if (e instanceof KeyEncryptionError) refuse(e.message);
+    throw e;
+  }
+}
+
+function readKeys(file: string, key: Buffer | null): { keys: KeyStore; plain: boolean } {
+  const raw = readJson<KeyStore | Record<string, unknown>>(file);
+  let k = raw as KeyStore;
+  const plain = !isSealed(raw);
+  if (!plain) {
+    if (!key) refuse(`The data file keys.json is encrypted. Set ${KEY_ENV} to the key it was encrypted with.`);
+    let text: string;
+    try {
+      text = unseal(raw, key);
+    } catch (e) {
+      refuse((e as Error).message);
+    }
+    try {
+      k = JSON.parse(text);
+    } catch {
+      stop("The data file keys.json is damaged.");
+    }
+  }
+  if (!k || typeof k !== "object" || !k.operator?.privateKeyPem || !k.issuers || typeof k.issuers !== "object" || !k.sessionSecret) stop("The data file keys.json is damaged: some keys are missing.");
+  return { keys: k, plain };
+}
+
+let warnedPlain = false;
 
 /** Loads (or creates empty) state. Seeding is done by the caller. */
 export function loadDb(createKeys: () => KeyPair): Db {
@@ -150,6 +189,7 @@ export function loadDb(createKeys: () => KeyPair): Db {
   const holder = g.__tabbatDb!;
   if (holder.db && holder.dir === dir) return holder.db;
 
+  const encKey = keyOrStop();
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const stateFile = path.join(dir, "state.json");
   const keysFile = path.join(dir, "keys.json");
@@ -160,12 +200,22 @@ export function loadDb(createKeys: () => KeyPair): Db {
     ? readState(stateFile)
     : { version: 1, createdAt: new Date().toISOString(), registry: [], factChecks: [], queue: [], xPosts: [], audit: [], metrics: {} };
 
-  const keys: KeyStore = hasState
-    ? readKeys(keysFile)
-    : { operator: createKeys(), issuers: {}, sessionSecret: process.env.TABBAT_SESSION_SECRET || randomBytes(32).toString("base64url") };
+  const loaded = hasState ? readKeys(keysFile, encKey) : null;
+  const keys: KeyStore = loaded?.keys ?? { operator: createKeys(), issuers: {}, sessionSecret: process.env.TABBAT_SESSION_SECRET || randomBytes(32).toString("base64url") };
+  if (!encKey && !warnedPlain) {
+    warnedPlain = true;
+    console.warn(`[tabbat] keys.json is not encrypted. Set ${KEY_ENV} to encrypt it (required in production).`);
+  }
 
   // Keys change rarely. They are written before the state that refers to them, and only when changed.
+  const writeKeys = (k: string) => atomicWrite(keysFile, encKey ? JSON.stringify(seal(k, encKey)) : k);
   let savedKeys = "";
+  if (loaded?.plain && encKey) {
+    // Migration: a plain-text file from before is encrypted at once, before anything else is written.
+    savedKeys = JSON.stringify(keys, null, 1);
+    writeKeys(savedKeys);
+    console.warn("[tabbat] keys.json was plain text; it is now encrypted.");
+  }
   const db: Db = {
     state,
     keys,
@@ -173,7 +223,7 @@ export function loadDb(createKeys: () => KeyPair): Db {
       tidy(state);
       const k = JSON.stringify(keys, null, 1);
       if (k !== savedKeys) {
-        atomicWrite(keysFile, k);
+        writeKeys(k);
         savedKeys = k;
       }
       atomicWrite(stateFile, JSON.stringify(state, null, 1));
