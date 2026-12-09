@@ -60,7 +60,7 @@ The ticket differs each time. `outcome` is `verified`, `altered`, `outdated`, `f
 |---|---|---|---:|
 | `POST /api/sms` | Form `text`, or JSON `text`, `lang` | `{"reply":"..."}`, up to 459 characters | 30 |
 | `POST /api/ussd` | Form or JSON `text` | Plain text starting `CON` or `END` | 60 |
-| `POST /api/telegram` | Telegram update | Telegram `sendMessage` JSON. Wrong secret: 403. In production without `TELEGRAM_WEBHOOK_SECRET`: 503 | 20 a chat; 600 in all |
+| `POST /api/telegram` | Telegram update | Telegram `sendMessage` JSON. Wrong secret: 403. Without `TELEGRAM_WEBHOOK_SECRET`: 503 (a local copy can set `TABBAT_ALLOW_UNSIGNED_CALLBACKS=true` to test) | 20 a chat; 600 in all |
 | `GET /api/whatsapp` | Meta handshake | Challenge text, or 403 | none |
 | `POST /api/whatsapp` | Meta message with `X-Hub-Signature-256` | `{"ok":true}`; 401 if signature is bad. Messages over 24 hours old are ignored | none |
 

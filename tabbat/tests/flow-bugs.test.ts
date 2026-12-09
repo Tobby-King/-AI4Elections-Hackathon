@@ -8,6 +8,7 @@ import path from "node:path";
 
 const DATA = (process.env.TABBAT_DATA_DIR = mkdtempSync(path.join(tmpdir(), "tabbat-flow-")));
 const CALLBACK_KEY = (process.env.TABBAT_CALLBACK_SECRET = "flow-callback-secret-0123456789");
+const TELEGRAM_KEY = (process.env.TELEGRAM_WEBHOOK_SECRET = "flow-telegram-secret");
 
 import * as T from "../src/lib/tabbat";
 import { smsReply, ussdReply } from "../src/lib/channels";
@@ -30,8 +31,8 @@ const post = async (route: string, body: unknown) => {
   resetLimits();
   const { POST } = await import(`../src/app/api/${route}/route`);
   const raw = JSON.stringify(body);
-  // SMS and USSD gateways sign their calls.
-  const signed = /^(sms|ussd)$/.test(route) ? signCallback(CALLBACK_KEY, raw) : {};
+  // SMS and USSD gateways sign their calls; Telegram sends the webhook secret.
+  const signed = /^(sms|ussd)$/.test(route) ? signCallback(CALLBACK_KEY, raw) : route === "telegram" ? { "x-telegram-bot-api-secret-token": TELEGRAM_KEY } : {};
   return POST(new Request(`http://localhost/api/${route}`, { method: "POST", headers: { "content-type": "application/json", ...signed }, body: raw })) as Promise<Response>;
 };
 const queued = () => T.queue("all").length;

@@ -41,7 +41,7 @@ Edit `.env`:
 - `TABBAT_PUBLIC_DEMO`: keep it `true` for a public site. It closes staff tools, posting, AI and voices. It is on in Docker and off locally.
 - `TABBAT_DEMO_PASSCODE`: to open staff tools, set `TABBAT_PUBLIC_DEMO=false` and use 12 or more characters. Docker refuses shorter ones and the known demo passcode.
 - `TABBAT_TRUSTED_PROXY_HOPS`: Compose sets 1 for Caddy. At 0, all visitors share each limit.
-- `TELEGRAM_WEBHOOK_SECRET`: Telegram needs it. Without it, the route returns 503 in production.
+- `TELEGRAM_WEBHOOK_SECRET`: Telegram needs it. Without it, the route returns 503.
 - Do not connect real SMS or USSD: those callbacks are not verified.
 - `TABBAT_DOMAIN`: your domain (for example `tabbat.example.ng`), once its DNS A record points at the instance's Elastic IP. Leave it empty for a first test over plain HTTP.
 - `TABBAT_LLM_THREADS`: the number of vCPUs.
