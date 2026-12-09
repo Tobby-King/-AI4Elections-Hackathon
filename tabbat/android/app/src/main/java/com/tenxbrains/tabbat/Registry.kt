@@ -140,16 +140,37 @@ sealed interface LocalProof {
     data object NotNeeded : LocalProof
 }
 
+/**
+ * The registry operator's public key, built into the app from android/pinning.properties.
+ * Only a public key is ever built in. With none, the app trusts the key the server sends.
+ */
+object Pinning {
+    val operatorKey: String? get() = clean(BuildConfig.OPERATOR_KEY)
+    fun clean(s: String?): String? = s?.trim()?.ifEmpty { null }
+}
+
 class Registry private constructor(val entries: List<Entry>, val problems: List<Problem>, private val rules: PhoneRules) {
+    /** The list was started by another registry operator than the one this app was built for. */
+    val wrongKey: Boolean get() = problems.any { it.text == WRONG_KEY }
+
     companion object {
-        /** Same checks as verifyChain in src/lib/registry.ts. */
-        suspend fun build(json: String, rules: PhoneRules): Registry {
+        const val WRONG_KEY = "registry key is not the one built into this app"
+
+        /** Same checks as verifyChain in src/lib/registry.ts, plus the built-in operator key. */
+        suspend fun build(json: String, rules: PhoneRules, pinnedKey: String? = Pinning.operatorKey): Registry {
             val entries = rules.prepare(json)
-            return Registry(entries, check(entries), rules)
+            return Registry(entries, check(entries, Pinning.clean(pinnedKey)), rules)
         }
 
         fun sha256(s: String): String =
             MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+
+        /** Two base64url public keys are the same 32 bytes. */
+        fun sameKey(a: String, b: String): Boolean {
+            val x = base64url(a) ?: return false
+            val y = base64url(b) ?: return false
+            return x.size == Ed25519PublicKeyParameters.KEY_SIZE && x.contentEquals(y)
+        }
 
         private fun base64url(s: String): ByteArray? {
             var t = s.replace("-", "+").replace("_", "/")
@@ -171,7 +192,7 @@ class Registry private constructor(val entries: List<Entry>, val problems: List<
 
         private class Key(val pub: String, val owner: String, var revoked: Boolean = false)
 
-        private fun check(entries: List<Entry>): List<Problem> {
+        internal fun check(entries: List<Entry>, pinnedKey: String?): List<Problem> {
             val keys = HashMap<String, Key>()
             var operatorKey: String? = null
             var prev = "0".repeat(64)
@@ -188,6 +209,9 @@ class Registry private constructor(val entries: List<Entry>, val problems: List<
                         keys[e.keyId] = Key(f["publicKey"] ?: "", "registry")
                     } else bad("registry start is not first")
                 } else if (i == 0) bad("registry start is missing")
+                // The first entry names the operator key, and every other key hangs off it.
+                // A build with a key built in accepts only a list started by that key.
+                if (i == 0 && pinnedKey != null && !(e.type == "registry.genesis" && sameKey(pinnedKey, f["publicKey"] ?: ""))) bad(WRONG_KEY)
                 val k = keys[e.keyId]
                 if (k != null) {
                     if (!signatureOK(k.pub, e.bytes, e.sig)) bad("signature invalid")
@@ -240,6 +264,7 @@ class Registry private constructor(val entries: List<Entry>, val problems: List<
             return if (r.outcome == Outcome.VERIFIED || r.outcome == Outcome.ALTERED || r.outcome == Outcome.OUTDATED)
                 LocalProof.Failed("The server named no signed notice.") else LocalProof.NotNeeded
         }
+        if (wrongKey) return LocalProof.Failed("This server's signed list is not from the registry this app was built for.")
         if (!ok) return LocalProof.Failed("The signed list did not pass the check on this phone.")
         for (m in shown) if (signed(m) == null) return LocalProof.Failed("The notice shown is not in the signed list.")
         if (r.outcome != Outcome.VERIFIED) return LocalProof.NoticeConfirmed

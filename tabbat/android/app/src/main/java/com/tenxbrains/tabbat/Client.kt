@@ -91,6 +91,7 @@ object Client {
         return try {
             val json = send(server, "/api/registry").toString(Charsets.UTF_8)
             val reg = Registry.build(json, PhoneRules.get())
+            if (reg.wrongKey) return reg.prove(r, sent)
             if (!Pin.matches(reg, server)) return LocalProof.Failed("The signed list was rewritten since this phone last saw it. See Registry.")
             val p = reg.prove(r, sent)
             if (reg.ok) Pin.save(reg, server)
