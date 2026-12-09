@@ -43,13 +43,13 @@ Docker was not installed on our test laptop, so the Docker image was **not teste
 - Anything unsigned shows as official.
 - Anyone gets into a staff page.
 - Private details show on a public page.
-- The bill passes the limit the team sets: $______
+- The bill passes the monthly limit the team sets before launch. No public demo is running, so no limit is set yet. The cost estimate is in [growth-cost-pilot.md](growth-cost-pilot.md).
 
 How: `docker compose stop caddy app`. Save the logs. Tell the team. Put up a short notice. Do not restart until two people agree.
 
 ## Closing
 
-Planned last day: ____________. Then delete the server, backups and data, remove the domain record, and check that the bill is zero.
+Planned last day: not set, because no public demo is running. The team sets it, and writes it here, before launch. On that day, delete the server, backups and data, remove the domain record, and check that the bill is zero.
 
 ## Team approval
 
