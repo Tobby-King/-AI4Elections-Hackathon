@@ -525,7 +525,10 @@ test("SMS and USSD callbacks: junk from the gateway's address does not use up th
   H.resetLimits();
   const many = [];
   for (let i = 0; i < 601; i++) many.push(await smsStatus());
-  assert.equal(many.filter((s) => s === 200).length, 600);
+  const counts: Record<number, number> = {};
+  for (const s of many) counts[s] = (counts[s] ?? 0) + 1;
+  // Compared as a whole, so a failure shows every status that came back.
+  assert.deepEqual(counts, { 200: 600, 429: 1 });
   assert.equal(many.at(-1), 429);
 });
 
