@@ -85,7 +85,7 @@ There is no self-service deletion. An operator must remove data by hand.
 
 Drafting instructions (prompts) are in `src/lib/debunk.ts`. They tell the model to use only supplied signed notices, stay neutral and mark the claim "missing context" if evidence is thin. A person must approve. The template draft starts as "missing context".
 
-The optional embedding service may suggest a match, but the strict meaning check must also accept it. Its score settings have not been measured here.
+The optional embedding service may suggest a match, but the strict meaning check must also accept it. On the development sets it changed 0 of 440 answers, because anything that passes the strict check is already TF-IDF's top answer. See [embedding-experiment.md](embedding-experiment.md).
 
 Full card: [model-card.md](model-card.md).
 

@@ -135,6 +135,8 @@ Precision stayed at 100%, and Pidgin and Igbo are no longer at zero on the seale
 
 More examples: [matching-errors.md](matching-errors.md), [evaluation-claims.md](evaluation-claims.md), [altered-notice-test.md](altered-notice-test.md).
 
+**Why reworded claims are missed.** The cause is the strict meaning check, not finding the claim. On the development sets a multilingual model (e5-small) put the right fact-check first for 113 of 160 validation texts and 93 of 160 held-out test texts, but the strict check rejected all 93 test ones. Adding that model to the app changed 0 of 440 answers. Using it without the strict check gave wrong answers (3 of 7 answers on the test set were wrong), so we keep the check. Details: [embedding-experiment.md](embedding-experiment.md).
+
 ## Fairness and bias
 
 - **Languages tested:** English, Nigerian Pidgin, Hausa, Yorùbá and Igbo. Results differ widely by language. The number of correct matches is too small to rank languages with confidence.
