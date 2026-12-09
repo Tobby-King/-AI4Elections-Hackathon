@@ -28,7 +28,7 @@ We have no complete record of how much each person or tool wrote. Work existed b
 |---|---|---|---|---|
 | Idea and problem choice | Not recorded | Not recorded | Not recorded | Not recorded |
 | App code | Yes | Not recorded | Automated tests, type check and build. No record of a line-by-line human review | Not recorded |
-| Tests and evaluation scripts | Yes | Not recorded | Tests run on every change. Sealed test sets were not used for tuning ([evaluation-final.md](evaluation-final.md)) | Not recorded |
+| Tests and evaluation scripts | Yes | Not recorded | Tests run on every change. Sealed test sets were not used for tuning. The second sealed set was run once ([evaluation-final2.md](evaluation-final2.md)). The first was run twice, and the matcher changed in between, so only its first run is clean ([evaluation-final.md](evaluation-final.md)) | Not recorded |
 | Demo and test data | Yes | Not recorded | Labelled as invented. No record of a human read-through | Not recorded |
 | Voter translations | Not recorded | Not recorded | Native review not done ([language-review.md](language-review.md)) | Nobody yet |
 | Documents | Yes | Not recorded | Checked against the code by the AI agent that wrote them. A team member must still read them | Not yet |

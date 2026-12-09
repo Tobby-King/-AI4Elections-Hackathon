@@ -37,7 +37,7 @@ End card text (one line each):
 
 If you are over time, cut the SMS shot (2:12–2:20) first. Do not cut the safeguards.
 
-Do **not** read out matching numbers from memory. If the video shows the Transparency page, its numbers must match [evaluation-final.md](evaluation-final.md) on the day you record.
+Do **not** read out matching numbers from memory. If the video shows the Transparency page, its headline must match [evaluation-final2.md](evaluation-final2.md) on the day you record (30 of 192 known claims found, 30 of 30 answers right).
 
 ## What to paste
 

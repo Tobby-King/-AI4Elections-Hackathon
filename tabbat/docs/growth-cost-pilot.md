@@ -159,7 +159,7 @@ A check code reply was 459 characters in our run. At 67 characters a part, that 
 - [ ] At least one real organisation agrees in writing to sign its own notices. **None has so far.**
 - [ ] A fact-checking group agrees to run the review desk. **None has so far.**
 - [ ] Native speakers check every Pidgin, Hausa, Yorùbá and Igbo answer.
-- [ ] Matching meets the target on a new test. Today's recall does not: 7.6%, with 100% precision on only 11 answers.
+- [ ] Matching meets the target on a new test. Today's recall does not: 15.6% on the clean sealed test, with 100% precision on only 30 answers, and 0 of 96 reworded or chat-style claims found.
 - [ ] Data protection check under the Nigeria Data Protection Act 2023.
 - [ ] Organisers' and legal advice on timing close to an election.
 - [ ] Outside security test. Personal staff accounts. Keys moved off the server.
@@ -181,7 +181,7 @@ These sizes are our proposal. They are not from a study.
 | Check | Target | Measured now |
 |---|---|---|
 | Unsigned message called "official" | 0 | Unrelated messages: 0 of 60. Edited notices: 0 of 4,470, but punctuation gaps remain |
-| Wrong fact-check shown | Stop after the first harmful one | 0 wrong in the final test, which gave only 11 answers for 144 known claims |
+| Wrong fact-check shown | Stop after the first harmful one | 0 wrong in the clean sealed test, which gave only 30 answers for 192 known claims |
 | High-risk message seen by a person | Within 2 hours in working hours | Not measured |
 | Answers people say they understood | 80% or more, per language | Not measured |
 | Site up during working hours | 99% | Not measured |

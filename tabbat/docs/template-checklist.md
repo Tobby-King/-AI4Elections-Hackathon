@@ -1,6 +1,6 @@
 # Submission checklist
 
-First checked against the organisers' files on 3 December 2026. Updated on 8 December 2026.
+First checked against the organisers' files on 3 December 2026. Updated on 9 December 2026.
 
 Status words:
 
@@ -18,7 +18,7 @@ Sources: [general rules](../../docs/01_technical_briefs/00_general_challenge_rul
 | Open licence | [LICENSE](../LICENSE) | Done | MIT |
 | Problem statement, one page or less | [problem-statement.md](problem-statement.md) | Done | Team read |
 | Methodology | [methodology.md](methodology.md) | Done | Team read |
-| Evidence: metrics, test description, failures | [evaluation-final.md](evaluation-final.md), [evaluation-report.md](evaluation-report.md), [evaluation-claims.md](evaluation-claims.md), [altered-notice-test.md](altered-notice-test.md) | Done | Team read |
+| Evidence: metrics, test description, failures | [evaluation-final2.md](evaluation-final2.md), [evaluation-final.md](evaluation-final.md), [evaluation-report.md](evaluation-report.md), [evaluation-claims.md](evaluation-claims.md), [altered-notice-test.md](altered-notice-test.md) | Done | Team read |
 | Evidence: screenshots or recording | Shot list in [demo-video-script.md](demo-video-script.md); picture list in [demo-kit.md](demo-kit.md) | Human step | Plan is complete. Take the pictures and record the video from the final version |
 | Model/system card | [model-card.md](model-card.md) | Done | Follows the organisers' template, section by section. Maintainers and issue contact are named |
 | Safety and limitations | [safety-and-limitations.md](safety-and-limitations.md) | Done; human step | Follows the template, sections 1 to 6, and adds what is needed before any real-world testing. Human step: the team representative signs and dates section 6 |
@@ -37,7 +37,7 @@ The organisers list some files under `docs/05_templates/`. Ours are in `tabbat/d
 | DATASHEET | [datasheet.md](datasheet.md) | Done | All eight parts |
 | SAFETY_AND_LIMITATIONS | [safety-and-limitations.md](safety-and-limitations.md) | Done; human step | Signature and date |
 | README_TEMPLATE | [README](../README.md) | Human step | Another task owns the README. It needs the video link once recorded, and GitHub handles |
-| EVALUATION_REPORT_TEMPLATE | [evaluation-report.md](evaluation-report.md), [evaluation-claims.md](evaluation-claims.md), [evaluation-final.md](evaluation-final.md) | Done | The reports state plainly that no test with people was run, and that the [accessibility check](accessibility-check.md) was by program only. Those are limits, not missing sections |
+| EVALUATION_REPORT_TEMPLATE | [evaluation-report.md](evaluation-report.md), [evaluation-claims.md](evaluation-claims.md), [evaluation-final2.md](evaluation-final2.md), [evaluation-final.md](evaluation-final.md) | Done | The reports state plainly that no test with people was run, and that the [accessibility check](accessibility-check.md) was by program only. Those are limits, not missing sections |
 | CONTRIBUTING_AND_CODE_STYLE | [CONTRIBUTING.md](../CONTRIBUTING.md) | Done | Where the team has no written rule, the page says so |
 
 ## Rules
@@ -59,12 +59,12 @@ Documents state these rules. A person must still confirm team conduct.
 
 | Success measure or risk | Our file | Status |
 |---|---|---|
-| Precision and recall by language | [evaluation-final.md](evaluation-final.md) | Done; weak and not native-reviewed |
+| Precision and recall by language | [evaluation-final2.md](evaluation-final2.md) | Done; weak and not native-reviewed |
 | Calibration and abstention | same | Done |
 | Simulated triage saved | [evaluation-claims.md](evaluation-claims.md), evaluation-report.md | Done; a keyword list beats Tabbat on the organisers' claims (136 against 184) |
-| Paraphrase, typo and code-switch tests | evaluation-final.md | Done; weak results |
+| Paraphrase, typo and code-switch tests | evaluation-final2.md, evaluation-final.md | Done; weak results (reworded 0 of 48, chat style 0 of 48) |
 | 1C provenance | [methodology.md](methodology.md), [architecture.md](architecture.md), [altered-notice-test.md](altered-notice-test.md) | Done. Limit stated: punctuation gaps remain |
-| 1B claim matching | evaluation-final.md | Done. Limit stated: recall is low. Current figures are in [evaluation-final.md](evaluation-final.md) |
+| 1B claim matching | evaluation-final2.md | Done. Limit stated: recall is low (15.6%, 30 of 192, on the clean sealed test, 9 December 2026, commit `8e1d987`). Full figures: [evaluation-final2.md](evaluation-final2.md); first sealed set, run 2 (not clean): [evaluation-final.md](evaluation-final.md) |
 | 1A claim triage | evaluation-report.md | Done. Limit stated: synthetic data only, and a keyword list did better. Triage is described as a secondary helper |
 | 1D synthetic media guide | none | Not in scope. The brief lists 1A to 1D as "example problem statements"; we chose 1A, 1B and 1C |
 | Silencing true speech, dialect bias, evasion and misuse | safety-and-limitations.md | Done in the document; risks remain |

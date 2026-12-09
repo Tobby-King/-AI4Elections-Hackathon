@@ -35,6 +35,6 @@ Only a signature can say "official". Only a person can say "false".
 
 - Every notice, post and 8 of the fact-checks in the demo are invented, and the election date is not the real one. The other 35 fact-checks are real articles by named outlets, shown with their link. No real issuer uses Tabbat, and nobody has endorsed it.
 - We have not measured this problem with real voters or fact-checkers. The needs above come from the brief and our own reasoning.
-- The claim matcher is weak. On the final sealed test it found 11 of 144 known claims (7.6% recall). All 11 answers were right (100% precision, 95% range 74–100%). It found none in Pidgin or Igbo. Source: [evaluation-final.md](evaluation-final.md)
+- The claim matcher is weak. On the second sealed test, run once on 9 December 2026, it found 30 of 192 known claims (15.6% recall, 95% range 11–21%). All 30 answers were right (100% precision, 95% range 89–100%). It found no reworded or chat-style claims. Source: [evaluation-final2.md](evaluation-final2.md)
 - Edited notices wrongly called "official" are fixed for the tested cases. That does not prove every edit is caught. See [safety-and-limitations.md](safety-and-limitations.md).
 - This is a prototype. It is not approved for a real election.
