@@ -44,7 +44,7 @@ No owner per component is recorded. Until the team assigns one, both team member
 | Dashboard questions | Plans charts; the server computes numbers | `src/lib/insights.ts`, `scope.ts` | Team |
 | Monitoring | Follows voting rumours; sample data by default | `src/lib/monitor/` | Team |
 | Sign-in | Demo roles and session cookies | `src/lib/auth.ts` | Team |
-| Storage | JSON files | `src/lib/store.ts` | Team |
+| Storage | SQLite files (`state.db`, `keys.db`) in WAL mode, using Node's built-in `node:sqlite` | `src/lib/store.ts`, `doc-file.ts` | Team |
 | Browser check of the registry | Recomputes hashes and signatures | `src/app/registry/RegistryClient.tsx` | Team |
 
 API list: [api.md](api.md).
@@ -62,14 +62,14 @@ API list: [api.md](api.md).
 
 | Data | File | How long |
 |---|---|---|
-| Queue text | `data/state.json` | 30 days after last seen (`TABBAT_RETENTION_DAYS`). Checked hourly and on every save. At most 2,000 items; handled, then low-risk ones are dropped first. |
-| Approved fact-check, including the redacted message | `data/state.json` | No automatic deletion |
-| Registry | `data/state.json` | Permanent by design |
-| Totals by answer, channel and language | `data/state.json` | No automatic deletion |
-| Staff log | `data/state.json` | Last 5,000 events |
-| Simulated X posts | `data/state.json` | At most 1,000; not redacted |
+| Queue text | `data/state.db` | 30 days after last seen (`TABBAT_RETENTION_DAYS`). Checked hourly and on every save. At most 2,000 items; handled, then low-risk ones are dropped first. |
+| Approved fact-check, including the redacted message | `data/state.db` | No automatic deletion |
+| Registry | `data/state.db` | Permanent by design |
+| Totals by answer, channel and language | `data/state.db` | No automatic deletion |
+| Staff log | `data/state.db` | Last 5,000 events |
+| Simulated X posts | `data/state.db` | At most 1,000; not redacted |
 | Monitoring posts | `data/monitor/` | Post text and titles are redacted. 30 days (`MONITOR_RETENTION_DAYS`). Saved pictures are **not** deleted. A rumour with an approved draft stays. |
-| Keys | `data/keys.json` (owner-only file) | Until deleted |
+| Keys | `data/keys.db` (owner-only file) | Until deleted |
 
 There is no self-service deletion. An operator must remove data by hand.
 
