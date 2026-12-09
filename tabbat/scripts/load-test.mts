@@ -109,6 +109,10 @@ function fileBytes(name: string): number {
     return 0;
   }
 }
+/** The public data on disk: state.db plus its write-ahead log, or state.json in older copies. */
+function stateBytes(): number {
+  return fileBytes("state.db") ? fileBytes("state.db") + fileBytes("state.db-wal") : fileBytes("state.json");
+}
 
 interface Summary {
   concurrency: number; requests: number; seconds: number; perSecond: number;
@@ -190,7 +194,7 @@ async function main() {
     if (r.status === 429) throw new Error("start the --url server with TABBAT_TRUSTED_PROXY_HOPS=1; every request is sharing one rate limit");
   }
 
-  const start = { memoryMb: rssMb(), stateBytes: fileBytes("state.json"), load1m: round(os.loadavg()[0]) };
+  const start = { memoryMb: rssMb(), stateBytes: stateBytes(), load1m: round(os.loadavg()[0]) };
   const levels = [1, 5, 10, 25, 50, 100];
 
   console.log("pages");
@@ -214,16 +218,16 @@ async function main() {
   console.log("growth");
   const growth: (Summary & { newMessagesSoFar: number; stateBytes: number; answers: Record<string, number> })[] = [];
   const step = 250;
-  const beforeGrowth = fileBytes("state.json");
+  const beforeGrowth = stateBytes();
   for (let done = 0; done < GROWTH; done += step) {
     const { s, replies } = await run(10, step, () => call("POST", "/api/verify", { json: { text: newMessage() }, client: freshClient() }));
-    growth.push({ ...s, newMessagesSoFar: done + step, stateBytes: fileBytes("state.json"), answers: outcomes(replies) });
+    growth.push({ ...s, newMessagesSoFar: done + step, stateBytes: stateBytes(), answers: outcomes(replies) });
     console.log(`  ${done + step}: p50 ${s.p50} ms, p95 ${s.p95} ms`);
   }
 
   console.log("known messages again, with the bigger file");
   const after = await run(10, PER_LEVEL, (i) => call("POST", "/api/verify", { json: { text: known[i % known.length] }, client: freshClient() }));
-  const end = { memoryMb: rssMb(), stateBytes: fileBytes("state.json"), dataFiles: readdirSync(dataDir).length, load1m: round(os.loadavg()[0]) };
+  const end = { memoryMb: rssMb(), stateBytes: stateBytes(), dataFiles: readdirSync(dataDir).length, load1m: round(os.loadavg()[0]) };
 
   const result = {
     measuredAt: new Date().toISOString(),
