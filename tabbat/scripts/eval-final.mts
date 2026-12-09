@@ -8,6 +8,7 @@
  *   --again         allow replacing an earlier result; the run count is kept
  *   --show-errors   also print the wrong texts on screen; never written to a file
  */
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus, tmpdir } from "node:os";
@@ -45,6 +46,18 @@ const { normalize } = await import("../src/lib/normalize");
 const { CLAIM_CASES } = await import("./eval-data");
 
 const sha = (f: string) => createHash("sha256").update(readFileSync(path.resolve(f))).digest("hex");
+/** The exact code and archive this run scored. Recorded from this change on; earlier results do not have it. */
+const gitHead = (() => {
+  try {
+    const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    const dirty = execFileSync("git", ["status", "--porcelain", "--", "src", "scripts"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() !== "";
+    return { head, uncommittedChanges: dirty };
+  } catch {
+    return { head: null, uncommittedChanges: null };
+  }
+})();
+const codeFiles = ["src/lib/normalize.ts", "src/lib/similarity.ts", "src/lib/seed-data.ts", "src/lib/factchecks-public.ts"];
+const codeSha = Object.fromEntries(codeFiles.map((f) => [path.basename(f, ".ts"), existsSync(f) ? sha(f) : null]));
 const load = (f: string): Case[] => readFileSync(f, "utf8").split("\n").filter((l) => l.trim()).map((l, i) => {
   try { return JSON.parse(l) as Case; } catch { throw new Error(`line ${i + 1} is not valid JSON`); }
 });
@@ -85,11 +98,12 @@ All texts are **synthetic**. No real users took part, and we have no record that
 ${isFinal ? "" : "\n**These texts were open while the matcher was changed, so these numbers are too good to quote.**\n"}
 - Set: \`${path.basename(file)}\`, SHA-256 \`${digest}\`${existsSync(metaFile) ? " (matches the sealed value)" : " (no sealed value to check)"}.
 - Matcher: \`src/lib/matcher.ts\`, SHA-256 \`${sha("src/lib/matcher.ts")}\`.
+- Code: git commit \`${gitHead.head ?? "unknown"}\`${gitHead.uncommittedChanges ? " **with uncommitted changes in src or scripts**" : ""}. SHA-256 of ${codeFiles.map((f) => `\`${path.basename(f)}\` \`${codeSha[path.basename(f, ".ts")] ?? "missing"}\``).join(", ")}.
 - Baselines were tuned on ${tune.length} tuning texts (validation set and our old cases).
 - Texts that exactly copy an archive or tuning text: ${copies} of ${cases.length}.
 
 ${matchingMarkdown(report)}`;
 writeFileSync(path.join(out, `evaluation-${SET}.md`), md);
-writeFileSync(jsonFile, JSON.stringify({ generatedAt: now, firstRunAt: earlier?.firstRunAt ?? now, runs, finalSet: isFinal, file: path.basename(file), copies, sha256: { set: digest, matcher: sha("src/lib/matcher.ts"), tabbat: sha("src/lib/tabbat.ts"), claimCheck: existsSync("src/lib/claim-check.ts") ? sha("src/lib/claim-check.ts") : null }, matching: totals }, null, 2) + "\n");
+writeFileSync(jsonFile, JSON.stringify({ generatedAt: now, firstRunAt: earlier?.firstRunAt ?? now, runs, finalSet: isFinal, file: path.basename(file), copies, sha256: { set: digest, matcher: sha("src/lib/matcher.ts"), tabbat: sha("src/lib/tabbat.ts"), claimCheck: existsSync("src/lib/claim-check.ts") ? sha("src/lib/claim-check.ts") : null, ...codeSha }, git: gitHead, matching: totals }, null, 2) + "\n");
 console.log(md);
 if (process.argv.includes("--show-errors")) console.log(`\nWrong texts (screen only):\n\n${errorLines(rows).join("\n")}`);
