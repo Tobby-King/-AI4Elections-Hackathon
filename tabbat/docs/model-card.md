@@ -23,10 +23,10 @@ Voters, fact-checkers and notice issuers in a demo with invented data.
 
 ## Training and data
 
-See [datasheet.md](datasheet.md). All listed test and training data is synthetic.
+See [datasheet.md](datasheet.md). All listed test and training data is synthetic. The one exception is the archive's 35 public fact-checks: real articles by CDD and DUBAWA, stored as our own short summary with a link.
 
 - The triage model trains when the app starts on 60 messages.
-- The matcher learns word weights from 8 fact-checks and 26 variants, plus the 8 English claims.
+- The matcher learns word weights from the archive: 8 synthetic + 35 public fact-checks, their 43 English claims and 108 variants (26 invented, 82 written by us for the public ones).
 - The altered-notice check uses the signed notices in the registry.
 - Tabbat did not train the language models or read-aloud voices. Their own training data is described by their makers and was not checked here.
 - Independent review of triage labels has not been confirmed.

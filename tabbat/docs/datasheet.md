@@ -6,12 +6,13 @@ The data lets people try Tabbat and test it without real voters' messages. It wa
 
 ## 2. Composition
 
-All sets are synthetic. Counts were checked with the files listed, except the older held-out and final tests. We kept those unread, so their counts come from the reports.
+All sets are synthetic, except the 35 public fact-checks (see section 2a). Counts were checked with the files listed, except the older held-out and final tests. We kept those unread, so their counts come from the reports.
 
 | Set | File | Size | What each record is | Labels |
 |---|---|---|---|---|
 | Signed notices | `src/lib/seed-data.ts` | 8 notices, 5 issuers; 7 English, 1 Hausa | Title, text, dates, issuer | Current, replaced, expired or withdrawn |
-| Fact-check archive | `src/lib/seed-data.ts` | 8 claims, 26 variants (en 10, pcm 9, ha 5, yo 1, ig 1) | Claim, versions, summary, source | All 8 are "false" |
+| Fact-check archive, invented | `src/lib/seed-data.ts` | 8 claims, 26 variants (en 10, pcm 9, ha 5, yo 1, ig 1) | Claim, versions, summary, source | All 8 are "false" |
+| Fact-check archive, public (real) | `src/lib/factchecks-public.ts` | 35 claims, 82 variants (en 69, pcm 13) | Claim, versions, English summary, outlet, outlet's label, date, link | 21 false, 8 true, 3 misleading, 3 missing context |
 | Development matching | `scripts/eval-data.ts` | 58 cases (36 should match, 22 should not); typo copies make 116 | Text, language | Expected fact-check or none |
 | Validation | `scripts/eval-sets/validation.jsonl` | 220 (44 per language; 160 should match, 60 should not) | `id`, `lang`, `text`, `kind` | Expected fact-check or none |
 | Older held-out test (stale: its totals were known before the matcher changed) | `scripts/eval-sets/test.jsonl` | 220 (44 per language; 160 should match, 60 should not) | Same | Same |
@@ -35,11 +36,45 @@ Kinds in validation: 40 each of paraphrase, informal, code-switch and unaccented
 
 **Personal data:** we intended none. All account names are invented, and the visible hotline number in a notice is `0800 000 0000`. We did not run a separate personal-data scan.
 
-**Missing:** the archive has Yorùbá and Igbo claim versions for only one claim. All summaries exist in five languages, but the translations are AI drafts and no native speaker has checked them.
+**Missing:** the archive has Yorùbá and Igbo claim versions for only one claim. The 8 invented summaries exist in five languages, but the translations are AI drafts and no native speaker has checked them. The 35 public summaries are in English only.
+
+## 2a. Public fact-checks (real)
+
+The archive holds **8 invented + 35 public** fact-checks. The public ones are real articles by Nigerian fact-checkers. They are the only real data in Tabbat. Signed INEC notices stay invented and labelled so.
+
+**Outlets.** CDD West Africa's fact-check desk (cddfactcheck.org, 22 items), DUBAWA (dubawa.org, 12 items), and one item by The FactCheckHub that DUBAWA republished (credited to both). Dates run from February 2019 to November 2026.
+
+**What we store for each:** the claim, in our own words; a one or two sentence summary, in our own words; the outlet's verdict mapped to a Tabbat rating, plus the outlet's own label; the outlet's name; the date it published; and the link to the article. Every answer from these names the outlet. The web answer card and the WhatsApp reply also give the link; SMS, USSD and X replies give the name only, to stay short.
+
+**What we never store:** article text, headlines beyond what names the piece, images, screenshots, video or anything else from the page. We add no party or candidate names; a test checks this.
+
+**Ratings.** "False" and "Incorrect" become *false*. "True", "Correct" and "Confirmed" become *true*. "Misleading" stays *misleading*. "No evidence" becomes *missing context*, because the outlet found no proof either way. The outlet's own word is kept and shown beside the rating.
+
+**Languages.** Summaries are English only. In Pidgin, Hausa, Yorùbá and Igbo the app shows the English summary inside the translated sentence around it. Claim versions are ones we wrote: English, and Pidgin where it sounds natural. No native speaker has checked the Pidgin.
+
+**Checked:** every link was opened on **8 December 2026**, and its title, date and verdict were read from the page.
+
+**How we chose them.** A team member approved this rule: from a list of 66 candidates, keep only links we opened and confirmed (49) with low or medium partisan risk (45). Then drop repeated claims, rules that are out of date, and reports of a single local incident that people are unlikely to forward. That left 35. Each entry in `src/lib/factchecks-public.ts` notes its candidate number. Dropped:
+- Not opened and confirmed (17): cand-50 to cand-66.
+- High partisan risk (4): cand-28, 45, 48, 49.
+- Same claim as one we kept (2): cand-01 (voting without a PVC; we keep cand-31), cand-46 (same Etsako East result sheet as cand-10).
+- Out of date (4): cand-36, 37 and 38 (2019, before BVAS; electronic result upload has since changed), cand-42 (2021 card collection in Anambra).
+- A single local incident (3): cand-05, 11, 12.
+- No verdict; the outlet only reported that a quote was disowned (1): cand-16.
+
+We kept two other PVC claims (cand-02, using your VIN; cand-30, using a printout) because they spread as separate tips. The 16-states claim appears once (cand-34).
+
+**Licence: not yet confirmed.** We have not confirmed that these outlets allow reuse. We store facts (claim, verdict, date) with credit and a link, not their writing. **Before any public launch we must ask each outlet for permission** and follow its terms.
+
+**Limits.**
+- Some checks are about one polling unit or one event. They say what happened there, not a general rule.
+- Rules change. The 2019 item (which finger to use) reflects INEC guidance at the time.
+- Verdicts are the outlets'. Tabbat did not check the facts again.
+- The matcher is strict. A message must state the same claim to get one of these answers; many rewordings get no answer and go to people.
 
 ## 3. Collection
 
-Nothing was collected from real people or live platforms. Notices, fact-checks, posts and triage messages were written for the demo. Exact dates and the split between human and AI drafting were not recorded; the team must complete this.
+Nothing was collected from real people or live platforms. Notices, the 8 invented fact-checks, posts and triage messages were written for the demo. The 35 public fact-checks were read from the outlets' own websites (section 2a). Exact dates and the split between human and AI drafting were not recorded; the team must complete this.
 
 An AI agent drafted the validation and held-out sets on 3 December 2026. The evaluation report says it saw the English claims but not the matcher, archive variants or old cases.
 
@@ -64,7 +99,7 @@ The organisers' claims come from their data pack. Their README gives documentati
 
 ## 6. Distribution
 
-- **Our data:** in this repository. Licence: [MIT](../LICENSE).
+- **Our data:** in this repository. Licence: [MIT](../LICENSE). This does not cover the outlets' articles: the public fact-checks link to them, and their reuse terms are not yet confirmed (section 2a).
 - **Version:** use the git commit.
 - **SHA-256 checks:**
 

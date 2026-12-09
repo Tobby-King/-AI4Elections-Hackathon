@@ -7,7 +7,7 @@ Tabbat is a prototype. **It must not be used in a real election in its current s
 The team representative should tick these after checking. They are blank on purpose.
 
 - [ ] **No live or institutional system accessed or tested.** Code default: live X and live monitoring search are off.
-- [ ] **Only synthetic, public or authorised data.** Data list: [datasheet.md](datasheet.md).
+- [ ] **Only synthetic, public or authorised data.** Data list: [datasheet.md](datasheet.md). The 35 public fact-checks are published articles; we keep our own summary and a link. Their reuse terms are not yet confirmed, so permission must be sought before any public launch.
 - [ ] **Nonpartisan; no persuasion or microtargeting.** Code: partisan monitoring topics are refused by a word list, which is not perfect.
 - [ ] **Human oversight for consequential decisions.** Code: verdicts need a fact-checker sign-in. Matching an old verdict to a new message is automatic.
 
