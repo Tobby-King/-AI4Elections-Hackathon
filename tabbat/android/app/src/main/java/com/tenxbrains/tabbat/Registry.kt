@@ -149,6 +149,64 @@ object Pinning {
     fun clean(s: String?): String? = s?.trim()?.ifEmpty { null }
 }
 
+/**
+ * The list replayed in order, keeping what messageStatus in src/lib/registry.ts needs (see buildIndex there).
+ * An issuer can replace or withdraw only its own notices, and a replacement counts only from its start.
+ */
+class StatusIndex(entries: List<Entry>) {
+    private val notices = HashMap<String, Entry>()                       // messageId -> latest notice signed with it
+    private val revokedAt = HashMap<Int, String>()                       // notice seq -> when its own issuer withdrew it
+    private val replacements = HashMap<String, MutableList<Entry>>()     // messageId -> same-issuer notices replacing it, oldest first
+    private val keyStatus = HashMap<String, HashMap<String, String>>()   // issuerId -> keyId -> active, rotated or revoked
+    private val keyRevokedAt = HashMap<String, String>()                 // keyId -> when it was revoked
+
+    init {
+        for (e in entries) {
+            val f = e.fields
+            when (e.type) {
+                "issuer.register" -> f["issuerId"]?.let { iss -> keyStatus[iss] = HashMap<String, String>().apply { f["keyId"]?.let { put(it, "active") } } }
+                "key.rotate" -> f["issuerId"]?.let { keyStatus[it] }?.let { keys ->
+                    f["oldKeyId"]?.let { if (keys.containsKey(it)) keys[it] = "rotated" }
+                    f["newKeyId"]?.let { keys.putIfAbsent(it, "active") }
+                }
+                "key.revoke" -> f["keyId"]?.let { id ->
+                    f["issuerId"]?.let { keyStatus[it] }?.let { keys -> if (keys.containsKey(id)) keys[id] = "revoked" }
+                    keyRevokedAt[id] = e.ts
+                }
+                "message.sign" -> f["messageId"]?.let { id ->
+                    notices[id] = e
+                    val target = f["supersedes"]
+                    val old = target?.let { notices[it] }
+                    if (target != null && old != null && old.actor == e.actor) replacements.getOrPut(target) { ArrayList() }.add(e)
+                }
+                "message.revoke" -> f["messageId"]?.let { notices[it] }?.let { m -> if (m.actor == e.actor) revokedAt[m.seq] = e.ts }
+            }
+        }
+    }
+
+    /** Before or at, as the server compares times. A time that does not read is never before. */
+    private fun atOrBefore(a: String?, b: Instant): Boolean = a?.let { Dates.parse(it) }?.let { it <= b } ?: false
+
+    /** The newest replacement that has taken effect. One withdrawn, or whose key was revoked, before its start never did. */
+    fun replacedBy(m: Entry, now: Instant): Entry? = m.fields["messageId"]?.let { replacements[it] }?.lastOrNull { r ->
+        val starts = Dates.parse(r.fields["validFrom"] ?: "")
+        starts != null && starts <= now && !atOrBefore(revokedAt[r.seq], starts) && !atOrBefore(keyRevokedAt[r.keyId], starts)
+    }
+
+    /** Same order as messageStatus in src/lib/registry.ts. Dates that do not read count as expired. */
+    fun status(m: Entry, now: Instant = Instant.now()): String {
+        if (revokedAt.containsKey(m.seq)) return "revoked"
+        // A notice signed with a key that was later revoked is treated as revoked: the key may be compromised.
+        if (keyStatus[m.actor]?.get(m.keyId) == "revoked") return "revoked"
+        if (replacedBy(m, now) != null) return "superseded"
+        val until = Dates.parse(m.fields["validUntil"] ?: "")
+        val from = Dates.parse(m.fields["validFrom"] ?: "")
+        if (until == null || from == null) return "expired"
+        if (until < now) return "expired"
+        return if (from > now) "not-yet-valid" else "current"
+    }
+}
+
 class Registry private constructor(val entries: List<Entry>, val problems: List<Problem>, private val rules: PhoneRules) {
     /** The list was started by another registry operator than the one this app was built for. */
     val wrongKey: Boolean get() = problems.any { it.text == WRONG_KEY }
@@ -235,18 +293,11 @@ class Registry private constructor(val entries: List<Entry>, val problems: List<
     val head: Entry? get() = entries.lastOrNull()
     val notices: List<Entry> get() = entries.filter { it.type == "message.sign" }
 
-    /** Same order as messageStatus in src/lib/registry.ts. */
-    fun status(m: Entry, now: Instant = Instant.now()): String {
-        val id = m.fields["messageId"]
-        if (entries.any { it.type == "message.revoke" && it.fields["messageId"] == id }) return "revoked"
-        if (entries.any { it.type == "key.revoke" && it.fields["keyId"] == m.keyId }) return "revoked"
-        if (notices.any { it.fields["supersedes"] == id }) return "superseded"
-        val until = Dates.parse(m.fields["validUntil"] ?: "")
-        val from = Dates.parse(m.fields["validFrom"] ?: "")
-        if (until == null || from == null) return "expired"
-        if (until < now) return "expired"
-        return if (from > now) "not-yet-valid" else "current"
-    }
+    /** The list replayed for notice status, as buildIndex does on the server. */
+    private val statusIndex by lazy { StatusIndex(entries) }
+
+    /** Same rules as messageStatus in src/lib/registry.ts. */
+    fun status(m: Entry, now: Instant = Instant.now()): String = statusIndex.status(m, now)
 
     fun issuerName(id: String): String =
         entries.lastOrNull { it.type == "issuer.register" && it.fields["issuerId"] == id }?.fields?.get("name") ?: id

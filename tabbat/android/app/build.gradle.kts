@@ -1,4 +1,5 @@
 import com.android.build.api.variant.HasDeviceTests
+import com.android.build.api.variant.HasUnitTest
 import java.util.Properties
 
 /**
@@ -68,6 +69,8 @@ abstract class CopyShared : DefaultTask() {
 val phoneRules = tasks.register<CopyShared>("phoneRules") { sources.from("../../ios/Shared/phone-rules.js") }
 // The public registry of a freshly seeded demo server. It holds no private keys.
 val testRegistry = tasks.register<CopyShared>("testRegistry") { sources.from("../../ios/TabbatTests/registry.json") }
+// Notice status cases, also checked against the server by tests/status-cases.test.ts.
+val statusCases = tasks.register<CopyShared>("statusCases") { sources.from("../../ios/TabbatTests/status-cases.json") }
 
 androidComponents {
     onVariants { v ->
@@ -75,6 +78,7 @@ androidComponents {
         (v as? HasDeviceTests)?.deviceTests?.values?.forEach { t ->
             t.sources.assets?.addGeneratedSourceDirectory(testRegistry, CopyShared::out)
         }
+        (v as? HasUnitTest)?.unitTest?.sources?.resources?.addGeneratedSourceDirectory(statusCases, CopyShared::out)
     }
 }
 
