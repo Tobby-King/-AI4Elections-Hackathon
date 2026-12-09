@@ -1061,3 +1061,22 @@ test("the new Hausa ways still give no answer when the claim is denied or only h
     "Mota kyauta ranar zaɓe? Kar ku ba da BVN",
   ]) assert.equal(match(t), null, t);
 });
+
+test("Yoruba, and Yoruba mixed with English, ways of saying an archived claim are understood", () => {
+  for (const [id, t] of [
+    ["fc-postponed", "INEC ti sún ìdìbò aarẹ siwaju. Ó di ọ̀sẹ̀ tó ń bọ̀"],
+    ["fc-sms-vote", "Ẹ lè dìbò lórí fóònù yín pẹ̀lú àtẹ̀jíṣẹ́"],
+    ["fc-close-noon", "Polling unit maa close by 12 noon"],
+    ["fc-expired-pvc", "PVC àtijọ́ yín ti di bébà lásán"],
+    ["fc-free-bus", "Ọkọ̀ ọ̀fẹ́ yóò gbé yín lọ sí ibùdó ìdìbò. Ẹ fi BVN àti nọ́ńbà PVC yín ránṣẹ́"],
+  ]) assert.equal(match(t), id, t);
+});
+
+test("the new Yoruba ways still give no answer when the claim is denied or only half said", () => {
+  for (const t of [
+    "Irọ́ ni pé INEC ti sún ìdìbò siwaju",
+    "PVC àtijọ́ yín ṣì wúlò",
+    "Ọkọ̀ ọ̀fẹ́ wà? Ẹ má fi BVN yín ránṣẹ́",
+    "Polling unit ò ní close by 12 noon",
+  ]) assert.equal(match(t), null, t);
+});
