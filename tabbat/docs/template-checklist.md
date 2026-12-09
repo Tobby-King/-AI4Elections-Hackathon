@@ -13,7 +13,7 @@ Sources: [general rules](../../docs/01_technical_briefs/00_general_challenge_rul
 
 | Requirement | Our file | Status | Still needed |
 |---|---|---|---|
-| Working prototype, README and setup | [README](../README.md) | Done | Tests, type check and build pass on a fresh copy of the branch. Human step: one team member runs the README steps on a different computer. Add a hosted link only if one is used |
+| Working prototype, README and setup | [README](../README.md) | Done | Tests, type check and build pass on a fresh copy of the branch. Human step: one team member runs the README steps on a different computer. Hosted demo: https://tabbat-production.up.railway.app/check ([railway-deploy.md](railway-deploy.md)) |
 | Public fork | Git remote `Tobby-King/-AI4Elections-Hackathon` | Human step | Confirm it is public and contains the final branch. We did not check it from here |
 | Open licence | [LICENSE](../LICENSE) | Done | MIT |
 | Problem statement, one page or less | [problem-statement.md](problem-statement.md) | Done | Team read |

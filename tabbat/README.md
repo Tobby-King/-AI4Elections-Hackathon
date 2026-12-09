@@ -116,7 +116,7 @@ More: [safety and limitations](docs/safety-and-limitations.md), [security check]
 
 Tabbat does not write sender phone numbers or chat IDs to its data files. Unmatched text is partly redacted and kept for 30 days by default. Please do not enter private details.
 
-`TABBAT_PUBLIC_DEMO=true` closes staff tools, posting, AI and voices. It is on in Docker and off locally. See the [deployment guide](docs/aws-deploy.md).
+`TABBAT_PUBLIC_DEMO=true` closes staff tools, posting, AI and voices. It is on in Docker and in the [hosted demo](docs/railway-deploy.md), and off locally. See the [deployment guide](docs/aws-deploy.md).
 
 ## AI use
 
@@ -130,7 +130,7 @@ Core checks work without generative AI. Optional AI can write drafts, and a pers
 - **Demo and next steps:** [script](docs/demo-script.md), [kit](docs/demo-kit.md), [public demo plan](docs/public-demo-plan.md), [growth and cost](docs/growth-cost-pilot.md), [language review](docs/language-review.md), [people kits](docs/kits/README.md)
 - **Optional channels:** [WhatsApp](docs/whatsapp-setup.md), [live X](docs/x-live-setup.md)
 
-Demo video and hosted link: not added yet.
+Hosted demo: https://tabbat-production.up.railway.app/check ([how it is hosted](docs/railway-deploy.md)). Demo video: not added yet.
 
 ## Team and licence
 
