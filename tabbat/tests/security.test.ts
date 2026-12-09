@@ -218,7 +218,10 @@ test("AI and voice have one limit for everybody", async () => {
 
 test("an oversized body is cut off even when its size is not declared", async () => {
   for (const p of ["verify", "x", "sms", "ussd", "telegram", "tts", "insights", "insights/stream", "insights/render", "session"]) {
-    const r = await (await load(p)).POST(req(`/api/${p}`, { raw: stream(2_000_000) }));
+    // Telegram is closed without its secret, so give it one: the body must still be cut off.
+    const headers: Record<string, string> = p === "telegram" ? { "x-telegram-bot-api-secret-token": (process.env.TELEGRAM_WEBHOOK_SECRET = "size-test-secret") } : {};
+    const r = await (await load(p)).POST(req(`/api/${p}`, { raw: stream(2_000_000), headers }));
+    delete process.env.TELEGRAM_WEBHOOK_SECRET;
     if (p === "ussd") assert.match(await r.text(), /^END Tabbat is busy/);
     else assert.equal(r.status, 413, p);
   }
@@ -379,7 +382,12 @@ test("Telegram: closed in production without a secret, checks it, ignores repeat
   const was = env.NODE_ENV;
   env.NODE_ENV = "production";
   assert.equal((await go(1)).status, 503);
+  env.TABBAT_ALLOW_UNSIGNED_CALLBACKS = "true";
+  assert.equal((await go(1)).status, 503, "the local-test flag never opens it in production");
   if (was === undefined) delete env.NODE_ENV; else env.NODE_ENV = was;
+  assert.equal((await (await go(4, {}, 6)).json()).method, "sendMessage", "local test flag, not production");
+  delete env.TABBAT_ALLOW_UNSIGNED_CALLBACKS;
+  assert.equal((await go(5)).status, 503, "no secret and no flag: closed, even on a local copy");
   process.env.TELEGRAM_WEBHOOK_SECRET = "a-telegram-secret";
   try {
     assert.equal((await go(2)).status, 403);
