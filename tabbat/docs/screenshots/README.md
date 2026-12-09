@@ -1,0 +1,71 @@
+# Screenshots
+
+Taken on 9 December 2026 from commit `990efd4`, on a freshly seeded local copy.
+
+> **Invented demo data, not an INEC service.** Every notice, key, issuer, date and staff account in these pictures is made up, including the election date (20 February 2027). INEC has not endorsed Tabbat. The only real items are the public fact-checks by CDD West Africa and DUBAWA, which link to the outlets' own articles.
+
+How they were made:
+
+- **Web:** production build (`npm run build`, `next start`) with a scratch data folder, captured with headless Chrome at 1440 × 900 (desktop) and 390 × 844 (mobile). Messages are the sample buttons on `/check` and the texts in [demo-video-script.md](../demo-video-script.md). Staff pages were signed in with the sample accounts from `npm run staff -- demo`. No password appears in any picture.
+- **iPhone:** Xcode iPhone 17 Pro simulator, Debug build, opened with launch arguments (`-server`, `-intro NO`, `-tab`, `-check`). The "Wrong registry" pictures come from a build pinned to a random public key that is not the server's. The pin was removed afterwards and was never committed.
+- **Android:** emulator (Android 16, API 36, Google APIs image), `./gradlew assembleDebug`, opened with intent extras (`server`, `intro`, `tab`, `check`).
+
+Ticket codes (`TQ-…`) are random and will differ on your copy.
+
+**Failure / limit** means the picture shows Tabbat saying no, not knowing, catching tampering, or missing something it should have found.
+
+## Web
+
+| Image | What it shows | Failure / limit |
+|---|---|---|
+| [web-home.png](web-home.png) | Home page, with the demo banner "Made-up data, dates too. Not INEC." and the signed-list status | |
+| [web-home-mobile.png](web-home-mobile.png) | Home page at phone width (390 px) | |
+| [web-check-altered-diff.png](web-check-altered-diff.png) | A forwarded "INEC notice" with the date changed from 20 to 27 and a line added. Answer: **Altered**, with the two changed words shown against the signed original (`TB-K4Z3`) | Yes: altered message caught |
+| [web-check-altered-mobile.png](web-check-altered-mobile.png) | The same altered notice at phone width, showing the word-level changes | Yes: altered message caught |
+| [web-check-genuine-official.png](web-check-genuine-official.png) | The genuine notice, forwarded with a flag emoji and the date written as 20/02/2027. Answer: **Official**, signed by INEC Headquarters (demo key) | |
+| [web-check-outdated-replaced.png](web-check-outdated-replaced.png) | A real-but-old Lagos PVC notice. Answer: **Outdated**: signed on 1 October 2026 but replaced by the newer notice `TB-JB72` | Yes: genuine but no longer current |
+| [web-check-public-factcheck-cdd.png](web-check-public-factcheck-cdd.png) | An unsigned claim ("vote without your voter card") matched to a real public fact-check by **CDD West Africa Fact-Check** (rated false, 26 Jan 2023), with the "Read the full check on CDD West Africa Fact-Check" link | |
+| [web-check-no-match-ticket.png](web-check-no-match-ticket.png) | A new unsigned rumour (polling units in Surulere "moved"). Tabbat gives no verdict: **In review**, sent to people with ticket `TQ-MW75` | Yes: abstains, hands to a person |
+| [web-check-no-match-ticket-mobile.png](web-check-no-match-ticket-mobile.png) | The same "In review" answer at phone width | Yes: abstains |
+| [web-check-pidgin-factcheck.png](web-check-pidgin-factcheck.png) | A Pidgin rumour ("INEC don shift presidential election") matched to an invented fact-check, answered in Pidgin and marked "Draft translation, nobody don review am yet" | Limit: Pidgin wording is an unreviewed AI draft |
+| [web-check-hausa-rumour.png](web-check-hausa-rumour.png) | The same "election postponed" rumour in Hausa. It is **not** matched to the fact-check that caught the Pidgin version; it goes to people as "Ana dubawa" (in review), answered in Hausa | Yes: cross-language match missed; Hausa is an unreviewed AI draft |
+| [web-check-language-picker-ai-draft.png](web-check-language-picker-ai-draft.png) | Tabbat is unsure of the language of a short message and asks. Every language except English is labelled "AI draft, not yet reviewed" | Limit: translations not yet reviewed |
+| [web-registry-chain-check.png](web-registry-chain-check.png) | Public registry checked in the browser: all 15 entries match, "Chain intact" | |
+| [web-registry-tampering-detected.png](web-registry-tampering-detected.png) | "Simulate tampering" on: the date in entry #9 is changed in the browser's copy, and the check reports **Chain broken** (hash, signature and fingerprint all fail) | Yes: tampering detected |
+| [web-transparency.png](web-transparency.png) | Transparency page. It shows the weak spots openly: only 13 of 144 known claims found (9% recall) and 0 of 300 organisers' claims answered | Yes: low matching recall published |
+| [web-phone-ussd-menu-hausa.png](web-phone-ussd-menu-hausa.png) | Basic-phone simulator: USSD `*347*82#` menu in Hausa | |
+| [web-phone-ussd-verified-hausa.png](web-phone-ussd-verified-hausa.png) | USSD: option 1, code `TBSW6S`. Reply in Hausa: genuine signed message from INEC Kano (demo key), with the start of the signed words | |
+| [web-phone-sms-ticket-status.png](web-phone-sms-ticket-status.png) | SMS `STATUS TQ-MW75`: "still with fact-checkers. Rely on official INEC channels until then." | Yes: no answer yet |
+| [web-phone-sms-unknown-code.png](web-phone-sms-unknown-code.png) | SMS with a code that does not exist (`TB-ZZZZ`). Reply in Hausa: no signed message has this code | Yes: unknown code refused |
+| [web-review-queue.png](web-review-queue.png) | Fact-checker review queue, signed in as the sample account "Tunde (fact-checker and approver, demo)". Shows a "possible match, below public threshold" that Tabbat did not show to the voter, and a paraphrase of a CDD claim ("No PVC? … VIN") that was not matched | Yes: missed matches wait for a person |
+| [web-staff-accounts.png](web-staff-accounts.png) | Staff accounts page, signed in as the sample admin. All accounts are invented sample accounts | |
+| [web-staff-audit-log.png](web-staff-audit-log.png) | Audit log: who added which account, and when | |
+| [web-staff-closed-public-demo.png](web-staff-closed-public-demo.png) | With `TABBAT_PUBLIC_DEMO=true`, staff pages are closed: "Staff tools are off" | Yes: staff tools refused in public demo |
+
+## iPhone (simulator)
+
+| Image | What it shows | Failure / limit |
+|---|---|---|
+| [ios-home.png](ios-home.png) | Home screen: "Signed list checked · 5 notices" | |
+| [ios-check-verified.png](ios-check-verified.png) | The signed election notice. **Official**, "Signature and wording checked on this phone" | |
+| [ios-check-altered.png](ios-check-altered.png) | The altered notice. **Altered**, with 20 struck out and 27 and the added line marked | Yes: altered message caught |
+| [ios-check-no-match-ticket.png](ios-check-no-match-ticket.png) | The new Surulere rumour. **In review**, ticket saved on the phone | Yes: abstains |
+| [ios-registry.png](ios-registry.png) | Registry screen: the phone itself checked all 15 entries and signatures. "Chain intact" | |
+| [ios-registry-wrong-key.png](ios-registry-wrong-key.png) | A build pinned to a different registry key, pointed at this server. **Wrong registry**: "Do not trust its answers" | Yes: fake or wrong server refused |
+| [ios-check-wrong-key-not-confirmed.png](ios-check-wrong-key-not-confirmed.png) | Same pinned build, checking the genuine notice. **Not confirmed** instead of Official, because the list is not from the expected registry | Yes: refuses to say Official |
+
+## Android (emulator)
+
+| Image | What it shows | Failure / limit |
+|---|---|---|
+| [android-home.png](android-home.png) | Home screen: "Signed list checked · 5 notices" | |
+| [android-check-verified.png](android-check-verified.png) | The signed election notice. **Official**, checked on the phone | |
+| [android-check-altered.png](android-check-altered.png) | The altered notice. **Altered**, with the changed words marked | Yes: altered message caught |
+| [android-check-no-match-ticket.png](android-check-no-match-ticket.png) | The new Surulere rumour. **In review**, ticket `TQ-MW75` | Yes: abstains |
+| [android-registry.png](android-registry.png) | Registry screen: "Chain intact", 15 entries checked on the phone | |
+| [android-registry-tampering.png](android-registry-tampering.png) | "Simulate tampering" on: **Chain broken** at entry #9 | Yes: tampering detected |
+
+## Not captured
+
+- The Android "Wrong registry" case. It works the same way as on iPhone (`android/pinning.properties`), but we did not make a second pinned build.
+- The website's `/review` page in public-demo mode sends you to the same "Staff tools are off" page, so it has no separate picture.
