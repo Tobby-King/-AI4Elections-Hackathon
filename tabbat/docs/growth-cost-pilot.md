@@ -15,7 +15,7 @@ The public data is in one SQLite file, `state.db`. Keys are in a second file, `k
 | WAL mode: reading never waits for a save | New messages are still compared with every open message |
 | Several processes can save to the same file without losing rows (tested) | Plain settings and totals: the last save wins |
 | Lists have limits | 2,000 review messages at most, then some are dropped |
-| Private keys are in a separate file | They are still on the server, not encrypted |
+| Private keys are in a separate file, encrypted at rest (AES-256-GCM) | The encryption key lives on the same server. There is no key rotation or key service (KMS) yet |
 | Old `state.json` and `keys.json` are moved in once, and kept as a backup | |
 
 In our test, with 10 new messages at once and 2,000 already waiting, half the answers came within about 73 to 77 ms with SQLite, against 113 to 135 ms with the old JSON file (two runs each). See [load-test.md](load-test.md).

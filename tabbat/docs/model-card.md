@@ -4,13 +4,13 @@ This card follows the organisers' template, `docs/05_templates/MODEL_CARD.md` at
 
 > **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo election date, 20 February 2027, is made up and is not the real date.
 
-**About the numbers.** All evaluations were run on 9 December 2026, on commit `8e1d987`, the code we submit. Each report holds the full tables: [evaluation-final2.md](evaluation-final2.md) for claim matching (the clean sealed test), [evaluation-final.md](evaluation-final.md) for the first sealed set, and [evaluation-report.md](evaluation-report.md) for the other parts. If this card and a report disagree, the report is right.
+**About the numbers.** All evaluations were run on 9 December 2026, on commit `8e1d987`. The load test is the exception: it ran on `cd7f94f` (before) and `a8b2dd6` (after). Since then, the code has changed only in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, and in the report scripts. `git diff 8e1d987 -- tabbat/src/lib` lists every change. <!-- UPDATE-AFTER-MERGE --> Later safety-only changes to the claim check can only hold back answers: they cannot add a match, but they could lower recall a little. Each report holds the full tables: [evaluation-final2.md](evaluation-final2.md) for claim matching (the clean sealed test), [evaluation-final.md](evaluation-final.md) for the first sealed set, and [evaluation-report.md](evaluation-report.md) for the other parts. If this card and a report disagree, the report is right.
 
 ## Summary
 
 **What it does.** Tabbat checks whether an election message was signed by the body it names. If it was not, Tabbat looks for a fact-check that a person already published. If there is none, it gives no verdict and sends the message to a person.
 
-**Model type.** Tabbat is a system of small checking tools, not one large model. Only part 1 below can say "official", and it does that with signatures and exact text, not with machine learning. Parts 2 and 3 are **secondary helpers** for people. Parts 5 and 6 are optional and off unless set up.
+**Model type.** Tabbat is a system of small checking tools, not one large model. Only part 0 below can say "official", and it does that with signatures and exact text, not with machine learning. Parts 2 and 3 are **secondary helpers** for people. Parts 5 and 6 are optional and off unless set up.
 
 | Part | Type | Output | Role |
 |---|---|---|---|

@@ -10,6 +10,8 @@ How they were made:
 - **iPhone:** Xcode iPhone 17 Pro simulator, Debug build, opened with launch arguments (`-server`, `-intro NO`, `-tab`, `-check`). The "Wrong registry" pictures come from a build pinned to a random public key that is not the server's. The pin was removed afterwards and was never committed.
 - **Android:** emulator (Android 16, API 36, Google APIs image), `./gradlew assembleDebug`, opened with intent extras (`server`, `intro`, `tab`, `check`). The "Wrong registry" picture comes from a debug build pinned to a random public key that is not the server's (`-Ptabbat.operatorKey=…`, so `pinning.properties` was not changed). The key was never committed.
 
+**About the "Wrong registry" pictures.** The phone builds in this repository are not pinned. They trust whatever registry key the server sends, so they would accept a wrong server. Only a build with the operator's key built in (made with [`scripts/pin-operator-key.mts`](../../scripts/pin-operator-key.mts)) refuses another registry. The pictures show such a test build.
+
 Ticket codes (`TQ-…`) are random and will differ on your copy.
 
 **Failure / limit** means the picture shows Tabbat saying no, not knowing, catching tampering, or missing something it should have found.
@@ -51,7 +53,7 @@ Ticket codes (`TQ-…`) are random and will differ on your copy.
 | [ios-check-altered.png](ios-check-altered.png) | The altered notice. **Altered**, with 20 struck out and 27 and the added line marked | Yes: altered message caught |
 | [ios-check-no-match-ticket.png](ios-check-no-match-ticket.png) | The new Surulere rumour. **In review**, ticket saved on the phone | Yes: abstains |
 | [ios-registry.png](ios-registry.png) | Registry screen: the phone itself checked all 15 entries and signatures. "Chain intact" | |
-| [ios-registry-wrong-key.png](ios-registry-wrong-key.png) | A build pinned to a different registry key, pointed at this server. **Wrong registry**: "Do not trust its answers" | Yes: fake or wrong server refused |
+| [ios-registry-wrong-key.png](ios-registry-wrong-key.png) | A test build pinned to a different registry key, pointed at this server. **Wrong registry**: "Do not trust its answers" | Yes: a pinned build refuses a wrong server. Unpinned builds (as in this repository) do not |
 | [ios-check-wrong-key-not-confirmed.png](ios-check-wrong-key-not-confirmed.png) | Same pinned build, checking the genuine notice. **Not confirmed** instead of Official, because the list is not from the expected registry | Yes: refuses to say Official |
 
 ## Android (emulator)
@@ -64,7 +66,7 @@ Ticket codes (`TQ-…`) are random and will differ on your copy.
 | [android-check-no-match-ticket.png](android-check-no-match-ticket.png) | The new Surulere rumour. **In review**, ticket `TQ-MW75` | Yes: abstains |
 | [android-registry.png](android-registry.png) | Registry screen: "Chain intact", 15 entries checked on the phone | |
 | [android-registry-tampering.png](android-registry-tampering.png) | "Simulate tampering" on: **Chain broken** at entry #9 | Yes: tampering detected |
-| [android-registry-wrong-key.png](android-registry-wrong-key.png) | A build pinned to a different registry key, pointed at this server. **Wrong registry**: "Do not trust its answers". Taken at `81b9b6f` | Yes: fake or wrong server refused |
+| [android-registry-wrong-key.png](android-registry-wrong-key.png) | A test build pinned to a different registry key, pointed at this server. **Wrong registry**: "Do not trust its answers". Taken at `81b9b6f` | Yes: a pinned build refuses a wrong server. Unpinned builds (as in this repository) do not |
 
 ## Not captured
 
