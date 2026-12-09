@@ -568,3 +568,76 @@ test("page rules, build and container settings", async () => {
   assert.ok(ignored.includes("data") && ignored.includes(".env*"));
   assert.match(readFileSync("Dockerfile", "utf8"), /^USER tabbat$/m);
 });
+
+// --- Public demo: staff pages, channels and limits ------------------------------
+
+test("public demo: staff pages send everyone to /staff-closed, signed in or not", async () => {
+  const { STAFF_PAGES } = await import("../src/lib/staff-page");
+  (globalThis as { React?: unknown }).React ??= (await import("react")).default; // the pages use JSX without importing React
+  const pages = await Promise.all(STAFF_PAGES.map(async (p) => [p, (await import(path.join(process.cwd(), "src/app", p, "page.tsx"))).default as () => unknown] as const));
+  const where = (fn: () => unknown): string | null => {
+    try {
+      fn();
+      return null;
+    } catch (e) {
+      return String((e as { digest?: string }).digest ?? e);
+    }
+  };
+  await login();
+  for (const [p, Page] of pages) assert.equal(where(Page), null, `${p} opens outside the demo`);
+  await inDemo(async () => {
+    for (const [p, Page] of pages) assert.match(where(Page) ?? "", /NEXT_REDIRECT.*\/staff-closed/, p);
+  });
+  for (const p of STAFF_PAGES) assert.match(readFileSync(path.join("src/app", p, "page.tsx"), "utf8"), /force-dynamic/, `${p} is decided when it is opened, not at build time`);
+});
+
+test("public demo: WhatsApp and Telegram take nothing in and send nothing out", async () => {
+  Object.assign(process.env, { WHATSAPP_TOKEN: "t", X_API_KEY: "k", X_ACCESS_TOKEN: "t", TELEGRAM_WEBHOOK_SECRET: "a-telegram-secret-123" });
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error("network blocked"); };
+  try {
+    await inDemo(async () => {
+      const wa = await load("whatsapp");
+      assert.equal((await wa.POST(req("/api/whatsapp", { json: { entry: [] } }))).status, 403);
+      assert.equal((await wa.GET(req("/api/whatsapp?hub.mode=subscribe&hub.verify_token=x&hub.challenge=1"))).status, 403);
+      const tg = { message: { chat: { id: 1 }, text: "hello" }, update_id: 99 };
+      assert.equal((await (await load("telegram")).POST(req("/api/telegram", { json: tg, headers: { "x-telegram-bot-api-secret-token": "a-telegram-secret-123" } }))).status, 403);
+      dropPaidServices();
+      for (const k of ["WHATSAPP_TOKEN", "X_API_KEY", "X_ACCESS_TOKEN"]) assert.equal(process.env[k], undefined, k);
+    });
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = real;
+    for (const k of ["WHATSAPP_TOKEN", "X_API_KEY", "X_ACCESS_TOKEN", "TELEGRAM_WEBHOOK_SECRET"]) delete process.env[k];
+  }
+});
+
+test("every public read has a per-visitor limit, and one visitor's limit does not block another", async () => {
+  const cases: [string, string, number, unknown?][] = [
+    ["issuers", "/api/issuers", 120],
+    ["channels", "/api/channels", 60],
+    ["tts/voices", "/api/tts/voices", 60],
+    ["health", "/api/health", 120],
+    ["monitor/sample/[kind]/[file]", "/api/monitor/sample/post/notice.svg", 120, ctx({ kind: "post", file: "notice.svg" })],
+  ];
+  for (const [p, url, n, c] of cases) {
+    H.resetLimits();
+    const { GET } = await load(p);
+    for (let i = 0; i < n; i++) assert.notEqual((await GET(req(url, { ip: "10.7.7.7" }), c)).status, 429, `${p} ${i}`);
+    // Slow handlers earn back a token or two while the loop runs, so allow a few more tries.
+    let limited = false;
+    for (let i = 0; i < 10 && !limited; i++) limited = (await GET(req(url, { ip: "10.7.7.7" }), c)).status === 429;
+    assert.ok(limited, `${p} over the limit`);
+    assert.notEqual((await GET(req(url, { ip: "10.8.8.8" }), c)).status, 429, `${p} another visitor`);
+  }
+});
+
+test("the public demo compose file forces demo mode and runs no model, voices or secrets", () => {
+  const y = readFileSync("docker-compose.demo.yml", "utf8");
+  assert.match(y, /TABBAT_PUBLIC_DEMO: "true"/);
+  assert.match(y, /TABBAT_TRUSTED_PROXY_HOPS: "1"/);
+  assert.doesNotMatch(y, /TABBAT_PUBLIC_DEMO: \$\{/, "cannot be switched off from .env");
+  assert.doesNotMatch(y, /^\s*(llm|tts):/m);
+  assert.doesNotMatch(y, /env_file|API_KEY|TOKEN|DEMO_PASSCODE|SECRET/);
+});

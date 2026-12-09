@@ -1,3 +1,5 @@
+import { rateLimit, safeError } from "@/lib/http";
+
 export const dynamic = "force-dynamic";
 
 /**
@@ -17,7 +19,12 @@ function hash(s: string) {
   return Math.abs(h);
 }
 
-export async function GET(_req: Request, ctx: { params: Promise<{ kind: string; file: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ kind: string; file: string }> }) {
+  try {
+    rateLimit(req, 120, "sample-image");
+  } catch (e) {
+    return new Response(safeError(e).message, { status: 429 });
+  }
   const { kind, file } = await ctx.params;
   const seed = file.replace(/\.svg$/, "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40);
   // Only the known names. Made on request and never stored, so made-up names cannot fill the disk.

@@ -302,7 +302,7 @@ test("damaged data stops the app with a clear message and is never replaced", as
       assert.equal(r.status, 503);
       assert.match((await r.json()).error, /backup/);
       const { GET } = await import("../src/app/api/health/route");
-      assert.equal((await GET()).status, 503);
+      assert.equal((await GET(new Request("http://localhost/api/health"))).status, 503);
       assert.match(await smsReply(ELECTION, "en"), /cannot check messages/);
     }
     // One changed word in the middle of the registry.

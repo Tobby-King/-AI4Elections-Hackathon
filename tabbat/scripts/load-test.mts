@@ -195,7 +195,7 @@ async function main() {
 
   console.log("pages");
   const pages: Summary[] = [];
-  for (const c of levels) pages.push((await run(c, PER_LEVEL, () => call("GET", "/"))).s);
+  for (const c of levels) pages.push((await run(c, PER_LEVEL, () => call("GET", "/check"))).s);
 
   console.log("known messages");
   const knownChecks: (Summary & { answers: Record<string, number>; load1m: number })[] = [];

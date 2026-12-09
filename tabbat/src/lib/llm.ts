@@ -22,8 +22,12 @@ export function publicDemo(): boolean {
   return !["", "false", "0", "no", "off"].includes((process.env.TABBAT_PUBLIC_DEMO ?? "").trim().toLowerCase());
 }
 
-/** Settings that let the app spend money or reach other services. */
-const PAID = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "TABBAT_LLM_URL", "TABBAT_TTS_URL", "TABBAT_EMBEDDINGS_URL", "X_LIVE_ENABLED", "MONITOR_LIVE_SEARCH", "MONITOR_WORKER_SECRET"];
+/** Settings that let the app spend money or reach other services, including the keys that send WhatsApp and X replies. */
+const PAID = [
+  "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "TABBAT_LLM_URL", "TABBAT_TTS_URL", "TABBAT_EMBEDDINGS_URL",
+  "X_LIVE_ENABLED", "X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET",
+  "WHATSAPP_TOKEN", "MONITOR_LIVE_SEARCH", "MONITOR_WORKER_SECRET",
+];
 
 /** In the public demo these are removed from the process, so no code path can use them. */
 export function dropPaidServices(): void {
