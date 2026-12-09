@@ -1,4 +1,4 @@
-import { requireRole, stillOpen, type Session } from "@/lib/auth";
+import { HttpError, requireRole, stillOpen, type Session } from "@/lib/auth";
 import { subscribe } from "@/lib/monitor/bus";
 import { ensureMonitor } from "@/lib/monitor";
 
@@ -12,8 +12,9 @@ export async function GET(req: Request) {
   let s: Session;
   try {
     s = await requireRole("reviewer");
-  } catch {
-    return new Response("sign in as a fact-checker", { status: 401 });
+  } catch (e) {
+    const status = e instanceof HttpError ? e.status : 401;
+    return new Response(status === 401 ? "sign in as a fact-checker" : "not allowed", { status });
   }
   if (connected >= MAX_CONNECTED) return new Response("too many live connections", { status: 503 });
   connected++;

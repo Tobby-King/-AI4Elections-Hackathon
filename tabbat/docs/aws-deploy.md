@@ -8,7 +8,7 @@ One machine runs everything: the web app, Tabbat's own model (Qwen3 via llama.cp
 
 **The user runs these steps. Nothing has been deployed, and no cloud resources exist yet.** Docker was not installed on our test laptop, so the image has not been built there. We checked the same settings by running the built app with `TABBAT_PUBLIC_DEMO=true` (see "What we checked" below).
 
-The public demo needs no model, no voices and no secrets. It runs only the app and Caddy (for HTTPS) from `docker-compose.demo.yml`. That file forces public demo mode on, so it cannot be switched off by mistake in `.env`.
+The public demo needs no model and no voices. Its only secret is `TABBAT_KEY_ENCRYPTION_KEY`, made on the machine in step 2. It runs only the app and Caddy (for HTTPS) from `docker-compose.demo.yml`. That file forces public demo mode on, so it cannot be switched off by mistake in `.env`.
 
 What visitors get:
 
@@ -88,8 +88,12 @@ sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapf
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
 git clone <your-repo-url> ai4e && cd ai4e/tabbat
+# Required: the key that encrypts the private keys at rest. Keep a copy somewhere safe;
+# without it the data volume cannot be opened again.
+echo "TABBAT_KEY_ENCRYPTION_KEY=$(openssl rand -base64 32)" > .env
+chmod 600 .env
 # Only if you have a domain (Caddy then gets a free HTTPS certificate):
-echo "TABBAT_DOMAIN=tabbat.example.ng" > .env
+echo "TABBAT_DOMAIN=tabbat.example.ng" >> .env
 echo "TABBAT_PUBLIC_URL=https://tabbat.example.ng" >> .env
 docker compose -f docker-compose.demo.yml up -d --build
 ```
@@ -118,7 +122,7 @@ Then open the site in a browser and check that the "Demo. Made-up data" line sho
 On 8 December 2026 we ran `npm run build` and then `next start` with `TABBAT_PUBLIC_DEMO=true`, `TABBAT_TRUSTED_PROXY_HOPS=1` and an empty data folder, and called it with `curl`:
 
 - `/`, `/check`, `/registry`: 200. `/issuer`, `/review`, `/monitor`: 307 to `/staff-closed`.
-- Sign-in with the demo passcode: 403. `/api/queue`: 403. `/api/whatsapp`: 403.
+- Sign-in: 403. `/api/queue`: 403. `/api/whatsapp`: 403.
 - `/api/verify` answered "unverified" and sent the message to the review queue.
 - 70 checks a minute from one address: the last 10 got 429 ("too many checks"). A second address still got 200.
 
@@ -190,9 +194,11 @@ Edit `.env`:
 
 - `TABBAT_LLM_API_KEY` and `TABBAT_TTS_API_KEY`: run `openssl rand -hex 24` once for each.
 - `TABBAT_PUBLIC_DEMO`: keep it `true` for a public site. It closes staff tools, posting, AI and voices. It is on in Docker and off locally.
-- `TABBAT_DEMO_PASSCODE`: to open staff tools, set `TABBAT_PUBLIC_DEMO=false` and use 12 or more characters. Docker refuses shorter ones and the known demo passcode.
+- Staff accounts: to open staff tools, set `TABBAT_PUBLIC_DEMO=false`, open `/staff`, and make the first admin with the one-time setup code from the app's log. There is no shared passcode.
+- `TABBAT_KEY_ENCRYPTION_KEY`: 32 random bytes in base64 (`openssl rand -base64 32`). Required in production. Keep it in the secret store, not in the data volume.
+- `TABBAT_CALLBACK_SECRET`: 16 or more characters, for signed SMS and USSD callbacks.
 - `TABBAT_TRUSTED_PROXY_HOPS`: Compose sets 1 for Caddy. At 0, all visitors share each limit.
-- `TELEGRAM_WEBHOOK_SECRET`: Telegram needs it. Without it, the route returns 503 in production.
+- `TELEGRAM_WEBHOOK_SECRET`: Telegram needs it. Without it, the route returns 503.
 - Do not connect real SMS or USSD: those callbacks are not verified.
 - `TABBAT_DOMAIN`: your domain (for example `tabbat.example.ng`), once its DNS A record points at the instance's Elastic IP. Leave it empty for a first test over plain HTTP.
 - `TABBAT_LLM_THREADS`: the number of vCPUs.

@@ -5,6 +5,8 @@
  * - state.db: public state (registry, fact-checks, review queue, posts, log, totals).
  * - keys.db: private keys and the session secret, kept apart so the public
  *   state can be copied or shared without ever touching key material.
+ *   With TABBAT_KEY_ENCRYPTION_KEY set (required in production), keys.db holds
+ *   them only as one AES-256-GCM sealed box (see key-encryption.ts).
  *
  * Both run in WAL mode. A save writes only what changed (see doc-file.ts).
  * Older copies kept everything in state.json and keys.json. Those are moved
@@ -17,8 +19,10 @@ import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import path from "node:path";
 import type { AuditEvent, FactCheck, QueueItem, RegistryEntry, XPost } from "./types";
 import type { KeyPair } from "./crypto";
+import type { StaffUser } from "./accounts";
 import { DataError } from "./message";
 import { DamagedFileError, DocFile } from "./doc-file";
+import { encryptionKey, isSealed, KEY_ENV, KeyEncryptionError, requireKeyInProduction, seal, unseal, type SealedFile } from "./key-encryption";
 
 export interface PublicState {
   version: 1;
@@ -38,6 +42,8 @@ export interface KeyStore {
   operator: KeyPair;
   issuers: Record<string, KeyPair[]>;
   sessionSecret: string;
+  /** Staff accounts with their password hashes (see accounts.ts). Kept here, never in the public state. */
+  users?: StaffUser[];
 }
 
 export interface Db {
@@ -112,6 +118,7 @@ g.__tabbatDb ??= {};
 const RESTORE = "Tabbat has stopped so that nothing is overwritten. Restore the data folder from a backup.";
 
 let told = "";
+let warnedPlain = false;
 
 function stop(problem: string): never {
   const e = new DataError(`${problem} ${RESTORE}`);
@@ -142,6 +149,70 @@ function checkState(v: unknown, name: string): PublicState {
   s.audit ??= [];
   s.metrics ??= {};
   return s;
+}
+
+/** Stops with a message for the operator, about settings rather than damaged files. */
+function refuse(message: string): never {
+  if (told !== message) console.error(`[tabbat] ${message}`);
+  told = message;
+  throw new DataError(message);
+}
+
+/** The encryption key, or a clear stop when it is missing in production or badly formed. */
+function keyOrStop(): Buffer | null {
+  try {
+    requireKeyInProduction();
+    return encryptionKey();
+  } catch (e) {
+    if (e instanceof KeyEncryptionError) refuse(e.message);
+    throw e;
+  }
+}
+
+type KeysDoc = Record<string, unknown>;
+
+/**
+ * What is written to keys.db (or read from keys.json). With a key, the whole
+ * key store is one sealed box; a new box (new random IV) is made only when the
+ * keys changed, so an unchanged save writes nothing.
+ */
+function keysCodec(encKey: Buffer | null) {
+  let lastPlain = "";
+  let lastDoc: KeysDoc | undefined;
+  return {
+    encode(keys: KeyStore): KeysDoc {
+      if (!encKey) return keys as unknown as KeysDoc;
+      const plain = JSON.stringify(keys);
+      if (plain !== lastPlain || !lastDoc) {
+        lastDoc = { sealed: seal(plain, encKey) };
+        lastPlain = plain;
+      }
+      return lastDoc;
+    },
+    /** Reads a stored doc. `plain` is true when it was not encrypted. */
+    decode(doc: KeysDoc, name: string): { keys: KeyStore; plain: boolean } {
+      const box = isSealed(doc) ? doc : (doc as { sealed?: unknown }).sealed;
+      if (!isSealed(box)) return { keys: checkKeys(doc, name), plain: true };
+      if (!encKey) refuse(`The data file ${name} is encrypted. Set ${KEY_ENV} to the key it was encrypted with.`);
+      let text = "";
+      try {
+        text = unseal(box, encKey);
+      } catch (e) {
+        refuse(`${name}: ${(e as Error).message}`);
+      }
+      let keys: unknown;
+      try {
+        keys = JSON.parse(text);
+      } catch {
+        stop(`The data file ${name} is damaged.`);
+      }
+      const k = checkKeys(keys, name);
+      // Remember the box, so saving the same keys again writes nothing.
+      lastPlain = JSON.stringify(k);
+      lastDoc = { sealed: box };
+      return { keys: k, plain: false };
+    },
+  };
 }
 
 function checkKeys(v: unknown, name: string): KeyStore {
@@ -182,7 +253,7 @@ function keep(dir: string, why: string, names: string[]): string {
  * - If the app stopped half-way, the next start finishes the job. JSON files that
  *   do not match what was copied are left where they are, and a warning is shown.
  */
-function migrateFromJson(dir: string): void {
+function migrateFromJson(dir: string, codec: ReturnType<typeof keysCodec>, encKey: Buffer | null): void {
   const p = (n: string) => path.join(dir, n);
   const has = (n: string) => existsSync(p(n));
   const json = [FILES.oldState, FILES.oldKeys].filter(has);
@@ -224,13 +295,14 @@ function migrateFromJson(dir: string): void {
     stop(`The data file ${there === FILES.oldState ? FILES.oldKeys : FILES.oldState} is missing, but ${there} is there.`);
   }
   const state = checkState(readJson(p(FILES.oldState)), FILES.oldState);
-  const keys = checkKeys(readJson(p(FILES.oldKeys)), FILES.oldKeys);
+  const { keys, plain } = codec.decode(readJson(p(FILES.oldKeys)), FILES.oldKeys);
   const at = new Date().toISOString();
   // Keys first, as with every save: state may refer to them.
-  DocFile.create(p(FILES.keys), keys as unknown as Record<string, unknown>, { migratedFromSha256: sha256(p(FILES.oldKeys)), migratedAt: at });
+  DocFile.create(p(FILES.keys), codec.encode(keys), { migratedFromSha256: sha256(p(FILES.oldKeys)), migratedAt: at });
   DocFile.create(p(FILES.state), state as unknown as Record<string, unknown>, { migratedFromSha256: sha256(p(FILES.oldState)), migratedAt: at });
   const to = keep(dir, "json-backup", [FILES.oldState, FILES.oldKeys]);
   console.info(`[tabbat] moved the data into SQLite. The old JSON files are kept, unchanged, in ${to}`);
+  if (plain && encKey) console.warn(`[tabbat] ${path.join(to, FILES.oldKeys)} still holds the private keys in plain text. Delete it once the move is checked.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -242,8 +314,10 @@ export function loadDb(createKeys: () => KeyPair): Db {
   if (holder.db && holder.dir === dir) return holder.db;
   closeFiles(holder);
 
+  const encKey = keyOrStop();
+  const codec = keysCodec(encKey);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  migrateFromJson(dir);
+  migrateFromJson(dir, codec, encKey);
 
   const hasState = existsSync(path.join(dir, FILES.state));
   if (hasState !== existsSync(path.join(dir, FILES.keys))) stop(`The data file ${hasState ? FILES.keys : FILES.state} is missing, but ${hasState ? FILES.state : FILES.keys} is there.`);
@@ -254,7 +328,15 @@ export function loadDb(createKeys: () => KeyPair): Db {
   if (hasState) {
     const k = openFile(dir, FILES.keys);
     try {
-      keys = checkKeys(k.load(), FILES.keys);
+      const loaded = codec.decode(k.load(), FILES.keys);
+      keys = loaded.keys;
+      if (loaded.plain && encKey) {
+        // Migration: plain keys are encrypted at once, before anything else is written.
+        // secure_delete overwrites the old rows; the checkpoint clears them from the side file.
+        k.save(codec.encode(keys));
+        k.checkpoint();
+        console.warn(`[tabbat] ${FILES.keys} was plain text; it is now encrypted.`);
+      }
       const s = openFile(dir, FILES.state);
       try {
         state = checkState(s.load(), FILES.state);
@@ -272,6 +354,10 @@ export function loadDb(createKeys: () => KeyPair): Db {
     state = { version: 1, createdAt: new Date().toISOString(), registry: [], factChecks: [], queue: [], xPosts: [], audit: [], metrics: {} };
     keys = { operator: createKeys(), issuers: {}, sessionSecret: process.env.TABBAT_SESSION_SECRET || randomBytes(32).toString("base64url") };
   }
+  if (!encKey && !warnedPlain) {
+    warnedPlain = true;
+    console.warn(`[tabbat] ${FILES.keys} is not encrypted. Set ${KEY_ENV} to encrypt it (required in production).`);
+  }
 
   const db: Db = {
     state,
@@ -281,7 +367,7 @@ export function loadDb(createKeys: () => KeyPair): Db {
       if (!holder.files || holder.db !== db) {
         if (holder.db !== db) throw new Error("This copy of the data was closed. Load it again.");
         // The first save makes the files. Nothing is written before there is something to keep.
-        DocFile.create(path.join(dir, FILES.keys), keys as unknown as Record<string, unknown>);
+        DocFile.create(path.join(dir, FILES.keys), codec.encode(keys));
         DocFile.create(path.join(dir, FILES.state), state as unknown as Record<string, unknown>);
         const k = openFile(dir, FILES.keys);
         k.load();
@@ -292,7 +378,7 @@ export function loadDb(createKeys: () => KeyPair): Db {
         return;
       }
       // Keys change rarely. They are written before the state that refers to them, and only when changed.
-      holder.files.keys.save(keys as unknown as Record<string, unknown>);
+      holder.files.keys.save(codec.encode(keys));
       holder.files.state.save(state as unknown as Record<string, unknown>);
     },
   };

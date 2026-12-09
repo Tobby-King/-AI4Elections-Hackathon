@@ -17,7 +17,7 @@ We ticked each box after checking the code and documents on 8 December 2026. The
 - [x] **Nonpartisan; no persuasion or microtargeting.**
   Tabbat checks messages about the voting process. It follows claims, not people or parties. It has no feature for sending messages to chosen groups of voters. It only replies to the person who asked. Monitoring refuses partisan topics with a word list (`src/lib/monitor/safety.ts`), which can miss names.
 - [x] **Human oversight for consequential decisions.**
-  Only a signed-in fact-checker can publish a verdict. Only a signed-in issuer can sign or withdraw a notice. When Tabbat is unsure, it gives no verdict and makes a ticket for a person. **One exception:** when a new message matches a fact-check a person already published, Tabbat shows that fact-check without a fresh human review.
+  Only a person with the approver role, signed in with their own account, can publish a verdict. Only a signed-in issuer can sign or withdraw a notice. Each action is logged with the person's name. When Tabbat is unsure, it gives no verdict and makes a ticket for a person. **One exception:** when a new message matches a fact-check a person already published, Tabbat shows that fact-check without a fresh human review.
 
 ## 2. Risk register
 
@@ -32,9 +32,9 @@ Likelihood and impact are our own judgement, not measurements. Rates come from t
 | **Bias against language/group** | Pidgin, Hausa, Yorùbá and Igbo speakers | High | High | Results published by language; translations marked as drafts; asks when unsure of the language | No native-speaker review. Region, gender and disability not tested |
 | **Privacy breach / re-identification** | Anyone named in a message | Medium | High | Partial redaction; queue text kept 30 days; ticket lookups never show the text | Names, addresses and some numbers are not removed |
 | **Misuse by bad actors:** used against opponents | Candidates, campaigners, the public | Medium | High | Follows claims, not accounts; partisan topics refused; staff actions logged | Names missing from the word list; one reviewer can publish |
-| **Misuse by bad actors:** stolen passcode or signing key | Everyone | Medium | High | Public demo closes staff tools; lock after wrong passcodes; 12 or more characters required in Docker; issuers can withdraw keys and notices | Shared staff passcode; keys stored in a file on the server |
+| **Misuse by bad actors:** stolen password or signing key | Everyone | Medium | High | One account per person, with roles; passwords of 12 or more characters, hashed with scrypt; lock after wrong tries; keys encrypted at rest (AES-256-GCM); public demo closes staff tools; issuers can withdraw keys and notices | No two-step sign-in; the encryption key sits in the same server's settings |
 | **Adversarial manipulation:** changed wording, spelling, images | Voters | High | Medium | Text cleaning; no verdict when unsure | Reworded text, images and voice notes get through |
-| **Adversarial manipulation:** fake SMS or USSD callbacks | Fact-checkers | Medium | Medium | Rate and size limits | The sender of a callback is not verified today. See section 4 |
+| **Adversarial manipulation:** fake SMS, USSD, WhatsApp or Telegram callbacks | Fact-checkers | Medium | Medium | Each callback must carry a signature: HMAC-SHA256 with a 5-minute window and one-time nonce (SMS, USSD), Meta's signature (WhatsApp) or the webhook secret (Telegram). Unsigned ones are refused outside a local test copy; rate and size limits | Real SMS gateways need a small signing proxy, not yet tried. Used nonces are kept in memory, so a restart forgets them |
 | **Adversarial manipulation:** queue flooding | Fact-checkers | Medium | High | Rate limits; copies grouped; at most 2,000 queue items | A flood can push out real tickets |
 | **Over-reliance by users** | Voters | Medium | High | Plain notes, sources shown, "no verdict when unsure" | People may trust a green answer too much |
 | **Wrong demo date believed** | Voters | Medium | High | A demo warning on every page and in every document | Screenshots can travel without the warning |
@@ -48,7 +48,7 @@ Likelihood and impact are our own judgement, not measurements. Rates come from t
 - **Minimisation:** queue text is partly redacted before it is saved. Redaction removes common Nigerian mobile number formats, emails, @handles, 11-digit numbers, and Telegram, WhatsApp and X links. **It misses** names, street addresses, voter card numbers, other links and some foreign numbers.
 - **Retention:** queue text is kept for 30 days by default, checked hourly and on every save. Approved fact-checks, the signed list and totals stay. Simulated social posts are capped at 1,000 and are not redacted. Monitoring post text and titles are redacted, but saved pictures may stay. See [architecture.md](architecture.md), section 3.
 - **Deletion:** there is no self-service deletion. An operator must edit the data files.
-- **Access controls:** staff pages need a role and a sign-in. A ticket lookup never shows the message text. Today all staff share one demo passcode (see section 4).
+- **Access controls:** staff pages need a role and a sign-in. A ticket lookup never shows the message text. Each person has their own account and role (see section 4).
 - **Anonymisation:** dashboard groups under 5 are hidden. No other anonymisation method is used, because the data is invented.
 - **Voice questions:** the browser's speech feature is used when available. The browser maker may process the sound on its own servers. We did not check those services.
 - **Outside services, only when switched on:** messages may go to WhatsApp, Telegram, X, an SMS provider or an AI service. No data transfer agreement or review is recorded.
@@ -90,23 +90,15 @@ The demo says the election is on **20 February 2027. That date is made up.** Voi
 
 ### Security today
 
-This is what the code on this branch does. It is a prototype, not a secure service.
+This is what the code does. It is a prototype, not a secure service.
 
-- **Staff sign-in:** all issuers and fact-checkers share one demo passcode. Sessions are signed cookies that last 8 hours. Too many wrong passcodes lock sign-in for 15 minutes. In Docker, a passcode of 12 or more characters is required, and the public demo closes staff tools.
-- **Signing keys:** private keys are stored unencrypted in `data/keys.db` on the server.
-- **SMS and USSD callbacks:** the server does not verify who sent a callback. Only rate and size limits apply.
-- **Phone apps:** the phone checks every signature itself. A build can carry the registry operator's public key (the "built-in key", also called key pinning). Then the phone accepts only a list signed with that key, and shows "Wrong registry" for any other list. The builds in this repository have **no** built-in key yet, so they still trust the key the server sends the first time. A fake server could give a fake list to those builds. Details: [threat-model.md](threat-model.md), item 20.
-- **Libraries:** fixes found by `npm audit` are not applied yet. See [security-check.md](security-check.md).
+- **Staff sign-in:** one account per person, with roles (fact-checker, approver, issuer, admin). Passwords need 12 or more characters and are hashed with scrypt (a slow, salted password hash). Too many wrong tries lock sign-in for 15 minutes. Only approvers can publish. Approvals, edits, rejections, signing and account changes are logged with the person's name. There is no default account or password. **Limits:** no two-step sign-in; people cannot change their own password, so an admin knows it; one approver alone can publish.
+- **Signing keys:** stored in `data/keys.db`, encrypted with AES-256-GCM using `TABBAT_KEY_ENCRYPTION_KEY` from the environment. Production refuses to start without that key. **Limit:** the key sits in the same server's settings, so someone inside the running server can read it.
+- **Callbacks:** SMS and USSD callbacks need an HMAC-SHA256 signature (a shared-secret stamp) with a 5-minute window and a one-time nonce. WhatsApp checks Meta's signature. Telegram needs its webhook secret. Unsigned callbacks are refused unless `TABBAT_ALLOW_UNSIGNED_CALLBACKS=true` on a local test copy; that flag never works in production. The basic-phone simulator at `/phone` needs no signature.
+- **Phone apps:** the phone checks every signature itself. A build can carry the registry operator's public key (the "built-in key", also called key pinning). Then the phone accepts only a list signed with that key, and shows "Wrong registry" for any other list. The builds in this repository have **no** built-in key yet, so they still trust the key the server sends the first time. Details: [threat-model.md](threat-model.md), item 20.
+- **Libraries:** `npm audit` reports 0 known problems on 9 December 2026. See [security-check.md](security-check.md).
+- **Public demo:** staff pages are closed, outside sending is off, and each visitor is rate-limited.
 - **Threats:** see [threat-model.md](threat-model.md).
-
-### Planned security changes (not confirmed in this document)
-
-> **Planned, not yet confirmed.** Another part of the team is working on the changes below. They are **not** in the code this page describes. A final review will check each one against the code and update this page. Until then, the "Security today" list above is the true state.
-
-- Separate staff accounts for each person, instead of one shared passcode.
-- Checking that SMS and USSD callbacks really come from the provider, using a shared secret (an HMAC signature).
-- Encrypting the signing keys stored on the server.
-- Shipping phone builds with the built-in key set. The code for this is in place (see "Phone apps" above), but no build in this repository has a key set.
 
 ## 5. Conditions for further testing
 
@@ -114,7 +106,7 @@ Before more testing, with or without real people:
 
 1. **Better results on new data.** Raise matching recall, close the punctuation gaps, and test on new, unseen cases.
 2. **Approvals.** Permission from the organisers, and from any issuer whose notices would be used.
-3. **Independent security review.** Apply the library fixes first. Then an outside security audit.
+3. **Independent security review.** An outside security audit. (Library fixes are applied.)
 4. **User research.** Testing with voters, including people with disabilities and basic-phone users, and with working fact-checkers.
 5. **Legal review.** Electoral law and data protection, including a retention and deletion plan.
 6. **Partner sign-off.** A signing issuer and a fact-checking partner with written rules and trained staff.
@@ -132,7 +124,7 @@ No real person, real message or real notice should go through Tabbat until all o
 | Ethics approval for any study with people | Testing with voters must be safe and fair | Not requested |
 | A data protection assessment under the NDPA 2023 | Real messages may hold personal data | Not done |
 | Informed consent from every pilot user | People must know what is kept and why | No consent process yet. Draft forms: [kits](kits/README.md) |
-| Per-person staff accounts with a second factor, two-person approval, and a public appeal route | One person should not be able to publish alone | Not in this branch. See "Planned security changes" above |
+| A second sign-in factor, two-person approval, and a public appeal route | One person should not be able to publish alone | Not done. Per-person accounts with roles are in place |
 | A trained fact-checking team with written rules | Every verdict comes from a person | Not in place |
 | Signing keys held in special hardware or a key service | A stolen key could sign false notices | Not done |
 

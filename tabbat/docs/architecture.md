@@ -91,9 +91,12 @@ Full card: [model-card.md](model-card.md).
 
 ## 5. Human oversight
 
-- Approve or dismiss a queue item: fact-checker sign-in required. One person is enough.
-- Publish a monitoring draft: fact-checker sign-in required.
-- Sign or withdraw a notice: issuer sign-in required.
+- Each person signs in with their own account and password. Roles decide what they can do.
+- Dismiss a queue item or write a draft: the fact-checker role.
+- Publish a fact-check, or approve a monitoring draft: the approver role. One approver is enough.
+- Sign or withdraw a notice: the issuer role, for the one issuer the account is linked to.
+- Add people and change roles: the admin role, on the Staff Accounts page. Admin gives no other power.
+- The audit log records the person's account id and the time of each decision.
 - Replace an issuer key: in the demo the issuer can do this. A real service needs an operator and a separate identity check.
 - No reviewer available: the voter keeps seeing "not verified" and the ticket stays open. No verdict is made by itself.
 
@@ -105,9 +108,9 @@ STRIDE threat list: [threat-model.md](threat-model.md). Short form:
 
 | Threat | Component | Mitigation | Remaining risk |
 |---|---|---|---|
-| Spoofing | Notices, sign-in | Signatures; HMAC-signed cookies; lock after wrong passcodes; 12 or more characters in Docker | Shared passcode; SMS and USSD callbacks not verified |
+| Spoofing | Notices, sign-in, callbacks | Signatures; one account per person with scrypt-hashed passwords; HMAC-signed cookies; lock after wrong passwords; signed SMS and USSD callbacks | No two-step sign-in; real SMS gateways need a signing proxy |
 | Tampering | Registry, messages | Hash chain; strict copy check | Edits found so far are fixed, but not proven for all; punctuation changes can still be "official" |
-| Repudiation | Staff actions | Log and signatures | Shared sign-in weakens proof of who acted |
+| Repudiation | Staff actions | Log names the person's account; signatures | The log sits on the same server, so an operator could edit it |
 | Information disclosure | Tickets, queue | Partial redaction; ticket text not public; small groups hidden | Names and other details stay |
 | Denial of service | Public API | Size limits; rate limits on main public routes; capped lists | A flood can push out real tickets; some small routes have no limit |
 | Elevation of privilege | Staff API | Role check on staff routes | No second approval and no two-step sign-in |

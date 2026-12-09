@@ -12,7 +12,7 @@ type Item = QueueItem & { hint?: { factCheckId: string; claim: string; score: nu
 interface QueueResponse {
   items: Item[];
   trends: { itemId: string; ticket: string; text: string; region?: string; lastHour: number; copies: number }[];
-  audit: AuditEvent[];
+  audit: (AuditEvent & { actorName?: string })[];
 }
 
 const SUMMARY_LANGS: Lang[] = ["en", "pcm", "ha", "yo", "ig"];
@@ -266,7 +266,7 @@ export function ReviewClient() {
           <div className="rv-log" key={i}>
             <span className="rv-log-dot" aria-hidden />
             <span className="mono footnote tertiary rv-log-time">{timeAgo(a.at)}</span>
-            <span className="rv-log-main subhead"><strong>{a.actor}</strong> {a.action}{a.ref ? <span className="mono rv-ref"> {a.ref}</span> : null}</span>
+            <span className="rv-log-main subhead"><strong>{a.actorName ?? a.actor}</strong> {a.action}{a.ref ? <span className="mono rv-ref"> {a.ref}</span> : null}</span>
             {a.detail && <span className="footnote tertiary rv-log-detail">{a.detail}</span>}
           </div>
         ))}
@@ -460,7 +460,7 @@ function Detail({ item, gone, edits, onSignedOut, onDone }: { item: Item; gone: 
       {!open && item.resolution && (
         <div className={`tile rv-resolved rv-resolved-${item.status}`}>
           <span className="rv-resolved-icon"><Icon name={item.status === "resolved" ? "seal" : "xmark"} size={18} stroke={2} /></span>
-          <p className="subhead secondary" style={{ margin: 0 }}>{item.status === "resolved" ? "Published" : "Dismissed"} by {item.resolution.reviewerId} · {timeAgo(item.resolution.at)}{item.resolution.note ? ` · ${item.resolution.note}` : ""}</p>
+          <p className="subhead secondary" style={{ margin: 0 }}>{item.status === "resolved" ? "Published" : "Dismissed"} by {(item.resolution as { reviewerName?: string }).reviewerName ?? item.resolution.reviewerId} · {timeAgo(item.resolution.at)}{item.resolution.note ? ` · ${item.resolution.note}` : ""}</p>
         </div>
       )}
 

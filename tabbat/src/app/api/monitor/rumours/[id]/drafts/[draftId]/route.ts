@@ -11,9 +11,9 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
   const { id, draftId } = await ctx.params;
   return M.editDraft(id, draftId, await body(req), s.id);
 });
-/** Approve: { title?, body? } with any last edits. */
+/** Approve: { title?, body? } with any last edits. Only an approver can. */
 export const POST = route(async (req: Request, ctx: Ctx) => {
-  const s = await requireRole("reviewer");
+  const s = await requireRole("approver");
   const { id, draftId } = await ctx.params;
   const patch = req.headers.get("content-length") === "0" ? undefined : await body<{ title?: string; body?: string }>(req).catch(() => undefined);
   return M.approveDraft(id, draftId, s.id, patch);

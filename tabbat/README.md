@@ -28,7 +28,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The checker is at http://localhost:3000/check. Demo data appears by itself. On this local copy, the staff passcode is `tabbat-demo`.
+Open http://localhost:3000. The checker is at http://localhost:3000/check. Demo data appears by itself. For the staff pages, run `npm run staff -- demo` once: it makes sample accounts and prints their passwords (local copies only).
 
 ```bash
 npm test       # automatic checks
@@ -76,7 +76,7 @@ Sources: [final matching](docs/evaluation-final.md), [older and organisers' test
 - "0 of 4,470" does not prove every edit is caught. A full stop after a time, brackets, colons and quote marks are still ignored.
 - There is no record that a native speaker checked the Pidgin, Hausa, Yorùbá or Igbo text. The older test texts were AI-drafted.
 - No test by a voter, fact-checker or outside security expert is recorded.
-- Staff share one passcode. One person can publish. Keys are in a file on the server.
+- One account per person, with roles, but one approver can still publish alone and there is no two-step sign-in. Keys are encrypted on the server, with the encryption key in the same server's settings.
 - Redaction misses names, addresses and some numbers and links.
 - It reads text, not images, sound or video.
 - Library fixes found by the security check are not applied yet.

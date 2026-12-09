@@ -151,7 +151,7 @@ More examples: [matching-errors.md](matching-errors.md), [evaluation-claims.md](
 - **Who reviews:** a signed-in fact-checker edits, approves or dismisses each queued message. A signed-in issuer signs or withdraws notices.
 - **Override:** the fact-checker can rewrite the AI draft, change the rating, or dismiss the item. An issuer can withdraw a notice, and the answer changes to "withdrawn".
 - **Audit log:** staff actions are logged with the demo account ID. Signed notices are on the public hash-chained list.
-- **Limits:** one approval is enough to publish. A matched old fact-check is shown without a fresh review: the person approved the original verdict, not the match. Staff in this demo share one passcode. See [architecture.md](architecture.md), section 5.
+- **Limits:** one approval is enough to publish. A matched old fact-check is shown without a fresh review: the person approved the original verdict, not the match. Each staff member signs in with their own account; approvals are logged with their name. See [architecture.md](architecture.md), section 5.
 
 ## Ethical and legal considerations
 

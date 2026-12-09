@@ -97,7 +97,7 @@ INEC notice: The Presidential and National Assembly elections will hold on Satur
 | Notifications off. Dock and menu bar hidden if you can | |
 | Phone simulator: Xcode's **iPhone 17** simulator, iOS 17 or newer. Start the app with the launch argument `-server http://localhost:3000` (see `ios/README.md`). If you use Android instead: the Android Studio emulator with the default server `http://10.0.2.2:3000`, and the server started with `npx next dev -H 0.0.0.0 -p 3000` (see `android/README.md`) | |
 | After `npm run reset`, the phone app warns that the list changed. Clear the app's saved data in **Settings** before recording | |
-| No passcode, real phone number or real name on screen | |
+| No password, real phone number or real name on screen | |
 | Say "demo key" and "made up" out loud | |
 | Total length 3:00 or less. Check the file, not the timeline | |
 | Captions added, in plain English | |

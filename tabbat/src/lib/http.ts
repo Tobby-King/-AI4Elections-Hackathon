@@ -92,7 +92,11 @@ export async function readText(req: Request, max = MAX_BODY): Promise<string> {
 
 /** Reads a JSON object, up to `max` bytes. */
 export async function body<T>(req: Request, max = MAX_BODY): Promise<T> {
-  const text = await readText(req, max);
+  return parseJson<T>(await readText(req, max));
+}
+
+/** A JSON object from text already read. */
+export function parseJson<T>(text: string): T {
   let v: unknown;
   try {
     v = JSON.parse(text);
@@ -105,9 +109,13 @@ export async function body<T>(req: Request, max = MAX_BODY): Promise<T> {
 
 /** Reads a form post (how SMS and USSD gateways call back), up to `max` bytes. */
 export async function formBody(req: Request, max = MAX_BODY): Promise<FormData> {
-  const bytes = await readBytes(req, max);
+  return parseForm(await readBytes(req, max), req.headers.get("content-type") ?? "");
+}
+
+/** A form from bytes already read. */
+export async function parseForm(bytes: Uint8Array<ArrayBuffer>, contentType: string): Promise<FormData> {
   try {
-    return await new Response(bytes, { headers: { "content-type": req.headers.get("content-type") ?? "" } }).formData();
+    return await new Response(bytes, { headers: { "content-type": contentType } }).formData();
   } catch {
     throw new HttpError(400, "invalid form");
   }
@@ -182,7 +190,7 @@ export function globalLimit(name: string, perMinute: number): void {
   if (!takeToken(`all|${name}`, perMinute)) throw new HttpError(429, "Tabbat is busy, please wait a moment");
 }
 
-// Wrong passcodes: 10 from one caller, or 200 from everyone, in 15 minutes.
+// Wrong passwords: 10 from one caller, or 200 from everyone, in 15 minutes.
 const WINDOW = 15 * 60_000;
 const FAILS_EACH = 10;
 const FAILS_ALL = 200;
@@ -196,7 +204,7 @@ function recentFails(key: string, now: number): number[] {
 
 export function checkSignInAllowed(req: Request, now = Date.now()): void {
   if (recentFails(hashed(clientKey(req)), now).length >= FAILS_EACH || recentFails("all", now).length >= FAILS_ALL)
-    throw new HttpError(429, "too many wrong passcodes, try again in 15 minutes");
+    throw new HttpError(429, "too many wrong passwords, try again in 15 minutes");
 }
 
 export function recordSignInFailure(req: Request, now = Date.now()): void {

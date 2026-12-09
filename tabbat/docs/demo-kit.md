@@ -10,11 +10,11 @@ Use this with [demo-script.md](demo-script.md). On the day itself, also bring th
 2. Use a fresh copy with a new, empty data folder. **Do not run `npm run reset` on data you want to keep. It deletes the folder.**
 3. Make a production build and start it. Open it at `http://localhost`. Signing in needs localhost or HTTPS.
 4. Leave `MONITOR_LIVE_SEARCH` and `TABBAT_PUBLIC_DEMO` unset. The staff pages need them off.
-5. Use **two different browsers**, such as Chrome and Firefox. Sign in as INEC Headquarters (demo key) in one and Amina in the other. One browser can hold only one sign-in.
+5. Use **two different browsers**, such as Chrome and Firefox. Sign in as the INEC Headquarters signer (`inec-hq`) in one and as Tunde in the other. One browser can hold only one sign-in.
 6. Open `/ai` or the dashboard only if you want the made-up traffic. Opening them adds many sample messages to the queue.
 7. Do one full practice run. Then start with another empty data folder.
 
-Staff passcode for a local copy: `tabbat-demo`. Never use it on a public server.
+Staff accounts for a local copy: run `npm run staff -- demo` once. It makes sample accounts (admin, amina, tunde and one per issuer) and prints a new random password for each, once. Tunde can approve; Amina cannot. Never use sample accounts on a public server.
 
 ## If something fails
 
@@ -26,7 +26,7 @@ Staff passcode for a local copy: `tabbat-demo`. Never use it on a public server.
 | "Too many checks" | Wait a minute. All visitors to a local copy share 60 checks a minute |
 | Wrong answer on screen | Say so. Do not explain it away. Show the registry instead |
 | Draft is poor | Good. Show that a person has to fix it |
-| Sign-in fails | Check that you are on `http://localhost`. Too many wrong passcodes lock it for 15 minutes |
+| Sign-in fails | Check that you are on `http://localhost`. Too many wrong passwords lock it for 15 minutes. If there are no accounts yet, run `npm run staff -- demo` |
 | Laptop fails | Use the second laptop, or the recorded video. If neither works, use the pictures below and tell the story. Steps: [demo-day-kit.md](demo-day-kit.md), Part A |
 
 **Still to make:** the recorded video and a second laptop with the app ready. Test the no-internet plan with Wi-Fi off. We only saw that no outside request was made; we did not unplug the network.
@@ -43,7 +43,7 @@ Staff passcode for a local copy: `tabbat-demo`. Never use it on a public server.
 | Wi-Fi off? | | | |
 | Empty data folder used? | | | |
 | All screens matched the script? | | | |
-| Passcode kept out of the recording? | | | |
+| Passwords kept out of the recording? | | | |
 | Numbers match the final test? | | | |
 | Said "demo key" and "made up"? | | | |
 | Problem found | | | |
@@ -72,11 +72,11 @@ Then "official" answers are not possible. Tabbat can still match known rumours a
 It slows down and fills up. With 2,000 waiting messages and 10 arriving at once, half the answers took 1,068 ms or less. After that it drops low-risk messages. It runs on one server. We have a database plan, but we have not built it. The bigger limit is people: we have not measured how fast fact-checkers can work.
 
 **6. Can someone steal a key, or use this against one party?**
-A stolen key could sign false notices until it is withdrawn. Today keys sit on the server, and staff share a passcode, so it is a prototype. Keys must move to special hardware. It follows claims, not people, and every decision is logged. It also needs outside reviewers and a public policy.
+A stolen key could sign false notices until it is withdrawn. Today keys sit on the server, encrypted with a key from the environment, so it is a prototype. Keys must move to special hardware. It follows claims, not people, and every decision is logged. It also needs outside reviewers and a public policy.
 
 ## Pictures needed (after all fixes)
 
-No pictures have been taken for the repository yet. Take these from the final version, with an empty data folder. Show no passcode.
+No pictures have been taken for the repository yet. Take these from the final version, with an empty data folder. Show no password.
 
 1. Check a Message, before any check
 2. Official answer
