@@ -17,7 +17,7 @@ We clicked through these screens in Chrome on 3 December 2026 on a local copy. N
 | 2:18 | Back to **Check a Message**. Press **New rumour** again | "Now the same message gets that person's answer." |
 | 2:28 | Open **Basic Phone**, then **USSD**, then **Hausa** (it may already be chosen). Dial `*347*82#`, press 1, enter `TBSW6S` | "This works on a simple phone. It is a simulator today." |
 | 2:42 | Open **Registry**. Press Verify. Turn on **Simulate tampering**, then press **Verify** | "Anyone can check the list. Change one date and it breaks." |
-| 2:53 | Open **Transparency**, then **Accuracy** | "On our final test, we found only 11 of 144 known claims. Those 11 answers were right. That is not enough for real use." |
+| 2:53 | Open **Transparency**, then **Accuracy** | "On our sealed test, we found only 30 of 192 known claims. All 30 answers were right. Reworded claims were never found. That is not enough for real use." |
 
 Registry checking took about 5 seconds each time. Skip the second run if you are late: the demo must end at 3:00.
 

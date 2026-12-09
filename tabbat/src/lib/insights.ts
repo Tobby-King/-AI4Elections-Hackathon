@@ -216,7 +216,7 @@ export function resolveWidget(plan: WidgetPlan): ResolvedWidget {
             { label: "Tampered notices caught", value: pct(ev.altered.detection), foot: `${ev.altered.n} tampered copies tested, ${ev.altered.falseVerified} falsely verified` },
             { label: "Match precision, tuning set", value: pct(ev.matching.precision), foot: `recall ${pct(ev.matching.recall)}, ${ev.matching.perLang.reduce((a, l) => a + l.n, 0)} samples` },
             ...(ev.fresh ? [
-              { label: "Match precision, fresh test", value: pct(ev.fresh.heldOut.precision), foot: `recall ${pct(ev.fresh.heldOut.recall)}, ${ev.fresh.heldOut.n} messages` },
+              { label: "Match precision, sealed test", value: pct(ev.fresh.heldOut.precision), foot: `${ev.fresh.heldOut.answered} answers · recall ${pct(ev.fresh.heldOut.recall)} of ${ev.fresh.heldOut.positives} known claims, ${ev.fresh.heldOut.n} messages, run once ${ev.fresh.heldOut.date}` },
               { label: "Organisers' claims, close matches", value: `${ev.fresh.organisers.close} of ${ev.fresh.organisers.answered}`, foot: `${ev.fresh.organisers.claims} claims, none exact` },
             ] : []),
             { label: "Less reviewer reading", value: pct(1 - ev.triage.reviewed / ev.triage.randomReviewed), foot: `to find 80% of harmful items: ${ev.triage.reviewed} items read instead of ${ev.triage.randomReviewed}` },

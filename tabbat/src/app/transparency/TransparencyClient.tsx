@@ -22,7 +22,7 @@ interface Report {
     matching: { threshold: number; precision: number | null; recall: number | null; perLang: { lang: string; precision: number | null; recall: number | null; n: number }[] };
     triage: { topShare: number; baseRate: number; reviewed: number; randomReviewed: number };
     language?: { accuracy: number; certainAccuracy: number; asked: number; n: number };
-    planner?: { accuracy: number; engine: string; n: number }; fresh?: { organisers: { claims: number; answered: number; close: number }; heldOut: { n: number; precision: number | null; recall: number | null; answered: number; positives: number } };
+    planner?: { accuracy: number; engine: string; n: number }; fresh?: { organisers: { claims: number; answered: number; close: number }; heldOut: { n: number; precision: number | null; recall: number | null; answered: number; positives: number; date?: string; runs?: number } };
   } | null;
 }
 
@@ -88,7 +88,7 @@ export function TransparencyClient() {
               <div className="tile-num">{fresh.found} of {fresh.known}</div>
               <div>
                 <div className="headline">Known claims found</div>
-                <div className="footnote">{pc(fresh.found / fresh.known)} recall · final test, synthetic</div>
+                <div className="footnote">{pc(fresh.found / fresh.known)} recall · sealed test{ev?.fresh?.heldOut.runs === 1 ? ", run once" : ""}{ev?.fresh?.heldOut.date ? `, ${ev.fresh.heldOut.date}` : ""} · synthetic</div>
               </div>
             </div>
             <Gauge value={fresh.answered ? fresh.right / fresh.answered : null} text={`${fresh.right} of ${fresh.answered}`} label="Answers right" note={fresh.answered ? `Same test · ${pc(fresh.right / fresh.answered)} right, ${pc(fresh.found / fresh.known)} recall, ${fresh.n} messages` : `Same test · ${fresh.n} messages`} />

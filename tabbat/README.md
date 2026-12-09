@@ -54,32 +54,39 @@ npm run eval   # rebuild the main evaluation reports
 
 ## Results
 
-All test data is synthetic. Precision means how many answers were right. Recall means how many known claims were found.
+Measured on 9 December 2026, on commit `8e1d987`, the code we submit. All test data is synthetic (invented). Precision means how many answers were right. Recall means how many known claims were found. Ranges are 95% ranges.
 
 | Test | Result | What it means |
 |---|---|---|
-| Final matching test, sealed and run once | **11 of 144 known claims found (7.6% recall). All 11 answers right (100% precision, 95% range 74–100%).** 0 of 36 denials matched | Careful, but misses most rumours |
-| Same test, recall by language | English 12.5%, Hausa 4.2%, Yorùbá 14.6%, **Pidgin 0%, Igbo 0%** | Too weak for real use |
-| Same test, simple word overlap | 12.5% recall, 41.9% precision | Finds more, makes more mistakes |
-| Older matching test | 0 of 160 found; no precision to report | Stale: its totals were known before the matcher changed |
+| Signature check | Only exact signed text is called official. Automatic tests cover signing, the hash chain, key rotation and withdrawal | The main check. It does not guess |
+| Edited notices wrongly called official | **0 of 4,470** scripted edits (range 0–0.1%). 1,407 before the fix | The fix was written while seeing these cases. Some punctuation changes are still ignored |
+| Harmless changes wrongly called altered | **103 of 1,006** (10.2%, range 8.5–12.3%). 88 before | More false alarms than before |
+| **Claim matching, second sealed test (clean, run once)** | **30 of 192 known claims found (15.6% recall, range 11–21%). All 30 answers right (100% precision, range 89–100%).** 0 wrong answers on 192 texts that should get none, 144 of them hard negatives | Careful, but misses most rumours |
+| Same test, recall by language | English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5% | Every language found some, but all are low |
+| Same test, by kind of text | Word-for-word claims: 22 of 48. **Reworded: 0 of 48. Chat style: 0 of 48** | New wording is not found |
+| Same test, simple word overlap | 21.9% recall, 48.8% precision | Finds more, but half its answers are wrong |
+| First sealed test, run 2 (**not a clean test**) | 13 of 144 found (9.0% recall, range 5–15%); 13 of 13 right (100% precision, range 77–100%) | The matcher was changed after run 1's totals were known |
+| First sealed test, run 1 (3 December, clean) | 11 of 144 found (7.6% recall); 11 of 11 right; Pidgin and Igbo 0 | History: the earlier code |
+| Older held-out matching test | 0 of 160 found, before and after the new phrasings | The new phrasings were tuned on the validation set and do not reach new text |
 | Organisers' 300 claims | 0 answered from the archive; 300 sent to people | No wrong matches, and no help from matching |
-| Reading order on those claims | 184 messages to find 80% of false claims; a keyword list needs **136** | The simple list wins |
-| Edited notices wrongly called official | 1,407 before; **0 of 4,470** now | Fix written while seeing these cases |
-| Harmless changes wrongly called altered | 88 before; **103 of 1,006** now | More false alarms |
+| Triage (reading order) | 184 messages to find 80% of false claims; a keyword list needs **136** | The simple list wins. Triage is a secondary helper |
 | Text cleaning | 92.3% of 196 cases | Target of 100% missed |
+| Load test, JSON file before and SQLite after | 100 checks at once: 297 / 232 answers a second before, 1,048 / 865 after (two runs each). 0 errors in every row | Faster under load, on one busy laptop. Fit for a demo, not a national election |
+| `npm audit` | 0 known problems | Libraries checked on 9 December 2026 |
 
-Sources: [final matching](docs/evaluation-final.md), [older and organisers' tests](docs/evaluation-claims.md), [edited notices](docs/altered-notice-test.md), [text cleaning](docs/evaluation-report.md). Speed on one laptop, before the final code: [load test](docs/load-test.md).
+The 35 real public fact-checks (CDD West Africa, DUBAWA) were added to the archive after the sealed sets were written. No test set covers them.
+
+Sources: [second sealed test](docs/evaluation-final2.md), [first sealed test](docs/evaluation-final.md), [older and organisers' tests](docs/evaluation-claims.md), [matching errors](docs/matching-errors.md), [edited notices](docs/altered-notice-test.md), [text cleaning and triage](docs/evaluation-report.md), [load test](docs/load-test.md) (before: `cd7f94f`, after: `a8b2dd6`), [security check](docs/security-check.md).
 
 ## Main limits
 
-- Recall is far too low. Eleven right answers are too few to promise high precision.
+- Recall is far too low: 30 of 192 known claims on the clean sealed test. Reworded and chat-style claims were never found (0 of 96). Thirty right answers are too few to promise high precision.
 - "0 of 4,470" does not prove every edit is caught. A full stop after a time, brackets, colons and quote marks are still ignored.
 - There is no record that a native speaker checked the Pidgin, Hausa, Yorùbá or Igbo text. The older test texts were AI-drafted.
 - No test by a voter, fact-checker or outside security expert is recorded.
 - One account per person, with roles, but one approver can still publish alone and there is no two-step sign-in. Keys are encrypted on the server, with the encryption key in the same server's settings.
 - Redaction misses names, addresses and some numbers and links.
 - It reads text, not images, sound or video.
-- Library fixes found by the security check are not applied yet.
 
 More: [safety and limitations](docs/safety-and-limitations.md), [security check](docs/security-check.md), [accessibility check](docs/accessibility-check.md).
 

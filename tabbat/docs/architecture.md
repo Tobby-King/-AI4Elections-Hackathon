@@ -155,3 +155,4 @@ The original design dates were not recorded. Commit dates show when a change was
 | 2026-12-03 (`1fa86b5`) | Monitoring neutral and live search off | Keep live search on | Hackathon data and nonpartisan rules |
 | 2026-12-03 (`ab10f59`) | Keep fonts inside the app | Load fonts from another site | No outside request for fonts |
 | 2026-12-03 (`83e3726`) | Show weaker fresh results beside tuning results | Show only tuning results | Avoid a misleading picture |
+| 2026-12-09 | Transparency headline uses the second sealed set, run once | Keep the first sealed set, run twice | Only a set run once is a clean test |

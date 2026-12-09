@@ -2,7 +2,7 @@
 
 To repeat: `npx tsx scripts/tune-matching.mts --before <copy of the code at commit b3c7e07>`.
 All data is synthetic. Most Pidgin, Hausa, Yoruba and Igbo text was written by AI. No native speaker has checked it.
-The sealed test sets were not read or run.
+The sealed test sets were not read or run during this work. They were run afterwards, on 9 December 2026 (see the end of the next section).
 
 ## December 2026: why Pidgin and Igbo were never matched
 
@@ -34,6 +34,8 @@ The rule did not change. Any part we do not understand still means no public ans
 | **Held-out test (not tuned on)** | **All five** | **0 of 160** | **0 of 160** | **0 / 0; denials 0 of 20** |
 
 **What this means.** The validation gain is not a real gain. We wrote the sentences while reading the validation messages. On the held-out test, written by the same method, Tabbat still finds none of the 160 known claims, in every language. Precision stayed at 100%: no wrong answer anywhere. Hand-written sentence lists catch only wording someone has already seen. They do not reach new wording, and they break on typos. A much larger list checked by native speakers, or a meaning model tested on fresh text, is still needed. Until then, almost every message goes to a person, which is safe but slow.
+
+**Sealed sets, run afterwards (9 December 2026, commit `8e1d987`).** The second sealed set was run once: 30 of 192 known claims found (15.6% recall, 95% range 11–21%), all 30 answers right (100% precision, 89–100%), and no wrong answer on 192 should-not-match texts. By language: English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5%. **Reworded 0 of 48 and chat style 0 of 48.** The first sealed set, run a second time, gave 9.0% recall (13 of 144) and 100% precision; run 1 on 3 December gave 7.6%, with Pidgin and Igbo at 0. Run 2 is not a clean test, because this work came after run 1's totals were known. So on the sealed sets Pidgin and Igbo are no longer at zero. But recall is still low in every language, and new wording is still not found. The second set was never run on the older code, so we cannot say how much of its result this work caused. Full tables: [evaluation-final2.md](evaluation-final2.md), [evaluation-final.md](evaluation-final.md).
 
 To repeat: `npx tsx scripts/tune-matching.mts --before <copy of the code at cd7f94f>` and `npm run eval:claims`.
 

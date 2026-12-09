@@ -34,7 +34,8 @@ No real user messages were used.
 | Claim matching, development | 58 cases and a typo copy of each (116) | **Yes.** It chose the 0.28 threshold, so results look better than they are |
 | Claim matching, validation | 220 cases, 44 per language | Yes. It counts as tuning data in the report |
 | Claim matching, older held-out | 220 cases, 44 per language | Now stale: its totals were known before later changes |
-| Claim matching, **final sealed test** | 300 texts; 288 scored, 12 unclear ones left out | No. Run once; file hash recorded |
+| Claim matching, **first sealed test** | 300 texts; 288 scored, 12 unclear ones left out | No, but it was run twice. Run 1 (3 December) is clean. Run 2 (9 December) is not: the matcher changed after run 1's totals were known |
+| Claim matching, **second sealed test** | 420 texts; 384 scored, 36 unclear ones left out | No. Run once, on 9 December; file hash recorded. **This is the clean result** |
 | Organisers' claims | 300 claims | No record of tuning on them |
 | Triage | 60 labelled messages | Each message is tested after training on the other 59 (leave-one-out) |
 | Language detection | 30 messages | Written after tuning, according to the evaluation report |
@@ -44,15 +45,18 @@ We compare with simple baselines: exact text, word overlap, a keyword list, rand
 
 ## 4. Current results
 
-Precision is how many answers were right. Recall is how many known claims were found.
+All evaluations were run on 9 December 2026, on commit `8e1d987`, the code we submit. Precision is how many answers were right. Recall is how many known claims were found. Ranges are 95% ranges.
 
 | Test | Result | Source |
 |---|---|---|
-| **Final matching** | 11 of 144 found (7.6% recall, 95% range 4–13%); 11 right, 0 wrong (100% precision, 74–100%); 96.2% no answer | [evaluation-final.md](evaluation-final.md) |
-| Denials wrongly matched, final test | 0 of 36 | same |
-| Recall by language | English 12.5%, Pidgin 0%, Hausa 4.2%, Yorùbá 14.6%, Igbo 0% | same |
-| Word-overlap baseline | 12.5% recall, 41.9% precision | same |
-| Typos added | Recall fell from 7.6% to 2.1% | same |
+| **Second sealed test (clean, run once)** | 30 of 192 found (15.6% recall, 11–21%); 30 right, 0 wrong (100% precision, 89–100%); 92.2% no answer | [evaluation-final2.md](evaluation-final2.md) |
+| Should-not-match texts wrongly matched | 0 of 192, including 0 of 144 hard negatives (denials, questions, related news and others) | same |
+| Recall by language | English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5% | same |
+| Recall by kind of text | Word for word 22 of 48; noisy 8 of 48; **reworded 0 of 48; chat style 0 of 48** | same |
+| Word-overlap baseline | 21.9% recall, 48.8% precision | same |
+| Typos added | Recall fell from 15.6% to 2.1% | same |
+| First sealed test, run 2 (**not clean**) | 13 of 144 found (9.0% recall, 5–15%); 13 right (100% precision, 77–100%). English 8.3%, Pidgin 4.2%, Hausa 20.8%, Yorùbá 6.3%, Igbo 8.3%. 0 of 36 denials matched | [evaluation-final.md](evaluation-final.md) |
+| First sealed test, run 1 (3 December, clean, older code) | 11 of 144 found (7.6% recall); 11 right (100% precision, 74–100%); Pidgin and Igbo 0% | same, and the git history of that file |
 | Older matching test (stale) | 0 of 160 found; no precision to report | [evaluation-claims.md](evaluation-claims.md) |
 | Development matching (optimistic) | 55.6% recall, 100% precision | [evaluation-report.md](evaluation-report.md), section 3 |
 | Edited notices called official | 1,407 before; 0 of 4,470 now | [altered-notice-test.md](altered-notice-test.md) |
@@ -71,7 +75,9 @@ Precision is how many answers were right. Recall is how many known claims were f
 - The organisers' 300 claims come from 9 sentence patterns. They are closer to 9 examples than 300.
 - Harmful triage examples were given more copies on average (10.6) than harmless ones (2.7). The model uses the copy count, so its result is partly built into the data. Source: a count over `src/lib/triage-data.ts`.
 - "Reading saved" counts messages. It does not measure a person's time.
-- Eleven answers are too few to promise high precision.
+- Thirty answers are too few to promise high precision. The lower end of the 95% range is 89%.
+- Between the two runs of the first sealed test we added hand-written phrasings, tuned on the validation set. That raised validation recall from 10 to 116 of 160, but the older held-out test stayed at 0 of 160 ([matching-errors.md](matching-errors.md)). The sealed sets show a smaller gain, and none on reworded or chat-style text.
+- The 35 real public fact-checks (CDD West Africa, DUBAWA) were added after the sealed sets were written. No test set covers them.
 - No test with users or disabled people, and no outside security review, is recorded. We have a program-run [accessibility check](accessibility-check.md) and our own [security check](security-check.md).
 
 ## 6. Run it again

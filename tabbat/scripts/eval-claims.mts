@@ -214,9 +214,16 @@ const valErrors = errorLines(valRows);
 const worst = valErrors.filter((e) => e.includes("expected no match"));
 const missed = valErrors.filter((e) => !e.includes("expected no match"));
 
-// Final set: totals only, from the lead's single run of eval-final.mts.
-const finalFile = path.join(OUT, "evaluation-final.json");
-const final = existsSync(finalFile) ? (JSON.parse(readFileSync(finalFile, "utf8")) as { generatedAt: string; runs: number; finalSet: boolean; matching: { systems: { name: string; n: number; precision: number | null; recall: number | null; f1: number; abstention: number }[] } }) : null;
+// Sealed sets: totals only, from the saved runs of eval-final.mts. final2 is the clean one (run once);
+// the first set was run a second time after the matcher changed, so only its first run was clean.
+type FinalRun = { generatedAt: string; firstRunAt?: string; runs: number; finalSet: boolean; matching: { systems: { name: string; n: number; precision: number | null; recall: number | null; f1: number; abstention: number }[] } };
+const readFinal = (f: string) => (existsSync(path.join(OUT, f)) ? (JSON.parse(readFileSync(path.join(OUT, f), "utf8")) as FinalRun) : null);
+const final = readFinal("evaluation-final.json");
+const final2 = readFinal("evaluation-final2.json");
+const runNote = (r: FinalRun) => (r.runs > 1 ? ` Run ${r.runs}; first run ${(r.firstRunAt ?? "").slice(0, 10)}. **Only the first run was a clean test:** the matcher was changed after its totals were known.` : " Run once.");
+const finalTable = (r: FinalRun) => `| System | Texts | Precision | Recall | F1 | No answer |
+|---|---:|---:|---:|---:|---:|
+${r.matching.systems.map((x) => `| ${x.name} | ${x.n} | ${pct(x.precision)} | ${pct(x.recall)} | ${pct(x.f1)} | ${pct(x.abstention)} |`).join("\n")}`;
 
 // ---------------------------------------------------------------------------
 // Report
@@ -241,7 +248,8 @@ ${DEV ? "\n**Development run on the open validation set. Do not quote Part B.**\
 - **Reading order:** ${triageVerdict}
 - **Claim matching (${DEV ? "validation, open" : "held-out test"}):** precision ${pct(matching.systems[0].precision)}, recall ${pct(matching.systems[0].recall)}, F1 ${pct(matching.systems[0].f1)} on ${matching.n} texts. Recall by language: ${matching.perLang.map((l) => `${l.l} ${pct(l.recall)}`).join(", ")}.
 - **Denials wrongly matched:** ${matching.denials.written.matched} of ${matching.denials.written.n}.
-- **Final sealed set:** ${final?.finalSet ? `precision ${pct(final.matching.systems[0].precision)}, recall ${pct(final.matching.systems[0].recall)} (see Part C).` : "not run yet (see Part C)."}
+- **Second sealed set (clean, run once):** ${final2?.finalSet ? `precision ${pct(final2.matching.systems[0].precision)}, recall ${pct(final2.matching.systems[0].recall)} (see Part C).` : "not run yet (see Part C)."}
+- **First sealed set:** ${final?.finalSet ? `precision ${pct(final.matching.systems[0].precision)}, recall ${pct(final.matching.systems[0].recall)}, run ${final.runs}${final.runs > 1 ? ", not a clean test" : ""} (see Part C).` : "not run yet (see Part C)."}
 
 ## Part A. The organisers' 300 claims
 
@@ -364,13 +372,19 @@ Missed or mixed up (first 15):
 
 ${missed.slice(0, 15).join("\n") || "None."}
 
-## Part C. Final sealed set
+## Part C. Sealed sets
 
-${final ? `Run ${final.runs} of \`scripts/eval-final.mts\`, ${final.generatedAt.slice(0, 10)}.${final.finalSet ? "" : " **Development run, not the final set.**"} Full tables: \`evaluation-final.md\`.
+### Second sealed set (final2)
 
-| System | Texts | Precision | Recall | F1 | No answer |
-|---|---:|---:|---:|---:|---:|
-${final.matching.systems.map((x) => `| ${x.name} | ${x.n} | ${pct(x.precision)} | ${pct(x.recall)} | ${pct(x.f1)} | ${pct(x.abstention)} |`).join("\n")}` : `Not run yet. It will be run once, after the matcher is finished. Results are blank on purpose.
+${final2 ? `\`scripts/eval-final.mts --set=final2\`, ${final2.generatedAt.slice(0, 10)}.${runNote(final2)}${final2.finalSet ? "" : " **Development run, not the final set.**"} Full tables: \`evaluation-final2.md\`.
+
+${finalTable(final2)}` : "Not run yet. It will be run once. Results are blank on purpose."}
+
+### First sealed set (final)
+
+${final ? `\`scripts/eval-final.mts\`, ${final.generatedAt.slice(0, 10)}.${runNote(final)}${final.finalSet ? "" : " **Development run, not the final set.**"} Full tables: \`evaluation-final.md\`.
+
+${finalTable(final)}` : `Not run yet. It will be run once, after the matcher is finished. Results are blank on purpose.
 
 | System | Texts | Precision | Recall | F1 | No answer |
 |---|---:|---:|---:|---:|---:|
