@@ -16,6 +16,7 @@ import { ensureDemoTraffic, hasDemoTraffic } from "./demo-traffic";
 import { completedArrayItems, completedString, llmJson, llmJsonStream, modelAvailable } from "./llm";
 import { scopeOf, type ScopeReply } from "./scope";
 import { messageStatus } from "./registry";
+import { model as triageModel } from "./triage";
 import { ANY, safeCounts } from "./small-groups";
 import * as T from "./tabbat";
 import { whatsappConfig } from "./whatsapp";
@@ -219,7 +220,7 @@ export function resolveWidget(plan: WidgetPlan): ResolvedWidget {
               { label: "Match precision, sealed test", value: pct(ev.fresh.heldOut.precision), foot: `${ev.fresh.heldOut.answered} answers · recall ${pct(ev.fresh.heldOut.recall)} of ${ev.fresh.heldOut.positives} known claims, ${ev.fresh.heldOut.n} messages, run once ${ev.fresh.heldOut.date}` },
               { label: "Organisers' claims, close matches", value: `${ev.fresh.organisers.close} of ${ev.fresh.organisers.answered}`, foot: `${ev.fresh.organisers.claims} claims, none exact` },
             ] : []),
-            { label: "Less reviewer reading", value: pct(1 - ev.triage.reviewed / ev.triage.randomReviewed), foot: `to find 80% of harmful items: ${ev.triage.reviewed} items read instead of ${ev.triage.randomReviewed}` },
+            { label: "Less reviewer reading (own invented set)", value: pct(1 - ev.triage.reviewed / ev.triage.randomReviewed), foot: `our own ${triageModel().trainedOn} invented messages, to find 80% of harmful items: ${ev.triage.reviewed} items read instead of ${ev.triage.randomReviewed}${ev.fresh?.organisers.reads ? `. On the organisers' ${ev.fresh.organisers.claims} claims a plain keyword list did better: ${ev.fresh.organisers.reads.keyword} reads, Tabbat ${ev.fresh.organisers.reads.tabbat}` : ""}` },
             ...(ev.language ? [{ label: "Language detected correctly", value: pct(ev.language.accuracy), foot: `${ev.language.n} messages tested, asked ${ev.language.asked} times` }] : []),
             ...(ev.planner ? [{ label: "Dashboard questions planned right", value: pct(ev.planner.accuracy), foot: `${ev.planner.n} questions, ${ev.planner.engine} planner` }] : []),
           ]

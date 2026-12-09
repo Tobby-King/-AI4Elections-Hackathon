@@ -1,14 +1,22 @@
 /**
  * Layer 2: claim matching against the archive of published fact-checks.
  *
- * Default engine: TF-IDF over character 3–5-grams plus word unigrams. It runs
- * in-process with no model download and is robust to typos, spelling variants
- * and much code-switching. With TABBAT_EMBEDDINGS_URL set, Tabbat also queries
- * the multilingual sentence-embedding service (services/embeddings, using
- * multilingual-e5-small) and takes the higher calibrated score.
+ * Engine: TF-IDF over character 3-5-grams plus whole words. It runs in-process
+ * with no model download. It only proposes candidates. A strict claim check
+ * (claim-check.ts) must then agree on subject, action, place and time, and
+ * every word must be understood, or there is no answer.
  *
- * Tabbat abstains below the calibrated threshold. A wrong match tells a voter
- * something false; an abstention only costs a fact-checker's time.
+ * Measured limits (docs/evaluation-final2.md, second sealed test): recall is
+ * low, and typo robustness is weak. One typo per 25 letters cut recall from
+ * 15.6% to 2.1%. Reworded and chat-style claims were not found (0 of 96).
+ *
+ * Optional and experimental: with TABBAT_EMBEDDINGS_URL set, a multilingual
+ * embedding service (services/embeddings, multilingual-e5-small) may propose
+ * one more candidate. That candidate must pass the same strict check. Its
+ * effect has not been measured.
+ *
+ * Tabbat gives no answer below the threshold. A wrong match tells a voter
+ * something false; no answer only costs a fact-checker's time.
  */
 import { checkClaim, foldForMatching, readMessage, studyFactCheck } from "./claim-check";
 import { normalize } from "./normalize";
