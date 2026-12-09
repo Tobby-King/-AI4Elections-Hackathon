@@ -8,7 +8,7 @@ How they were made:
 
 - **Web:** production build (`npm run build`, `next start`) with a scratch data folder, captured with headless Chrome at 1440 × 900 (desktop) and 390 × 844 (mobile). Messages are the sample buttons on `/check` and the texts in [demo-video-script.md](../demo-video-script.md). Staff pages were signed in with the sample accounts from `npm run staff -- demo`. No password appears in any picture.
 - **iPhone:** Xcode iPhone 17 Pro simulator, Debug build, opened with launch arguments (`-server`, `-intro NO`, `-tab`, `-check`). The "Wrong registry" pictures come from a build pinned to a random public key that is not the server's. The pin was removed afterwards and was never committed.
-- **Android:** emulator (Android 16, API 36, Google APIs image), `./gradlew assembleDebug`, opened with intent extras (`server`, `intro`, `tab`, `check`).
+- **Android:** emulator (Android 16, API 36, Google APIs image), `./gradlew assembleDebug`, opened with intent extras (`server`, `intro`, `tab`, `check`). The "Wrong registry" picture comes from a debug build pinned to a random public key that is not the server's (`-Ptabbat.operatorKey=…`, so `pinning.properties` was not changed). The key was never committed.
 
 Ticket codes (`TQ-…`) are random and will differ on your copy.
 
@@ -64,8 +64,8 @@ Ticket codes (`TQ-…`) are random and will differ on your copy.
 | [android-check-no-match-ticket.png](android-check-no-match-ticket.png) | The new Surulere rumour. **In review**, ticket `TQ-MW75` | Yes: abstains |
 | [android-registry.png](android-registry.png) | Registry screen: "Chain intact", 15 entries checked on the phone | |
 | [android-registry-tampering.png](android-registry-tampering.png) | "Simulate tampering" on: **Chain broken** at entry #9 | Yes: tampering detected |
+| [android-registry-wrong-key.png](android-registry-wrong-key.png) | A build pinned to a different registry key, pointed at this server. **Wrong registry**: "Do not trust its answers". Taken at `81b9b6f` | Yes: fake or wrong server refused |
 
 ## Not captured
 
-- The Android "Wrong registry" case. It works the same way as on iPhone (`android/pinning.properties`), but we did not make a second pinned build.
 - The website's `/review` page in public-demo mode sends you to the same "Staff tools are off" page, so it has no separate picture.
