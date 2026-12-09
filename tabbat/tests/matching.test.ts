@@ -16,7 +16,7 @@ process.env.TABBAT_DATA_DIR = mkdtempSync(path.join(tmpdir(), "tabbat-matching-"
 import * as T from "../src/lib/tabbat";
 import { SEED_FACTCHECKS, SEED_MESSAGES } from "../src/lib/seed-data";
 import { ClaimMatcher } from "../src/lib/matcher";
-import { foldForMatching, readMessage } from "../src/lib/claim-check";
+import { checkClaim, foldForMatching, readMessage, studyFactCheck } from "../src/lib/claim-check";
 import * as N from "../src/lib/normalize";
 import { wordDiff } from "../src/lib/similarity";
 import { verifyChain } from "../src/lib/registry";
@@ -683,7 +683,21 @@ test("a published claim allows no extra words that change it", () => {
     assert.equal(x.rank(t, 1)[0].same, false, t);
 });
 
-const sign = (text: string) => T.signMessage("inec-hq", { title: "t", text, lang: "en", validFrom: "2026-11-01", validUntil: "2099-01-01" });
+test("a doubt sign in an approved queue message does not let crossed-out copies through", () => {
+  const claim = SEED_FACTCHECKS[0].claim;
+  const fc = { ...SEED_FACTCHECKS[0], id: "fc-doubt", origin: "queue" as const, variants: [{ lang: "en" as const, text: `Is this true? 🤔 ${claim}` }] };
+  assert.equal(checkClaim(readMessage(claim), studyFactCheck(fc)).same, true, "the claim itself still matches");
+  assert.equal(checkClaim(readMessage(`❌ ${claim} ❌`), studyFactCheck(fc)).same, false);
+});
+
+test("a laughing or mocking repost is not the same claim", () => {
+  const claim = SEED_FACTCHECKS[0].claim;
+  const a = studyFactCheck(SEED_FACTCHECKS[0]);
+  assert.equal(checkClaim(readMessage(claim), a).same, true);
+  for (const s of ["😂", "🤣", "😆", "💀"]) assert.equal(checkClaim(readMessage(`${claim} ${s}`), a).same, false, s);
+});
+
+const sign =(text: string) => T.signMessage("inec-hq", { title: "t", text, lang: "en", validFrom: "2026-11-01", validUntil: "2099-01-01" });
 test("one added sign is a change", () => {
   for (const [from, to] of [["20 February", "~20 February"], ["allowed", "\"allowed\""], ["allowed", "(allowed)"], ["allowed", "_allowed"], ["8:30am", "/8:30am"], ["8:30am", "-8:30am"], ["8:30am", "8:30"]])
     { const t = E.replace(from, to); assert.notEqual(t, E, from); assert.equal(N.isHarmlessCopy(E, t, "TB-7K3Q"), false, to); }
@@ -731,11 +745,32 @@ test("a wrong code with an odd dash or hidden character is not official", async 
 test("very long rows of one sign do not freeze the checker", () => {
   const jobs: [string, (t: string) => unknown][] = [["normalize", N.normalize], ["exactForm", N.exactForm], ["tokenize", N.tokenize], ["isHarmlessCopy", (t) => N.isHarmlessCopy(E, t, "TB-7K3Q")],
     ["isBareCheckCode", N.isBareCheckCode], ["looksLikeCheckCode", N.looksLikeCheckCode], ["readMessage", readMessage]];
+  // Other test files run at the same time, so a fixed time limit is unreliable.
+  // Instead: four times the text may take at most about four times as long
+  // (8x and 25 ms allow for noise, memory and garbage collection; a slowdown
+  // that grows with the square of the length would take 16x), plus a generous
+  // cap that only a freeze would break. A busy computer can spoil one round of
+  // timings, so up to three rounds are tried; a real slowdown fails all three.
+  const time = (f: (t: string) => unknown, t: string) => { const s = performance.now(); f(t); return performance.now() - s; };
   for (const [name, f] of jobs) for (const u of ["-", "\n", ">", "*", "~", " ", "_", "1"]) {
-    const t = `x${u.repeat(60000)}x`;
-    // Best of three, so a busy computer does not fail the test.
-    const best = Math.min(...[0, 1, 2].map(() => { const s = performance.now(); f(t); return performance.now() - s; }));
-    assert.ok(best < 100, `${name} ${JSON.stringify(u)} ${best}`);
+    const short = `x${u.repeat(15000)}x`, long = `x${u.repeat(60000)}x`;
+    f(short); f(long);
+    let what = "";
+    for (let round = 0; round < 3; round++) {
+      let t15 = Infinity, t60 = Infinity;
+      for (let i = 0; i < 5; i++) { t15 = Math.min(t15, time(f, short)); t60 = Math.min(t60, time(f, long)); }
+      assert.ok(t60 < 2000, `${name} ${JSON.stringify(u)} 60k: ${t60.toFixed(1)} ms`);
+      what = t60 < 8 * t15 + 25 ? "" : `${name} ${JSON.stringify(u)} 15k: ${t15.toFixed(1)} ms, 60k: ${t60.toFixed(1)} ms`;
+      if (!what) break;
+    }
+    assert.equal(what, "", "grows faster than the text");
+  }
+  // readMessage gives up on texts over 1200 characters, so test it just under that.
+  for (const t of [...["-", "\n", ">", "*", "~", " ", "_", "1", ",", "|"].map((u) => `x${u.repeat(1190)}x`), "-a".repeat(595), "a ".repeat(595), "a,".repeat(595)]) {
+    assert.ok(t.length <= 1200);
+    readMessage(t);
+    const best = Math.min(...[0, 1, 2].map(() => time(readMessage, t)));
+    assert.ok(best < 1000, `readMessage ${JSON.stringify(t.slice(0, 4))} ${best.toFixed(1)} ms`);
   }
 });
 
