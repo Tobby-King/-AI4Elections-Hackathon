@@ -14,7 +14,7 @@ Local base URL: `http://localhost:3000`. Most replies are JSON in UTF-8. This li
 - **Other websites:** a browser request that changes data from another site gets 403.
 - **Size:** input is counted as it arrives. The limit is 64,000 bytes; WhatsApp allows 256,000 and monitoring import 12,000,000. Leaving out the size header does not avoid it.
 
-Common codes: 200 OK; 400 bad input or unknown item; 401 wrong passcode or sign in first; 403 forbidden; 404 not found; 413 too large; 429 too many requests; 503 unavailable.
+Common codes: 200 OK; 400 bad input or unknown item; 401 wrong username or password, or sign in first; 403 forbidden, or your account lacks the role; 404 not found; 413 too large; 429 too many requests; 503 unavailable.
 
 ## Public: check messages
 
@@ -60,11 +60,18 @@ The ticket differs each time. `outcome` is `verified`, `altered`, `outdated`, `f
 |---|---|---|---:|
 | `POST /api/sms` | Form `text`, or JSON `text`, `lang` | `{"reply":"..."}`, up to 459 characters | 30 |
 | `POST /api/ussd` | Form or JSON `text` | Plain text starting `CON` or `END` | 60 |
+| `POST /api/phone` | JSON `channel` (`sms` or `ussd`), `text`, optional `lang` | `{"reply":"..."}`. The basic-phone simulator page; no signature | 30 |
 | `POST /api/telegram` | Telegram update | Telegram `sendMessage` JSON. Wrong secret: 403. Without `TELEGRAM_WEBHOOK_SECRET`: 503 (a local copy can set `TABBAT_ALLOW_UNSIGNED_CALLBACKS=true` to test) | 20 a chat; 600 in all |
 | `GET /api/whatsapp` | Meta handshake | Challenge text, or 403 | none |
 | `POST /api/whatsapp` | Meta message with `X-Hub-Signature-256` | `{"ok":true}`; 401 if signature is bad. Messages over 24 hours old are ignored | none |
 
-SMS and USSD callbacks are **not verified**: anyone can send one.
+SMS and USSD callbacks must be signed. Each call carries three headers:
+
+- `X-Tabbat-Timestamp`: seconds since 1970. More than 5 minutes off: 401.
+- `X-Tabbat-Nonce`: 8 to 64 letters, digits, `-` or `_`, new for every call. A repeat: 409.
+- `X-Tabbat-Signature`: `sha256=` and the hex HMAC-SHA256 of `<timestamp>.<nonce>.<raw body>`, keyed with `TABBAT_CALLBACK_SECRET` (16 or more characters). HMAC is a keyed hash: only someone with the secret can make it.
+
+Missing or wrong: 401 (USSD answers `END ...`). No secret set: 503. For local tests only, `TABBAT_ALLOW_UNSIGNED_CALLBACKS=true` lets unsigned calls through; it never works in production. Real gateways do not send these headers by themselves: put a small signing proxy in front, which only the gateway can reach. We have not tried this with a real gateway. The in-app basic-phone simulator uses `POST /api/phone`, which needs no signature and has the normal per-caller limits.
 
 ## Public: simulated X
 
@@ -91,9 +98,21 @@ SMS and USSD callbacks are **not verified**: anyone can send one.
 
 | Route | Input | Reply |
 |---|---|---|
-| `GET /api/session` | none | `session`, demo `accounts`, `publicDemo`, `demoPasscode`. The passcode is shown only if it is the default one and public demo is off |
-| `POST /api/session` | `role`, `id`, `passcode` | `session` and cookie. Wrong passcode: 401. Weak passcode in Docker: 403. 10 tries a minute; 10 wrong tries from one caller, or 200 in all, within 15 minutes: 429 |
+| `GET /api/session` | none | `session` (id, username, name, roles, issuer), `noAccounts` (true until the first admin is made), `publicDemo` |
+| `POST /api/session` | `username`, `password` | `session` and cookie. Wrong username or password: 401, the same answer for both. 10 tries a minute; 10 wrong tries from one caller, or 200 in all, within 15 minutes: 429 |
 | `DELETE /api/session` | none | `{"session":null}` |
+| `POST /api/staff/setup` | `code`, `username`, `name`, `password` | Makes the first admin, only while there are no accounts. The one-time `code` is printed in the server log. Wrong code: 401, counted like a wrong password |
+
+Each person has their own account. Roles: `reviewer` (fact-checker), `approver`, `issuer` and `admin`. A person can have several. Signed in without the needed role: 403.
+
+## Admin (role `admin`)
+
+| Route | Input | Reply |
+|---|---|---|
+| `GET /api/staff/users` | none | `users` (never password hashes), `roles`, `issuers` |
+| `POST /api/staff/users` | `username`, `name`, `roles`, `password` (12 or more characters), `issuerId` for issuers | New account |
+| `PATCH /api/staff/users/{id}` | Any of `name`, `roles`, `issuerId`, `disabled`, `password` | Changed account. A new password or turning it off ends its sessions. The last admin cannot be removed |
+| `GET /api/audit` | none | Last 200 log events with `actorName`. Also open to fact-checkers |
 
 ## Issuer (role `issuer`)
 
@@ -104,13 +123,15 @@ SMS and USSD callbacks are **not verified**: anyone can send one.
 | `POST /api/issuer/revoke` | `messageId`, `reason` | Withdrawn notice |
 | `POST /api/issuer/rotate` | optional `compromised` | New `keyId` |
 
+An issuer account signs for the one issuer it is linked to. The log records the person; the public registry records only the issuer.
+
 ## Fact-checker (role `reviewer`)
 
 | Route | Input | Reply |
 |---|---|---|
 | `GET /api/queue` | `?status=open`, `resolved`, `dismissed` or `all` | `items`, `trends`, `audit` |
 | `POST /api/queue/{id}/draft` | none | Draft; may use optional AI |
-| `POST /api/queue/{id}/approve` | `claim`, `rating`, `summary.en`; optional other summaries, `reply`, `sourceName` | Published fact-check |
+| `POST /api/queue/{id}/approve` | `claim`, `rating`, `summary.en`; optional other summaries, `reply`, `sourceName` | Published fact-check. Role `approver` only. Records the approver's account id |
 | `POST /api/queue/{id}/dismiss` | optional `note` | `{"ok":true}` |
 | `GET /api/audit` | none | Last 200 log events |
 
@@ -134,7 +155,7 @@ Live search is off by default. See [monitoring.md](monitoring.md).
 | `POST /api/monitor/rumours/{id}` | `status`: `new`, `reviewing`, `actioned` or `dismissed`; optional `note` | `{"ok":true}` |
 | `POST /api/monitor/rumours/{id}/drafts` | `action`, optional `lang`, `tone`, `length`, `instructions`, `previous` | Draft |
 | `PATCH /api/monitor/rumours/{id}/drafts/{draftId}` | `title`, `body` | Edited draft |
-| `POST /api/monitor/rumours/{id}/drafts/{draftId}` | Optional last edits | Approved draft |
+| `POST /api/monitor/rumours/{id}/drafts/{draftId}` | Optional last edits | Approved draft. Role `approver` only |
 | `GET /api/monitor/image/{file}` | none | Saved image |
 | `POST /api/monitor/ingest` | `watchlistId`, `items`; 12,000,000-byte limit, 100 items | Import result. Fact-checker, or worker secret when live search is on |
 | `GET /api/monitor/worker` | Worker bearer secret, 16 or more characters | Collection jobs; none while live search is off |

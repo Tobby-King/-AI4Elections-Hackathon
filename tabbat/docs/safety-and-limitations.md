@@ -9,7 +9,7 @@ The team representative should tick these after checking. They are blank on purp
 - [ ] **No live or institutional system accessed or tested.** Code default: live X and live monitoring search are off.
 - [ ] **Only synthetic, public or authorised data.** Data list: [datasheet.md](datasheet.md).
 - [ ] **Nonpartisan; no persuasion or microtargeting.** Code: partisan monitoring topics are refused by a word list, which is not perfect.
-- [ ] **Human oversight for consequential decisions.** Code: verdicts need a fact-checker sign-in. Matching an old verdict to a new message is automatic.
+- [ ] **Human oversight for consequential decisions.** Code: verdicts need a person with the approver role, signed in with their own account. Matching an old verdict to a new message is automatic.
 
 ## 2. Risk register
 
@@ -29,7 +29,7 @@ Likelihood and impact are our own judgement, not measurements.
 | **Evasion:** changed wording, spelling or images | Voters | High | Medium | Text cleaning; abstention | Reworded, image and voice messages |
 | **Over-reliance** | Voters | Medium | High | Plain notes and sources | People may trust a green answer too much |
 | **Queue flooding** | Fact-checkers | Medium | High | Rate limits; copies grouped; 2,000 items at most | A flood can push out real tickets |
-| **Stolen passcode or key** | Everyone | Medium | High | Public demo closes staff tools; lock after wrong tries; 12 or more characters in Docker; key withdrawal | Shared passcode; keys on the server |
+| **Stolen password or key** | Everyone | Medium | High | Public demo closes staff tools; one account per person; lock after wrong tries; passwords of 12 or more characters; keys encrypted at rest; key withdrawal | No two-step sign-in; the encryption key and the keys are on the same server |
 | **Reviewer error** | Voters, people named | Medium | High | Edit before publishing; log | No second check or public appeal form |
 
 ## 3. Privacy and data protection
@@ -88,7 +88,7 @@ Before real people use Tabbat:
 4. Legal and data-protection review, including a retention and deletion plan.
 5. Native-speaker review in all five languages.
 6. User testing with voters, including people with disabilities and basic-phone users.
-7. Per-person sign-in with a second factor, two-person approval and an appeal route.
+7. A second sign-in factor, two-person approval and an appeal route. (Per-person accounts are done.)
 8. A test plan with a sample size chosen by an evaluation expert. We have not chosen one.
 9. A trained fact-checking team with written rules.
 
