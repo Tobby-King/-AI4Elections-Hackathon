@@ -523,13 +523,15 @@ test("SMS and USSD callbacks: junk from the gateway's address does not use up th
   for (let i = 0; i < 100; i++) assert.match(await (await ussd.POST(req("/api/ussd", { json: { text: "" }, ip: gw }))).text(), /^CON/, `signed USSD call ${i}`);
   // Signed calls have a limit too, shared by everyone.
   H.resetLimits();
-  const many = [];
-  for (let i = 0; i < 601; i++) many.push(await smsStatus());
-  const counts: Record<number, number> = {};
-  for (const s of many) counts[s] = (counts[s] ?? 0) + 1;
-  // Compared as a whole, so a failure shows every status that came back.
-  assert.deepEqual(counts, { 200: 600, 429: 1 });
-  assert.equal(many.at(-1), 429);
+  // The limit refills at 600 a minute (10 a second), so a slow machine earns a few
+  // more calls while the test runs. Count those, and still require the stop.
+  const start = Date.now();
+  const many: number[] = [];
+  for (let i = 0; i < 700 && many.at(-1) !== 429; i++) many.push(await smsStatus());
+  const refilled = Math.ceil(((Date.now() - start) / 60_000) * 600);
+  assert.deepEqual([...new Set(many.slice(0, 600))], [200], "the first 600 signed calls go through");
+  assert.equal(many.at(-1), 429, "then the shared limit stops them");
+  assert.ok(many.length <= 601 + refilled, `stopped after ${many.length} calls; refill allows ${refilled} more`);
 });
 
 test("SMS and USSD callbacks without a secret still answer 503", async () => {
