@@ -16,7 +16,8 @@ services:
     environment:
       TABBAT_DATA_DIR: /app/data
       TABBAT_PUBLIC_DEMO: "true"
-      TABBAT_REQUIRE_STRONG_PASSCODE: "true"
+      # Required: the private keys are encrypted at rest. Make one with: openssl rand -base64 32
+      TABBAT_KEY_ENCRYPTION_KEY: ${TABBAT_KEY_ENCRYPTION_KEY:?set TABBAT_KEY_ENCRYPTION_KEY in .env (openssl rand -base64 32)}
       TABBAT_TRUSTED_PROXY_HOPS: "1"
       # Messages visitors paste are deleted 2 days after they were last sent.
       TABBAT_RETENTION_DAYS: "2"

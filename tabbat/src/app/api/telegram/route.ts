@@ -1,5 +1,6 @@
 import * as T from "@/lib/tabbat";
 import { safeEqual } from "@/lib/crypto";
+import { unsignedAllowed } from "@/lib/callback-auth";
 import { body, safeError, whole, takeToken } from "@/lib/http";
 import { publicDemo } from "@/lib/llm";
 import { problemReply, ticketLine } from "@/lib/channels";
@@ -10,8 +11,10 @@ export const dynamic = "force-dynamic";
 /**
  * Telegram bot webhook. Replies inline using the webhook-response method so
  * no bot token is needed on the reply path. Set TELEGRAM_WEBHOOK_SECRET and
- * pass it as secret_token when calling setWebhook. In production the webhook
- * stays closed until it is set. A repeated update is answered with nothing.
+ * pass it as secret_token when calling setWebhook. Telegram then sends it in
+ * X-Telegram-Bot-Api-Secret-Token, which is compared in constant time. Without
+ * it the webhook stays closed, unless TABBAT_ALLOW_UNSIGNED_CALLBACKS=true on a
+ * local copy (never in production). A repeated update is answered with nothing.
  */
 let lastIds: number[] = [];
 
@@ -30,7 +33,7 @@ export async function POST(req: Request) {
   // The public demo has no real channels: nothing comes in and no reply goes out.
   if (publicDemo()) return new Response("off in the public demo", { status: 403 });
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
-  if (!secret && process.env.NODE_ENV === "production") return new Response("not set up", { status: 503 });
+  if (!secret && !unsignedAllowed()) return new Response("not set up", { status: 503 });
   if (secret && !safeEqual(req.headers.get("x-telegram-bot-api-secret-token") ?? "", secret)) return new Response("forbidden", { status: 403 });
   let update: { update_id?: number; message?: { chat?: { id?: number }; text?: string; caption?: string } };
   try {

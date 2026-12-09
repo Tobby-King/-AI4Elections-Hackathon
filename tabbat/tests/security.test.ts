@@ -2,7 +2,7 @@
  * Security checks on our own code. They call the real API handlers in this
  * process, with a pretend cookie jar. Nothing is sent over the network.
  */
-import { test, beforeEach } from "node:test";
+import { test, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -17,7 +17,9 @@ process.env.TABBAT_DATA_DIR = DATA;
 process.env.MONITOR_SCHEDULER = "off";
 process.env.WHATSAPP_APP_SECRET = "test-app-secret";
 process.env.TABBAT_TRUSTED_PROXY_HOPS = "1";
-for (const k of ["TABBAT_PUBLIC_DEMO", "TABBAT_DEMO_PASSCODE", "TABBAT_SESSION_SECRET", "TABBAT_REQUIRE_STRONG_PASSCODE", "TELEGRAM_WEBHOOK_SECRET", "MONITOR_LIVE_SEARCH"]) delete process.env[k];
+process.env.TABBAT_CALLBACK_SECRET = "test-callback-secret-0123456789";
+delete process.env.TABBAT_ALLOW_UNSIGNED_CALLBACKS;
+for (const k of ["TABBAT_PUBLIC_DEMO", "TABBAT_DEMO_PASSCODE", "TABBAT_SESSION_SECRET", "TELEGRAM_WEBHOOK_SECRET", "MONITOR_LIVE_SEARCH"]) delete process.env[k];
 
 // A pretend cookie jar, because there is no web server here.
 const jar = new Map<string, string>();
@@ -32,29 +34,44 @@ nextHeaders.cookies = async () => ({
 import * as T from "../src/lib/tabbat";
 import * as H from "../src/lib/http";
 import { HttpError } from "../src/lib/auth";
+import { createUser, findUser } from "../src/lib/accounts";
 import { loadDb, MAX_AUDIT, MAX_BOT_AUDIT, MAX_POSTS, MAX_QUEUE, retentionDays, tidy } from "../src/lib/store";
 import { dropPaidServices, llmConfig, publicDemo } from "../src/lib/llm";
 import { listVoices } from "../src/lib/tts";
 import { handlePayload, sendText, validSignature, verifySubscription } from "../src/lib/whatsapp";
 import { workerAuthorized } from "../src/lib/monitor/worker-auth";
+import { checkCallback, resetCallbackMemory, signCallback } from "../src/lib/callback-auth";
 
 const API = path.join(process.cwd(), "src/app/api");
 type Handler = (req: Request, ctx?: unknown) => Promise<Response>;
 const load = (p: string) => import(path.join(API, p, "route.ts")) as Promise<Record<string, Handler>>;
 const ctx = (params: Record<string, string>) => ({ params: Promise.resolve(params) });
 
-function req(url: string, init: { method?: string; json?: unknown; raw?: BodyInit; headers?: Record<string, string>; ip?: string } = {}) {
+// Calls to the SMS and USSD gateway routes are signed like a real gateway would, unless a test says otherwise.
+const GATEWAY = /^\/api\/(sms|ussd)$/;
+function req(url: string, init: { method?: string; json?: unknown; raw?: BodyInit; headers?: Record<string, string>; ip?: string; unsigned?: boolean } = {}) {
   const raw = init.raw ?? (init.json !== undefined ? JSON.stringify(init.json) : undefined);
+  const signed = GATEWAY.test(url) && !init.unsigned && typeof raw === "string" ? signCallback(process.env.TABBAT_CALLBACK_SECRET ?? "", raw) : {};
   return new Request(`http://localhost${url}`, {
     method: init.method ?? (raw === undefined ? "GET" : "POST"),
     body: raw,
-    headers: { host: "localhost", "content-type": "application/json", "x-forwarded-for": init.ip ?? "10.1.1.1", ...init.headers },
+    headers: { host: "localhost", "content-type": "application/json", "x-forwarded-for": init.ip ?? "10.1.1.1", ...signed, ...init.headers },
     ...(raw instanceof ReadableStream ? { duplex: "half" } : {}),
   } as RequestInit);
 }
 
-const login = async (role = "reviewer", id = "reviewer-amina", passcode = "tabbat-demo", ip = "10.1.1.1") =>
-  (await load("session")).POST(req("/api/session", { json: { role, id, passcode }, ip }));
+// Test accounts, one per person. Made once, before the tests; there is no built-in account.
+const PW = "correct-horse-battery-staple";
+const PEOPLE = { admin: ["admin"], tunde: ["reviewer", "approver"], amina: ["reviewer"], approver: ["approver"], issuer0: ["issuer"], issuer1: ["issuer"] } as const;
+before(async () => {
+  for (const [username, roles] of Object.entries(PEOPLE)) {
+    const n = username.match(/^issuer(\d)$/)?.[1];
+    await createUser({ username, name: `${username} (test)`, roles: [...roles], password: PW, ...(n ? { issuerId: T.issuersPublic()[Number(n)].id } : {}) }, "test");
+  }
+});
+
+const login = async (username = "tunde", password = PW, ip = "10.1.1.1") =>
+  (await load("session")).POST(req("/api/session", { json: { username, password }, ip }));
 const queueStatus = async () => (await (await load("queue")).GET(req("/api/queue"))).status;
 
 const stream = (bytes: number) => {
@@ -80,6 +97,7 @@ async function inDemo<R>(fn: () => Promise<R>): Promise<R> {
 beforeEach(() => {
   jar.clear();
   H.resetLimits();
+  resetCallbackMemory();
   T.db();
 });
 
@@ -113,7 +131,9 @@ test("edited, forged, expired and padded cookies are refused", async () => {
   const secret = T.db().keys.sessionSecret;
   const expired = pack({ ...s, exp: Date.now() - 1 });
   const unknown = pack({ ...s, sid: "s_made_up" });
-  for (const bad of [`${pack({ ...s, role: "issuer" })}.${sig}`, `${p}.`, `.${sig}`, `${good}.x`, "x", `${p}.${sign(p, "guess")}`, `${expired}.${sign(expired, secret)}`, `${unknown}.${sign(unknown, secret)}`]) {
+  // A real session id, signed, but naming someone else's account.
+  const other = pack({ ...s, uid: [...T.db().keys.users!].find((u) => u.id !== s.uid)!.id });
+  for (const bad of [`${other}.${sign(other, secret)}`, `${pack({ ...s, role: "issuer" })}.${sig}`, `${p}.`, `.${sig}`, `${good}.x`, "x", `${p}.${sign(p, "guess")}`, `${expired}.${sign(expired, secret)}`, `${unknown}.${sign(unknown, secret)}`]) {
     jar.set("tabbat_session", bad);
     assert.equal(await queueStatus(), 401, bad.slice(-20));
   }
@@ -121,46 +141,77 @@ test("edited, forged, expired and padded cookies are refused", async () => {
   assert.equal(await queueStatus(), 200);
 });
 
-test("odd role and account values never sign in", async () => {
-  for (const [role, id] of [["constructor", "x"], ["__proto__", "x"], ["admin", "reviewer-amina"], ["issuer", "reviewer-amina"], ["reviewer", "nobody"]]) {
-    const r = await login(role, id);
-    assert.equal(r.status, 400);
-    assert.equal((await r.json()).error, "unknown account");
+test("unknown or odd usernames never sign in, and get the same answer as a wrong password", async () => {
+  for (const [username, password] of [["constructor", PW], ["__proto__", PW], ["nobody", PW], ["tunde", "tabbat-demo"], ["tunde", ""], ["tunde", PW + " "], ["", PW]]) {
+    const r = await login(username, password);
+    assert.equal(r.status, 401, `${username} / ${password}`);
+    assert.equal((await r.json()).error, "wrong username or password");
+    H.resetLimits();
   }
   assert.equal(jar.size, 0);
+  assert.equal((await login(" TUNDE ")).status, 200, "usernames ignore case and spaces");
 });
 
 test("wrong passcodes are stopped after 10, even with the right one next", async () => {
   // Spread over many minutes so only the wrong-passcode rule can be what stops it.
   for (let i = 0; i < 10; i++) H.recordSignInFailure(req("/api/session", { ip: "10.2.2.2" }));
-  assert.equal((await login("reviewer", "reviewer-amina", "tabbat-demo", "10.2.2.2")).status, 429);
-  assert.equal((await login("reviewer", "reviewer-amina", "tabbat-demo", "10.2.2.3")).status, 200, "another caller is not locked out");
+  assert.equal((await login("tunde", PW, "10.2.2.2")).status, 429);
+  assert.equal((await login("tunde", PW, "10.2.2.3")).status, 200, "another caller is not locked out");
   const now = Date.now();
   assert.doesNotThrow(() => H.checkSignInAllowed(req("/api/session", { ip: "10.2.2.2" }), now + 16 * 60_000), "opens again after 15 minutes");
 });
 
 test("many addresses together are also stopped", async () => {
   for (let i = 0; i < 200; i++) H.recordSignInFailure(req("/api/session", { ip: `10.3.${i}.1` }));
-  assert.equal((await login("reviewer", "reviewer-amina", "tabbat-demo", "10.9.9.9")).status, 429);
+  assert.equal((await login("tunde", PW, "10.9.9.9")).status, 429);
 });
 
-test("a chosen passcode is never shown, and strong-passcode mode refuses the demo one", async () => {
-  const shown = async () => (await (await (await load("session")).GET(req("/api/session"))).json()).demoPasscode;
-  assert.equal(await shown(), "tabbat-demo");
+test("no shared or default passcode: the old demo passcode and its settings open nothing", async () => {
+  const info = await (await (await load("session")).GET(req("/api/session"))).json();
+  assert.ok(!("demoPasscode" in info) && !("accounts" in info), "no passcode and no account list are given out");
   process.env.TABBAT_DEMO_PASSCODE = "a-long-private-passcode";
-  assert.equal(await shown(), null);
-  assert.equal((await login()).status, 401);
-  delete process.env.TABBAT_DEMO_PASSCODE;
-  process.env.TABBAT_REQUIRE_STRONG_PASSCODE = "true";
   try {
-    assert.equal(await shown(), null);
-    assert.equal((await login()).status, 403);
-    process.env.TABBAT_DEMO_PASSCODE = "short";
-    assert.equal((await login("reviewer", "reviewer-amina", "short")).status, 403);
+    for (const username of ["tunde", "reviewer-amina", "inec-hq"]) for (const password of ["tabbat-demo", "a-long-private-passcode"]) {
+      H.resetLimits();
+      assert.equal((await login(username, password)).status, 401, `${username} ${password}`);
+    }
   } finally {
-    delete process.env.TABBAT_REQUIRE_STRONG_PASSCODE;
     delete process.env.TABBAT_DEMO_PASSCODE;
   }
+  const src = readdirSync("src", { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(path.join("src", f), "utf8")).join("\n");
+  assert.doesNotMatch(src, /tabbat-demo|TABBAT_DEMO_PASSCODE/);
+});
+
+test("turning an account off, or a new password, ends its sessions at once", async () => {
+  await login("amina");
+  assert.equal(await queueStatus(), 200);
+  const amina = T.db().keys.users!.find((u) => u.username === "amina")!;
+  await login("admin");
+  const admin = jar.get("tabbat_session")!;
+  const patch = (json: unknown) => load("staff/users/[id]").then((m) => m.PATCH(req(`/api/staff/users/${amina.id}`, { method: "PATCH", json }), ctx({ id: amina.id })));
+  // Amina signs in again in another browser; the admin turns her off.
+  jar.clear();
+  await login("amina");
+  const hers = jar.get("tabbat_session")!;
+  jar.set("tabbat_session", admin);
+  assert.equal((await patch({ disabled: true })).status, 200);
+  jar.set("tabbat_session", hers);
+  assert.equal(await queueStatus(), 401);
+  assert.equal((await login("amina")).status, 401, "an account that is off cannot sign in");
+  jar.set("tabbat_session", admin);
+  assert.equal((await patch({ disabled: false })).status, 200);
+  jar.clear();
+  await login("amina");
+  const again = jar.get("tabbat_session")!;
+  jar.set("tabbat_session", admin);
+  assert.equal((await patch({ password: "another-long-password-1" })).status, 200);
+  jar.set("tabbat_session", again);
+  assert.equal(await queueStatus(), 401, "a new password ends the old sessions");
+  assert.equal((await login("amina")).status, 401, "the old password no longer works");
+  assert.equal((await login("amina", "another-long-password-1")).status, 200);
+  jar.set("tabbat_session", admin);
+  await patch({ password: PW });
+  assert.equal(findUser(amina.id)!.disabled, false);
 });
 
 // --- Rate limits ------------------------------------------------------------
@@ -211,7 +262,10 @@ test("AI and voice have one limit for everybody", async () => {
 
 test("an oversized body is cut off even when its size is not declared", async () => {
   for (const p of ["verify", "x", "sms", "ussd", "telegram", "tts", "insights", "insights/stream", "insights/render", "session"]) {
-    const r = await (await load(p)).POST(req(`/api/${p}`, { raw: stream(2_000_000) }));
+    // Telegram is closed without its secret, so give it one: the body must still be cut off.
+    const headers: Record<string, string> = p === "telegram" ? { "x-telegram-bot-api-secret-token": (process.env.TELEGRAM_WEBHOOK_SECRET = "size-test-secret") } : {};
+    const r = await (await load(p)).POST(req(`/api/${p}`, { raw: stream(2_000_000), headers }));
+    delete process.env.TELEGRAM_WEBHOOK_SECRET;
     if (p === "ussd") assert.match(await r.text(), /^END Tabbat is busy/);
     else assert.equal(r.status, 413, p);
   }
@@ -272,17 +326,19 @@ test("every changing route is guarded against other websites, or needs a shared 
 
 // --- Who may call what --------------------------------------------------------
 
+/** Route, method, the roles that may call it (any one of them), params. */
 const STAFF: [string, string, string, Record<string, string>?][] = [
-  ["audit", "GET", "reviewer"], ["queue", "GET", "reviewer"],
-  ["queue/[id]/approve", "POST", "reviewer", { id: "q_1" }], ["queue/[id]/dismiss", "POST", "reviewer", { id: "q_1" }], ["queue/[id]/draft", "POST", "reviewer", { id: "q_1" }],
+  ["audit", "GET", "reviewer|admin"], ["queue", "GET", "reviewer"],
+  ["staff/users", "GET", "admin"], ["staff/users", "POST", "admin"], ["staff/users/[id]", "PATCH", "admin", { id: "u_1" }],
+  ["queue/[id]/approve", "POST", "approver", { id: "q_1" }], ["queue/[id]/dismiss", "POST", "reviewer", { id: "q_1" }], ["queue/[id]/draft", "POST", "reviewer", { id: "q_1" }],
   ["issuer/messages", "GET", "issuer"], ["issuer/sign", "POST", "issuer"], ["issuer/revoke", "POST", "issuer"], ["issuer/rotate", "POST", "issuer"],
   ["monitor", "GET", "reviewer"], ["monitor/alerts", "GET", "reviewer"], ["monitor/alerts", "POST", "reviewer"], ["monitor/ingest", "POST", "reviewer"], ["monitor/run", "POST", "reviewer"],
   ["monitor/stream", "GET", "reviewer"], ["monitor/image/[file]", "GET", "reviewer", { file: "x" }],
   ["monitor/rumours/[id]", "GET", "reviewer", { id: "r" }], ["monitor/rumours/[id]", "POST", "reviewer", { id: "r" }],
-  ["monitor/rumours/[id]/drafts", "POST", "reviewer", { id: "r" }], ["monitor/rumours/[id]/drafts/[draftId]", "PATCH", "reviewer", { id: "r", draftId: "d" }], ["monitor/rumours/[id]/drafts/[draftId]", "POST", "reviewer", { id: "r", draftId: "d" }],
+  ["monitor/rumours/[id]/drafts", "POST", "reviewer", { id: "r" }], ["monitor/rumours/[id]/drafts/[draftId]", "PATCH", "reviewer", { id: "r", draftId: "d" }], ["monitor/rumours/[id]/drafts/[draftId]", "POST", "approver", { id: "r", draftId: "d" }],
   ["monitor/watchlists", "POST", "reviewer"], ["monitor/watchlists/[id]", "PUT", "reviewer", { id: "w" }], ["monitor/watchlists/[id]", "DELETE", "reviewer", { id: "w" }],
 ];
-const PUBLIC = ["channels", "health", "insights", "insights/render", "insights/stream", "issuers", "monitor/sample/[kind]/[file]", "registry", "session", "sms", "telegram", "ticket/[code]", "transparency", "trends", "tts", "tts/voices", "ussd", "verify", "whatsapp", "x", "x/[id]/check"];
+const PUBLIC = ["staff/setup", "channels", "health", "insights", "insights/render", "insights/stream", "issuers", "monitor/sample/[kind]/[file]", "phone", "registry", "session", "sms", "telegram", "ticket/[code]", "transparency", "trends", "tts", "tts/voices", "ussd", "verify", "whatsapp", "x", "x/[id]/check"];
 const SECRET = ["monitor/worker", "x/live/poll"];
 
 async function callStaff([p, method, , params]: (typeof STAFF)[number]) {
@@ -295,22 +351,55 @@ test("every route is on the staff, secret or public list", () => {
   assert.deepEqual(all.filter((x) => !known.has(x)), []);
 });
 
-test("staff routes refuse strangers, and the wrong role", async () => {
+test("staff routes refuse strangers, and people without the role", async () => {
   for (const s of STAFF) assert.equal((await callStaff(s)).status, 401, `${s[1]} ${s[0]} as a stranger`);
-  for (const role of ["issuer", "reviewer"]) {
-    const id = role === "issuer" ? T.issuersPublic()[0].id : "reviewer-amina";
+  for (const [username, roles] of Object.entries(PEOPLE)) {
     H.resetLimits();
-    assert.equal((await login(role, id)).status, 200);
-    for (const s of STAFF.filter((x) => x[2] !== role)) assert.equal((await callStaff(s)).status, 401, `${s[1]} ${s[0]} as ${role}`);
+    assert.equal((await login(username)).status, 200);
+    const refused = STAFF.filter((x) => !x[2].split("|").some((r) => (roles as readonly string[]).includes(r)));
+    assert.ok(refused.length > 0);
+    for (const s of refused) assert.equal((await callStaff(s)).status, 403, `${s[1]} ${s[0]} as ${username}`);
     jar.clear();
   }
+});
+
+test("only an approver can publish, and the approval names the person", async () => {
+  const q = await T.verify("INEC will move every polling unit in Ekiti to the river bank on voting day, share this", { channel: "web" });
+  const item = T.queue("open").find((x) => x.ticket === q.ticket)!;
+  const { POST } = await load("queue/[id]/approve");
+  const go = () => POST(req("/api/queue/x/approve", { json: { claim: "Polling units are moving to the river bank.", rating: "false", summary: { en: "No polling unit is moving." } } }), ctx({ id: item.id }));
+  await login("amina");
+  assert.equal((await go()).status, 403, "a fact-checker without the approver role");
+  assert.equal(T.queue("open").some((x) => x.id === item.id), true, "still waiting for a person to approve");
+  jar.clear();
+  await login("approver");
+  const r = await go();
+  assert.equal(r.status, 200);
+  const who = T.db().keys.users!.find((u) => u.username === "approver")!;
+  assert.equal((await r.json()).reviewerId, who.id);
+  const entry = T.auditLog(50).find((a) => a.action === "verdict.publish" && a.ref === item.ticket)!;
+  assert.equal(entry.actor, who.id, "the audit log records the person");
+  assert.ok(Date.now() - Date.parse(entry.at) < 60_000, "and when");
+  await login("admin");
+  const shown = await (await (await load("audit")).GET(req("/api/audit"))).json();
+  assert.equal(shown.find((a: { ref?: string; action: string }) => a.ref === item.ticket && a.action === "verdict.publish").actorName, "approver (test)");
+});
+
+test("an issuer signs for their own issuer only, and the log names the person", async () => {
+  const me = T.db().keys.users!.find((u) => u.username === "issuer1")!;
+  await login("issuer1");
+  const r = await (await load("issuer/sign")).POST(req("/api/issuer/sign", { json: { title: "Test notice", text: "Collection of voter cards continues at ward offices until Friday.", lang: "en", validFrom: new Date().toISOString(), validUntil: new Date(Date.now() + 864e5).toISOString() } }));
+  assert.equal(r.status, 200);
+  const m = await r.json();
+  assert.equal(m.issuer.id, me.issuerId);
+  assert.equal(T.auditLog(5).find((a) => a.action === "message.sign" && a.ref === m.checkCode)!.actor, me.id);
 });
 
 test("an issuer cannot withdraw another issuer's notice", async () => {
   const [a, b] = T.issuersPublic();
   const mine = T.issuerMessages(b.id)[0] ?? T.issuerMessages(a.id)[0];
   const other = mine.issuer.id === a.id ? b : a;
-  await login("issuer", other.id);
+  await login(other.id === T.issuersPublic()[0].id ? "issuer0" : "issuer1");
   const r = await (await load("issuer/revoke")).POST(req("/api/issuer/revoke", { json: { messageId: mine.messageId, reason: "x" } }));
   assert.equal(r.status, 400);
   assert.ok(T.issuerMessages(mine.issuer.id).some((m) => m.messageId === mine.messageId && m.status === mine.status));
@@ -372,7 +461,12 @@ test("Telegram: closed in production without a secret, checks it, ignores repeat
   const was = env.NODE_ENV;
   env.NODE_ENV = "production";
   assert.equal((await go(1)).status, 503);
+  env.TABBAT_ALLOW_UNSIGNED_CALLBACKS = "true";
+  assert.equal((await go(1)).status, 503, "the local-test flag never opens it in production");
   if (was === undefined) delete env.NODE_ENV; else env.NODE_ENV = was;
+  assert.equal((await (await go(4, {}, 6)).json()).method, "sendMessage", "local test flag, not production");
+  delete env.TABBAT_ALLOW_UNSIGNED_CALLBACKS;
+  assert.equal((await go(5)).status, 503, "no secret and no flag: closed, even on a local copy");
   process.env.TELEGRAM_WEBHOOK_SECRET = "a-telegram-secret";
   try {
     assert.equal((await go(2)).status, 403);
@@ -384,6 +478,56 @@ test("Telegram: closed in production without a secret, checks it, ignores repeat
     assert.equal(answered, 20);
   } finally {
     delete process.env.TELEGRAM_WEBHOOK_SECRET;
+  }
+});
+
+test("SMS and USSD callbacks: only signed, fresh, once", async () => {
+  const sms = (json: unknown, extra: { headers?: Record<string, string>; unsigned?: boolean } = {}) => load("sms").then((m) => m.POST(req("/api/sms", { json, ...extra })));
+  const ussd = (json: unknown, extra: { headers?: Record<string, string>; unsigned?: boolean } = {}) => load("ussd").then((m) => m.POST(req("/api/ussd", { json, ...extra })));
+  assert.equal((await sms({ text: "help" })).status, 200, "signed");
+  assert.equal((await sms({ text: "help" }, { unsigned: true })).status, 401, "unsigned");
+  const u = await ussd({ text: "" }, { unsigned: true });
+  assert.equal(u.status, 401);
+  assert.match(await u.text(), /^END /);
+  assert.match(await (await ussd({ text: "" })).text(), /^CON/);
+  // Signed with another secret, or for another body.
+  const body = JSON.stringify({ text: "help" });
+  assert.equal((await sms({ text: "help" }, { headers: signCallback("another-secret-0123456789", body) })).status, 401);
+  assert.equal((await sms({ text: "help" }, { headers: signCallback(process.env.TABBAT_CALLBACK_SECRET!, JSON.stringify({ text: "menu" })) })).status, 401);
+  // Too old, from the future, or a copy.
+  assert.equal((await sms({ text: "help" }, { headers: signCallback(process.env.TABBAT_CALLBACK_SECRET!, body, Date.now() - 6 * 60_000) })).status, 401);
+  assert.equal((await sms({ text: "help" }, { headers: signCallback(process.env.TABBAT_CALLBACK_SECRET!, body, Date.now() + 6 * 60_000) })).status, 401);
+  const once = signCallback(process.env.TABBAT_CALLBACK_SECRET!, body);
+  assert.equal((await sms({ text: "help" }, { headers: once })).status, 200);
+  assert.equal((await sms({ text: "help" }, { headers: once })).status, 409, "the same call sent again");
+  // A form post (how Africa's Talking calls) is signed over its raw body too.
+  const form = new URLSearchParams({ from: "+2348012345678", text: "help" }).toString();
+  assert.equal((await (await load("sms")).POST(req("/api/sms", { raw: form, headers: { "content-type": "application/x-www-form-urlencoded" } }))).status, 200);
+  assert.equal((await (await load("sms")).POST(req("/api/sms", { raw: form, unsigned: true, headers: { "content-type": "application/x-www-form-urlencoded" } }))).status, 401);
+});
+
+test("SMS callbacks: no secret means closed; the local-test flag never works in production", async () => {
+  const env = process.env as Record<string, string | undefined>;
+  const key = env.TABBAT_CALLBACK_SECRET;
+  const call = (r: Request) => () => checkCallback(r, "{}");
+  const unsigned = new Request("http://localhost/api/sms", { method: "POST" });
+  try {
+    delete env.TABBAT_CALLBACK_SECRET;
+    assert.throws(call(unsigned), (e: HttpError) => e.status === 503);
+    env.TABBAT_CALLBACK_SECRET = "short";
+    assert.throws(call(unsigned), (e: HttpError) => e.status === 503, "a short secret counts as none");
+    env.TABBAT_ALLOW_UNSIGNED_CALLBACKS = "true";
+    assert.doesNotThrow(call(unsigned), "local test flag");
+    const was = env.NODE_ENV;
+    env.NODE_ENV = "production";
+    try {
+      assert.throws(call(unsigned), HttpError, "flag ignored in production");
+    } finally {
+      if (was === undefined) delete env.NODE_ENV; else env.NODE_ENV = was;
+    }
+  } finally {
+    env.TABBAT_CALLBACK_SECRET = key;
+    delete env.TABBAT_ALLOW_UNSIGNED_CALLBACKS;
   }
 });
 
@@ -489,16 +633,14 @@ test("public demo is off by default here, on in the container, and a typo fails 
   assert.match(readFileSync("docker-compose.yml", "utf8"), /TABBAT_PUBLIC_DEMO:-true/);
 });
 
-test("public demo: no sign-in, old cookies die, no staff route opens, the passcode is not shown", async () => {
+test("public demo: no sign-in, old cookies die, no staff route opens", async () => {
   await login();
   await inDemo(async () => {
     assert.equal(await queueStatus(), 403, "cookie from before");
     const info = await (await (await load("session")).GET(req("/api/session"))).json();
-    assert.deepEqual([info.session, info.demoPasscode, info.accounts.issuer, info.accounts.reviewer, info.publicDemo], [null, null, [], [], true]);
-    for (const pass of ["tabbat-demo", ""]) assert.equal((await login("reviewer", "reviewer-amina", pass)).status, 403);
-    process.env.TABBAT_DEMO_PASSCODE = "a-long-private-passcode";
-    assert.equal((await login("issuer", T.issuersPublic()[0].id, "a-long-private-passcode")).status, 403, "not even the right one");
-    delete process.env.TABBAT_DEMO_PASSCODE;
+    assert.deepEqual([info.session, info.noAccounts, info.publicDemo], [null, false, true]);
+    for (const pass of ["tabbat-demo", ""]) assert.equal((await login("tunde", pass)).status, 403);
+    assert.equal((await login("issuer0", PW)).status, 403, "not even the right password");
     for (const s of STAFF) assert.ok([401, 403].includes((await callStaff(s)).status), `${s[1]} ${s[0]}`);
     process.env.MONITOR_WORKER_SECRET = "0123456789abcdef";
     assert.equal(workerAuthorized(req("/w", { headers: { authorization: "Bearer 0123456789abcdef" } })), false);
@@ -556,6 +698,9 @@ test("public demo: voters can still check messages, look up tickets and read the
     assert.match(await (await (await load("ussd")).POST(req("/api/ussd", { json: { text: "" } }))).text(), /^CON/);
     const form = new URLSearchParams({ from: "+2348012345678", text: notice.checkCode }).toString();
     assert.ok((await (await (await load("sms")).POST(req("/api/sms", { raw: form, headers: { "content-type": "application/x-www-form-urlencoded" } }))).json()).reply.length > 10);
+    // The basic-phone simulator on the website needs no gateway signature.
+    assert.ok((await (await (await load("phone")).POST(req("/api/phone", { json: { channel: "sms", text: notice.checkCode } }))).json()).reply.length > 10);
+    assert.match((await (await (await load("phone")).POST(req("/api/phone", { json: { channel: "ussd", text: "" } }))).json()).reply, /^CON/);
   });
   T.db().save();
   assert.doesNotMatch(savedState(), /2348012345678/);

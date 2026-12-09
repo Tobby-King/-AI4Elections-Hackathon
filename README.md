@@ -35,7 +35,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The checker is at http://localhost:3000/check. Demo data appears by itself. On this local copy, the staff passcode is `tabbat-demo` (never use it on a public server).
+Open http://localhost:3000. The checker is at http://localhost:3000/check. Demo data appears by itself. For the staff pages, run `npm run staff -- demo` once: it makes sample accounts and prints their passwords (local copies only).
 
 Automatic checks:
 
@@ -51,6 +51,7 @@ The public demo setup runs the app and Caddy (a web server that adds HTTPS). Sta
 
 ```bash
 cd tabbat
+echo "TABBAT_KEY_ENCRYPTION_KEY=$(openssl rand -base64 32)" > .env   # encrypts the signing keys; keep it
 docker compose -f docker-compose.demo.yml up -d --build
 ```
 

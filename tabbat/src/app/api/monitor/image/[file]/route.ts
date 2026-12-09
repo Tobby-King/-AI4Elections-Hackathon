@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { requireRole } from "@/lib/auth";
+import { HttpError, requireRole } from "@/lib/auth";
 import { imagesDir } from "@/lib/monitor/images";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +10,9 @@ const TYPES: Record<string, string> = { jpg: "image/jpeg", png: "image/png", web
 export async function GET(_req: Request, ctx: { params: Promise<{ file: string }> }) {
   try {
     await requireRole("reviewer");
-  } catch {
-    return new Response("unauthorized", { status: 401 });
+  } catch (e) {
+    const status = e instanceof HttpError ? e.status : 401;
+    return new Response(status === 401 ? "unauthorized" : "not allowed", { status });
   }
   const file = (await ctx.params).file;
   const m = file.match(/^((?:shot_)?[a-f0-9]{24})\.(jpg|png|webp|gif)$/);

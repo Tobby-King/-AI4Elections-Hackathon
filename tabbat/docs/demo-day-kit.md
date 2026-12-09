@@ -19,7 +19,7 @@ npm run build
 npm start          # then open http://localhost:3000
 ```
 
-Staff passcode on a local copy: `tabbat-demo`. Keep it off the screen and out of any recording.
+Staff accounts on a local copy: run `npm run staff -- demo` once. It makes sample accounts and prints their passwords once. Keep passwords off the screen and out of any recording.
 
 ### 2. Local Docker run (backup laptop)
 
@@ -35,7 +35,8 @@ docker build -t tabbat .
 Run, offline. This starts the app only, without the optional AI model or voices:
 
 ```bash
-docker run --rm -p 3000:3000 -v tabbat-demo:/app/data tabbat
+export TABBAT_KEY_ENCRYPTION_KEY="$(openssl rand -base64 32)"   # keep it for the next start
+docker run --rm -p 3000:3000 -v tabbat-demo:/app/data -e TABBAT_KEY_ENCRYPTION_KEY tabbat
 ```
 
 Then open `http://localhost:3000`.
@@ -43,11 +44,11 @@ Then open `http://localhost:3000`.
 Things to know:
 
 - The image starts in **public demo mode**. Voters' pages work (check, phone simulator, registry, transparency). Staff pages (Issuers, Fact-Checkers) are closed.
-- To open the staff pages, start it with a passcode of 12 or more characters, and do not show it on screen:
+- To open the staff pages, start it with public demo mode off, then open `/staff` and make the first admin with the one-time setup code printed in the log. Do not show passwords on screen:
 
   ```bash
   docker run --rm -p 3000:3000 -v tabbat-demo:/app/data \
-    -e TABBAT_PUBLIC_DEMO=false -e TABBAT_DEMO_PASSCODE='choose-a-long-passcode' tabbat
+    -e TABBAT_KEY_ENCRYPTION_KEY -e TABBAT_PUBLIC_DEMO=false tabbat
   ```
 
 - To start again with fresh demo data, remove the volume: `docker volume rm tabbat-demo`.
@@ -88,7 +89,7 @@ For sorting the review queue, a keyword list is good. On the organisers' claims 
 - When unsure, it gives no verdict.
 - A stolen signing key could sign false notices until it is withdrawn.
 
-Today all staff share one passcode, keys are stored on the server, and one person can publish. That is fine for a demo, not for real use. Before any real use we need separate accounts, two-person approval, keys in special hardware, and an outside security audit. See [safety-and-limitations.md](safety-and-limitations.md).
+Each staff member has their own account and role, every approval is logged with a name, and the signing keys are encrypted on the server. One approver can still publish alone, and there is no two-step sign-in. Before any real use we need two-person approval, a second sign-in factor, keys in special hardware, and an outside security audit. See [safety-and-limitations.md](safety-and-limitations.md).
 
 **5. What does it cost to run?**
 Little for a demo, much more with SMS. See [growth-cost-pilot.md](growth-cost-pilot.md). It has estimates from public price pages, not quotes. The estimate is about $13 a month for a small public demo, and about $117 for a one-month pilot without SMS. SMS replies would cost far more than everything else. The biggest real cost is people: trained fact-checkers, and we have not measured how fast they can work.
