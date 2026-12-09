@@ -24,6 +24,7 @@ import {
   type SignRequest,
 } from "./registry";
 import { SEED_FACTCHECKS, SEED_ISSUERS, SEED_MESSAGES, SEED_X_POSTS } from "./seed-data";
+import { PUBLIC_FACTCHECKS } from "./factchecks-public";
 import { changedWords, wordDiff } from "./similarity";
 import { loadDb, retentionDays, type Db } from "./store";
 import { claimsIssuer, extractFeatures, extractRegion, model as triageModel, score as triageScore } from "./triage";
@@ -53,10 +54,25 @@ export const BOT_HANDLE = "TabbatCheck";
 let indexCache: { list: unknown; length: number; idx: RegistryIndex } | undefined;
 let matcherCache: { list: unknown; n: number; m: ClaimMatcher } | undefined;
 
+const withPublic = new WeakSet<Db>();
+
 export function db(): Db {
   const d = loadDb(generateEd25519);
   if (d.state.registry.length === 0) seed(d);
+  if (!withPublic.has(d)) {
+    withPublic.add(d);
+    addPublicFactChecks(d);
+  }
   return d;
+}
+
+/** Data made before the public fact-checks existed gets them once. A reviewer's own entries are never touched. */
+function addPublicFactChecks(d: Db) {
+  const have = new Set(d.state.factChecks.map((f) => f.id));
+  const missing = PUBLIC_FACTCHECKS.filter((f) => !have.has(f.id));
+  if (!missing.length) return;
+  d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
+  d.save();
 }
 
 let chainCache: { list: unknown; key: string; ok: boolean } | undefined;
@@ -125,7 +141,7 @@ function seed(d: Db) {
     const key = activeKey(d, m.issuerId);
     append(d, "message.revoke", m.issuerId, key, { messageId: ids.get(m.key), reason: m.revoke }, "2026-11-02T08:00:00+01:00");
   }
-  d.state.factChecks.push(...SEED_FACTCHECKS);
+  d.state.factChecks.push(...SEED_FACTCHECKS, ...PUBLIC_FACTCHECKS.map((f) => structuredClone(f)));
   const now = Date.now();
   SEED_X_POSTS.forEach((p, i) =>
     d.state.xPosts.push({ id: `x_${i + 1}`, ...p, createdAt: new Date(now - (SEED_X_POSTS.length - i) * 17 * 60_000).toISOString(), synthetic: true }),
