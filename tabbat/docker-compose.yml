@@ -17,9 +17,9 @@ services:
       # Encrypts the private keys in the data volume. Required: make one with `openssl rand -base64 32`.
       TABBAT_KEY_ENCRYPTION_KEY: ${TABBAT_KEY_ENCRYPTION_KEY:?set TABBAT_KEY_ENCRYPTION_KEY in .env}
       # On: visitors can check messages, staff tools are closed. To open staff tools, set
-      # TABBAT_PUBLIC_DEMO=false and a TABBAT_DEMO_PASSCODE of 12+ characters in .env.
+      # TABBAT_PUBLIC_DEMO=false in .env, then make the first admin on /staff with the
+      # one-time setup code from the log (docker compose logs app).
       TABBAT_PUBLIC_DEMO: ${TABBAT_PUBLIC_DEMO:-true}
-      TABBAT_REQUIRE_STRONG_PASSCODE: "true"
       # Caddy is the one proxy in front of the app, so its address for the visitor is trusted.
       TABBAT_TRUSTED_PROXY_HOPS: "1"
       TABBAT_LLM_URL: http://llm:8080/v1

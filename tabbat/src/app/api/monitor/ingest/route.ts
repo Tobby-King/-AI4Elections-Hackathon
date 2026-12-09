@@ -21,7 +21,8 @@ export async function POST(req: Request) {
   const s = await session();
   const worker = workerAuthorized(req);
   if (worker && !liveSearchOn()) return Response.json({ error: LIVE_OFF }, { status: 403 });
-  if (!worker && s?.role !== "reviewer") return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!worker && !s) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!worker && !s?.roles.includes("reviewer")) return Response.json({ error: "your account does not have the fact-checker role" }, { status: 403 });
   try {
     await M.ensureMonitor();
     const b = await body<{ watchlistId?: string; items?: M.RawItem[] }>(req, 12_000_000);

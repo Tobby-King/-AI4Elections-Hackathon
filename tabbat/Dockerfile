@@ -22,8 +22,8 @@ FROM node:22.23.5-alpine AS run
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 TABBAT_DATA_DIR=/app/data
 # Safe for the internet unless the operator decides otherwise (docs/security-check.md):
-# public demo mode is on, and the well-known demo passcode never works.
-ENV TABBAT_PUBLIC_DEMO=true TABBAT_REQUIRE_STRONG_PASSCODE=true
+# public demo mode is on. There is no built-in staff account or password.
+ENV TABBAT_PUBLIC_DEMO=true
 RUN addgroup -S tabbat && adduser -S tabbat -G tabbat && mkdir -p /app/data && chown tabbat:tabbat /app/data
 COPY --from=build --chown=tabbat:tabbat /app/.next/standalone ./
 COPY --from=build --chown=tabbat:tabbat /app/.next/static ./.next/static

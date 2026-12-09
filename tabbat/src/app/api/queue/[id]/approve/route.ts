@@ -5,7 +5,7 @@ import { LANGS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const POST = route(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const s = await requireRole("reviewer");
+  const s = await requireRole("approver");
   const b = await body<T.Approval>(req);
   // Only the known fields, as text, with a length limit: this is published.
   const summary = Object.fromEntries(LANGS.map((l) => [l, str(b.summary?.[l], 2000)]).filter(([, v]) => v)) as T.Approval["summary"];
