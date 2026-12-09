@@ -13,7 +13,7 @@ We ticked each box after checking the code and documents on 8 December 2026. The
 - [x] **No live/institutional system accessed or tested.**
   The code has no connection to INEC, IReV or any other electoral system. The only INEC address in the code is a link for users to open themselves (`src/lib/scope.ts`); the app never fetches it. Live X and live news search are off unless an operator switches them on (`MONITOR_LIVE_SEARCH`), and even then they read public news and posts, not electoral systems.
 - [x] **Only synthetic, public or authorised data.**
-  Every notice, fact-check, post, account and test message is invented. The organisers' synthetic claims are used for testing under CC BY 4.0. Full list: [datasheet.md](datasheet.md). We did not run a separate scan for personal data.
+  Every notice, post, account and test message is invented, and so are 8 of the fact-checks. The other 35 fact-checks are published articles by CDD West Africa and DUBAWA: we keep only our own summary, the verdict, the outlet, the date and a link. Their reuse terms are not yet confirmed, so permission must be sought before any public launch. The organisers' synthetic claims are used for testing under CC BY 4.0. Full list: [datasheet.md](datasheet.md). We did not run a separate scan for personal data.
 - [x] **Nonpartisan; no persuasion or microtargeting.**
   Tabbat checks messages about the voting process. It follows claims, not people or parties. It has no feature for sending messages to chosen groups of voters. It only replies to the person who asked. Monitoring refuses partisan topics with a word list (`src/lib/monitor/safety.ts`), which can miss names.
 - [x] **Human oversight for consequential decisions.**

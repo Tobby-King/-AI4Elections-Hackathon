@@ -135,8 +135,11 @@ const LAYER_NAMES = { 1: "layer1", 2: "layer2", 3: "layer3" } as const;
 const LAYER_COLORS = { 1: "var(--brand)", 2: "var(--label)", 3: "var(--label-3)" } as const;
 
 
+/** Only plain https links to an outlet are shown. */
+const safeLink = (u?: string) => (u && /^https:\/\/[^\s"<>]+$/.test(u) ? u : undefined);
+
 /** Key facts shown under the giant word. Only what the result really holds. */
-function facts(r: VerifyResult): { k: string; v: string; code?: boolean; tick?: boolean }[] {
+function facts(r: VerifyResult): { k: string; v: string; code?: boolean; tick?: boolean; href?: string }[] {
   const L = LABELS[r.lang];
   if (r.message)
     return [
@@ -146,8 +149,9 @@ function facts(r: VerifyResult): { k: string; v: string; code?: boolean; tick?: 
     ];
   if (r.factCheck)
     return [
-      { k: L.factChecker, v: nameText(r.factCheck.source.name, r.lang) },
-      { k: L.rating, v: STRINGS[r.lang].ratings[r.factCheck.rating] },
+      { k: L.factChecker, v: nameText(r.factCheck.source.name, r.lang), href: safeLink(r.factCheck.source.url) },
+      // The outlet's own label stays beside Tabbat's rating, so nothing is lost in the mapping.
+      { k: L.rating, v: STRINGS[r.lang].ratings[r.factCheck.rating] + (r.factCheck.source.label ? ` (“${r.factCheck.source.label}”)` : "") },
       { k: L.published, v: fmtDate(r.factCheck.publishedAt, r.lang) },
     ];
   const out: { k: string; v: string; code?: boolean }[] = [];
@@ -232,7 +236,7 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
           {strip.map((f) => (
             <div key={f.k}>
               <dt>{f.k}</dt>
-              <dd className={f.code ? "vd-code" : undefined}>{f.tick && <span className="vd-tick" aria-hidden><Icon name="check" size={10} stroke={3.4} /></span>}{f.v}</dd>
+              <dd className={f.code ? "vd-code" : undefined}>{f.tick && <span className="vd-tick" aria-hidden><Icon name="check" size={10} stroke={3.4} /></span>}{f.href ? <a href={f.href} target="_blank" rel="noopener noreferrer">{f.v}</a> : f.v}</dd>
             </div>
           ))}
         </dl>
@@ -246,6 +250,11 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
           <Fold title={<span lang={langOf(r.factCheck.claim)}>“{r.factCheck.claim}”</span>}>
             <div className="notice vd-notice vd-fc">
               <div className="notice-text">{r.factCheck.summary}</div>
+              {safeLink(r.factCheck.source.url) && (
+                <p className="footnote" style={{ margin: "8px 0 0" }}>
+                  <a href={safeLink(r.factCheck.source.url)} target="_blank" rel="noopener noreferrer">{fill(L.readSource, { x: nameText(r.factCheck.source.name, r.lang) })} ↗</a>
+                </p>
+              )}
             </div>
           </Fold>
         )}

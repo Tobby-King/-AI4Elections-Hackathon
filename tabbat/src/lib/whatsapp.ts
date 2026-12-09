@@ -62,7 +62,11 @@ export function formatReply(r: VerifyResult): string {
     if (r.message) lines.push("", `_${fill(L.waReal, { code: r.message.checkCode })}_`, r.message.text);
   }
   if (r.outcome === "outdated" && r.current) lines.push("", `_${fill(L.waCurrent, { code: r.current.checkCode })}_`, r.current.text);
-  if (r.outcome === "factcheck" && r.factCheck) lines.push("", `_${fill(L.waSource, { x: r.factCheck.source.name.replace(/\s*\(synthetic\)/, "") })}_`);
+  if (r.outcome === "factcheck" && r.factCheck) {
+    lines.push("", `_${fill(L.waSource, { x: r.factCheck.source.name.replace(/\s*\(synthetic\)/, "") })}_`);
+    // A real outlet's check carries its link, so the voter can read it there.
+    if (r.factCheck.source.url?.startsWith("https://")) lines.push(r.factCheck.source.url);
+  }
   if (r.outcome === "verified" && r.message) lines.push("", `_${fill(L.waEntry, { code: r.message.checkCode, n: String(r.message.seq) })}_`);
   lines.push("", `_${STRINGS[r.lang].disclaimer}_`);
   const out = lines.join("\n");

@@ -1,6 +1,6 @@
 # Methodology
 
-How we built Tabbat, what data we used and how we tested it. All data is synthetic (invented).
+How we built Tabbat, what data we used and how we tested it. All data is synthetic (invented), except 35 public fact-checks by named Nigerian outlets in the archive.
 
 ## 1. Approach
 
@@ -19,6 +19,7 @@ Optional AI can draft text for a fact-checker or plan a dashboard. The main answ
 Full list: [datasheet.md](datasheet.md). We used:
 
 - our own invented notices, fact-checks, messages and test cases;
+- 35 real, public fact-checks by CDD West Africa and DUBAWA, stored as our own short claim and summary with the outlet's name, date and link (licence not yet confirmed; see the datasheet);
 - the organisers' 300 synthetic claims.
 
 No real user messages were used.

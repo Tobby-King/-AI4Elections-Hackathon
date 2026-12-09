@@ -76,7 +76,7 @@ Short, honest answers. If you do not know, say so. Do not give numbers from memo
 Then Tabbat cannot say "official" about an INEC notice, and it cannot show what was changed in a fake INEC notice. That is our biggest risk, and we have no agreement with INEC today. Tabbat would still do two things. Other bodies, such as observer groups and newsrooms, could sign their own notices. And messages would still be passed to fact-checkers, with a ticket for the voter. But the main value depends on real signers.
 
 **2. How big is the fact-check archive?**
-Small. There are currently 8 seed fact-checks, all invented for the demo, with 26 example wordings. A larger set may be added, but only fact-checks that a person has approved. The archive grows each time a fact-checker publishes an answer in the app.
+Still small: 43 fact-checks. 8 are invented for the demo. 35 are real, published fact-checks by CDD West Africa and DUBAWA, chosen by a team member from 66 candidates. For each we keep only the claim and a summary in our own words, the outlet's verdict, the date and a link. We still need the outlets' permission before any public launch. The archive also grows each time a fact-checker publishes an answer in the app.
 
 **3. Why not just use a keyword list?**
 For sorting the review queue, a keyword list is good. On the organisers' claims it did better than our ranking, and we say so. Answering a voter is different. A wrong answer is worse than no answer. In our tests, a simple word-overlap method gave more wrong answers than Tabbat's matcher. And no keyword list can prove a notice is official or show which words were changed. Signatures do that.
