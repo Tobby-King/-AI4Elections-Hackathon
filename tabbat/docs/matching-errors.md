@@ -4,11 +4,44 @@ To repeat: `npx tsx scripts/tune-matching.mts --before <copy of the code at comm
 All data is synthetic. Most Pidgin, Hausa, Yoruba and Igbo text was written by AI. No native speaker has checked it.
 The sealed test sets were not read or run.
 
+## December 2026: why Pidgin and Igbo were never matched
+
+**Cause.** It was not language detection. Matching does not use the detected language. It was not text cleaning either. The cause was the strict rule: every part of a message must be a sentence the lists know. The Pidgin and Igbo lists were short. So one ordinary part, such as "e go hold next week", "make dem keep seat for you" or "ọ ga-abụ n'izu na-abịa", stopped the whole match. Chat spellings ("wik", "elecshun", "2" for "to") did the same. Hausa and Yorùbá had the same problem.
+
+**Fix.** We added sentences and spellings, for each claim and language:
+
+- Chat spellings, each for one plain word ("fri" for "free", "rite" for "write"). "Dey will" at the start of a part is read as "they will".
+- An English verb inside Igbo, such as "e-postpone-ọla", is read as "postponed". Only the "has been" ending counts. "A-travel-ịla" ("do not travel") is left alone.
+- Two parts can now make one sentence, as in "INEC don shift the election, e go hold next week".
+- More Pidgin, Hausa, Yorùbá and Igbo sentences for each claim, and more harmless extras ("tell everyone before they travel").
+- We then removed sentences that nearly copied one validation message. 5-word runs shared with the tuning messages, and not with an archived claim: 14 before this work, 35 now. (Our count is looser than the earlier script, which found 4.)
+
+The rule did not change. Any part we do not understand still means no public answer. Denials, doubt and questions still go to a person. No native speaker has checked the new sentences.
+
+**Results.** Same script and settings. "Before" is commit cd7f94f.
+
+| Set | Language | Before | After | Wrong answers before / after |
+|---|---|---:|---:|---:|
+| Validation (we tuned on it) | English | 1 of 32 | 23 of 32 | 0 / 0 |
+| | Pidgin | 0 of 32 | 20 of 32 | 0 / 0 |
+| | Hausa | 1 of 32 | 25 of 32 | 0 / 0 |
+| | Yorùbá | 3 of 32 | 24 of 32 | 0 / 0 |
+| | Igbo | 5 of 32 | 24 of 32 | 0 / 0 |
+| | **All** | **10 of 160 (6.3%)** | **116 of 160 (72.5%)** | 0 of 60 / 0 of 60 should-not-match |
+| Old development set (we tuned on it) | All | 22 of 36 | 36 of 36 | 0 / 0 |
+| Same sets with scripted typos | All | 4 of 196 | 6 of 196 | 0 / 0 |
+| Organisers' 300 claims | All | 0 answered | 0 answered | 0 / 0 |
+| **Held-out test (not tuned on)** | **All five** | **0 of 160** | **0 of 160** | **0 / 0; denials 0 of 20** |
+
+**What this means.** The validation gain is not a real gain. We wrote the sentences while reading the validation messages. On the held-out test, written by the same method, Tabbat still finds none of the 160 known claims, in every language. Precision stayed at 100%: no wrong answer anywhere. Hand-written sentence lists catch only wording someone has already seen. They do not reach new wording, and they break on typos. A much larger list checked by native speakers, or a meaning model tested on fresh text, is still needed. Until then, almost every message goes to a person, which is safe but slow.
+
+To repeat: `npx tsx scripts/tune-matching.mts --before <copy of the code at cd7f94f>` and `npm run eval:claims`.
+
 ## What changed
 
 - Each claim has lists of whole sentences. A message gets a public answer only if every part is one of them or a known harmless extra ("share", "stay home", a reason such as "due to insecurity").
 - The sentences were written from each fact-check's own claim and ordinary grammar: who, does what, to what, when, with common synonyms, word orders, chat openings and spellings without accents. Long known words with one wrong letter are repaired; words used in the lists are never "repaired".
-- Earlier sentences that nearly copied validation, development or organiser messages were removed. A script now checks this: only 4 runs of 5 words in the lists also appear in those messages and not in a claim, all ordinary grammar ("will not be allowed to").
+- Earlier sentences that nearly copied validation, development or organiser messages were removed. A script now checks this: only 4 runs of 5 words in the lists also appear in those messages and not in a claim, all ordinary grammar ("will not be allowed to"). (December 2026: more shared runs now; see above.)
 - "Must", "can" and "must not" are fixed by the sentence. Doubt, denial, questions and unknown parts get no public answer; a person decides.
 - A published claim with no sentence list needs the same words in the same order.
 - History: the code at eb1376d got 57 of 160 validation messages right with 10 wrong answers. An earlier version of these lists got 62 of 160, but it held near-copies of validation sentences, so that number was not fair.
