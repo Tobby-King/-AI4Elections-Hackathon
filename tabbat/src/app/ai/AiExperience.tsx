@@ -16,6 +16,7 @@ import type { IconName } from "@/components/Icon";
 import type { ScopeReply } from "@/lib/scope";
 import { identifyLanguage } from "@/lib/langid";
 import { LANG_NAMES, LANGS, type Lang } from "@/lib/types";
+import { reviewNote } from "@/lib/language-review";
 import { loadPins, planKey, savePins, toPlan } from "../dashboard/pins";
 import { SPEEDS, speakText, useMicLevel, useSpeech, useVoices, type VoiceOption } from "../dashboard/voice";
 
@@ -380,11 +381,11 @@ export function AiExperience() {
     <div className={`ai-full ${compact ? "is-compact" : ""} ai-phase-${phase}`}>
       <PixelReveal levelRef={mic.levelRef} orbRef={orbRef} className="ai-bg" />
 
-      <p className="demo-strip">Demo. Made-up data, dates too. Not INEC. Do not share private details.</p>
+      <aside className="demo-strip" aria-label="Demo notice">Demo. Made-up data, dates too. Not INEC. Do not share private details.</aside>
       <header className="ai-top">
-        <Link href="/" className="ai-brand" aria-label="Tabbat home">
+        <Link href="/" className="ai-brand" aria-label="Tabbat AI home">
           <span className="ai-brand-tile"><TabbatMark size={20} color="#0b0f00" accent="rgba(11,15,0,0.72)" /></span>
-          <span className="ai-brand-name">Tabbat</span>
+          <span className="ai-brand-name">Tabbat</span>{" "}
           <span className="ai-brand-tag">AI</span>
         </Link>
         {compact && (
@@ -401,7 +402,7 @@ export function AiExperience() {
         </div>
       </header>
 
-      <main className="ai-main" ref={threadRef}>
+      <main id="content" className="ai-main" ref={threadRef} tabIndex={-1}>
         <section className="ai-center" aria-label="Ask Tabbat">
           {!compact && (
             <div className="ai-hero-copy tile dot-grid">
@@ -559,7 +560,7 @@ export function AiExperience() {
                   <div className="lang-menu-head">Which language?</div>
                   {[...new Set([...(live?.ranked.map((r) => r.lang) ?? []), ...LANGS])].map((l, i) => (
                     <button key={l} type="button" className="lang-item" onClick={() => { setOverride(l); setVoiceLang(l); setMenuOpen(false); }}>
-                      <span>{LANG_NAMES[l]}</span>{i === 0 && <span className="caption tertiary">Best guess</span>}
+                      <span>{LANG_NAMES[l]}{reviewNote(l) && <span className="lang-review-note">{reviewNote(l)}</span>}</span>{i === 0 && <span className="caption tertiary">Best guess</span>}
                     </button>
                   ))}
                 </div>
@@ -639,7 +640,7 @@ function VoiceSettings({ open, onClose, vc, levelRef }: { open: boolean; onClose
                       <span className="caption secondary">{v.detail}{groups.length === 1 && v.gender !== "unknown" ? ` · ${v.gender === "female" ? "Female" : "Male"}` : ""}</span>
                     </span>
                     {playing === v.id ? (
-                      <span className="settings-playing" aria-label="Playing sample, tap to stop"><Icon name="stop" size={16} stroke={2.2} /></span>
+                      <span className="settings-playing" role="img" aria-label="Playing sample, tap to stop"><Icon name="stop" size={16} stroke={2.2} /></span>
                     ) : on ? (
                       <Icon name="check" size={18} stroke={2.6} style={{ color: "var(--tint)" }} />
                     ) : null}

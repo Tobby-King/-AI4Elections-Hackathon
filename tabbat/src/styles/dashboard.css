@@ -336,3 +336,7 @@
 @media (max-width: 560px) { .dash-filters { grid-template-columns: minmax(0, 1fr); } }
 .dash-preview-title { display: flex; align-items: center; gap: 8px; }
 .dash-preview-title .pill { text-transform: none; letter-spacing: 0.01em; }
+
+/* Review status under a language name in the language pickers. */
+.lang-review-note { display: block; font-size: 0.75rem; font-weight: 400; color: var(--label-2); }
+.lang-item:has(.lang-review-note), .chk-lang-item:has(.lang-review-note) { padding-block: 5px; }

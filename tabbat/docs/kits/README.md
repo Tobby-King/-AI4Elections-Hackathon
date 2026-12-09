@@ -4,7 +4,7 @@ Blank forms for asking real people about Tabbat. **No one has filled them in. Th
 
 | Who | Use |
 |---|---|
-| Native speakers | One sheet per person: `sheets/review-pidgin`, `-hausa`, `-yoruba` or `-igbo`. `.csv` opens in a spreadsheet; `.html` prints. |
+| Native speakers | [review-instructions.md](review-instructions.md), then one sheet per person: `sheets/review-pidgin`, `-hausa`, `-yoruba` or `-igbo`. `.csv` opens in a spreadsheet; `.html` prints. |
 | 5 to 10 voters | [consent.md](consent.md), then [voter-test.md](voter-test.md) |
 | Fact-checkers and journalists | [consent.md](consent.md), then [interview.md](interview.md) |
 | Finding people | [who-to-contact.md](who-to-contact.md) and [invitations.md](invitations.md) |
@@ -29,7 +29,8 @@ The `.gitignore` here blocks some file names. It does not block a filled CSV or 
 
 1. Sheets carry a wording version. If the wording has changed since, those rows need a new look.
 2. Where two reviewers disagree, ask a third. Change wording in the app only after that.
-3. Add a reviewer's name to `docs/language-review.md` only if they agreed to be named.
-4. Make the blank sheets again: `npx tsx docs/kits/make-sheets.mts`. To see if they are up to date, add `--check`.
+3. To put corrections into the app, run `npx tsx scripts/apply-review.mts <filled sheet>`. It shows the changes and writes nothing. Add `--write` to make them. See [review-instructions.md](review-instructions.md).
+4. Add a reviewer's name to `docs/language-review.md` only if they agreed to be named.
+5. Make the blank sheets again: `npx tsx docs/kits/make-sheets.mts`. To see if they are up to date, add `--check`.
 
 Draft notes in the sheets are questions, not facts. The reviewer decides.

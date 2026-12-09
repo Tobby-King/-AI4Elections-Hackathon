@@ -222,7 +222,8 @@ export function RegistryClient() {
               {data
                 ? entries.map((e) => {
                     const s = blockState(e.seq);
-                    return <button key={e.seq} type="button" tabIndex={-1} className="reg-cell" data-state={s} title={`#${e.seq} ${e.type}`} onClick={() => jumpTo(e.seq)} aria-hidden />;
+                    // Mouse shortcut only; the entry list below does the same by keyboard.
+                    return <span key={e.seq} className="reg-cell" data-state={s} title={`#${e.seq} ${e.type}`} onClick={() => jumpTo(e.seq)} />;
                   })
                 : Array.from({ length: 12 }, (_, i) => <span key={i} className="reg-cell skeleton" />)}
             </div>

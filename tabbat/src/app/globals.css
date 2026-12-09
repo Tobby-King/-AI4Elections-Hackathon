@@ -544,8 +544,9 @@ img, svg { display: block; }
 .input:hover, .textarea:hover, .select:hover { border-color: var(--border-strong); }
 .inset .input, .inset .textarea, .inset .select { background: var(--fill-3); }
 .input:focus, .textarea:focus, .select:focus {
-  border-color: color-mix(in srgb, var(--brand-2) 70%, transparent); background: var(--bg-2);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-2) 18%, transparent);
+  /* A solid accent ring (5.3:1 or more in light, 14:1 or more in dark), so the focus is easy to see. */
+  border-color: var(--brand-2); background: var(--bg-2);
+  box-shadow: 0 0 0 1px var(--brand-2), 0 0 0 5px color-mix(in srgb, var(--brand-2) 18%, transparent);
 }
 .textarea { resize: vertical; line-height: 1.5; min-height: 120px; }
 .select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--label-2) 50%), linear-gradient(135deg, var(--label-2) 50%, transparent 50%); background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
