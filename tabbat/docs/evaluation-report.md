@@ -71,7 +71,7 @@ No misses.
 Engine: in-process TF-IDF over character 3–5-grams and words. The multilingual embedding service is not used for these numbers.
 Set: 58 hand-written development cases (36 positive, 22 negative), plus the same cases with scripted typos (116 total).
 
-Threshold in use: **0.28**. Lowest threshold with precision ≥ 90% on this set: **0.22**.
+Threshold in use: **0.28**. Lowest threshold with precision ≥ 90% on this set: **0.24**.
 The threshold was chosen on this same set, so these numbers are optimistic. For separate held-out results and the organisers' 300 claims, see evaluation-claims.md.
 
 | Language | Cases | Precision | Recall | Abstention |
@@ -92,22 +92,22 @@ Threshold sweep (all cases):
 
 | Threshold | Precision | Recall |
 |---:|---:|---:|
-| 0.10 | 70.7% | 97.2% |
-| 0.14 | 76.1% | 97.2% |
-| 0.18 | 85.2% | 95.8% |
-| 0.22 | 92.0% | 95.8% |
-| 0.26 | 98.6% | 94.4% |
+| 0.10 | 63.1% | 97.2% |
+| 0.14 | 70.4% | 95.8% |
+| 0.18 | 78.4% | 95.8% |
+| 0.22 | 85.2% | 95.8% |
+| 0.26 | 94.5% | 95.8% |
 | 0.30 | 100.0% | 55.6% |
 | 0.34 | 100.0% | 54.2% |
-| 0.38 | 100.0% | 54.2% |
+| 0.38 | 100.0% | 52.8% |
 | 0.42 | 100.0% | 52.8% |
 | 0.46 | 100.0% | 52.8% |
-| 0.50 | 100.0% | 52.8% |
-| 0.54 | 100.0% | 44.4% |
+| 0.50 | 100.0% | 51.4% |
+| 0.54 | 100.0% | 50.0% |
 | 0.58 | 100.0% | 44.4% |
-| 0.62 | 100.0% | 36.1% |
+| 0.62 | 100.0% | 41.7% |
 | 0.66 | 100.0% | 31.9% |
-| 0.70 | 100.0% | 29.2% |
+| 0.70 | 100.0% | 26.4% |
 
 Yorùbá and Igbo have very few cases, so their numbers are indicative only. Where matching is weak, Tabbat abstains and
 the message goes to human fact-checkers; that is the intended trade-off.
@@ -120,11 +120,11 @@ Errors at the chosen threshold:
 - [en, typo-perturbed] expected fc-postponed, got abstain (0.27): “Election don't hold this saturddaya gain, its next week now”
 - [en, typo-perturbed] expected fc-sms-vote, got abstain (0.27): “Good nnews, you ccan vote from your phone by SMS this yea. send your pvc number”
 - [en, typo-perturbed] expected fc-sms-vote, got abstain (0.27): “INEC voting app is live, vote online annd skip  the queue”
-- [en, typo-perturbed] expected fc-sms-vote, got abstain (0.15): “oyu can cast your vote via text message now”
+- [en, typo-perturbed] expected fc-sms-vote, got abstain (0.11): “oyu can cast your vote via text message now”
 - [en, typo-perturbed] expected fc-party-card, got abstain (0.27): “bring your party membership card or you will not be alloweed to vote”
 - [en, typo-perturbed] expected fc-party-card, got abstain (0.27): “no party card no voting, that is tthe new rule”
 - [en, typo-perturbed] expected fc-close-noon, got abstain (0.27): “polling stations will shtu by 12 noon, go early”
-- [en, typo-perturbed] expected fc-close-noon, got abstain (0.24): “voting ends at 12pm this time so comme out early”
+- [en, typo-perturbed] expected fc-close-noon, got abstain (0.26): “voting ends at 12pm this time so comme out early”
 - [en, typo-perturbed] expected fc-expired-pvc, got abstain (0.27): “old PVCs have expired, you need a new caard to ote this year”
 - [en, typo-perturbed] expected fc-expired-pvc, got abstain (0.20): “your voters card is expired if you registerd bfeore 2019”
 - [en, typo-perturbed] expected fc-bvas, got abstain (0.27): “they will not se bvas machine, the results are alreayd written”
