@@ -178,14 +178,24 @@ function pick(text: string, how: "start" | "ends" | "most") {
   return (s.length < 3 ? s : how === "start" ? s.slice(0, 2) : how === "ends" ? [s[0], s[s.length - 1]] : [s[0], s[1], s[s.length - 1]]).join(" ");
 }
 
+/** The big answer word for a result. */
+function bigWord(r: VerifyResult): BigWord {
+  // An unknown code gets no ticket, so it is not waiting for anyone.
+  if (r.outcome === "unverified" && !r.ticket) return "no-match";
+  return r.outcome === "outdated" && (r.outdatedReason === "revoked" || r.outdatedReason === "not-yet-valid") ? r.outdatedReason : r.outcome;
+}
+
+/** A short line for screen readers when an answer appears: the big word and the headline. */
+export function answerAnnouncement(r: VerifyResult): string {
+  return `${BIG_WORDS[r.lang][bigWord(r)]}. ${r.headline}`;
+}
+
 export function VerdictCard({ r }: { r: VerifyResult }) {
   const meta = META[r.outcome];
   const L = LABELS[r.lang];
   const total = r.trace.reduce((a, s) => a + s.ms, 0);
-  // An unknown code gets no ticket, so it is not waiting for anyone.
-  const unknownCode = r.outcome === "unverified" && !r.ticket;
-  const key: BigWord = unknownCode ? "no-match" : r.outcome === "outdated" && (r.outdatedReason === "revoked" || r.outdatedReason === "not-yet-valid") ? r.outdatedReason : r.outcome;
-  const word = BIG_WORDS[r.lang][key];
+  const unknownCode = bigWord(r) === "no-match";
+  const word = BIG_WORDS[r.lang][bigWord(r)];
   // Marks above and below letters take no width, so they must not shrink the type.
   const len = word.normalize("NFD").replace(/\p{M}/gu, "").length + 1;
   const draft = !REVIEWED_LANGS.includes(r.lang);
@@ -195,7 +205,7 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
   const guess = r.detected && !r.detected.chosen && !r.detected.certain;
   const pills = Boolean((r.checkCode && !inStrip(r.checkCode)) || (r.ticket && !inStrip(r.ticket)) || (r.claimedIssuer && !inStrip(r.claimedIssuer)) || guess);
   return (
-    <article className={`tile vd v-${r.outcome}`} lang={r.lang} aria-live="polite">
+    <article className={`tile vd v-${r.outcome}`} lang={r.lang}>
       <div className="vd-hero">
         <div className="vd-word" lang={r.lang} style={{ ["--len" as string]: len }}>{word}<span aria-hidden>.</span></div>
         <div className="vd-hero-row">
