@@ -163,7 +163,7 @@ export function StaffClient() {
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
                   {(data.roles ?? []).map((r) => (
                     <label key={r.id} className="footnote">
-                      <input type="checkbox" disabled={busy || (r.id === "issuer" && !u.issuerId)} checked={u.roles.includes(r.id)} onChange={() => void change(u, { roles: toggle(u.roles, r.id) }, `Roles changed for ${u.username}.`)} /> {r.label}
+                      <input type="checkbox" disabled={busy || u.id === session.id || (r.id === "issuer" && !u.issuerId)} checked={u.roles.includes(r.id)} onChange={() => void change(u, { roles: toggle(u.roles, r.id) }, `Roles changed for ${u.username}.`)} /> {r.label}
                     </label>
                   ))}
                   <button className="btn btn-gray btn-sm" disabled={busy || u.id === session.id} onClick={() => void change(u, { disabled: !u.disabled }, `${u.username} is now ${u.disabled ? "on" : "off"}.`)}>{u.disabled ? "Turn on" : "Turn off"}</button>
