@@ -64,19 +64,23 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 | **Basic phone over USSD, in Hausa** | **Results published openly, weak spots included** |
 | ![USSD check in Hausa](docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](docs/screenshots/web-transparency.png) |
 
-| iPhone: official, checked on the phone | iPhone: a server with the wrong key is refused | Android: a changed notice |
+| iPhone: official, checked on the phone | iPhone test build pinned to another key: this server is refused | Android: a changed notice |
 |---|---|---|
 | ![iPhone verified](docs/screenshots/ios-check-verified.png) | ![iPhone wrong registry](docs/screenshots/ios-registry-wrong-key.png) | ![Android altered](docs/screenshots/android-check-altered.png) |
+
+The builds in this repository are not pinned. They trust whatever registry key the server sends. Only a build with the operator's key built in ([`scripts/pin-operator-key.mts`](scripts/pin-operator-key.mts)) refuses another registry, as in the middle picture.
 
 A known failure, shown on purpose: the same "election postponed" rumour in Hausa is **not** matched and goes to a person ([picture](docs/screenshots/web-check-hausa-rumour.png)).
 
 ## Results
 
-Measured on 9 December 2026, on commit `8e1d987`, the code we submit. All test data is synthetic (invented). Precision means how many answers were right. Recall means how many known claims were found. Ranges are 95% ranges.
+Measured on 9 December 2026, on commit `8e1d987`. Since then, the code has changed only in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, and in the report scripts. `git diff 8e1d987 -- tabbat/src/lib` lists every change. <!-- UPDATE-AFTER-MERGE --> Later safety-only changes to the claim check can only hold back answers: they cannot add a match, but they could lower recall a little.
+
+All test data is synthetic (invented). Precision means how many answers were right. Recall means how many known claims were found. Ranges are 95% ranges.
 
 | Test | Result | What it means |
 |---|---|---|
-| Signature check | Only exact signed text is called official. Automatic tests cover signing, the hash chain, key rotation and withdrawal | The main check. It does not guess |
+| Signature check | Only the signed text is called official. A short list of harmless forwarding changes is allowed (spacing, capitals, forwarding banners, common emoji added when forwarding, *bold* marks, date and time formats, a dropped correct weekday). Automatic tests cover signing, the hash chain, key rotation and withdrawal | The main check. It does not guess. Some punctuation changes are still ignored (see [Main limits](#main-limits)) |
 | Edited notices wrongly called official | **0 of 4,470** scripted edits (range 0–0.1%). 1,407 before the fix | The fix was written while seeing these cases. Some punctuation changes are still ignored |
 | Harmless changes wrongly called altered | **103 of 1,006** (10.2%, range 8.5–12.3%). 88 before | More false alarms than before |
 | **Claim matching, second sealed test (clean, run once)** | **30 of 192 known claims found (15.6% recall, range 11–21%). All 30 answers right (100% precision, range 89–100%).** 0 wrong answers on 192 texts that should get none, 144 of them hard negatives | Careful, but misses most rumours |
@@ -89,7 +93,7 @@ Measured on 9 December 2026, on commit `8e1d987`, the code we submit. All test d
 | Organisers' 300 claims | 0 answered from the archive; 300 sent to people | No wrong matches, and no help from matching |
 | Triage (reading order) | 184 messages to find 80% of false claims; a keyword list needs **136** | The simple list wins. Triage is a secondary helper |
 | Text cleaning | 92.3% of 196 cases | Target of 100% missed |
-| Load test, JSON file before and SQLite after | 100 checks at once: 297 / 232 answers a second before, 1,048 / 865 after (two runs each). 0 errors in every row | Faster under load, on one busy laptop. Fit for a demo, not a national election |
+| Load test, JSON file before (`cd7f94f`) and SQLite after (`a8b2dd6`) | 100 checks at once: 297 / 232 answers a second before, 1,048 / 865 after (two runs each). 0 errors in every row | Faster under load, on one busy laptop. Fit for a demo, not a national election |
 | `npm audit` | 0 known problems | Libraries checked on 9 December 2026 |
 
 The 35 real public fact-checks (CDD West Africa, DUBAWA) were added to the archive after the sealed sets were written. No test set covers them.
@@ -126,7 +130,7 @@ Core checks work without generative AI. Optional AI can write drafts, and a pers
 - **Demo and next steps:** [script](docs/demo-script.md), [kit](docs/demo-kit.md), [public demo plan](docs/public-demo-plan.md), [growth and cost](docs/growth-cost-pilot.md), [language review](docs/language-review.md), [people kits](docs/kits/README.md)
 - **Optional channels:** [WhatsApp](docs/whatsapp-setup.md), [live X](docs/x-live-setup.md)
 
-Screenshots, demo video and hosted link: not added yet.
+Demo video and hosted link: not added yet.
 
 ## Team and licence
 

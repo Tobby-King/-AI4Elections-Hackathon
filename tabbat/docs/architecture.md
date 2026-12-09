@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Tabbat checks election messages. Its users are voters, fact-checkers and bodies that sign notices. It runs as one Next.js program on Node.js 22. Nothing outside is needed for the demo.
+Tabbat checks election messages. Its users are voters, fact-checkers and bodies that sign notices. It runs as one Next.js program on Node.js 22.13 or newer. Nothing outside is needed for the demo.
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ No owner per component is recorded. Until the team assigns one, both team member
 | Drafting | Optional AI drafts; template otherwise | `src/lib/debunk.ts`, `src/lib/llm.ts` | Team |
 | Dashboard questions | Plans charts; the server computes numbers | `src/lib/insights.ts`, `scope.ts` | Team |
 | Monitoring | Follows voting rumours; sample data by default | `src/lib/monitor/` | Team |
-| Sign-in | Demo roles and session cookies | `src/lib/auth.ts` | Team |
+| Sign-in | One account per person, with roles (reviewer, approver, issuer, admin). Passwords hashed with scrypt; HMAC-signed session cookies | `src/lib/accounts.ts`, `passwords.ts`, `auth.ts` | Team |
 | Storage | SQLite files (`state.db`, `keys.db`) in WAL mode, using Node's built-in `node:sqlite` | `src/lib/store.ts`, `doc-file.ts` | Team |
 | Browser check of the registry | Recomputes hashes and signatures | `src/app/registry/RegistryClient.tsx` | Team |
 
@@ -120,12 +120,12 @@ STRIDE threat list: [threat-model.md](threat-model.md). Short form:
 - **Cookies:** 8 hours, HttpOnly, SameSite=Strict, and Secure in production.
 - **Secrets:** environment variables; `.env` files are ignored by git. Demo private keys are on the server.
 - **In transit:** Caddy provides HTTPS when a domain is set. A plain local run uses HTTP.
-- **At rest:** files are not encrypted by the app.
-- **Dependencies:** direct package versions are pinned, except `zod` (`^3.25.76`); the lock file fixes what is installed. The package audit found fixes that are **not applied yet**: [security-check.md](security-check.md).
+- **At rest:** the private key file `data/keys.db` is encrypted with AES-256-GCM when `TABBAT_KEY_ENCRYPTION_KEY` is set; production will not start without it. The encryption key sits in the same server's settings, and there is no key rotation or key service (KMS) yet. `data/state.db` is not encrypted.
+- **Dependencies:** direct package versions are pinned, except `zod` (`^4.6.7`); the lock file fixes what is installed. `npm audit` reported 0 known problems on 9 December 2026: [security-check.md](security-check.md).
 
 ## 7. Deployment and operations
 
-Local use: Node.js 22 or newer, `npm install`, then `npm run dev`. It needs no database or key and answers offline once installed. A voter's own browser still needs to reach the server.
+Local use: Node.js 22.13 or newer, `npm install`, then `npm run dev`. It needs no database or key and answers offline once installed. A voter's own browser still needs to reach the server.
 
 Docker Compose can add an open-weight model, voices and HTTPS. See [aws-deploy.md](aws-deploy.md). Memory sizes there are planning figures, not results from this submission.
 
@@ -133,10 +133,10 @@ Docker Compose can add an open-weight model, voices and HTTPS. See [aws-deploy.m
 
 ## 8. Scalability and sustainability
 
-- **Limit:** one process and JSON files. Every check rewrites the state file. Use one app instance only. See [load-test.md](load-test.md).
+- **Limit:** one process with SQLite files in WAL mode. A save writes only the rows that changed. Use one app instance only, because SQLite is a local file. See [load-test.md](load-test.md): 865–1,048 answers a second at 100 checks at once, on one laptop.
 - **Search limit:** the matcher compares a message with every archive entry.
 - **Cost drivers:** server, SMS and USSD fees, optional AI and fact-checkers' time. Estimates: [growth-cost-pilot.md](growth-cost-pilot.md).
-- **Next step:** a database, a queue, per-person accounts and load tests of that setup. The storage interface is small so it can be replaced, but this has not been done.
+- **Next step:** a shared database such as PostgreSQL, a queue, and load tests of that setup, so more than one instance can run. The storage interface is small so it can be replaced, but this has not been done. See [growth-cost-pilot.md](growth-cost-pilot.md).
 - **Handover:** no maintainer or partner has been confirmed. The code has an [MIT licence](../LICENSE).
 
 ## 9. Decisions log
@@ -148,11 +148,12 @@ The original design dates were not recorded. Commit dates show when a change was
 | Not recorded | Only exact signed text can be "official" | Let AI decide | A signature can be checked by anyone |
 | Not recorded | Give no answer below a threshold | Always give the nearest match | A wrong answer can harm a voter |
 | Not recorded | TF-IDF in the app; embeddings optional | Always use a larger model | Runs with no model download |
-| Not recorded | JSON files | PostgreSQL | Easy to run from a clean copy |
+| Not recorded | JSON files at first | PostgreSQL | Easy to run from a clean copy |
 | 2026-12-03 (`56c5de9`, `1ab6f05`) | Stricter matching and altered-notice checks | Accept similar wording | A wrong answer can harm a voter |
 | 2026-12-03 (`fb6f11d`) | Remove more personal details | Keep the older redaction | Privacy |
 | 2026-12-03 (`87ac6d6`) | Drafts call other notices only possibly related | Quote them as proof | Avoid misleading drafts |
 | 2026-12-03 (`1fa86b5`) | Monitoring neutral and live search off | Keep live search on | Hackathon data and nonpartisan rules |
 | 2026-12-03 (`ab10f59`) | Keep fonts inside the app | Load fonts from another site | No outside request for fonts |
 | 2026-12-03 (`83e3726`) | Show weaker fresh results beside tuning results | Show only tuning results | Avoid a misleading picture |
+| 2026-12-09 (`1a61a51`) | Move storage from one JSON file to SQLite (WAL mode, Node's built-in `node:sqlite`); private keys in an encrypted `keys.db` | Keep the JSON file; PostgreSQL | The JSON file was written in full on every save. SQLite needs no extra server. See [load-test.md](load-test.md) |
 | 2026-12-09 | Transparency headline uses the second sealed set, run once | Keep the first sealed set, run twice | Only a set run once is a clean test |
