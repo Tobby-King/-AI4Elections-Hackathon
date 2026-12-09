@@ -14,6 +14,8 @@ services:
     env_file: .env
     environment:
       TABBAT_DATA_DIR: /app/data
+      # Encrypts the private keys in the data volume. Required: make one with `openssl rand -base64 32`.
+      TABBAT_KEY_ENCRYPTION_KEY: ${TABBAT_KEY_ENCRYPTION_KEY:?set TABBAT_KEY_ENCRYPTION_KEY in .env}
       # On: visitors can check messages, staff tools are closed. To open staff tools, set
       # TABBAT_PUBLIC_DEMO=false and a TABBAT_DEMO_PASSCODE of 12+ characters in .env.
       TABBAT_PUBLIC_DEMO: ${TABBAT_PUBLIC_DEMO:-true}
