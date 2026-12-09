@@ -1,111 +1,98 @@
-# #AI4Elections Hackathon: Public Repository
+# Tabbat
 
-**Artificial Intelligence for Electoral Innovation, Integrity and Inclusion**
+**Tabbat checks whether an election message was really signed by the body it names.** If it cannot tell, it hands the message to a person.
 
-The **#AI4Elections Hackathon** is a nonpartisan, design-and-develop competition organised by **Rise Networks** from October 2026 to February 2027. Participants will develop working, responsible AI prototypes that address challenges related to Nigeria's electoral and civic processes.
+- **Track:** 1, Information Integrity (AI and Trustworthy Electoral Information)
+- **Team:** 10x Brains
+- **Live demo:** coming soon (link added before 13 Dec)
+- **Demo video:** coming soon (link added before 13 Dec)
+- **App folder:** [`tabbat/`](tabbat/). Full guide: [tabbat/README.md](tabbat/README.md)
 
-> Institutional partners are named only with written permission. Participation by any institution does not imply endorsement. Winning does not constitute approval for operational deployment.
+> **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up. Do not use Tabbat for real voting decisions.
 
-## Start Here
+## What sets Tabbat apart
 
-Participants should begin with the following resources:
+- **It checks signatures.** As far as we know, it is the only entry that checks whether a message really came from the electoral body, using cryptographic signatures. (A signature is a code that only the real sender can make, and that anyone can check.)
+- **Native iPhone and Android apps.** The phone apps check the signatures on the device itself. They do not just trust the server. See [iPhone](tabbat/ios/README.md) and [Android](tabbat/android/README.md).
+- **Feature phones too.** People without smartphones can check by USSD and SMS. In this prototype these run in a simulator at `/phone`, and through test webhooks.
+- **A person decides when it is unsure.** Tabbat never calls a claim false on its own. If there is no signature and no earlier fact-check, it says "not verified" and opens a ticket for a person.
 
-1. **Participant Onboarding Guide** - `docs/03_onboarding/onboarding_guide.md`
-   Timeline, preparation checklist, code of conduct and participant guidance.
+## How it works
 
-2. **Technical Challenge Briefs** - `docs/01_technical_briefs/`
-   General challenge rules and detailed briefs for each track.
+1. **Was this message signed?** Tabbat looks for the notice in a signed list (the registry). The answer is official, altered or outdated.
+2. **Has a person already fact-checked this claim?** Tabbat shows the published fact-check and its source.
+3. **Neither?** Tabbat says "not verified" and sends the message to a fact-checker.
 
-3. **Technical Curriculum and Resources** - `docs/02_curriculum/`
-   Learning modules, technical resources and recommended materials.
+Only a signature can say "official". Only a person can decide that a claim is false.
 
-4. **Pre-Technical Bootcamps** - `docs/04_bootcamps/`
-   Technical bootcamp plans and learning activities.
+## Run it
 
-5. **Synthetic Starter Data Pack** - `data/synthetic/`
-   Fictional datasets for experimentation, testing and prototype development, together with the data dictionary.
-
-6. **Starter Notebooks** - `notebooks/`
-   Practical examples and baseline workflows to help participants get started.
-
-7. **Developer Documentation Templates** - `docs/05_templates/`
-   Templates for project documentation, architecture, model cards, datasheets, safety, APIs and evaluation.
-
-## Challenge Tracks
-
-| Track | Challenge Area                                  | Starter Notebook |
-| ----- | ----------------------------------------------- | ---------------- |
-| 1     | AI and Trustworthy Electoral Information          | 01               |
-| 2     | Electoral Data Analysis, Operational Insight and Decision support                     | 02               |
-| 3     | Inclusive and Multilingual Civic Tech           | 03               |
-| 4     | Electoral Cybersecurity and Resilience          | 05            |
-| 5     | Election Observation and Citizen Accountability | 04          |
-
-## Getting Started
-
-Participants can set up the starter environment using the following commands:
+You need Node.js 22 or newer. No database, paid service or internet connection is needed.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python tools/generate_synthetic_data.py
-jupyter notebook notebooks/
+cd tabbat
+npm install
+npm run dev
 ```
 
-Windows users may activate the virtual environment with:
+Open http://localhost:3000. The checker is at http://localhost:3000/check. Demo data appears by itself. On this local copy, the staff passcode is `tabbat-demo` (never use it on a public server).
+
+Automatic checks:
 
 ```bash
-.venv\Scripts\activate
+npm test
+npm run typecheck
+npm run build
 ```
 
-Participants who do not have access to a suitable local development environment may use platforms such as Google Colab or GitHub Codespaces, subject to availability.
+### With Docker
 
-## Repository Structure
+The public demo setup runs the app and Caddy (a web server that adds HTTPS). Staff pages, AI, voices and outside channels are off in it.
 
-The repository contains the following main sections:
+```bash
+cd tabbat
+docker compose -f docker-compose.demo.yml up -d --build
+```
 
-* **data/** - Synthetic starter datasets and supporting documentation.
-* **docs/** - Challenge briefs, curriculum, onboarding materials, bootcamp resources and documentation templates.
-* **notebooks/** - Starter notebooks and technical examples.
-* **src/** - Helper code and data-loading utilities.
-* **tools/** - Scripts for generating and working with the starter materials.
-* **requirements.txt** - Python dependencies for the starter environment.
-* **LICENSE** - Repository licensing information.
+Then open http://localhost/check. To stop it: `docker compose -f docker-compose.demo.yml down`. We could not test the Docker image ourselves, because Docker was not installed on our laptop. See [tabbat/docs/aws-deploy.md](tabbat/docs/aws-deploy.md) for the full setup and how to put the public demo online.
 
-## Key Principles
+## Submission package
 
-All participants are expected to:
+| Item | Where |
+|---|---|
+| Problem statement | [tabbat/docs/problem-statement.md](tabbat/docs/problem-statement.md) |
+| Methodology | [tabbat/docs/methodology.md](tabbat/docs/methodology.md) |
+| Evidence and evaluation (with metrics) | [Final matching test](tabbat/docs/evaluation-final.md), [evaluation report](tabbat/docs/evaluation-report.md), [claims tests](tabbat/docs/evaluation-claims.md), [edited notices test](tabbat/docs/altered-notice-test.md), [load test](tabbat/docs/load-test.md) |
+| Test sets | [tabbat/scripts/eval-sets/](tabbat/scripts/eval-sets/) and [tabbat/scripts/eval-data.ts](tabbat/scripts/eval-data.ts). All synthetic (invented) |
+| Failure cases | [tabbat/docs/matching-errors.md](tabbat/docs/matching-errors.md), and "Main limits" in [tabbat/README.md](tabbat/README.md#main-limits) |
+| Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/) (being added) |
+| Model card | [tabbat/docs/model-card.md](tabbat/docs/model-card.md) |
+| Safety and limitations | [tabbat/docs/safety-and-limitations.md](tabbat/docs/safety-and-limitations.md), [threat model](tabbat/docs/threat-model.md) |
+| Datasheet | [tabbat/docs/datasheet.md](tabbat/docs/datasheet.md) |
+| Architecture and API | [tabbat/docs/architecture.md](tabbat/docs/architecture.md), [tabbat/docs/api.md](tabbat/docs/api.md) |
+| Demo script | [tabbat/docs/demo-script.md](tabbat/docs/demo-script.md) |
+| Demo video | Coming soon (link added before 13 Dec) |
+| AI use | [tabbat/docs/ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) |
+| Licence | [MIT](tabbat/LICENSE) for our own work. Other files keep their own licence (see below) |
 
-* Build nonpartisan solutions.
-* Use synthetic, public or properly authorised data.
-* Never access, test or interfere with live electoral systems or institutional infrastructure.
-* Keep humans involved in decisions where automated systems may affect people.
-* Develop working prototypes rather than idea-only proposals.
-* Clearly document the limitations, assumptions and risks of their solutions.
-* Respect applicable data protection, security, accessibility and open-source requirements.
+The evaluation numbers are being run again. Read them in [tabbat/docs/evaluation-final.md](tabbat/docs/evaluation-final.md), not here.
 
-## Team Submissions
+## Rules we follow
 
-Teams should follow the official submission instructions provided by the organisers.
+- Nonpartisan. Tabbat does not favour any party or candidate.
+- No contact with live electoral systems such as INEC's IReV.
+- Synthetic, public or authorised data only. The demo notices are invented.
+- People make every decision that matters. Tabbat never gives a true or false verdict on its own when it is unsure.
+- Limits are written down. See [safety and limitations](tabbat/docs/safety-and-limitations.md).
 
-Participants should use the documentation templates and technical resources provided in this repository when developing and documenting their prototypes.
+## The hackathon
 
-The prototype submission deadline is **13th December 2026**.
+This repository started from the organisers' public repository for the **#AI4Elections Hackathon**, run by Rise Networks. Their original README, with the challenge briefs, starter data and notebooks, is now at [docs/00_hackathon_template_README.md](docs/00_hackathon_template_README.md).
+
+- Challenge rules: [docs/01_technical_briefs/](docs/01_technical_briefs/)
+- Starter data: [data/synthetic/](data/synthetic/)
 
 ## Licences
 
-Unless otherwise stated:
-
-* **Code:** MIT License
-* **Documentation and synthetic data:** CC BY 4.0
-
-The organisers reserve the right to update licensing information where necessary.
-
-## Contact
-
-**Rise Networks**
-
-Website: ai4elections.risenetworks.org
-
-Official programme email and community channel details will be provided by the organisers.
+- **Tabbat (the `tabbat/` folder):** [MIT](tabbat/LICENSE), except the fonts in `tabbat/public/fonts/` (SIL Open Font License 1.1) and the npm packages, which keep their own licences.
+- **Organisers' files:** code under MIT, documentation and synthetic data under CC BY 4.0, as stated in [their README](docs/00_hackathon_template_README.md#licences).

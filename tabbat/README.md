@@ -4,6 +4,8 @@
 
 The name comes from the Hausa *tabbata*: "to be certain". Built by 10x Brains for the AI4Elections Hackathon, Track 1.
 
+Judges: the [repository README](../README.md) lists every part of the submission package.
+
 > **Prototype with invented data.** It is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up and is **not the real date**. Do not use Tabbat for real voting decisions.
 
 ## How it works
