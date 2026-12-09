@@ -16,7 +16,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { verifyChain } from "../src/lib/registry";
+import * as Registry from "../src/lib/registry";
+// Run directly with tsx, this .mts file sees registry.ts as CommonJS, so its exports sit under "default".
+const { verifyChain } = ((Registry as { default?: typeof Registry }).default ?? Registry) as typeof Registry;
 import type { RegistryEntry } from "../src/lib/types";
 
 const KEY = /^[A-Za-z0-9_-]{43}$/;

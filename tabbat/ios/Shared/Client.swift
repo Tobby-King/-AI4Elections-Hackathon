@@ -10,7 +10,12 @@ struct TabbatError: LocalizedError {
 enum Settings {
     static let group = "group.com.tenxbrains.tabbat"
     static let store = UserDefaults(suiteName: group) ?? .standard
+    /// Release builds (TestFlight) open the hosted public demo; debug builds use a server on this Mac.
+    #if DEBUG
     static let defaultServer = "http://localhost:3000"
+    #else
+    static let defaultServer = "https://tabbat-production.up.railway.app"
+    #endif
     static let maxLength = 4000
 
     static var server: String {
