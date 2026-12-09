@@ -947,7 +947,7 @@ export interface EvaluationSummary {
   language?: { accuracy: number; certainAccuracy: number; asked: number; n: number };
   planner?: { accuracy: number; engine: string; n: number };
   /** Results on data that did not choose the threshold (docs/evaluation-claims.json and evaluation-final2.json). */
-  fresh?: { organisers: { claims: number; answered: number; close: number }; heldOut: { n: number; precision: number; recall: number; answered: number; positives: number; date: string; runs: number } };
+  fresh?: { organisers: { claims: number; answered: number; close: number; reads?: { tabbat: number; keyword: number } }; heldOut: { n: number; precision: number; recall: number; answered: number; positives: number; date: string; runs: number } };
 }
 
 /**
@@ -960,7 +960,10 @@ function freshResults(): EvaluationSummary["fresh"] {
     const j = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-claims.json"), "utf8"));
     const final = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-final2.json"), "utf8"));
     const o = j.organiserClaims, m = final.matching.systems[0];
-    return { organisers: { claims: o.n, answered: o.answered, close: o.close }, heldOut: { n: m.n, precision: m.precision, recall: m.recall, answered: m.tp + m.fp, positives: m.tp + m.fn, date: String(final.generatedAt).slice(0, 10), runs: final.runs } };
+    // Messages read to find 80% of the claims labelled false: Tabbat's triage against a plain keyword list.
+    const r = (o.reads as { t: string; tabbat: number; keyword: number }[] | undefined)?.find((x) => x.t === "isFalse");
+    const reads = r ? { tabbat: Math.round(r.tabbat), keyword: Math.round(r.keyword) } : undefined;
+    return { organisers: { claims: o.n, answered: o.answered, close: o.close, reads }, heldOut: { n: m.n, precision: m.precision, recall: m.recall, answered: m.tp + m.fp, positives: m.tp + m.fn, date: String(final.generatedAt).slice(0, 10), runs: final.runs } };
   } catch {
     return undefined;
   }

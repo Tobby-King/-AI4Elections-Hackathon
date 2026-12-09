@@ -17,7 +17,7 @@ Set `TABBAT_PUBLIC_DEMO=true`.
 - **Container default:** on. Only `false`, `0`, `no`, `off` or an empty value turns it off, so a typing mistake leaves it on.
 - **How paid services stop:** the app removes their keys and addresses from its own memory at start. Keys can stay in `.env`.
 - **There is no reset button** in the web app. Reset is a command on the server.
-- WhatsApp and Telegram replies still work if an operator has set them up. Leave them unset on a public demo.
+- WhatsApp and Telegram are off in public demo mode: their webhooks answer 403, so nothing comes in and no reply goes out.
 
 ## Faults found and fixed
 

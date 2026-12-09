@@ -19,7 +19,7 @@ Sources: [general rules](../../docs/01_technical_briefs/00_general_challenge_rul
 | Problem statement, one page or less | [problem-statement.md](problem-statement.md) | Done | Team read |
 | Methodology | [methodology.md](methodology.md) | Done | Team read |
 | Evidence: metrics, test description, failures | [evaluation-final2.md](evaluation-final2.md), [evaluation-final.md](evaluation-final.md), [evaluation-report.md](evaluation-report.md), [evaluation-claims.md](evaluation-claims.md), [altered-notice-test.md](altered-notice-test.md) | Done | Team read |
-| Evidence: screenshots or recording | Shot list in [demo-video-script.md](demo-video-script.md); picture list in [demo-kit.md](demo-kit.md) | Human step | Plan is complete. Take the pictures and record the video from the final version |
+| Evidence: screenshots or recording | 36 screenshots with captions in [screenshots/README.md](screenshots/README.md); video shot list in [demo-video-script.md](demo-video-script.md) | Screenshots done; video is a human step | Record the video from the final version |
 | Model/system card | [model-card.md](model-card.md) | Done | Follows the organisers' template, section by section. Maintainers and issue contact are named |
 | Safety and limitations | [safety-and-limitations.md](safety-and-limitations.md) | Done; human step | Follows the template, sections 1 to 6, and adds what is needed before any real-world testing. Human step: the team representative signs and dates section 6 |
 | Datasheet | [datasheet.md](datasheet.md) | Done | Follows the template's eight parts. Owner and creation details are given |
