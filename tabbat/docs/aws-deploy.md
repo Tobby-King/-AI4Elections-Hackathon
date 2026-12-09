@@ -39,7 +39,9 @@ Edit `.env`:
 
 - `TABBAT_LLM_API_KEY` and `TABBAT_TTS_API_KEY`: run `openssl rand -hex 24` once for each.
 - `TABBAT_PUBLIC_DEMO`: keep it `true` for a public site. It closes staff tools, posting, AI and voices. It is on in Docker and off locally.
-- `TABBAT_DEMO_PASSCODE`: to open staff tools, set `TABBAT_PUBLIC_DEMO=false` and use 12 or more characters. Docker refuses shorter ones and the known demo passcode.
+- Staff accounts: to open staff tools, set `TABBAT_PUBLIC_DEMO=false`, open `/staff`, and make the first admin with the one-time setup code from the app's log. There is no shared passcode.
+- `TABBAT_KEY_ENCRYPTION_KEY`: 32 random bytes in base64 (`openssl rand -base64 32`). Required in production. Keep it in the secret store, not in the data volume.
+- `TABBAT_CALLBACK_SECRET`: 16 or more characters, for signed SMS and USSD callbacks.
 - `TABBAT_TRUSTED_PROXY_HOPS`: Compose sets 1 for Caddy. At 0, all visitors share each limit.
 - `TELEGRAM_WEBHOOK_SECRET`: Telegram needs it. Without it, the route returns 503.
 - Do not connect real SMS or USSD: those callbacks are not verified.
