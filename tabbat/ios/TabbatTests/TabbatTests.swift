@@ -120,6 +120,34 @@ final class TabbatTests: XCTestCase {
         XCTAssertTrue(Registry.sameKey(genesisKey, genesisKey))
     }
 
+    // status-cases.json is shared with tests/status-cases.test.ts, which checks the server gives the same answers.
+    struct StatusCase: Decodable { let messageId, now, status, why: String }
+    struct StatusCases: Decodable { let cases: [StatusCase] }
+    lazy var casesJSON = try! String(contentsOf: Bundle(for: TabbatTests.self).url(forResource: "status-cases", withExtension: "json")!, encoding: .utf8)
+
+    func testStatusFollowsTheServerRules() throws {
+        let r = try Registry(json: casesJSON, rules: rules)
+        XCTAssertEqual(r.problems, []); XCTAssertTrue(r.ok)
+        let cases = try JSONDecoder().decode(StatusCases.self, from: Data(casesJSON.utf8)).cases
+        XCTAssertGreaterThanOrEqual(cases.count, 5)
+        for c in cases {
+            let m = try XCTUnwrap(r.notices.last { $0.fields["messageId"] == c.messageId }, c.messageId)
+            XCTAssertEqual(r.status(m, now: Dates.parse(c.now)!), c.status, "\(c.messageId) at \(c.now): \(c.why)")
+        }
+    }
+
+    func testStatusRulesByName() throws {
+        let r = try Registry(json: casesJSON, rules: rules)
+        func status(_ id: String, _ at: String) -> String { r.status(r.notices.last { $0.fields["messageId"] == id }!, now: Dates.parse(at)!) }
+        let before = "2026-12-10T12:00:00Z", after = "2026-12-21T12:00:00Z"
+        XCTAssertEqual(status("msg_future", before), "current", "a correction for later leaves the notice in force")
+        XCTAssertEqual(status("msg_cross", before), "current", "another issuer's replacement is ignored")
+        XCTAssertEqual(status("msg_cross_revoke", before), "current", "another issuer's withdrawal is ignored")
+        XCTAssertEqual(status("msg_replaced", before), "superseded")
+        XCTAssertEqual(status("msg_future", after), "superseded")
+        XCTAssertEqual(status("msg_revoked", before), "revoked")
+    }
+
     func testServerAddressRules() {
         for s in ["https://example.org", "http://localhost:3000/", "http://192.168.1.4:3000", "http://mac.local"] { XCTAssertNotNil(Settings.clean(s), s) }
         for s in ["http://example.org", "http://8.8.8.8", "ftp://x", "https://a:b@example.org", "hello", "http://10.evil.com", "http://10.0.0.1.evil.com"] { XCTAssertNil(Settings.clean(s), s) }
