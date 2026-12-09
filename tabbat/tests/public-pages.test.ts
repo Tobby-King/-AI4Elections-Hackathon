@@ -12,11 +12,16 @@ const root = path.join(__dirname, "..");
 
 after(() => { delete process.env.TABBAT_PUBLIC_DEMO; });
 
-test("the headline counts match the saved final test", async () => {
+test("the headline counts match the clean sealed test, run once", async () => {
   const { evaluationSummary } = await import("../src/lib/tabbat");
-  const h = freshHeadline(evaluationSummary()!.fresh!.heldOut)!;
-  const t = JSON.parse(readFileSync(path.join(root, "docs/evaluation-final.json"), "utf8")).matching.systems[0];
+  const held = evaluationSummary()!.fresh!.heldOut;
+  const h = freshHeadline(held)!;
+  const saved = JSON.parse(readFileSync(path.join(root, "docs/evaluation-final2.json"), "utf8"));
+  const t = saved.matching.systems[0];
   assert.deepEqual(h, { found: t.tp, known: t.tp + t.fn, right: t.tp, answered: t.tp + t.fp, n: t.n });
+  assert.equal(saved.runs, 1, "the headline must come from a sealed set run only once");
+  assert.equal(held.runs, 1);
+  assert.equal(held.date, saved.generatedAt.slice(0, 10));
 });
 
 test("the headline copes with no result, no answers and no known claims", () => {
