@@ -33,7 +33,7 @@ Only a signature can say "official". Only a person can say "false".
 
 ## What we do not claim
 
-- Every notice, post and 8 of the fact-checks in the demo are invented, and the election date is not the real one. The other 35 fact-checks are real articles by named outlets, shown with their link. No real issuer uses Tabbat, and nobody has endorsed it.
+- Every notice, post and fact-check in the demo is invented, and the election date is not the real one. 35 real fact-checks by named outlets are prepared but switched off until an outlet gives written permission. No real issuer uses Tabbat, and nobody has endorsed it.
 - We have not measured this problem with real voters or fact-checkers. The needs above come from the brief and our own reasoning.
 - The claim matcher is weak. On the second sealed test, run once on 9 December 2026, it found 30 of 192 known claims (15.6% recall, 95% range 11–21%). All 30 answers were right (100% precision, 95% range 89–100%). It found no reworded or chat-style claims. Source: [evaluation-final2.md](evaluation-final2.md)
 - Edited notices wrongly called "official" are fixed for the tested cases. That does not prove every edit is caught. See [safety-and-limitations.md](safety-and-limitations.md).

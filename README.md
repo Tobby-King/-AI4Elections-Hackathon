@@ -64,8 +64,8 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 | A changed "INEC notice" is caught, with the changed words | The real notice is official |
 |---|---|
 | ![Altered notice with word differences](tabbat/docs/screenshots/web-check-altered-diff.png) | ![Genuine notice verified as official](tabbat/docs/screenshots/web-check-genuine-official.png) |
-| **An unsigned rumour matched to a real CDD fact-check** | **No match: no verdict, handed to a person with a ticket** |
-| ![Rumour matched to a public fact-check](tabbat/docs/screenshots/web-check-public-factcheck-cdd.png) | ![No match, ticket for a person](tabbat/docs/screenshots/web-check-no-match-ticket.png) |
+| **A Pidgin rumour matched to an invented fact-check** | **No match: no verdict, handed to a person with a ticket** |
+| ![Pidgin rumour matched to a fact-check](tabbat/docs/screenshots/web-check-pidgin-factcheck.png) | ![No match, ticket for a person](tabbat/docs/screenshots/web-check-no-match-ticket.png) |
 | **Basic phone over USSD, in Hausa** | **Results published openly, weak spots included** |
 | ![USSD check in Hausa](tabbat/docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](tabbat/docs/screenshots/web-transparency.png) |
 
