@@ -65,7 +65,7 @@ test("official never means government", () => {
     const all = JSON.stringify([STRINGS[l], BIG_WORDS[l], LABELS[l]]);
     assert.doesNotMatch(all, /hukuma|gọọmentị|ìjọba|osise|ifiranṣẹ|government/i, l);
   }
-  assert.deepEqual(REVIEWED_LANGS, ["en"]);
+  assert.deepEqual(REVIEWED_LANGS, ["en", "pcm", "ha", "yo", "ig"]);
 });
 
 test("dates use one spelling of each month", () => {

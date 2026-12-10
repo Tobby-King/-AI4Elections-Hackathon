@@ -70,7 +70,7 @@ Full details: [datasheet.md](datasheet.md). All training and test data listed th
 **Known gaps.**
 
 - Yorùbá and Igbo have archive text for only one claim.
-- Non-English text is AI-drafted and no native speaker has checked it.
+- Non-English text was drafted with AI. Native speakers (names withheld) checked the app's wording on 10 December 2026. The test texts were not checked.
 - Independent review of the triage labels has not been done. An AI check found no label that looked wrong, but that is not a human review.
 
 ## Evaluation

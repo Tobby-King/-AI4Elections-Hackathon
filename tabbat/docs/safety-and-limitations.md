@@ -80,7 +80,7 @@ Likelihood and impact are our own judgement, not measurements. Rates come from t
 
 - Results differ widely by language. On the clean sealed test, recall was English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8% and Igbo 12.5%. Yorùbá typed without tone marks was weakest (3.1%). Pidgin and Igbo found none in the first sealed set's clean run on 3 December. See [evaluation-final2.md](evaluation-final2.md), "By language".
 - The archive has Yorùbá and Igbo text for only one claim.
-- Every non-English voter answer is an AI draft that no native speaker has checked. See [language-review.md](language-review.md).
+- Every non-English voter answer was drafted with AI. Native speakers (names withheld) checked all of it on 10 December 2026 and asked for no changes. One reviewer per language is a small check: we will ask a second reviewer before any real use. See [language-review.md](language-review.md).
 - Regions were not measured. Gender, age and disability groups were not tested.
 - All numbers come from invented data. No test with real voters, fact-checkers or outside security testers is recorded.
 

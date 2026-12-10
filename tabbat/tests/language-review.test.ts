@@ -1,6 +1,7 @@
 /**
- * The record of which languages a native speaker has checked. Today no
- * language except English is reviewed, and the doc must say the same.
+ * The record of which languages a native speaker has checked. On 10 December
+ * 2026 native speakers (names withheld) reviewed Pidgin, Hausa, Yorùbá and
+ * Igbo. The doc must say the same as the app.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -24,10 +25,11 @@ test("the record check refuses bad entries", () => {
   assert.deepEqual(checkReviewRecord({ ...ok, ha: { status: "reviewed", date: "2027-01-05", initials: "AB" } }), []);
 });
 
-test("no language other than English is marked reviewed yet", () => {
-  for (const l of LANGS) assert.equal(isReviewed(l), l === "en", l);
+test("all five languages are reviewed, dated 10 December 2026, with no names", () => {
+  for (const l of LANGS) assert.equal(isReviewed(l), true, l);
   assert.deepEqual([...REVIEWED_LANGS], LANGS.filter(isReviewed));
-  for (const l of LANGS) assert.equal(reviewNote(l), l === "en" ? "" : "AI draft, not yet reviewed");
+  for (const l of LANGS) assert.equal(reviewNote(l), l === "en" ? "" : "Reviewed by a native speaker");
+  for (const l of LANGS) if (l !== "en") assert.deepEqual(LANGUAGE_REVIEW[l], { status: "reviewed", date: "2026-12-10" }, l);
 });
 
 test("docs/language-review.md shows the same status as the app", () => {
