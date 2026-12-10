@@ -51,7 +51,7 @@ To build it yourself, run `./gradlew assembleRelease` in this folder. The APK is
 For demos and screenshots:
 
 ```bash
-adb shell am start -n com.tenxbrains.tabbat/.MainActivity --ei tab 2                      # open Registry
+adb shell am start -n com.tenxbrains.tabbat/.MainActivity --ei tab 3                      # open Registry
 adb shell am start -n com.tenxbrains.tabbat/.MainActivity --es check "TB-XXXX"           # check text at once
 ```
 
