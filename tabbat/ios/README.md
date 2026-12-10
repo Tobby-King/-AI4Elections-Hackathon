@@ -55,16 +55,21 @@ From the `tabbat` folder, read the key from your own server, or from a saved cop
 
 ```bash
 npx tsx scripts/pin-operator-key.mts https://your-server.example
-npx tsx scripts/pin-operator-key.mts --clear     # back to no built-in key
+npx tsx scripts/pin-operator-key.mts --clear     # release builds with no built-in key
 ```
 
-It checks the whole list first, then writes `ios/Config/Pinning.xcconfig` and `android/pinning.properties`. Compare the printed key with the one your server shows before you ship. Only a public key goes in the app, never a private one. A new operator key needs a new build. The Registry screen says whether the build has a key.
+It checks the whole list first, then writes the release key in `ios/Config/Pinning.xcconfig` and `android/pinning.properties`. Compare the printed key with the one your server shows before you ship. Only a public key goes in the app, never a private one. A new operator key needs a new build. The Registry screen says whether the build has a key.
 
-The builds in this repository have **no** built-in key, so they work with any demo server. The TestFlight build 202612091912 (9 December 2026) is different: it opens the hosted demo (https://tabbat-production.up.railway.app) and has that server's key built in (`rPwE5Z5ofDdQb5GuDKLziFkJQ-S8O_qltb3QssZR8uU`). Release builds open the hosted demo by default; debug builds open `http://localhost:3000`.
+As committed in this repository:
+
+- **Release builds** are pinned to the hosted demo's key (`rPwE5Z5ofDdQb5GuDKLziFkJQ-S8O_qltb3QssZR8uU`) and open the hosted demo (https://tabbat-production.up.railway.app) by default. Pointed at any other server, they show **Wrong registry**. The TestFlight build 202612091912 (9 December 2026) is built this way.
+- **Debug builds** have no key and open `http://localhost:3000`, so they work with any local demo server. They trust the key the server sends.
+
+To run your own registry, re-pin with the script above and rebuild.
 
 ## Limits
 
-- Without a built-in key, the phone must trust the list the server gives it the first time. A fake server could give a fake list.
+- A build without a built-in key (any debug build) must trust the list the server gives it the first time. A fake server could give a fake list.
 - Fact-checks and "In review" answers come from the server and are not proved on the phone.
 - It needs a connection. Nothing works offline.
 - Buttons and labels are in English. Only answers are in five languages, and four of those await review.

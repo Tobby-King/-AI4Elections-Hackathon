@@ -14,7 +14,7 @@ A native app for voters, the same as the iPhone app in `../ios`. Staff tools sta
    ./gradlew installDebug        # needs JDK 17+ and an emulator or phone connected
    ```
 
-3. On the emulator the app reaches your computer at `http://10.0.2.2:3000`, which is the default. On a real phone, enter your server's address in **About**. Your computer's address on the same Wi-Fi works, for example `http://192.168.1.4:3000`.
+3. On the emulator the app reaches your computer at `http://10.0.2.2:3000`, which is the debug build's default. On a real phone, enter your server's address in **About**. Your computer's address on the same Wi-Fi works, for example `http://192.168.1.4:3000`.
 
    `npm run dev` listens only on `localhost`, which the emulator and phones cannot reach. For phone testing, start the server with `npx next dev -H 0.0.0.0 -p 3000` instead.
 
@@ -45,7 +45,9 @@ It remembers the newest entry it saw from each server. If that entry later disap
 
 ## Built-in registry key
 
-Works as on iPhone (see `../ios/README.md`). `scripts/pin-operator-key.mts` writes `pinning.properties`. For one build you can also pass `./gradlew assembleRelease -Ptabbat.operatorKey=<key>`. The build stops if the value is not a public key.
+Works as on iPhone (see `../ios/README.md`). As committed, **release builds** are pinned to the hosted demo's key and open https://tabbat-production.up.railway.app by default. **Debug builds** have no key and open `http://10.0.2.2:3000`, for testing against a local server.
+
+`scripts/pin-operator-key.mts` writes the release key in `pinning.properties`; re-pin it to run your own registry. For one build you can also pass `-Ptabbat.operatorKey=<key>`, which applies to debug and release alike (an empty value unpins a release build). The build stops if the value is not a public key.
 
 ## Limits
 
