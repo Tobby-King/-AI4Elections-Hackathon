@@ -144,7 +144,7 @@ More examples: [matching-errors.md](matching-errors.md), [evaluation-claims.md](
 - **Groups:** region, gender, age and disability were not tested.
 - **Disparities found:** on the second sealed test, recall ranged from 7.8% (Yorùbá) to 34.4% (Pidgin). Yorùbá without tone marks did worst. In the first sealed test's clean run, Pidgin and Igbo had no correct matches. The archive has much less Yorùbá and Igbo text than English and Pidgin.
 - **Mitigations in place:** per-language results are published; translated answers are marked as drafts; when Tabbat is unsure of the language, it asks.
-- **Not yet done:** native-speaker review of all non-English text, and testing with voters from different regions and with disabilities. Keyword features in triage favour words the team thought of.
+- **Not yet done:** a second native-speaker review of the non-English text (one reviewer per language checked it on 10 December 2026), and testing with voters from different regions and with disabilities. Keyword features in triage favour words the team thought of.
 
 ## Uncertainty and abstention
 
