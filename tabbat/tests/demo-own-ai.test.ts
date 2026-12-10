@@ -43,3 +43,14 @@ test("outside the public demo nothing is removed", () => {
   assert.equal(process.env.ANTHROPIC_API_KEY, "sk-test");
   assert.equal(process.env.TABBAT_LLM_URL, "http://ollama:11434/v1");
 });
+
+test("Ask Tabbat plans with the built-in rules unless TABBAT_PLANNER=model", async () => {
+  const { plannerUsesModel } = await import("../src/lib/insights");
+  delete process.env.TABBAT_PLANNER;
+  assert.equal(plannerUsesModel(), false);
+  process.env.TABBAT_PLANNER = " Model ";
+  assert.equal(plannerUsesModel(), true);
+  process.env.TABBAT_PLANNER = "rules";
+  assert.equal(plannerUsesModel(), false);
+  delete process.env.TABBAT_PLANNER;
+});
