@@ -120,7 +120,7 @@ Tabbat does not write sender phone numbers or chat IDs to its data files. Unmatc
 
 ## AI use
 
-Core checks work without generative AI. Optional AI can write drafts, and a person must approve every draft. AI tools also helped make this project: [disclosure draft](docs/ai-assistance-disclosure.md).
+Core checks work without generative AI. Optional AI can write drafts, and a person must approve every draft. See the [AI declaration](docs/ai-assistance-disclosure.md) for what AI does in Tabbat and which AI tools helped build it.
 
 ## Documents
 
