@@ -182,9 +182,9 @@ the server computes every number, so a planning miss shows the wrong chart, neve
 | Planner | Development set (40) | Held-out set (12) |
 |---|---:|---:|
 | Built-in rules | 100.0% | **58.3%** |
-| Tabbat model (not connected) | not run | not run |
+| Tabbat model (qwen3:4b-instruct) | 62.5% | **41.7%** |
 
-The rules were tuned on the development set, so only the held-out column is a fair estimate. Set TABBAT_LLM_URL and run again to score Tabbat's own model.
+The rules were tuned on the development set, so only the held-out column is a fair estimate. The model does worse than the rules, so Ask Tabbat uses the rules. TABBAT_PLANNER=model turns the model on.
 
 Held-out misses (rules):
 
@@ -194,5 +194,14 @@ Held-out misses (rules):
 - “Is the SMS line working?” → checks[] checks[outcome]
 - “How many verdicts were rated misleading?” → checks[] checks[outcome]
 
+Held-out misses (model):
+
+- “How many rumours did we catch on Telegram?” → checks[outcome] checks[outcome]
+- “Split the verdicts by app” → checks[outcome]
+- “What share of checks were in Yoruba?” → checks[lang]
+- “Which language sends the most altered messages?” → checks[lang,outcome]
+- “How many items are the fact-checkers sitting on?” → queue[status] queue[status] queue[status]
+- “Unreviewed claims per channel” → checks[outcome] checks[outcome] checks[outcome] checks[outcome]
+- “Is the SMS line working?” → checks[outcome] queue[status]
 
 Model weights (trained on the full set): logistics 2.41, urgency 0.82, claimsIssuer 1.28, hasDate 0.82, hasLink 0.03, channelReach -0.78, spread 2.52.

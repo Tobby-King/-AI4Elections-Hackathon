@@ -40,10 +40,10 @@ async function run(name: string, cases: C[]) {
     const t0 = Date.now();
     const p = await modelPlan(c.q);
     const ms = Date.now() - t0;
+    if (hit(c, rulePlan(c.q).widgets)) rulesOk++;
     if (!p) { failed++; misses.push(`FAILED  ${c.q}`); continue; }
     times.push(ms);
     if (hit(c, p.plan.widgets)) ok++; else misses.push(`MISS    ${c.q} → ${p.plan.widgets.map((w) => `${w.dataset}[${w.groupBy}]`).join(" ")}`);
-    if (hit(c, rulePlan(c.q).widgets)) rulesOk++;
   }
   console.log(`\n${name}: ${cases.length} questions`);
   console.log(`  model accuracy  ${((ok / cases.length) * 100).toFixed(1)}%   (built-in rules ${((rulesOk / cases.length) * 100).toFixed(1)}%)`);
