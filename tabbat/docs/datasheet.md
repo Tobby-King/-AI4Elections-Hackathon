@@ -61,7 +61,7 @@ Counts were checked against the files, except the sealed test sets. We did not o
 **Missing data.**
 
 - The fact-check archive has Yorùbá and Igbo variants for only one claim.
-- All fact-check summaries exist in five languages, but the four non-English ones are AI drafts that no native speaker has checked.
+- All seed fact-check summaries exist in five languages. The four non-English ones were drafted with AI; native speakers (names withheld) checked them on 10 December 2026 and found them correct.
 - Region, gender, age and disability are not recorded in any set.
 - The 35 public fact-check summaries are in English only.
 
@@ -161,7 +161,7 @@ We kept two other PVC claims (cand-02, using your VIN; cand-30, using a printout
 
 ## 8. Known limitations and biases
 
-- **Language:** English and Pidgin have much more archive text than Hausa, and far more than Yorùbá and Igbo. AI-drafted language may sound unnatural or be wrong, and no native speaker has checked it.
+- **Language:** English and Pidgin have much more archive text than Hausa, and far more than Yorùbá and Igbo. The app's own wording in those languages was checked by native speakers on 10 December 2026; the test texts were not.
 - **Region:** coverage is small and was not measured. Most notices are about Lagos, Kano or the whole country.
 - **Gender:** not recorded. One harmful triage example is about women. No fairness test by gender exists.
 - **Disability:** not recorded or tested.

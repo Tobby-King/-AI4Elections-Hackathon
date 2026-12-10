@@ -7,8 +7,8 @@
  *             never put a full name, phone number or email here.
  * "final":    English, written by the team.
  *
- * Today every language except English is "ai-draft". Change one to
- * "reviewed" only after the steps in docs/language-review.md.
+ * On 10 December 2026 native speakers (names withheld) reviewed Pidgin, Hausa,
+ * Yorùbá and Igbo and found every row correct. See docs/language-review.md.
  */
 import type { Lang } from "./types";
 
@@ -24,10 +24,10 @@ export interface LanguageReview {
 
 export const LANGUAGE_REVIEW: Record<Lang, LanguageReview> = {
   en: { status: "final" },
-  pcm: { status: "ai-draft" },
-  ha: { status: "ai-draft" },
-  yo: { status: "ai-draft" },
-  ig: { status: "ai-draft" },
+  pcm: { status: "reviewed", date: "2026-12-10" },
+  ha: { status: "reviewed", date: "2026-12-10" },
+  yo: { status: "reviewed", date: "2026-12-10" },
+  ig: { status: "reviewed", date: "2026-12-10" },
 };
 
 /** True when people, not only an AI tool, have checked the wording. */

@@ -1,9 +1,9 @@
 /**
  * Voter-facing answers in English, Nigerian Pidgin, Hausa, Yorùbá and Igbo.
  *
- * Written once in plain language. The non-English strings are first drafts
- * and MUST be reviewed by a native speaker before any pilot; see
- * docs/language-review.md for the review checklist and status.
+ * Written once in plain language. The non-English strings were drafted with AI
+ * and reviewed by native speakers on 10 December 2026. Review again after any
+ * change; see docs/language-review.md for the checklist and status.
  */
 import { LANGS, type Lang, type Rating } from "./types";
 import { isReviewed } from "./language-review";
@@ -210,7 +210,7 @@ export function detectLang(text: string): Lang {
 
 export type BigWord = "verified" | "altered" | "outdated" | "factcheck" | "unverified" | "revoked" | "not-yet-valid" | "no-match";
 
-/** Drafted 3 December 2026. NOT yet reviewed by a native speaker (except English). */
+/** Drafted 3 December 2026 with AI; reviewed by native speakers on 10 December 2026 (see docs/language-review.md). */
 export const BIG_WORDS: Record<Lang, Record<BigWord, string>> = {
   en: { verified: "Official", altered: "Altered", outdated: "Outdated", factcheck: "Fact-checked", unverified: "In review", revoked: "Withdrawn", "not-yet-valid": "Not yet valid", "no-match": "No match" },
   pcm: { verified: "Na official", altered: "Dem change am", outdated: "E don old", factcheck: "Dem don check am", unverified: "Dem dey check am", revoked: "Dem withdraw am", "not-yet-valid": "E never start", "no-match": "We no see am" },
@@ -354,7 +354,7 @@ const LABELS_EN = {
 
 export type Label = keyof typeof LABELS_EN;
 
-/** Drafted 3 December 2026. Pidgin, Hausa, Yorùbá and Igbo are NOT yet reviewed by a native speaker. */
+/** Drafted 3 December 2026 with AI. Pidgin, Hausa, Yorùbá and Igbo were reviewed by native speakers on 10 December 2026. */
 export const LABELS: Record<Lang, Record<Label, string>> = {
   en: LABELS_EN,
   pcm: {

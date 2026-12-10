@@ -104,7 +104,7 @@ Sources: [second sealed test](docs/evaluation-final2.md), [first sealed test](do
 
 - Recall is far too low: 30 of 192 known claims on the clean sealed test. Reworded and chat-style claims were never found (0 of 96). Thirty right answers are too few to promise high precision.
 - "0 of 4,470" does not prove every edit is caught. A full stop after a time, brackets, colons and quote marks are still ignored.
-- There is no record that a native speaker checked the Pidgin, Hausa, Yorùbá or Igbo text. The older test texts were AI-drafted.
+- The Pidgin, Hausa, Yorùbá and Igbo text the app shows was drafted with AI. On 10 December 2026 native speakers (names withheld) checked every row of the [review sheets](docs/language-review.md) and found it correct. The test texts were AI-drafted and were not part of that review.
 - No test by a voter, fact-checker or outside security expert is recorded.
 - One account per person, with roles, but one approver can still publish alone and there is no two-step sign-in. Keys are encrypted on the server, with the encryption key in the same server's settings.
 - Redaction misses names, addresses and some numbers and links.

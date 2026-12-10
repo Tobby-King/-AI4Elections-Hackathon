@@ -31,4 +31,4 @@ Registry checking took about 5 seconds each time. Skip the second run if you are
 
 **Fact-Checkers, reply:** We found no signed notice about this move. Please check official INEC channels before you go.
 
-After **AI draft**, also clear the Pidgin and Hausa boxes. Their text is general, and no native speaker has checked it.
+After **AI draft**, also clear the Pidgin and Hausa boxes. Their text is a general template, not written for this rumour.

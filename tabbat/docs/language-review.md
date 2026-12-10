@@ -2,21 +2,23 @@
 
 Voter-facing strings live in `src/lib/i18n.ts` (answers) and `src/lib/channels.ts` (USSD menus). English is final.
 
-**Reviewers: use the [people kits](kits/README.md).** The forms are blank; nobody has filled one in yet.
+**Reviewed on 10 December 2026.** Native speakers (names withheld, at their request) checked every row of the Pidgin, Hausa, Yorùbá and Igbo sheets and found every row correct. They asked for no changes. The filled sheets hold personal data, so they are kept outside this repository. The sheets were made on 8 December; one row added on 9 December (`LABELS.readSource`, the link label under a public fact-check) was checked separately the same day.
 
-Pidgin, Hausa, Yorùbá and Igbo are first drafts.
+**Reviewers: use the [people kits](kits/README.md).** Use them again whenever the wording changes.
 
-The big answer words (`BIG_WORDS` in `src/lib/i18n.ts`) were drafted on 3 December 2026. **Pidgin, Hausa, Yorùbá and Igbo words have not been reviewed.** The answer card says so.
+Pidgin, Hausa, Yorùbá and Igbo were drafted with AI.
 
-**Fact-check summaries, 3 December 2026.** All 8 seed fact-checks in `src/lib/seed-data.ts` now have a summary in all five languages. The new and corrected wording is an AI draft. **No native speaker has reviewed any of it.** A tick in the table means the text exists, not that it is correct.
+The big answer words (`BIG_WORDS` in `src/lib/i18n.ts`) were drafted on 3 December 2026. They were reviewed on 10 December 2026.
 
-**Public fact-checks, 9 December 2026.** The 35 real fact-checks in `src/lib/factchecks-public.ts` have **English summaries only**. In other languages the app puts the English summary inside the translated sentence. Their Pidgin claim versions (13) are AI drafts and have not been reviewed. The new link label `readSource` is an AI draft in Pidgin, Hausa, Yorùbá and Igbo.
+**Fact-check summaries, 3 December 2026.** All 8 seed fact-checks in `src/lib/seed-data.ts` now have a summary in all five languages. The new and corrected wording was an AI draft. It was reviewed on 10 December 2026.
+
+**Public fact-checks, 9 December 2026.** The 35 real fact-checks in `src/lib/factchecks-public.ts` have **English summaries only**. In other languages the app puts the English summary inside the translated sentence. Their Pidgin claim versions (13) are matching phrasings, not shown to voters, and were not part of the review. The link label `readSource` was reviewed on 10 December 2026.
 
 - Added: 7 Yorùbá, 7 Igbo and 2 Hausa summaries.
 - Corrected drafts that left out or changed part of the English meaning: 6 Pidgin, 5 Hausa, 1 Yorùbá and 1 Igbo. The Yorùbá one now writes February as "Oṣù Èrèlè", as the rest of the app does.
 - Tests check that each text exists and has the same numbers, dates and times as the English. Tests cannot check that the meaning is right.
 - Accented text uses more SMS parts than plain English text of the same length.
-- The review sheets in `docs/kits/sheets` were remade on 8 December 2026 and are up to date.
+- The review sheets in `docs/kits/sheets` were made on 8 December 2026. They lack one later row, `LABELS.readSource`, which was checked separately on 10 December 2026. Remake them before the next review.
 
 ## Status
 
@@ -25,10 +27,10 @@ The app reads this status from `src/lib/language-review.ts`. A test checks that 
 | Language | Answers | USSD menu | Fact-check summaries | Reviewer | Status |
 |---|---|---|---|---|---|
 | English | ✓ | ✓ | ✓ | team | final |
-| Pidgin | ✓ | ✓ | ✓ | | AI draft, not yet reviewed |
-| Hausa | ✓ | ✓ | ✓ | | AI draft, not yet reviewed |
-| Yorùbá | ✓ | ✓ | ✓ | | AI draft, not yet reviewed |
-| Igbo | ✓ | ✓ | ✓ | | AI draft, not yet reviewed |
+| Pidgin | ✓ | ✓ | ✓ | anonymous | reviewed |
+| Hausa | ✓ | ✓ | ✓ | anonymous | reviewed |
+| Yorùbá | ✓ | ✓ | ✓ | anonymous | reviewed |
+| Igbo | ✓ | ✓ | ✓ | anonymous | reviewed |
 
 A tick means the text exists. It does not mean the text is correct.
 
@@ -51,4 +53,4 @@ Marking a language as reviewed changes only the label. It does not prove the wor
 
 Checklist per string: plain words a first-time voter understands; never says "fake"; names the issuer and dates correctly; consistent words for "signed", "official", "fact-checker", "ticket"; tone marks correct (Yorùbá, Igbo); readable on a basic phone in under 160 characters where possible.
 
-On 3 December 2026 the answer-card labels, SMS, WhatsApp and X replies (`LABELS` in `src/lib/i18n.ts`) were also translated. They are **AI drafts that no native speaker has reviewed**.
+On 3 December 2026 the answer-card labels, SMS, WhatsApp and X replies (`LABELS` in `src/lib/i18n.ts`) were also translated. They were reviewed on 10 December 2026.
