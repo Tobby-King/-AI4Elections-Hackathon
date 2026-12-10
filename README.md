@@ -13,7 +13,7 @@
 ## What sets Tabbat apart
 
 - **It checks signatures.** Issuers sign each notice with Ed25519 and add it to a public, hash-chained registry ([`src/lib/registry.ts`](tabbat/src/lib/registry.ts)). Anyone, including the phone apps, can check the whole list again. (A signature is a code that only the real sender can make, and that anyone can check.) The keys are demo keys: no real issuer signs notices yet.
-- **Native iPhone and Android apps.** The phone apps check the signatures on the device itself. The builds in this repository are not pinned: they trust whatever registry key the server sends. A build with the operator's key built in ([`scripts/pin-operator-key.mts`](tabbat/scripts/pin-operator-key.mts)) refuses any other registry. See [iPhone](tabbat/ios/README.md) and [Android](tabbat/android/README.md).
+- **Native iPhone and Android apps.** The phone apps check the signatures on the device itself. Release builds are pinned to the hosted demo's registry key and open that demo by default, so they refuse any other registry. Debug builds are unpinned, for testing against a local server. Another operator re-pins with [`scripts/pin-operator-key.mts`](tabbat/scripts/pin-operator-key.mts). See [iPhone](tabbat/ios/README.md) and [Android](tabbat/android/README.md).
 - **Feature phones too.** People without smartphones can check by USSD and SMS. In this prototype these run in a simulator at `/phone`, and through test webhooks.
 - **A person decides when it is unsure.** Tabbat never calls a claim false on its own. If there is no signature and no earlier fact-check, it says "not verified" and opens a ticket for a person.
 
@@ -73,7 +73,7 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 |---|---|---|
 | ![iPhone verified](tabbat/docs/screenshots/ios-check-verified.png) | ![iPhone wrong registry](tabbat/docs/screenshots/ios-registry-wrong-key.png) | ![Android altered](tabbat/docs/screenshots/android-check-altered.png) |
 
-The builds in this repository are not pinned. They trust whatever registry key the server sends. Only a build with the operator's key built in refuses another registry, as in the middle picture.
+Release builds are pinned to the hosted demo's key, so they refuse another registry as in the middle picture. Debug builds are unpinned for local testing and trust the key the server sends.
 
 A known failure, shown on purpose: the same "election postponed" rumour in Hausa is **not** matched and goes to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)).
 
