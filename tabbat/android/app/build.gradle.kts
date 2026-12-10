@@ -3,13 +3,17 @@ import com.android.build.api.variant.HasUnitTest
 import java.util.Properties
 
 /**
- * The registry operator's PUBLIC key for this build, from pinning.properties or -Ptabbat.operatorKey=...
- * Set it with scripts/pin-operator-key.mts. Empty means not pinned. Never put a private key here.
+ * The registry operator's PUBLIC key. Never put a private key here. Empty means not pinned.
+ * Release builds take it from pinning.properties (set with scripts/pin-operator-key.mts; the committed
+ * key is the hosted demo's). Debug builds have none, for testing against a local server.
+ * -Ptabbat.operatorKey=... overrides both for one build (an empty value unpins a release build).
  */
-val operatorKey: String = (findProperty("tabbat.operatorKey") as String?
+val keyOverride: String? = (findProperty("tabbat.operatorKey") as String?)?.trim()
+val releaseKey: String = keyOverride
     ?: Properties().apply { rootProject.file("pinning.properties").takeIf { it.exists() }?.reader()?.use { load(it) } }
-        .getProperty("tabbat.operatorKey", "")).trim()
-require(operatorKey.isEmpty() || Regex("^[A-Za-z0-9_-]{43}$").matches(operatorKey)) {
+        .getProperty("tabbat.operatorKey", "").trim()
+val debugKey: String = keyOverride ?: ""
+for (k in listOf(releaseKey, debugKey)) require(k.isEmpty() || Regex("^[A-Za-z0-9_-]{43}$").matches(k)) {
     "tabbat.operatorKey must be a 43-character base64url Ed25519 public key, or empty."
 }
 
@@ -30,11 +34,18 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "OPERATOR_KEY", "\"$operatorKey\"")
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "OPERATOR_KEY", "\"$debugKey\"")
+            // The host computer, seen from the emulator.
+            buildConfigField("String", "DEFAULT_SERVER", "\"http://10.0.2.2:3000\"")
+        }
         release {
+            buildConfigField("String", "OPERATOR_KEY", "\"$releaseKey\"")
+            // The hosted public demo, whose key is the committed release key.
+            buildConfigField("String", "DEFAULT_SERVER", "\"https://tabbat-production.up.railway.app\"")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Demo builds are signed with the debug key so they install anywhere. Use your own key for a store.
