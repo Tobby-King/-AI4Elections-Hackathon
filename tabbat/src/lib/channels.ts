@@ -45,7 +45,7 @@ export async function smsReply(text: string, lang?: Lang): Promise<string> {
     const ticket = parseTicket(t);
     if (ticket) return ticketLine(ticket, lang, SMS_MAX);
     const r = await T.verify(t, { channel: "sms", lang });
-    return isBareCheckCode(t) ? codeReply(r, SMS_MAX) : clip(r.short, SMS_MAX);
+    return isBareCheckCode(t) ? codeReply(r, SMS_MAX) : T.withSourceLink(r, r.short, SMS_MAX);
   } catch (e) {
     const reply = problemReply(e, t, lang);
     if (reply) return reply;
