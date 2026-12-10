@@ -3,3 +3,8 @@
 
 # #logos
 # Logos/
+
+# Signing keys. Keep them outside the repo.
+*.jks
+*.keystore
+keystore.properties

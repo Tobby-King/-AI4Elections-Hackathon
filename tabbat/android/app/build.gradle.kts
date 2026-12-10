@@ -13,6 +13,20 @@ val releaseKey: String = keyOverride
     ?: Properties().apply { rootProject.file("pinning.properties").takeIf { it.exists() }?.reader()?.use { load(it) } }
         .getProperty("tabbat.operatorKey", "").trim()
 val debugKey: String = keyOverride ?: ""
+
+/**
+ * Optional release signing. -Ptabbat.keystore=<path> (or the TABBAT_KEYSTORE environment variable) names a
+ * properties file kept outside the repo, with storeFile, storePassword, keyAlias and keyPassword.
+ * Without it, release builds are signed with the debug key as before.
+ */
+fun homePath(p: String) = p.replaceFirst(Regex("^~(?=/|$)"), System.getProperty("user.home"))
+val keystoreProps: Properties? = ((findProperty("tabbat.keystore") as String?) ?: System.getenv("TABBAT_KEYSTORE"))
+    ?.trim()?.takeIf { it.isNotEmpty() }
+    ?.let { file(homePath(it)) }
+    ?.let { f ->
+        require(f.isFile) { "tabbat.keystore: no file at $f" }
+        Properties().apply { f.reader().use { load(it) } }
+    }
 for (k in listOf(releaseKey, debugKey)) require(k.isEmpty() || Regex("^[A-Za-z0-9_-]{43}$").matches(k)) {
     "tabbat.operatorKey must be a 43-character base64url Ed25519 public key, or empty."
 }
@@ -36,6 +50,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (keystoreProps != null) create("release") {
+            fun need(name: String) = requireNotNull(keystoreProps.getProperty(name)?.trim()?.takeIf { it.isNotEmpty() }) {
+                "tabbat.keystore: $name is missing"
+            }
+            storeFile = file(homePath(need("storeFile")))
+            storePassword = need("storePassword")
+            keyAlias = need("keyAlias")
+            keyPassword = need("keyPassword")
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "OPERATOR_KEY", "\"$debugKey\"")
@@ -48,8 +76,9 @@ android {
             buildConfigField("String", "DEFAULT_SERVER", "\"https://tabbat-production.up.railway.app\"")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Demo builds are signed with the debug key so they install anywhere. Use your own key for a store.
-            signingConfig = signingConfigs.getByName("debug")
+            // Signed with the release key when -Ptabbat.keystore is given; otherwise with the debug key,
+            // so demo builds still install anywhere.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

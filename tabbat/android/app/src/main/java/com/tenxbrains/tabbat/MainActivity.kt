@@ -176,7 +176,7 @@ class MainActivity : ComponentActivity() {
             wanted = CHECK
             return
         }
-        // For demos and screenshots: adb shell am start -n com.tenxbrains.tabbat/.MainActivity --ei tab 2 --es check "..." --es server "..."
+        // For demos and screenshots: adb shell am start -n com.tenxbrains.tabbat/.MainActivity --ei tab 3 --es check "..." --es server "..."
         if (i.hasExtra("intro")) introWanted = i.getBooleanExtra("intro", false)
         i.getStringExtra("server")?.let { s -> Settings.clean(s)?.let { Settings.server = it } }
         if (i.hasExtra("tab")) wanted = i.getIntExtra("tab", HOME).coerceIn(0, tabs.lastIndex)

@@ -4,6 +4,26 @@ A native app for voters, the same as the iPhone app in `../ios`. Staff tools sta
 
 > **Demo with invented data.** It is not an INEC service.
 
+## Install the test build
+
+The test build is an APK attached to the [android-test-build release](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/android-test-build). It is a test build for the hosted demo. It opens https://tabbat-production.up.railway.app and trusts only that server's registry key. All the data there is invented.
+
+To install it on an Android 8.0 or newer phone:
+
+1. Download the APK on the phone.
+2. Open it. When Android asks, allow your browser or file app to install unknown apps.
+3. Tap **Install**. If another Tabbat build is already installed, uninstall it first.
+
+The APK is signed with this certificate. Its SHA-256 fingerprint is:
+
+```
+5E:F7:14:D8:9C:C2:38:EA:CB:CB:4F:64:C5:BF:84:E4:02:E0:E5:31:23:3B:23:2C:33:86:84:EB:E2:8E:9D:A0
+```
+
+To check it, run `apksigner verify --print-certs tabbat-android-0.1.0.apk` (from the Android SDK build-tools). The "certificate SHA-256 digest" line must match.
+
+To build it yourself, run `./gradlew assembleRelease` in this folder. The APK is in `app/build/outputs/apk/release/`. Without a key of your own, it is signed with your debug key, so it will not match the fingerprint above. To sign with your own key, put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in a properties file outside the repo and pass `-Ptabbat.keystore=<path to that file>`, or set `TABBAT_KEYSTORE`.
+
 ## Run it
 
 1. In the `tabbat` folder: `npm install`, then `npm run dev`.
@@ -31,7 +51,7 @@ A native app for voters, the same as the iPhone app in `../ios`. Staff tools sta
 For demos and screenshots:
 
 ```bash
-adb shell am start -n com.tenxbrains.tabbat/.MainActivity --ei tab 2                      # open Registry
+adb shell am start -n com.tenxbrains.tabbat/.MainActivity --ei tab 3                      # open Registry
 adb shell am start -n com.tenxbrains.tabbat/.MainActivity --es check "TB-XXXX"           # check text at once
 ```
 
