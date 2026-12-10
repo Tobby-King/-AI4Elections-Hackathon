@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-12-09T18:23:51.591Z",
+  "normalisation": 0.923469387755102,
+  "altered": {
+    "detection": 1,
+    "falseVerified": 0,
+    "falseAltered": 0,
+    "n": 120
+  },
+  "matching": {
+    "threshold": 0.28,
+    "recommended": 0.24,
+    "precision": 1,
+    "recall": 0.5555555555555556,
+    "perLang": [
+      {
+        "lang": "en",
+        "tp": 18,
+        "fp": 0,
+        "fn": 16,
+        "tn": 28,
+        "precision": 1,
+        "recall": 0.5294117647058824,
+        "abstention": 0.7096774193548387,
+        "n": 62
+      },
+      {
+        "lang": "pcm",
+        "tp": 10,
+        "fp": 0,
+        "fn": 8,
+        "tn": 8,
+        "precision": 1,
+        "recall": 0.5555555555555556,
+        "abstention": 0.6153846153846154,
+        "n": 26
+      },
+      {
+        "lang": "ha",
+        "tp": 7,
+        "fp": 0,
+        "fn": 5,
+        "tn": 4,
+        "precision": 1,
+        "recall": 0.5833333333333334,
+        "abstention": 0.5625,
+        "n": 16
+      },
+      {
+        "lang": "yo",
+        "tp": 2,
+        "fp": 0,
+        "fn": 2,
+        "tn": 2,
+        "precision": 1,
+        "recall": 0.5,
+        "abstention": 0.6666666666666666,
+        "n": 6
+      },
+      {
+        "lang": "ig",
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "tn": 2,
+        "precision": 1,
+        "recall": 0.75,
+        "abstention": 0.5,
+        "n": 6
+      }
+    ]
+  },
+  "triage": {
+    "topShare": 1,
+    "baseRate": 0.5,
+    "reviewed": 27,
+    "randomReviewed": 48
+  },
+  "language": {
+    "accuracy": 1,
+    "certainAccuracy": 1,
+    "asked": 0,
+    "n": 30
+  },
+  "planner": {
+    "accuracy": 0.5833333333333334,
+    "engine": "rules",
+    "n": 12
+  }
+}

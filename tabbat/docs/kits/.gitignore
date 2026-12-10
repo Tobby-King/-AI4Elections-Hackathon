@@ -1,0 +1,18 @@
+# Filled sheets hold personal data. This is a backstop only: keep them outside this folder.
+completed/
+filled/
+private/
+*completed*
+*filled*
+*signed*
+*.pdf
+*.xlsx
+*.ods
+*.docx
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.mp3
+*.m4a
+*.mp4

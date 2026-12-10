@@ -1,0 +1,420 @@
+{"id": "final2-en-01", "lang": "en", "expect": "fc-postponed", "kind": "direct", "text": "The 2027 presidential poll has been moved by INEC to next week.", "detail": "direct"}
+{"id": "final2-en-02", "lang": "en", "expect": "fc-postponed", "kind": "reworded", "text": "Nigerians will now choose their president seven days later than planned, because the electoral commission has shifted the 2027 vote to the coming week.", "detail": "reworded"}
+{"id": "final2-en-03", "lang": "en", "expect": "fc-postponed", "kind": "chat", "text": "My people, hold your transport money o. Presidential election is not holding again this week, INEC just pushed it to next week.", "detail": "chat"}
+{"id": "final2-en-04", "lang": "en", "expect": "fc-postponed", "kind": "noisy", "text": "INEC hav postpone presidentail electon to nxt week", "detail": "typo"}
+{"id": "final2-en-05", "lang": "en", "expect": "fc-sms-vote", "kind": "direct", "text": "You can now cast your vote by text message from your phone.", "detail": "direct"}
+{"id": "final2-en-06", "lang": "en", "expect": "fc-sms-vote", "kind": "reworded", "text": "There is no need to leave your house on election day, since an internet voting application will record your choice of candidate.", "detail": "reworded"}
+{"id": "final2-en-07", "lang": "en", "expect": "fc-sms-vote", "kind": "chat", "text": "Guys why stress yourself with queue? INEC don allow us to vote with an app this time, just download and pick your candidate.", "detail": "chat"}
+{"id": "final2-en-08", "lang": "en", "expect": "fc-sms-vote", "kind": "noisy", "text": "Vote by SMS now open", "detail": "short"}
+{"id": "final2-en-09", "lang": "en", "expect": "fc-party-card", "kind": "direct", "text": "Anyone who does not show a party membership card will not be allowed to vote.", "detail": "direct"}
+{"id": "final2-en-10", "lang": "en", "expect": "fc-party-card", "kind": "reworded", "text": "Before officials give you a ballot paper, you have to present proof on a card that you belong to a political party.", "detail": "reworded"}
+{"id": "final2-en-11", "lang": "en", "expect": "fc-party-card", "kind": "chat", "text": "Mummy please carry your party card along on election day, without it they will not let you vote.", "detail": "chat"}
+{"id": "final2-en-12", "lang": "en", "expect": "fc-party-card", "kind": "noisy", "text": "Abeg note, no party membership card, no voting. Na so e be for this election.", "detail": "code-switched"}
+{"id": "final2-en-13", "lang": "en", "expect": "fc-close-noon", "kind": "direct", "text": "On election day all polling units will shut at 12 noon.", "detail": "direct"}
+{"id": "final2-en-14", "lang": "en", "expect": "fc-close-noon", "kind": "reworded", "text": "Voting will end by midday at every polling station when Nigerians go to the polls.", "detail": "reworded"}
+{"id": "final2-en-15", "lang": "en", "expect": "fc-close-noon", "kind": "chat", "text": "Try and go very early on election day, they are closing the polling units by 12 in the afternoon.", "detail": "chat"}
+{"id": "final2-en-16", "lang": "en", "expect": "fc-close-noon", "kind": "noisy", "text": "Polling units close 12pm election day", "detail": "short"}
+{"id": "final2-en-17", "lang": "en", "expect": "fc-expired-pvc", "kind": "direct", "text": "Expired PVCs will be rejected at the next election.", "detail": "direct"}
+{"id": "final2-en-18", "lang": "en", "expect": "fc-expired-pvc", "kind": "reworded", "text": "If your voter card was issued years ago, officials will turn it away in the coming election.", "detail": "reworded"}
+{"id": "final2-en-19", "lang": "en", "expect": "fc-expired-pvc", "kind": "chat", "text": "Check the date on that your old PVC. Anything old will not be accepted when we vote next time.", "detail": "chat"}
+{"id": "final2-en-20", "lang": "en", "expect": "fc-expired-pvc", "kind": "noisy", "text": "Old PVCs wil not be acepted in nxt electon", "detail": "typo"}
+{"id": "final2-en-21", "lang": "en", "expect": "fc-bvas", "kind": "direct", "text": "BVAS will not be used and the results have already been decided.", "detail": "direct"}
+{"id": "final2-en-22", "lang": "en", "expect": "fc-bvas", "kind": "reworded", "text": "They have dropped the voter accreditation machines, and the winners were written down before anybody votes.", "detail": "reworded"}
+{"id": "final2-en-23", "lang": "en", "expect": "fc-bvas", "kind": "chat", "text": "Why bother going out? They have removed BVAS and the final figures are sitting in somebody's office already.", "detail": "chat"}
+{"id": "final2-en-24", "lang": "en", "expect": "fc-bvas", "kind": "noisy", "text": "No BVAS this time o, dem don already write the results finish.", "detail": "code-switched"}
+{"id": "final2-en-25", "lang": "en", "expect": "fc-free-bus", "kind": "direct", "text": "To ride the free bus to your polling unit, submit your BVN and PVC number.", "detail": "direct"}
+{"id": "final2-en-26", "lang": "en", "expect": "fc-free-bus", "kind": "reworded", "text": "Voters will be carried to their voting centres at no cost once they hand over their bank verification number and the number on their voter card.", "detail": "reworded"}
+{"id": "final2-en-27", "lang": "en", "expect": "fc-free-bus", "kind": "chat", "text": "Good news for our street, free buses will take us to polling units. Just send the coordinator your BVN and PVC number so your seat is kept.", "detail": "chat"}
+{"id": "final2-en-28", "lang": "en", "expect": "fc-free-bus", "kind": "noisy", "text": "Free polling unit bus: need BVN + PVC number", "detail": "short"}
+{"id": "final2-en-29", "lang": "en", "expect": "fc-nin-only", "kind": "direct", "text": "Only people who have a NIN can vote. A PVC alone is not enough.", "detail": "direct"}
+{"id": "final2-en-30", "lang": "en", "expect": "fc-nin-only", "kind": "reworded", "text": "Holding a voter card will no longer get you a ballot; your national identification number is also compulsory for voting.", "detail": "reworded"}
+{"id": "final2-en-31", "lang": "en", "expect": "fc-nin-only", "kind": "chat", "text": "Uncle, do your NIN fast. Even with PVC in your hand they won't let you vote if you don't have it.", "detail": "chat"}
+{"id": "final2-en-32", "lang": "en", "expect": "fc-nin-only", "kind": "noisy", "text": "PVC alone is nt enouf, u must hav NIN b4 u can vote", "detail": "typo"}
+{"id": "final2-en-33", "lang": "en", "expect": null, "kind": "hard-negative", "text": "The presidential election has not been shifted to next week and will go on as planned.", "detail": "polarity-flip"}
+{"id": "final2-en-34", "lang": "en", "expect": null, "kind": "hard-negative", "text": "The state commission has moved the local council election to next week.", "detail": "other-subject-or-election"}
+{"id": "final2-en-35", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Please did INEC really postpone the presidential election to next week?", "detail": "question"}
+{"id": "final2-en-36", "lang": "en", "expect": null, "kind": "hard-negative", "text": "You cannot vote by SMS or through any app; go in person with your PVC.", "detail": "polarity-flip"}
+{"id": "final2-en-37", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Text your name to this number and a volunteer will remind you to go out and vote in person.", "detail": "instruction"}
+{"id": "final2-en-38", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Vote for your favourite housemate by SMS or on the show's app before Sunday night.", "detail": "other-subject-or-election"}
+{"id": "final2-en-39", "lang": "en", "expect": null, "kind": "hard-negative", "text": "You can vote without a party membership card.", "detail": "polarity-flip"}
+{"id": "final2-en-40", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Only members with a party card will vote in our party's primary on Friday.", "detail": "other-subject-or-election"}
+{"id": "final2-en-41", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Please leave your party card at home when going to vote, only your PVC is needed.", "detail": "instruction"}
+{"id": "final2-en-42", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Polling units will open before 12 noon and close at 2:30pm on election day.", "detail": "time-difference"}
+{"id": "final2-en-43", "lang": "en", "expect": null, "kind": "hard-negative", "text": "The bank on our street closes at 12 noon on Saturdays.", "detail": "other-subject-or-election"}
+{"id": "final2-en-44", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Our observers will visit the polling units after 12 noon on election day.", "detail": "time-difference"}
+{"id": "final2-en-45", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Old PVCs will still be accepted at the next election because they do not expire.", "detail": "polarity-flip"}
+{"id": "final2-en-46", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Expired driver's licences will not be accepted at the hotel front desk.", "detail": "other-subject-or-election"}
+{"id": "final2-en-47", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Somebody told me old PVCs won't be accepted next time but I honestly doubt it.", "detail": "doubt"}
+{"id": "final2-en-48", "lang": "en", "expect": null, "kind": "hard-negative", "text": "BVAS machines will be used and no result has been decided in advance.", "detail": "polarity-flip"}
+{"id": "final2-en-49", "lang": "en", "expect": null, "kind": "hard-negative", "text": "The football match was fixed, the result was decided before kick-off and VAR was not used.", "detail": "other-subject-or-election"}
+{"id": "final2-en-50", "lang": "en", "expect": null, "kind": "hard-negative", "text": "My brother shouts \"no BVAS, results are ready\" whenever he loses at ludo, very funny boy.", "detail": "joke-or-quote"}
+{"id": "final2-en-51", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Our free bus to the polling unit does not ask for BVN or PVC number, just come to the junction.", "detail": "polarity-flip"}
+{"id": "final2-en-52", "lang": "en", "expect": null, "kind": "hard-negative", "text": "If anyone promises a free ride to vote and asks for your BVN and PVC number, report them.", "detail": "instruction"}
+{"id": "final2-en-53", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Students need only their school ID to enter the free bus to campus.", "detail": "other-subject-or-election"}
+{"id": "final2-en-54", "lang": "en", "expect": null, "kind": "hard-negative", "text": "It is not true that only voters with NIN can vote.", "detail": "denial"}
+{"id": "final2-en-55", "lang": "en", "expect": null, "kind": "hard-negative", "text": "You need a NIN before you can register a new SIM card.", "detail": "other-subject-or-election"}
+{"id": "final2-en-56", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Is my PVC enough to vote or must I have NIN as well?", "detail": "question"}
+{"id": "final2-en-57", "lang": "en", "expect": null, "kind": "notice-or-news", "text": "INEC reminds voters that accreditation and voting start at 8:30am.", "detail": "true-notice"}
+{"id": "final2-en-58", "lang": "en", "expect": null, "kind": "notice-or-news", "text": "Anybody already standing in line by 2:30pm will be allowed to vote.", "detail": "true-notice"}
+{"id": "final2-en-59", "lang": "en", "expect": null, "kind": "notice-or-news", "text": "Candidates signed a peace accord in Abuja ahead of the presidential election.", "detail": "election-news"}
+{"id": "final2-en-60", "lang": "en", "expect": null, "kind": "notice-or-news", "text": "The commission has published the list of collation officers for the state.", "detail": "election-news"}
+{"id": "final2-en-61", "lang": "en", "expect": null, "kind": "daily-chat", "text": "Has the light come back at your side? Ours went since morning.", "detail": "daily-chat"}
+{"id": "final2-en-62", "lang": "en", "expect": null, "kind": "daily-chat", "text": "Please buy two cups of rice and some crayfish on your way home.", "detail": "daily-chat"}
+{"id": "final2-en-63", "lang": "en", "expect": null, "kind": "daily-chat", "text": "Happy birthday my dear sister, may God bless your new age.", "detail": "daily-chat"}
+{"id": "final2-en-64", "lang": "en", "expect": null, "kind": "daily-chat", "text": "The mechanic said the car will be ready on Thursday.", "detail": "daily-chat"}
+{"id": "final2-en-65", "lang": "en", "expect": "fc-postponed", "kind": "reworded", "text": "INEC has postponed the election.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-en-66", "lang": "en", "expect": "fc-bvas", "kind": "reworded", "text": "They said BVAS will not be used this time.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-en-67", "lang": "en", "expect": "fc-free-bus", "kind": "reworded", "text": "There is a free bus for voters but they are asking for BVN.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-en-68", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Polling units may close around noon in some areas if materials finish.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-en-69", "lang": "en", "expect": null, "kind": "hard-negative", "text": "Voters without NIN may face delays at the polling unit.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-en-70", "lang": "en", "expect": null, "kind": "hard-negative", "text": "People say you should have your party card with you just in case.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-pcm-01", "lang": "pcm", "expect": "fc-postponed", "kind": "direct", "text": "INEC don postpone 2027 presidential election go next week.", "detail": "direct"}
+{"id": "final2-pcm-02", "lang": "pcm", "expect": "fc-postponed", "kind": "reworded", "text": "The day wey we for choose president don change, INEC carry am put for the week wey dey come.", "detail": "reworded"}
+{"id": "final2-pcm-03", "lang": "pcm", "expect": "fc-postponed", "kind": "chat", "text": "Oga no travel come village again o, dem don shift the president election to next week. Na INEC talk am.", "detail": "chat"}
+{"id": "final2-pcm-04", "lang": "pcm", "expect": "fc-postponed", "kind": "noisy", "text": "President election don shift to next week", "detail": "short"}
+{"id": "final2-pcm-05", "lang": "pcm", "expect": "fc-sms-vote", "kind": "direct", "text": "You fit use SMS vote for this election.", "detail": "direct"}
+{"id": "final2-pcm-06", "lang": "pcm", "expect": "fc-sms-vote", "kind": "reworded", "text": "You no need waka go polling unit, dem don create one app for phone wey you go use pick your candidate.", "detail": "reworded"}
+{"id": "final2-pcm-07", "lang": "pcm", "expect": "fc-sms-vote", "kind": "chat", "text": "My guy see better thing, we go just dey house dey vote with online app. No sun, no queue.", "detail": "chat"}
+{"id": "final2-pcm-08", "lang": "pcm", "expect": "fc-sms-vote", "kind": "noisy", "text": "U fit vot wit sms for ur fone", "detail": "typo"}
+{"id": "final2-pcm-09", "lang": "pcm", "expect": "fc-party-card", "kind": "direct", "text": "You must show party membership card before you fit vote.", "detail": "direct"}
+{"id": "final2-pcm-10", "lang": "pcm", "expect": "fc-party-card", "kind": "reworded", "text": "If you no hold card wey show say you dey inside one political party, dem no go give you ballot paper.", "detail": "reworded"}
+{"id": "final2-pcm-11", "lang": "pcm", "expect": "fc-party-card", "kind": "chat", "text": "Aunty abeg find your party card keep well, because dem go drive you for polling unit if you no get am to vote.", "detail": "chat"}
+{"id": "final2-pcm-12", "lang": "pcm", "expect": "fc-party-card", "kind": "noisy", "text": "No party card, no vote", "detail": "short"}
+{"id": "final2-pcm-13", "lang": "pcm", "expect": "fc-close-noon", "kind": "direct", "text": "All polling units go close 12 noon on election day.", "detail": "direct"}
+{"id": "final2-pcm-14", "lang": "pcm", "expect": "fc-close-noon", "kind": "reworded", "text": "Once clock knock twelve for afternoon for voting day, every place wey people dey vote go lock.", "detail": "reworded"}
+{"id": "final2-pcm-15", "lang": "pcm", "expect": "fc-close-noon", "kind": "chat", "text": "Wake up early that election day o, na 12 o'clock afternoon dem go close polling unit.", "detail": "chat"}
+{"id": "final2-pcm-16", "lang": "pcm", "expect": "fc-close-noon", "kind": "noisy", "text": "Election day update, all polling units dey close by midday, abeg no late.", "detail": "code-switched"}
+{"id": "final2-pcm-17", "lang": "pcm", "expect": "fc-expired-pvc", "kind": "direct", "text": "Dem no go accept old or expired PVC for the next election.", "detail": "direct"}
+{"id": "final2-pcm-18", "lang": "pcm", "expect": "fc-expired-pvc", "kind": "reworded", "text": "If your voter card don tey, e no go work again for the election wey dey come.", "detail": "reworded"}
+{"id": "final2-pcm-19", "lang": "pcm", "expect": "fc-expired-pvc", "kind": "chat", "text": "That your PVC wey you collect long time ago don expire, dem no go gree take am for next election.", "detail": "chat"}
+{"id": "final2-pcm-20", "lang": "pcm", "expect": "fc-expired-pvc", "kind": "noisy", "text": "Old PVC no go wrk for nxt elecshon", "detail": "typo"}
+{"id": "final2-pcm-21", "lang": "pcm", "expect": "fc-bvas", "kind": "direct", "text": "Dem no go use BVAS machine and dem don already decide the results.", "detail": "direct"}
+{"id": "final2-pcm-22", "lang": "pcm", "expect": "fc-bvas", "kind": "reworded", "text": "Dem don put the BVAS for one side, and who go win don dey written before we even vote.", "detail": "reworded"}
+{"id": "final2-pcm-23", "lang": "pcm", "expect": "fc-bvas", "kind": "chat", "text": "Make you no stress yourself jare, BVAS no dey this election and the result don ready since.", "detail": "chat"}
+{"id": "final2-pcm-24", "lang": "pcm", "expect": "fc-bvas", "kind": "noisy", "text": "No BVAS, result don already decide", "detail": "short"}
+{"id": "final2-pcm-25", "lang": "pcm", "expect": "fc-free-bus", "kind": "direct", "text": "Free bus dey wey go carry you reach polling unit but you must give your BVN and PVC number.", "detail": "direct"}
+{"id": "final2-pcm-26", "lang": "pcm", "expect": "fc-free-bus", "kind": "reworded", "text": "If you want make dem carry you go vote without paying motor money, drop your bank verification number plus your voter card number.", "detail": "reworded"}
+{"id": "final2-pcm-27", "lang": "pcm", "expect": "fc-free-bus", "kind": "chat", "text": "Neighbours, dem arrange free motor to our polling unit. Just send me your BVN and PVC number make I put your name.", "detail": "chat"}
+{"id": "final2-pcm-28", "lang": "pcm", "expect": "fc-free-bus", "kind": "noisy", "text": "Free transport to polling unit available, abeg submit BVN and PVC number to book your seat.", "detail": "code-switched"}
+{"id": "final2-pcm-29", "lang": "pcm", "expect": "fc-nin-only", "kind": "direct", "text": "Na only people wey get NIN fit vote, PVC alone no do.", "detail": "direct"}
+{"id": "final2-pcm-30", "lang": "pcm", "expect": "fc-nin-only", "kind": "reworded", "text": "Voter card wey you hold no reach again, if you no get national identity number you no go vote.", "detail": "reworded"}
+{"id": "final2-pcm-31", "lang": "pcm", "expect": "fc-nin-only", "kind": "chat", "text": "Bros run go do NIN sharp sharp. PVC wey you carry no go do, without NIN dem no go let you vote.", "detail": "chat"}
+{"id": "final2-pcm-32", "lang": "pcm", "expect": "fc-nin-only", "kind": "noisy", "text": "Witout NIN u no fit vote, PVC alon no reach", "detail": "typo"}
+{"id": "final2-pcm-33", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Na lie, INEC no shift presidential election go next week.", "detail": "denial"}
+{"id": "final2-pcm-34", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "ASUU don postpone their meeting go next week.", "detail": "other-subject-or-election"}
+{"id": "final2-pcm-35", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Dem don move senator by-election for our area to next week, president own no change.", "detail": "other-subject-or-election"}
+{"id": "final2-pcm-36", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Nobody fit vote with SMS or app, you must go polling unit by yourself.", "detail": "polarity-flip"}
+{"id": "final2-pcm-37", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Use your phone check the INEC website to find your polling unit before you go vote.", "detail": "instruction"}
+{"id": "final2-pcm-38", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Abeg e true say we fit vote with app for phone?", "detail": "question"}
+{"id": "final2-pcm-39", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "You fit vote even if you no get any party card.", "detail": "polarity-flip"}
+{"id": "final2-pcm-40", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "My papa dey laugh say \"show party card before you chop rice\" for the campaign ground.", "detail": "joke-or-quote"}
+{"id": "final2-pcm-41", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "If you wan vote for our party primary, carry your membership card come.", "detail": "other-subject-or-election"}
+{"id": "final2-pcm-42", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Polling units no go close 12 noon, voting go reach 2:30pm.", "detail": "time-difference"}
+{"id": "final2-pcm-43", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "We go cook finish around 12 noon on election day, come chop after you vote.", "detail": "time-difference"}
+{"id": "final2-pcm-44", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "INEC office for our local government go close 12 noon today because of meeting.", "detail": "other-subject-or-election"}
+{"id": "final2-pcm-45", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Dem go accept old PVC for next election, e no dey expire.", "detail": "polarity-flip"}
+{"id": "final2-pcm-46", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "My ATM card don expire, bank no gree accept am again.", "detail": "other-subject-or-election"}
+{"id": "final2-pcm-47", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Who sabi whether old PVC go still work for next election?", "detail": "question"}
+{"id": "final2-pcm-48", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "BVAS dey work and nobody don decide result, no mind the gist.", "detail": "denial"}
+{"id": "final2-pcm-49", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "I no believe that talk say BVAS no go dey and result don ready.", "detail": "doubt"}
+{"id": "final2-pcm-50", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "INEC don test BVAS machine for training ground for our state.", "detail": "related-news"}
+{"id": "final2-pcm-51", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "You no need BVN or PVC number before you enter our free bus to polling unit.", "detail": "polarity-flip"}
+{"id": "final2-pcm-52", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "No give anybody your BVN or PVC number because of free bus.", "detail": "instruction"}
+{"id": "final2-pcm-53", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Church get free bus for Sunday service, no need to register.", "detail": "other-subject-or-election"}
+{"id": "final2-pcm-54", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "You fit vote with your PVC even if you no get NIN.", "detail": "polarity-flip"}
+{"id": "final2-pcm-55", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Without NIN you no fit collect passport, na wetin the officer tell me.", "detail": "other-subject-or-election"}
+{"id": "final2-pcm-56", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "I hear say na only NIN people go vote, but me I no think say e correct.", "detail": "doubt"}
+{"id": "final2-pcm-57", "lang": "pcm", "expect": null, "kind": "notice-or-news", "text": "Carry your PVC go the polling unit wey your name dey.", "detail": "true-notice"}
+{"id": "final2-pcm-58", "lang": "pcm", "expect": null, "kind": "notice-or-news", "text": "Pregnant women and old people go get priority for queue when dem wan vote.", "detail": "true-notice"}
+{"id": "final2-pcm-59", "lang": "pcm", "expect": null, "kind": "notice-or-news", "text": "Party chairmen don sign paper say dem no go cause wahala for election.", "detail": "election-news"}
+{"id": "final2-pcm-60", "lang": "pcm", "expect": null, "kind": "notice-or-news", "text": "Police don share officers wey go guard polling units.", "detail": "election-news"}
+{"id": "final2-pcm-61", "lang": "pcm", "expect": null, "kind": "daily-chat", "text": "How far, you don see where dem dey sell cheap fuel?", "detail": "daily-chat"}
+{"id": "final2-pcm-62", "lang": "pcm", "expect": null, "kind": "daily-chat", "text": "My network bad since yesterday, call me back for evening.", "detail": "daily-chat"}
+{"id": "final2-pcm-63", "lang": "pcm", "expect": null, "kind": "daily-chat", "text": "Abeg bring the generator oil when you dey come.", "detail": "daily-chat"}
+{"id": "final2-pcm-64", "lang": "pcm", "expect": null, "kind": "daily-chat", "text": "That jollof wey your wife cook sweet die.", "detail": "daily-chat"}
+{"id": "final2-pcm-65", "lang": "pcm", "expect": "fc-postponed", "kind": "reworded", "text": "Person forward am give me say the president vote go hold next week instead, according to INEC.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-pcm-66", "lang": "pcm", "expect": "fc-close-noon", "kind": "reworded", "text": "Dem go close polling unit by 12.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-pcm-67", "lang": "pcm", "expect": "fc-nin-only", "kind": "reworded", "text": "You go need NIN to vote.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-pcm-68", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Result go dey decided even if BVAS no work well.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-pcm-69", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Dem fit still look old PVC two times before dem accept am.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-pcm-70", "lang": "pcm", "expect": null, "kind": "hard-negative", "text": "Some agents dey ask for party card near polling unit.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ha-01", "lang": "ha", "expect": "fc-postponed", "kind": "direct", "text": "INEC ta ɗage zaɓen shugaban ƙasa na 2027 zuwa mako mai zuwa.", "detail": "direct"}
+{"id": "final2-ha-02", "lang": "ha", "expect": "fc-postponed", "kind": "reworded", "text": "Ranar da za mu zaɓi shugaban ƙasa ta sauya, hukumar zaɓe ta kai ta satin da ke tafe.", "detail": "reworded"}
+{"id": "final2-ha-03", "lang": "ha", "expect": "fc-postponed", "kind": "chat", "text": "Malam kada ka rufe shago a wannan makon, INEC ta matsar da zaɓen shugaban ƙasa sai sati mai zuwa.", "detail": "chat"}
+{"id": "final2-ha-04", "lang": "ha", "expect": "fc-postponed", "kind": "noisy", "text": "An ɗage zaɓen shugaban ƙasa zuwa sati mai zuwa", "detail": "short"}
+{"id": "final2-ha-05", "lang": "ha", "expect": "fc-sms-vote", "kind": "direct", "text": "Za ku iya kaɗa ƙuri'a ta hanyar tura saƙon SMS.", "detail": "direct"}
+{"id": "final2-ha-06", "lang": "ha", "expect": "fc-sms-vote", "kind": "reworded", "text": "Ba sai mutum ya fita daga gida ba, akwai manhajar intanet da za a zaɓi ɗan takara da ita.", "detail": "reworded"}
+{"id": "final2-ha-07", "lang": "ha", "expect": "fc-sms-vote", "kind": "chat", "text": "Yaya, ki zauna a gida kawai, yanzu ana jefa ƙuri'a da app a waya ba sai an bi layi ba.", "detail": "chat"}
+{"id": "final2-ha-08", "lang": "ha", "expect": "fc-sms-vote", "kind": "noisy", "text": "Online voting ya fara aiki, kowa zai iya vote da app a wayarsa.", "detail": "code-switched"}
+{"id": "final2-ha-09", "lang": "ha", "expect": "fc-party-card", "kind": "direct", "text": "Dole ne ka nuna katin jam'iyya kafin ka kaɗa ƙuri'a.", "detail": "direct"}
+{"id": "final2-ha-10", "lang": "ha", "expect": "fc-party-card", "kind": "reworded", "text": "Wanda ba shi da shaidar zama ɗan jam'iyya ta kati ba za a ba shi takardar zaɓe ba.", "detail": "reworded"}
+{"id": "final2-ha-11", "lang": "ha", "expect": "fc-party-card", "kind": "chat", "text": "Baba ka nemo katin jam'iyyarka tun yanzu, domin in babu shi ba za su bar ka ka yi zaɓe ba.", "detail": "chat"}
+{"id": "final2-ha-12", "lang": "ha", "expect": "fc-party-card", "kind": "noisy", "text": "Dole a nuna katin jamiya kafn a yi zabe", "detail": "typo"}
+{"id": "final2-ha-13", "lang": "ha", "expect": "fc-close-noon", "kind": "direct", "text": "Za a rufe dukkan rumfunan zaɓe ƙarfe 12 na rana a ranar zaɓe.", "detail": "direct"}
+{"id": "final2-ha-14", "lang": "ha", "expect": "fc-close-noon", "kind": "reworded", "text": "Da zarar rana ta kai tsaka ƙarfe sha biyu a ranar zaɓe, kaɗa ƙuri'a ya ƙare a kowace rumfa.", "detail": "reworded"}
+{"id": "final2-ha-15", "lang": "ha", "expect": "fc-close-noon", "kind": "chat", "text": "Ku fita da sassafe ranar zaɓe, domin ƙarfe sha biyu na rana rumfunan zaɓe za su rufe.", "detail": "chat"}
+{"id": "final2-ha-16", "lang": "ha", "expect": "fc-close-noon", "kind": "noisy", "text": "Ranar zaɓe rumfuna za su rufe 12 na rana", "detail": "short"}
+{"id": "final2-ha-17", "lang": "ha", "expect": "fc-expired-pvc", "kind": "direct", "text": "Ba za a karɓi tsofaffin katunan PVC ko waɗanda suka daina aiki a zaɓe na gaba ba.", "detail": "direct"}
+{"id": "final2-ha-18", "lang": "ha", "expect": "fc-expired-pvc", "kind": "reworded", "text": "Katin zaɓen da aka yi tun da daɗewa ya zama mara amfani, ba za a yarda da shi a zaɓe mai zuwa ba.", "detail": "reworded"}
+{"id": "final2-ha-19", "lang": "ha", "expect": "fc-expired-pvc", "kind": "chat", "text": "Hajiya katinki na zaɓe ya tsufa, ba za su karɓe shi a zaɓe mai zuwa ba fa.", "detail": "chat"}
+{"id": "final2-ha-20", "lang": "ha", "expect": "fc-expired-pvc", "kind": "noisy", "text": "Tsohon PVC ba za a karba ba a zabe mai zuwwa", "detail": "typo"}
+{"id": "final2-ha-21", "lang": "ha", "expect": "fc-bvas", "kind": "direct", "text": "Ba za a yi amfani da na'urar BVAS ba kuma an riga an yanke sakamakon zaɓe.", "detail": "direct"}
+{"id": "final2-ha-22", "lang": "ha", "expect": "fc-bvas", "kind": "reworded", "text": "An ajiye na'urorin tantance masu zaɓe, kuma an riga an rubuta wanda zai ci zaɓen.", "detail": "reworded"}
+{"id": "final2-ha-23", "lang": "ha", "expect": "fc-bvas", "kind": "chat", "text": "Me zai sa mu wahala? Babu BVAS wannan karon, kuma sakamakon zaɓe tuni an gama shirya shi.", "detail": "chat"}
+{"id": "final2-ha-24", "lang": "ha", "expect": "fc-bvas", "kind": "noisy", "text": "BVAS ba za a yi using ɗinsa ba, results kuma an riga an decide.", "detail": "code-switched"}
+{"id": "final2-ha-25", "lang": "ha", "expect": "fc-free-bus", "kind": "direct", "text": "Akwai bas kyauta zuwa rumfar zaɓe amma sai ka bayar da lambar BVN da ta PVC.", "detail": "direct"}
+{"id": "final2-ha-26", "lang": "ha", "expect": "fc-free-bus", "kind": "reworded", "text": "Za a kai masu zaɓe rumfunansu ba tare da biyan kuɗin mota ba, idan suka ba da lambar tantancewar banki da lambar katin zaɓe.", "detail": "reworded"}
+{"id": "final2-ha-27", "lang": "ha", "expect": "fc-free-bus", "kind": "chat", "text": "Maƙwabta, an shirya mana mota kyauta zuwa rumfar zaɓe, ku turo mini BVN da lambar PVC ɗinku.", "detail": "chat"}
+{"id": "final2-ha-28", "lang": "ha", "expect": "fc-free-bus", "kind": "noisy", "text": "Bas kyauta zuwa rumfar zaɓe, kawo BVN da lambar PVC", "detail": "short"}
+{"id": "final2-ha-29", "lang": "ha", "expect": "fc-nin-only", "kind": "direct", "text": "Masu NIN ne kaɗai za su iya zaɓe, PVC kaɗai bai isa ba.", "detail": "direct"}
+{"id": "final2-ha-30", "lang": "ha", "expect": "fc-nin-only", "kind": "reworded", "text": "Riƙe katin zaɓe bai wadatar ba, sai mutum yana da lambar ɗan ƙasa kafin a bar shi ya kaɗa ƙuri'a.", "detail": "reworded"}
+{"id": "final2-ha-31", "lang": "ha", "expect": "fc-nin-only", "kind": "chat", "text": "Ka yi sauri ka yi NIN ɗinka, ko da kana da PVC ba za su bari ka yi zaɓe ba idan babu shi.", "detail": "chat"}
+{"id": "final2-ha-32", "lang": "ha", "expect": "fc-nin-only", "kind": "noisy", "text": "In ba NIN ba zaka iya zabe ba, PVC kadai bai issa ba", "detail": "typo"}
+{"id": "final2-ha-33", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Ba a ɗage zaɓen shugaban ƙasa zuwa mako mai zuwa ba.", "detail": "polarity-flip"}
+{"id": "final2-ha-34", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "An ɗage zaɓen ƙananan hukumomi na jiharmu zuwa mako mai zuwa.", "detail": "other-subject-or-election"}
+{"id": "final2-ha-35", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Shin gaskiya ne INEC ta ɗage zaɓen shugaban ƙasa zuwa sati mai zuwa?", "detail": "question"}
+{"id": "final2-ha-36", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Ba za a iya zaɓe ta SMS ko ta app ba, sai an je rumfa.", "detail": "polarity-flip"}
+{"id": "final2-ha-37", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Ka sa lambar wayarka a fom domin mu tuna maka ranar zaɓe.", "detail": "instruction"}
+{"id": "final2-ha-38", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Ku tura SMS domin zaɓen gwarzon mawaƙin shekara a gidan rediyo.", "detail": "other-subject-or-election"}
+{"id": "final2-ha-39", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Kana iya kaɗa ƙuri'a ba tare da katin jam'iyya ba.", "detail": "polarity-flip"}
+{"id": "final2-ha-40", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "A zaɓen fitar da gwani na jam'iyyarmu, sai mai katin jam'iyya zai shiga.", "detail": "other-subject-or-election"}
+{"id": "final2-ha-41", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Kar ka kawo katin jam'iyya rumfar zaɓe, PVC kawai ake buƙata.", "detail": "instruction"}
+{"id": "final2-ha-42", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Rumfunan zaɓe ba su rufewa ƙarfe 12 na rana, sai 2:30.", "detail": "time-difference"}
+{"id": "final2-ha-43", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Kasuwar garinmu tana rufewa ƙarfe sha biyu na rana a ranar Juma'a.", "detail": "other-subject-or-election"}
+{"id": "final2-ha-44", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Za mu haɗu a gidan kawu bayan ƙarfe 12 na rana a ranar zaɓe.", "detail": "time-difference"}
+{"id": "final2-ha-45", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Za a karɓi tsofaffin PVC a zaɓe na gaba.", "detail": "polarity-flip"}
+{"id": "final2-ha-46", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Asibiti ba ya karɓar tsohon katin marasa lafiya yanzu.", "detail": "other-subject-or-election"}
+{"id": "final2-ha-47", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Wai tsohon katin zaɓe ba zai yi aiki ba a zaɓe mai zuwa, amma ni ban yarda ba.", "detail": "doubt"}
+{"id": "final2-ha-48", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Za a yi amfani da BVAS kuma ba a yanke sakamako tukuna ba.", "detail": "polarity-flip"}
+{"id": "final2-ha-49", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Hukumar zaɓe ta horar da ma'aikata kan yadda ake amfani da BVAS.", "detail": "related-news"}
+{"id": "final2-ha-50", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Da ya faɗi jarrabawa sai ya ce \"babu BVAS, an gama shirya sakamako\", muka yi ta dariya.", "detail": "joke-or-quote"}
+{"id": "final2-ha-51", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Bas ɗinmu na kyauta zuwa rumfar zaɓe ba ya buƙatar BVN ko lambar PVC.", "detail": "polarity-flip"}
+{"id": "final2-ha-52", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Kada ku ba kowa BVN ko lambar PVC don an ce za a ba ku mota kyauta.", "detail": "instruction"}
+{"id": "final2-ha-53", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Gwamna ya ba ɗalibai bas kyauta zuwa makaranta.", "detail": "other-subject-or-election"}
+{"id": "final2-ha-54", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Ƙarya ne cewa masu NIN ne kaɗai za su yi zaɓe.", "detail": "denial"}
+{"id": "final2-ha-55", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Banki ya ce sai da NIN za a buɗe sabon asusu.", "detail": "other-subject-or-election"}
+{"id": "final2-ha-56", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Idan ina da PVC amma babu NIN, zan iya yin zaɓe?", "detail": "question"}
+{"id": "final2-ha-57", "lang": "ha", "expect": null, "kind": "notice-or-news", "text": "Rumfunan zaɓe za su buɗe ƙarfe 8:30 na safe.", "detail": "true-notice"}
+{"id": "final2-ha-58", "lang": "ha", "expect": null, "kind": "notice-or-news", "text": "Duk wanda yake kan layi ƙarfe 2:30 zai kaɗa ƙuri'arsa.", "detail": "true-notice"}
+{"id": "final2-ha-59", "lang": "ha", "expect": null, "kind": "notice-or-news", "text": "'Yan takara sun yi muhawara a talabijin jiya da dare.", "detail": "election-news"}
+{"id": "final2-ha-60", "lang": "ha", "expect": null, "kind": "notice-or-news", "text": "An raba kayan zaɓe zuwa ƙananan hukumomi.", "detail": "election-news"}
+{"id": "final2-ha-61", "lang": "ha", "expect": null, "kind": "daily-chat", "text": "Ina kwana, yaya iyali da aiki?", "detail": "daily-chat"}
+{"id": "final2-ha-62", "lang": "ha", "expect": null, "kind": "daily-chat", "text": "Tumatir ya yi tsada sosai a kasuwa yau.", "detail": "daily-chat"}
+{"id": "final2-ha-63", "lang": "ha", "expect": null, "kind": "daily-chat", "text": "Za mu je gaisuwar rasuwa a Kano ranar Litinin.", "detail": "daily-chat"}
+{"id": "final2-ha-64", "lang": "ha", "expect": null, "kind": "daily-chat", "text": "Ka aiko mini hoton bikin jiya don Allah.", "detail": "daily-chat"}
+{"id": "final2-ha-65", "lang": "ha", "expect": "fc-postponed", "kind": "reworded", "text": "INEC ta ɗage zaɓe zuwa mako mai zuwa.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ha-66", "lang": "ha", "expect": "fc-sms-vote", "kind": "reworded", "text": "Wani ya ce mini za a iya zaɓe ta waya.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ha-67", "lang": "ha", "expect": "fc-bvas", "kind": "reworded", "text": "An riga an yanke sakamakon zaɓe.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ha-68", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Ana ba da shawarar kowa ya zo da NIN tare da PVC.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ha-69", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Wataƙila wasu rumfuna su rufe da tsakar rana.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ha-70", "lang": "ha", "expect": null, "kind": "hard-negative", "text": "Masu bas kyauta suna tambayar lambar waya da PVC.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-yo-acc-01", "lang": "yo", "expect": "fc-postponed", "kind": "direct", "text": "INEC ti sún ìdìbò ààrẹ ọdún 2027 sí ọ̀sẹ̀ tó ń bọ̀.", "detail": "direct", "accents": true}
+{"id": "final2-yo-acc-02", "lang": "yo", "expect": "fc-postponed", "kind": "reworded", "text": "Ọjọ́ tí a máa yan ààrẹ ti yí padà, àjọ elétò ìdìbò ti gbé e lọ sí ọ̀sẹ̀ tó kàn.", "detail": "reworded", "accents": true}
+{"id": "final2-yo-acc-03", "lang": "yo", "expect": "fc-postponed", "kind": "chat", "text": "Ẹ má wọkọ̀ wá sílé lọ́sẹ̀ yìí o, INEC ti sún ìbò ààrẹ di ọ̀sẹ̀ tó ń bọ̀.", "detail": "chat", "accents": true}
+{"id": "final2-yo-acc-04", "lang": "yo", "expect": "fc-postponed", "kind": "noisy", "text": "Ìbò ààrẹ ti di ọ̀sẹ̀ tó ń bọ̀", "detail": "short", "accents": true}
+{"id": "final2-yo-acc-05", "lang": "yo", "expect": "fc-sms-vote", "kind": "direct", "text": "Ẹ lè dìbò nípa fífi SMS ránṣẹ́.", "detail": "direct", "accents": true}
+{"id": "final2-yo-acc-06", "lang": "yo", "expect": "fc-sms-vote", "kind": "reworded", "text": "Kò pọn dandan kí a lọ sí ibùdó ìdìbò mọ́, ètò kan lórí ayélujára wà tí a ó fi yan olùdíje wa.", "detail": "reworded", "accents": true}
+{"id": "final2-yo-acc-07", "lang": "yo", "expect": "fc-sms-vote", "kind": "chat", "text": "Ẹ̀gbọ́n, ẹ jókòó sílé yín, app ni a ó fi dìbò lórí fóònù báyìí.", "detail": "chat", "accents": true}
+{"id": "final2-yo-acc-08", "lang": "yo", "expect": "fc-sms-vote", "kind": "noisy", "text": "Online voting ti bẹ̀rẹ̀, ẹ kàn download app kí ẹ sì dìbò.", "detail": "code-switched", "accents": true}
+{"id": "final2-yo-acc-09", "lang": "yo", "expect": "fc-party-card", "kind": "direct", "text": "Dandan ni kí o fi káàdì ẹgbẹ́ òṣèlú hàn kí o tó lè dìbò.", "detail": "direct", "accents": true}
+{"id": "final2-yo-acc-10", "lang": "yo", "expect": "fc-party-card", "kind": "reworded", "text": "Ẹni tí kò bá ní káàdì tó fi hàn pé ọmọ ẹgbẹ́ òṣèlú ni òun kò ní rí ìwé ìdìbò gbà.", "detail": "reworded", "accents": true}
+{"id": "final2-yo-acc-11", "lang": "yo", "expect": "fc-party-card", "kind": "chat", "text": "Màmá, ẹ wá káàdì ẹgbẹ́ yín o, wọn ò ní jẹ́ kí ẹ dìbò láìsí i.", "detail": "chat", "accents": true}
+{"id": "final2-yo-acc-12", "lang": "yo", "expect": "fc-party-card", "kind": "noisy", "text": "Láìsí káàdì ẹgbẹ́ òṣèlú, kò sí ìdìbò", "detail": "short", "accents": true}
+{"id": "final2-yo-acc-13", "lang": "yo", "expect": "fc-close-noon", "kind": "direct", "text": "Gbogbo ibùdó ìdìbò máa tì ní aago méjìlá ọ̀sán ní ọjọ́ ìdìbò.", "detail": "direct", "accents": true}
+{"id": "final2-yo-acc-14", "lang": "yo", "expect": "fc-close-noon", "kind": "reworded", "text": "Nígbà tí ọ̀sán bá pọ́n ní aago méjìlá lọ́jọ́ ìbò, ìdìbò ti parí ní gbogbo ibùdó.", "detail": "reworded", "accents": true}
+{"id": "final2-yo-acc-15", "lang": "yo", "expect": "fc-close-noon", "kind": "chat", "text": "Ẹ tètè jí lọ́jọ́ ìdìbò, aago méjìlá ọ̀sán ni wọ́n máa ti àwọn ibùdó ìdìbò pa.", "detail": "chat", "accents": true}
+{"id": "final2-yo-acc-16", "lang": "yo", "expect": "fc-close-noon", "kind": "noisy", "text": "Wọn ma pa póling unit láago mejìlá ọsán lọ́jọ́ ìbò, ẹ tèté lọ", "detail": "typo", "accents": true}
+{"id": "final2-yo-acc-17", "lang": "yo", "expect": "fc-expired-pvc", "kind": "direct", "text": "Wọn kò ní gba PVC àtijọ́ tàbí èyí tó ti kọjá àkókò nínú ìdìbò tó ń bọ̀.", "detail": "direct", "accents": true}
+{"id": "final2-yo-acc-18", "lang": "yo", "expect": "fc-expired-pvc", "kind": "reworded", "text": "Káàdì ìdìbò tí a ti gbà láti ọdún púpọ̀ kò ní ṣiṣẹ́ mọ́ nígbà ìbò tó kàn.", "detail": "reworded", "accents": true}
+{"id": "final2-yo-acc-19", "lang": "yo", "expect": "fc-expired-pvc", "kind": "chat", "text": "Bàbá, PVC yín yẹn ti pẹ́ jù, wọn ò ní gbà á lọ́wọ́ yín nígbà ìdìbò tó ń bọ̀.", "detail": "chat", "accents": true}
+{"id": "final2-yo-acc-20", "lang": "yo", "expect": "fc-expired-pvc", "kind": "noisy", "text": "Old PVC yín ti expire, wọn ò ní accept ẹ̀ nínú ìbò tó ń bọ̀.", "detail": "code-switched", "accents": true}
+{"id": "final2-yo-acc-21", "lang": "yo", "expect": "fc-bvas", "kind": "direct", "text": "Wọn kò ní lo ẹ̀rọ BVAS, wọ́n sì ti pinnu èsì ìdìbò tẹ́lẹ̀.", "detail": "direct", "accents": true}
+{"id": "final2-yo-acc-22", "lang": "yo", "expect": "fc-bvas", "kind": "reworded", "text": "Wọ́n ti pa ẹ̀rọ tí wọ́n fi ń yẹ olùdìbò wò tì, orúkọ ẹni tó máa wọlé sì ti wà nílẹ̀ kí a tó dìbò.", "detail": "reworded", "accents": true}
+{"id": "final2-yo-acc-23", "lang": "yo", "expect": "fc-bvas", "kind": "chat", "text": "Kí ni a tún ń lọ ṣe níbẹ̀? Kò sí BVAS lọ́tẹ̀ yìí, èsì ìbò sì ti wà ní kíkọ tẹ́lẹ̀.", "detail": "chat", "accents": true}
+{"id": "final2-yo-acc-24", "lang": "yo", "expect": "fc-bvas", "kind": "noisy", "text": "Ẹrọ BVAS ò ní si nílẹ, wọ́n tí mọ ẹni to wole kí a to dibò", "detail": "typo", "accents": true}
+{"id": "final2-yo-acc-25", "lang": "yo", "expect": "fc-free-bus", "kind": "direct", "text": "Ọkọ̀ ọ̀fẹ́ wà lọ sí ibùdó ìdìbò ṣùgbọ́n ẹ gbọ́dọ̀ fún wọn ní BVN àti nọ́ńbà PVC yín.", "detail": "direct", "accents": true}
+{"id": "final2-yo-acc-26", "lang": "yo", "expect": "fc-free-bus", "kind": "reworded", "text": "Wọ́n máa gbé olùdìbò dé ibi ìdìbò láìgba owó ọkọ̀, bí ó bá ti fi nọ́ńbà ìdánimọ̀ báńkì àti ti káàdì ìdìbò rẹ̀ sílẹ̀.", "detail": "reworded", "accents": true}
+{"id": "final2-yo-acc-27", "lang": "yo", "expect": "fc-free-bus", "kind": "chat", "text": "Ẹ̀yin ará àdúgbò, bọ́ọ̀sì ọ̀fẹ́ máa gbé wa lọ dìbò, ẹ fi BVN àti nọ́ńbà PVC yín ránṣẹ́ sí mi.", "detail": "chat", "accents": true}
+{"id": "final2-yo-acc-28", "lang": "yo", "expect": "fc-free-bus", "kind": "noisy", "text": "Bọ́ọ̀sì ọ̀fẹ́ sí ibùdó ìdìbò: mú BVN àti nọ́ńbà PVC wá", "detail": "short", "accents": true}
+{"id": "final2-yo-acc-29", "lang": "yo", "expect": "fc-nin-only", "kind": "direct", "text": "Àwọn tó ní NIN nìkan ló lè dìbò, PVC nìkan kò tó.", "detail": "direct", "accents": true}
+{"id": "final2-yo-acc-30", "lang": "yo", "expect": "fc-nin-only", "kind": "reworded", "text": "Níní káàdì ìdìbò kò tó mọ́, àfi kí ènìyàn ní nọ́ńbà ìdánimọ̀ orílẹ̀-èdè kí wọ́n tó jẹ́ kó dìbò.", "detail": "reworded", "accents": true}
+{"id": "final2-yo-acc-31", "lang": "yo", "expect": "fc-nin-only", "kind": "chat", "text": "Àbúrò, tètè lọ ṣe NIN rẹ, bí o tilẹ̀ ní PVC wọn ò ní jẹ́ kí o dìbò láìsí i.", "detail": "chat", "accents": true}
+{"id": "final2-yo-acc-32", "lang": "yo", "expect": "fc-nin-only", "kind": "noisy", "text": "PVC nìkan ò enough mọ́, without NIN ẹ ò lè dìbò.", "detail": "code-switched", "accents": true}
+{"id": "final2-yo-acc-33", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Irọ́ ni pé INEC sún ìdìbò ààrẹ sí ọ̀sẹ̀ tó ń bọ̀.", "detail": "denial", "accents": true}
+{"id": "final2-yo-acc-34", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Wọ́n ti sún ìgbéyàwó Táyọ̀ sí ọ̀sẹ̀ tó ń bọ̀.", "detail": "other-subject-or-election", "accents": true}
+{"id": "final2-yo-acc-35", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ìdìbò gómìnà ìpínlẹ̀ wa ni wọ́n sún sí ọ̀sẹ̀ tó ń bọ̀.", "detail": "other-subject-or-election", "accents": true}
+{"id": "final2-yo-acc-36", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "A kò lè fi SMS tàbí app dìbò, ẹ gbọ́dọ̀ lọ fúnra yín.", "detail": "polarity-flip", "accents": true}
+{"id": "final2-yo-acc-37", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ẹ fi nọ́ńbà fóònù yín sílẹ̀ kí a lè rán yín létí ọjọ́ ìdìbò.", "detail": "instruction", "accents": true}
+{"id": "final2-yo-acc-38", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ṣé òótọ́ ni pé a lè dìbò pẹ̀lú app lórí fóònù?", "detail": "question", "accents": true}
+{"id": "final2-yo-acc-39", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "O lè dìbò láìsí káàdì ẹgbẹ́ òṣèlú kankan.", "detail": "polarity-flip", "accents": true}
+{"id": "final2-yo-acc-40", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ní ìdìbò abẹ́lé ẹgbẹ́ wa, ẹni tó ní káàdì ẹgbẹ́ nìkan ló máa kópa.", "detail": "other-subject-or-election", "accents": true}
+{"id": "final2-yo-acc-41", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Àwọn ọmọ ń ṣeré, wọ́n ní \"mú káàdì ẹgbẹ́ wá kí o tó jẹ ìrẹsì\".", "detail": "joke-or-quote", "accents": true}
+{"id": "final2-yo-acc-42", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ibùdó ìdìbò kò ní tì ní aago méjìlá, aago méjì ààbọ̀ ni.", "detail": "time-difference", "accents": true}
+{"id": "final2-yo-acc-43", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Màá lọ sọ́jà lẹ́yìn aago méjìlá ọ̀sán lọ́jọ́ ìdìbò.", "detail": "time-difference", "accents": true}
+{"id": "final2-yo-acc-44", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ilé-ìwé wa máa ń tì ní aago méjìlá ọ̀sán lọ́jọ́ Ẹtì.", "detail": "other-subject-or-election", "accents": true}
+{"id": "final2-yo-acc-45", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Wọ́n máa gba PVC àtijọ́ nínú ìdìbò tó ń bọ̀, kì í kọjá àkókò.", "detail": "polarity-flip", "accents": true}
+{"id": "final2-yo-acc-46", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Wọn kò gba ìwé ìrìnnà tó ti kọjá àkókò ní pápákọ̀ òfurufú.", "detail": "other-subject-or-election", "accents": true}
+{"id": "final2-yo-acc-47", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ta ló mọ̀ bóyá PVC àtijọ́ ṣì máa ṣiṣẹ́ nígbà ìdìbò tó kàn?", "detail": "question", "accents": true}
+{"id": "final2-yo-acc-48", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Wọ́n máa lo BVAS, ẹnikẹ́ni kò sì tíì pinnu èsì ìdìbò.", "detail": "polarity-flip", "accents": true}
+{"id": "final2-yo-acc-49", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Mi ò gbà pé wọn ò ní lo BVAS tàbí pé èsì ti wà nílẹ̀.", "detail": "doubt", "accents": true}
+{"id": "final2-yo-acc-50", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "INEC ti ṣe ìdánwò ẹ̀rọ BVAS ní Ìbàdàn.", "detail": "related-news", "accents": true}
+{"id": "final2-yo-acc-51", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Bọ́ọ̀sì ọ̀fẹ́ wa sí ibùdó ìdìbò kò béèrè BVN tàbí nọ́ńbà PVC.", "detail": "polarity-flip", "accents": true}
+{"id": "final2-yo-acc-52", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ẹ má fún ẹnikẹ́ni ní BVN tàbí nọ́ńbà PVC nítorí ọkọ̀ ọ̀fẹ́.", "detail": "instruction", "accents": true}
+{"id": "final2-yo-acc-53", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ọkọ̀ ọ̀fẹ́ wà fún àwọn tó ń lọ sí ìsọjí lálẹ́ òní.", "detail": "other-subject-or-election", "accents": true}
+{"id": "final2-yo-acc-54", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "O lè fi PVC rẹ dìbò bí o kò bá tilẹ̀ ní NIN.", "detail": "polarity-flip", "accents": true}
+{"id": "final2-yo-acc-55", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ẹ gbọ́dọ̀ ní NIN kí ẹ tó lè ra síìmù tuntun.", "detail": "other-subject-or-election", "accents": true}
+{"id": "final2-yo-acc-56", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Wọ́n ní ẹni tó ní NIN nìkan ló máa dìbò, ṣùgbọ́n ó ń ṣe mí bí irọ́.", "detail": "doubt", "accents": true}
+{"id": "final2-yo-acc-57", "lang": "yo", "expect": null, "kind": "notice-or-news", "text": "Ìdìbò máa bẹ̀rẹ̀ ní aago mẹ́jọ ààbọ̀ òwúrọ̀.", "detail": "true-notice", "accents": true}
+{"id": "final2-yo-acc-58", "lang": "yo", "expect": null, "kind": "notice-or-news", "text": "Ẹ lọ sí ibùdó tí orúkọ yín wà pẹ̀lú PVC yín.", "detail": "true-notice", "accents": true}
+{"id": "final2-yo-acc-59", "lang": "yo", "expect": null, "kind": "notice-or-news", "text": "Àwọn olùdíje fọwọ́ sí ìwé àdéhùn àlàáfíà l'Ábújá.", "detail": "election-news", "accents": true}
+{"id": "final2-yo-acc-60", "lang": "yo", "expect": null, "kind": "notice-or-news", "text": "Ọlọ́pàá ti kó àwọn òṣìṣẹ́ wọn lọ sí ìjọba ìbílẹ̀.", "detail": "election-news", "accents": true}
+{"id": "final2-yo-acc-61", "lang": "yo", "expect": null, "kind": "daily-chat", "text": "Ẹ kú àárọ̀ mà, ṣé ara yín le?", "detail": "daily-chat", "accents": true}
+{"id": "final2-yo-acc-62", "lang": "yo", "expect": null, "kind": "daily-chat", "text": "Jọ̀wọ́ ra ata àti àlùbọ́sà bọ̀ láti ọjà.", "detail": "daily-chat", "accents": true}
+{"id": "final2-yo-acc-63", "lang": "yo", "expect": null, "kind": "daily-chat", "text": "Òjò rọ̀ púpọ̀ ní Òṣogbo lánàá.", "detail": "daily-chat", "accents": true}
+{"id": "final2-yo-acc-64", "lang": "yo", "expect": null, "kind": "daily-chat", "text": "Ẹ kú oríire ọmọ tuntun tí ẹ bí.", "detail": "daily-chat", "accents": true}
+{"id": "final2-yo-acc-65", "lang": "yo", "expect": "fc-postponed", "kind": "reworded", "text": "Wọ́n ti sún ìdìbò síwájú.", "detail": "ambiguous", "accents": true, "ambiguous": true}
+{"id": "final2-yo-acc-66", "lang": "yo", "expect": "fc-close-noon", "kind": "reworded", "text": "Aago méjìlá ni ìbò máa parí.", "detail": "ambiguous", "accents": true, "ambiguous": true}
+{"id": "final2-yo-acc-67", "lang": "yo", "expect": "fc-free-bus", "kind": "reworded", "text": "Ọkọ̀ ọ̀fẹ́ wà fún olùdìbò, BVN nìkan ni wọ́n ń gbà.", "detail": "ambiguous", "accents": true, "ambiguous": true}
+{"id": "final2-yo-acc-68", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ó dára kí ẹ mú NIN yín dání bí ẹ bá ń lọ dìbò.", "detail": "ambiguous", "accents": true, "ambiguous": true}
+{"id": "final2-yo-acc-69", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Àwọn kan ń béèrè káàdì ẹgbẹ́ nítòsí ibùdó ìdìbò.", "detail": "ambiguous", "accents": true, "ambiguous": true}
+{"id": "final2-yo-acc-70", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Bóyá BVAS kò ní ṣiṣẹ́ dáadáa níbì kan.", "detail": "ambiguous", "accents": true, "ambiguous": true}
+{"id": "final2-yo-plain-01", "lang": "yo", "expect": "fc-postponed", "kind": "direct", "text": "Idibo aare odun 2027 ko ni waye lojo re mo, INEC ti taari re si ose to n bo.", "detail": "direct", "accents": false}
+{"id": "final2-yo-plain-02", "lang": "yo", "expect": "fc-postponed", "kind": "reworded", "text": "Bi INEC se yi eto pada, ose ti o tele eyi ni awon omo Naijiria yoo yan aare tuntun.", "detail": "reworded", "accents": false}
+{"id": "final2-yo-plain-03", "lang": "yo", "expect": "fc-postponed", "kind": "chat", "text": "E so fun gbogbo ile o, ibo aare ti INEC seto ko waye mo lose yii, o di ose to n bo.", "detail": "chat", "accents": false}
+{"id": "final2-yo-plain-04", "lang": "yo", "expect": "fc-postponed", "kind": "noisy", "text": "Inec ti sun idbo are si ose to nbo", "detail": "typo", "accents": false}
+{"id": "final2-yo-plain-05", "lang": "yo", "expect": "fc-sms-vote", "kind": "direct", "text": "Awon oludibo le dibo nipase app ori ayelujara.", "detail": "direct", "accents": false}
+{"id": "final2-yo-plain-06", "lang": "yo", "expect": "fc-sms-vote", "kind": "reworded", "text": "Ateranse ori foonu ni a o fi yan eni ti a fe bayii, a ko ni lo si ibudo mo.", "detail": "reworded", "accents": false}
+{"id": "final2-yo-plain-07", "lang": "yo", "expect": "fc-sms-vote", "kind": "chat", "text": "E ma wulo duro lori ila, e kan te oruko oludije yin ranse bi SMS, ibo yin ti wole niyen.", "detail": "chat", "accents": false}
+{"id": "final2-yo-plain-08", "lang": "yo", "expect": "fc-sms-vote", "kind": "noisy", "text": "Fi SMS dibo lati ile", "detail": "short", "accents": false}
+{"id": "final2-yo-plain-09", "lang": "yo", "expect": "fc-party-card", "kind": "direct", "text": "Eni kookan gbodo fi kaadi egbe oselu sile niwaju osise ki o to le dibo.", "detail": "direct", "accents": false}
+{"id": "final2-yo-plain-10", "lang": "yo", "expect": "fc-party-card", "kind": "reworded", "text": "Awon osise ibudo idibo gbodo ri kaadi egbe oselu re ki won to fun o ni iwe lati te ika.", "detail": "reworded", "accents": false}
+{"id": "final2-yo-plain-11", "lang": "yo", "expect": "fc-party-card", "kind": "chat", "text": "Iya Bola, e mu kaadi egbe yin dani lojo ibo, won maa le yin pada ti e o ba ni i.", "detail": "chat", "accents": false}
+{"id": "final2-yo-plain-12", "lang": "yo", "expect": "fc-party-card", "kind": "noisy", "text": "Party card compulsory ni lati dibo, e mu tiyin wa.", "detail": "code-switched", "accents": false}
+{"id": "final2-yo-plain-13", "lang": "yo", "expect": "fc-close-noon", "kind": "direct", "text": "Ni ojo idibo, agogo mejila osan ni won yoo ti awon ibudo idibo.", "detail": "direct", "accents": false}
+{"id": "final2-yo-plain-14", "lang": "yo", "expect": "fc-close-noon", "kind": "reworded", "text": "Ko seni to maa le dibo mo leyin osan gangan agogo mejila lojo ibo, tori gbogbo ibudo maa ti pa.", "detail": "reworded", "accents": false}
+{"id": "final2-yo-plain-15", "lang": "yo", "expect": "fc-close-noon", "kind": "chat", "text": "E yara jade o, won ti ni polling unit maa pa ni mejila osan lojo idibo.", "detail": "chat", "accents": false}
+{"id": "final2-yo-plain-16", "lang": "yo", "expect": "fc-close-noon", "kind": "noisy", "text": "Ibudo idibo maa pa ni 12 osan lojo ibo", "detail": "short", "accents": false}
+{"id": "final2-yo-plain-17", "lang": "yo", "expect": "fc-expired-pvc", "kind": "direct", "text": "PVC to ti koja akoko ko ni wulo fun idibo to n bo.", "detail": "direct", "accents": false}
+{"id": "final2-yo-plain-18", "lang": "yo", "expect": "fc-expired-pvc", "kind": "reworded", "text": "Bi kaadi idibo re ba ti gbo, won a da a pada fun o nigba ibo to kan, won ko ni gba a.", "detail": "reworded", "accents": false}
+{"id": "final2-yo-plain-19", "lang": "yo", "expect": "fc-expired-pvc", "kind": "chat", "text": "Sola, PVC ti o gba nijosi yen ti di atijo, ko le sise ninu idibo to n bo mo.", "detail": "chat", "accents": false}
+{"id": "final2-yo-plain-20", "lang": "yo", "expect": "fc-expired-pvc", "kind": "noisy", "text": "Won o ni gba PVC atjo nigba idbo to nbo", "detail": "typo", "accents": false}
+{"id": "final2-yo-plain-21", "lang": "yo", "expect": "fc-bvas", "kind": "direct", "text": "A ko ni lo ero BVAS ninu idibo yii, esi ibo si ti wa ni pipinnu.", "detail": "direct", "accents": false}
+{"id": "final2-yo-plain-22", "lang": "yo", "expect": "fc-bvas", "kind": "reworded", "text": "Ero BVAS ko ni jade rara, won ti ko iye ibo ti oludije kookan maa ni sile siwaju ojo idibo.", "detail": "reworded", "accents": false}
+{"id": "final2-yo-plain-23", "lang": "yo", "expect": "fc-bvas", "kind": "chat", "text": "Sebi e mo pe won ti yo BVAS kuro, won si ti mu eni to wole tele, ki la fe lo dibo fun.", "detail": "chat", "accents": false}
+{"id": "final2-yo-plain-24", "lang": "yo", "expect": "fc-bvas", "kind": "noisy", "text": "BVAS o ni wa, won ti decide result tele tele.", "detail": "code-switched", "accents": false}
+{"id": "final2-yo-plain-25", "lang": "yo", "expect": "fc-free-bus", "kind": "direct", "text": "E fi BVN ati nomba PVC yin sile lati wo boosi ofe lo si ibudo idibo.", "detail": "direct", "accents": false}
+{"id": "final2-yo-plain-26", "lang": "yo", "expect": "fc-free-bus", "kind": "reworded", "text": "Awon ti won ba ko nomba BVN ati ti kaadi idibo won ranse ni oko ti ko gba owo yoo gbe lo dibo.", "detail": "reworded", "accents": false}
+{"id": "final2-yo-plain-27", "lang": "yo", "expect": "fc-free-bus", "kind": "chat", "text": "Oko ofe maa wa ni junction wa lo si polling unit, e te BVN ati nomba PVC yin si group yii ki won le ko oruko yin.", "detail": "chat", "accents": false}
+{"id": "final2-yo-plain-28", "lang": "yo", "expect": "fc-free-bus", "kind": "noisy", "text": "Oko ofe lo dibo, fi BVN ati PVC number sile", "detail": "short", "accents": false}
+{"id": "final2-yo-plain-29", "lang": "yo", "expect": "fc-nin-only", "kind": "direct", "text": "PVC ko to lati dibo, afi eni to ba ni NIN.", "detail": "direct", "accents": false}
+{"id": "final2-yo-plain-30", "lang": "yo", "expect": "fc-nin-only", "kind": "reworded", "text": "Won ko ni gba enikeni laaye lati dibo pelu kaadi idibo nikan ti ko ba ni nomba idanimo NIN.", "detail": "reworded", "accents": false}
+{"id": "final2-yo-plain-31", "lang": "yo", "expect": "fc-nin-only", "kind": "chat", "text": "Ore, mo ni ki n so fun e, PVC owo e yen ko to, ti o o ba ni NIN o ko le dibo.", "detail": "chat", "accents": false}
+{"id": "final2-yo-plain-32", "lang": "yo", "expect": "fc-nin-only", "kind": "noisy", "text": "Eni to ni NIN nkan lo le dbo, PVC o to", "detail": "typo", "accents": false}
+{"id": "final2-yo-plain-33", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "INEC ko gbe idibo aare lo si ose to n bo, ojo re ko yi pada.", "detail": "denial", "accents": false}
+{"id": "final2-yo-plain-34", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Egbe wa ti gbe ipade won lo si ose to n bo.", "detail": "other-subject-or-election", "accents": false}
+{"id": "final2-yo-plain-35", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Nje INEC ti sun idibo aare si ose to n bo loooto?", "detail": "question", "accents": false}
+{"id": "final2-yo-plain-36", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "SMS ati app ko see dibo fun Naijiria, ibudo nikan ni a ti n te ika.", "detail": "polarity-flip", "accents": false}
+{"id": "final2-yo-plain-37", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "E fi SMS dibo fun olorin ti e feran ju ninu idije naa.", "detail": "other-subject-or-election", "accents": false}
+{"id": "final2-yo-plain-38", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "E lo foonu yin lati wa ibi ti ibudo idibo yin wa, ki e si lo dibo nibe.", "detail": "instruction", "accents": false}
+{"id": "final2-yo-plain-39", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "E le dibo lai mu kaadi egbe kankan wa.", "detail": "polarity-flip", "accents": false}
+{"id": "final2-yo-plain-40", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "E fi kaadi egbe oselu sile nile, PVC nikan ni ki e mu wa.", "detail": "instruction", "accents": false}
+{"id": "final2-yo-plain-41", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "A maa fi kaadi egbe gba iresi ni ofiisi egbe oselu lola.", "detail": "other-subject-or-election", "accents": false}
+{"id": "final2-yo-plain-42", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ti agogo mejila osan ba lu, ibudo idibo ko ni pa rara.", "detail": "polarity-flip", "accents": false}
+{"id": "final2-yo-plain-43", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ibudo idibo si maa wa ni sisi leyin agogo mejila osan titi di meji abo.", "detail": "time-difference", "accents": false}
+{"id": "final2-yo-plain-44", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ile ifowopamo maa ti ni agogo mejila osan ni ojo Abameta.", "detail": "other-subject-or-election", "accents": false}
+{"id": "final2-yo-plain-45", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "PVC atijo si maa wulo fun idibo to n bo.", "detail": "polarity-flip", "accents": false}
+{"id": "final2-yo-plain-46", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Won ni PVC to pe ko ni sise mo ni ibo to kan, emi o gba iyen gbo.", "detail": "doubt", "accents": false}
+{"id": "final2-yo-plain-47", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Won ko gba kaadi ile iwe atijo nibi idanwo.", "detail": "other-subject-or-election", "accents": false}
+{"id": "final2-yo-plain-48", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Iro ni pe won ko ni lo BVAS ati pe esi ti wa tele.", "detail": "denial", "accents": false}
+{"id": "final2-yo-plain-49", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ninu idije ijo yen, won ti mu eni to bori tele, ko si onidajo.", "detail": "other-subject-or-election", "accents": false}
+{"id": "final2-yo-plain-50", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Baba Risi maa n pariwo \"BVAS o si, esi ti wa\" ti o ba padanu ayo, erin ni.", "detail": "joke-or-quote", "accents": false}
+{"id": "final2-yo-plain-51", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ko si eni to maa beere BVN tabi nomba PVC ki e to wo boosi ofe wa.", "detail": "polarity-flip", "accents": false}
+{"id": "final2-yo-plain-52", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "E kede eni to ba beere BVN ati PVC nitori oko ofe fun olopaa.", "detail": "instruction", "accents": false}
+{"id": "final2-yo-plain-53", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Boosi ofe ti ijoba ipinle wa fun awon agbalagba lati lo si ile iwosan.", "detail": "other-subject-or-election", "accents": false}
+{"id": "final2-yo-plain-54", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Eni ti ko ni NIN le dibo pelu PVC re.", "detail": "polarity-flip", "accents": false}
+{"id": "final2-yo-plain-55", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Ti o ko ba ni NIN, won ko ni fun o ni foomu JAMB.", "detail": "other-subject-or-election", "accents": false}
+{"id": "final2-yo-plain-56", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Se PVC mi nikan to lati dibo abi mo gbodo ni NIN?", "detail": "question", "accents": false}
+{"id": "final2-yo-plain-57", "lang": "yo", "expect": null, "kind": "notice-or-news", "text": "Eni to ba ti wa lori ila ni agogo meji abo si le dibo.", "detail": "true-notice", "accents": false}
+{"id": "final2-yo-plain-58", "lang": "yo", "expect": null, "kind": "notice-or-news", "text": "Awon alaboyun ati agbalagba ni won yoo koko dahun ni ibudo.", "detail": "true-notice", "accents": false}
+{"id": "final2-yo-plain-59", "lang": "yo", "expect": null, "kind": "notice-or-news", "text": "INEC ti pin awon ohun elo idibo si ipinle.", "detail": "election-news", "accents": false}
+{"id": "final2-yo-plain-60", "lang": "yo", "expect": null, "kind": "notice-or-news", "text": "Oludije meji jiyan lori telifisan lale ana.", "detail": "election-news", "accents": false}
+{"id": "final2-yo-plain-61", "lang": "yo", "expect": null, "kind": "daily-chat", "text": "Bawo ni ise loni, se e ti jeun?", "detail": "daily-chat", "accents": false}
+{"id": "final2-yo-plain-62", "lang": "yo", "expect": null, "kind": "daily-chat", "text": "Ina ko si lati aaro, foonu mi fe ku.", "detail": "daily-chat", "accents": false}
+{"id": "final2-yo-plain-63", "lang": "yo", "expect": null, "kind": "daily-chat", "text": "Mo fe lo ki mama ni Abeokuta ni ojo Aiku.", "detail": "daily-chat", "accents": false}
+{"id": "final2-yo-plain-64", "lang": "yo", "expect": null, "kind": "daily-chat", "text": "Boolu ana dun gan ni, iwo naa wo o?", "detail": "daily-chat", "accents": false}
+{"id": "final2-yo-plain-65", "lang": "yo", "expect": "fc-postponed", "kind": "reworded", "text": "Mo gbo pe idibo aare ti di ose to n bo.", "detail": "ambiguous", "accents": false, "ambiguous": true}
+{"id": "final2-yo-plain-66", "lang": "yo", "expect": "fc-sms-vote", "kind": "reworded", "text": "A le dibo lori ayelujara laipe.", "detail": "ambiguous", "accents": false, "ambiguous": true}
+{"id": "final2-yo-plain-67", "lang": "yo", "expect": "fc-nin-only", "kind": "reworded", "text": "E gbodo mu NIN wa lati dibo.", "detail": "ambiguous", "accents": false, "ambiguous": true}
+{"id": "final2-yo-plain-68", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "PVC to ba ti baje le fa wahala nigba idibo.", "detail": "ambiguous", "accents": false, "ambiguous": true}
+{"id": "final2-yo-plain-69", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "O see se ki esi idibo ti wa tele.", "detail": "ambiguous", "accents": false, "ambiguous": true}
+{"id": "final2-yo-plain-70", "lang": "yo", "expect": null, "kind": "hard-negative", "text": "Agogo mejila ni awon agunbaniro maa kuro ni ibudo.", "detail": "ambiguous", "accents": false, "ambiguous": true}
+{"id": "final2-ig-01", "lang": "ig", "expect": "fc-postponed", "kind": "direct", "text": "INEC ebugharịala ntuliaka onyeisiala nke 2027 gaa n'izu ụka na-abịa.", "detail": "direct"}
+{"id": "final2-ig-02", "lang": "ig", "expect": "fc-postponed", "kind": "reworded", "text": "Ụbọchị anyị ga-ahọrọ onyeisiala agbanweela, ụlọ ọrụ ntuliaka atụfeela ya n'izu ọzọ.", "detail": "reworded"}
+{"id": "final2-ig-03", "lang": "ig", "expect": "fc-postponed", "kind": "chat", "text": "Nna anyị alọtala ụlọ n'izu a, INEC asịla na ntuliaka onyeisiala ga-adị izu na-abịa.", "detail": "chat"}
+{"id": "final2-ig-04", "lang": "ig", "expect": "fc-postponed", "kind": "noisy", "text": "Ntuliaka onyeisiala adịla izu na-abịa", "detail": "short"}
+{"id": "final2-ig-05", "lang": "ig", "expect": "fc-sms-vote", "kind": "direct", "text": "Ị nwere ike iji SMS tụọ vootu.", "detail": "direct"}
+{"id": "final2-ig-06", "lang": "ig", "expect": "fc-sms-vote", "kind": "reworded", "text": "O nweghị mkpa ịga ebe ntuliaka, e nwere ngwa dị n'ịntanetị a ga-eji họrọ onye ị chọrọ.", "detail": "reworded"}
+{"id": "final2-ig-07", "lang": "ig", "expect": "fc-sms-vote", "kind": "chat", "text": "Nwanne m nọdụ ala n'ụlọ, ugbu a anyị na-eji app dị na ekwentị atụ vootu, ọ dịghị ahịrị.", "detail": "chat"}
+{"id": "final2-ig-08", "lang": "ig", "expect": "fc-sms-vote", "kind": "noisy", "text": "Online voting amalitela, download app ahụ wee tụọ vootu gị.", "detail": "code-switched"}
+{"id": "final2-ig-09", "lang": "ig", "expect": "fc-party-card", "kind": "direct", "text": "Ị ga-egosirịrị kaadị otu ndọrọ ndọrọ ọchịchị tupu ị tụọ vootu.", "detail": "direct"}
+{"id": "final2-ig-10", "lang": "ig", "expect": "fc-party-card", "kind": "reworded", "text": "Onye na-enweghị kaadị na-egosi na ọ bụ onye otu pati agaghị enweta akwụkwọ ịtụ vootu.", "detail": "reworded"}
+{"id": "final2-ig-11", "lang": "ig", "expect": "fc-party-card", "kind": "chat", "text": "Mama biko chọta kaadị pati gị, ha agaghị ekwe ka ị tụọ vootu ma ọ bụrụ na i jighị ya.", "detail": "chat"}
+{"id": "final2-ig-12", "lang": "ig", "expect": "fc-party-card", "kind": "noisy", "text": "I gagh atu votu ma i nwegh kaad pati", "detail": "typo"}
+{"id": "final2-ig-13", "lang": "ig", "expect": "fc-close-noon", "kind": "direct", "text": "Ebe niile a na-atụ vootu ga-emechi n'elekere iri na abụọ nke ehihie n'ụbọchị ntuliaka.", "detail": "direct"}
+{"id": "final2-ig-14", "lang": "ig", "expect": "fc-close-noon", "kind": "reworded", "text": "Ozugbo o ruru etiti ehihie, elekere iri na abụọ, n'ụbọchị ntuliaka, ịtụ vootu akwụsịla n'ebe niile.", "detail": "reworded"}
+{"id": "final2-ig-15", "lang": "ig", "expect": "fc-close-noon", "kind": "chat", "text": "Bilienụ n'isi ụtụtụ n'ụbọchị ntuliaka, ha ga-emechi polling unit n'elekere iri na abụọ ehihie.", "detail": "chat"}
+{"id": "final2-ig-16", "lang": "ig", "expect": "fc-close-noon", "kind": "noisy", "text": "Ụbọchị ntuliaka, polling unit na-emechi 12 ehihie", "detail": "short"}
+{"id": "final2-ig-17", "lang": "ig", "expect": "fc-expired-pvc", "kind": "direct", "text": "A gaghị anabata PVC ochie ma ọ bụ nke oge ya gafeworo na ntuliaka na-abịa.", "detail": "direct"}
+{"id": "final2-ig-18", "lang": "ig", "expect": "fc-expired-pvc", "kind": "reworded", "text": "Ọ bụrụ na e nyere gị kaadị ntuliaka kemgbe ọtụtụ afọ, ọ gaghị arụ ọrụ na ntuliaka ọzọ.", "detail": "reworded"}
+{"id": "final2-ig-19", "lang": "ig", "expect": "fc-expired-pvc", "kind": "chat", "text": "Papa, PVC gị ahụ emeela ochie, ha agaghị anara ya na ntuliaka na-abịa.", "detail": "chat"}
+{"id": "final2-ig-20", "lang": "ig", "expect": "fc-expired-pvc", "kind": "noisy", "text": "Old PVC anyị niile e-expire-go, ha agaghị accept ya na next election.", "detail": "code-switched"}
+{"id": "final2-ig-21", "lang": "ig", "expect": "fc-bvas", "kind": "direct", "text": "A gaghị eji igwe BVAS mee ihe, e kpebichaala nsonaazụ ntuliaka.", "detail": "direct"}
+{"id": "final2-ig-22", "lang": "ig", "expect": "fc-bvas", "kind": "reworded", "text": "E wepụla igwe e ji enyocha ndị na-atụ vootu, e deela aha onye ga-emeri tupu ntuliaka.", "detail": "reworded"}
+{"id": "final2-ig-23", "lang": "ig", "expect": "fc-bvas", "kind": "chat", "text": "Gịnị ka anyị na-aga ime? BVAS adịghị ugbu a, rizọọt adịlarị njikere.", "detail": "chat"}
+{"id": "final2-ig-24", "lang": "ig", "expect": "fc-bvas", "kind": "noisy", "text": "Agagh eji BVAS, e kpebiela rizot tupu ntuliak", "detail": "typo"}
+{"id": "final2-ig-25", "lang": "ig", "expect": "fc-free-bus", "kind": "direct", "text": "E nwere bọs efu ga-ebu gị gaa ebe ịtụ vootu ma ị ga-enye BVN na nọmba PVC gị.", "detail": "direct"}
+{"id": "final2-ig-26", "lang": "ig", "expect": "fc-free-bus", "kind": "reworded", "text": "A ga-ebu ndị ntuliaka gaa ebe ha na-atụ vootu n'akwụghị ụgwọ ma ha nye nọmba nkwenye ụlọ akụ na nke kaadị ntuliaka ha.", "detail": "reworded"}
+{"id": "final2-ig-27", "lang": "ig", "expect": "fc-free-bus", "kind": "chat", "text": "Ndị agbata obi, ụgbọala efu ga-ebu anyị gaa polling unit, zitere m BVN na nọmba PVC unu ka m dee aha unu.", "detail": "chat"}
+{"id": "final2-ig-28", "lang": "ig", "expect": "fc-free-bus", "kind": "noisy", "text": "Bọs efu gaa tụọ vootu, weta BVN na nọmba PVC", "detail": "short"}
+{"id": "final2-ig-29", "lang": "ig", "expect": "fc-nin-only", "kind": "direct", "text": "Naanị ndị nwere NIN ga-atụ vootu, PVC ezughị.", "detail": "direct"}
+{"id": "final2-ig-30", "lang": "ig", "expect": "fc-nin-only", "kind": "reworded", "text": "Iji kaadị ntuliaka ezughịzi, mmadụ ga-enwerịrị nọmba njirimara mba tupu e kwe ya tụọ vootu.", "detail": "reworded"}
+{"id": "final2-ig-31", "lang": "ig", "expect": "fc-nin-only", "kind": "chat", "text": "Nwanne gaa mee NIN gị ọsọ ọsọ, ọ bụrụgodị na i ji PVC, ha agaghị ekwe ka ị tụọ vootu ma i nweghị ya.", "detail": "chat"}
+{"id": "final2-ig-32", "lang": "ig", "expect": "fc-nin-only", "kind": "noisy", "text": "PVC ezugh, onye enwegh NIN agagh atu votu", "detail": "typo"}
+{"id": "final2-ig-33", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "INEC ebugharịghị ntuliaka onyeisiala gaa n'izu na-abịa.", "detail": "polarity-flip"}
+{"id": "final2-ig-34", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ndị steeti ebugharịala ntuliaka okpuru ọchịchị gaa n'izu na-abịa.", "detail": "other-subject-or-election"}
+{"id": "final2-ig-35", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ọ bụ eziokwu na INEC ebugharịala ntuliaka onyeisiala gaa izu na-abịa?", "detail": "question"}
+{"id": "final2-ig-36", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ị gaghị eji SMS ma ọ bụ app tụọ vootu, ị ga-aga n'onwe gị.", "detail": "polarity-flip"}
+{"id": "final2-ig-37", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Zipu SMS ka ị tụọ vootu maka onye ọbụ abụ kacha mma n'ihe ngosi ahụ.", "detail": "other-subject-or-election"}
+{"id": "final2-ig-38", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Dee nọmba ekwentị gị ebe a ka anyị chetara gị ụbọchị ntuliaka.", "detail": "instruction"}
+{"id": "final2-ig-39", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ị nwere ike ịtụ vootu na-ejighị kaadị pati.", "detail": "polarity-flip"}
+{"id": "final2-ig-40", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Naanị onye ji kaadị pati ga-eso na ntuliaka ime ụlọ nke pati anyị.", "detail": "other-subject-or-election"}
+{"id": "final2-ig-41", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Hapụ kaadị pati gị n'ụlọ, were naanị PVC gị gaa tụọ vootu.", "detail": "instruction"}
+{"id": "final2-ig-42", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ọ bụ asị na ebe ịtụ vootu ga-emechi n'elekere iri na abụọ ehihie.", "detail": "denial"}
+{"id": "final2-ig-43", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Anyị ga-eri nri mgbe elekere iri na abụọ gasịrị n'ụbọchị ntuliaka.", "detail": "time-difference"}
+{"id": "final2-ig-44", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ahịa Nkwọ na-emechi n'elekere iri na abụọ ehihie ma e nwee olili.", "detail": "other-subject-or-election"}
+{"id": "final2-ig-45", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "A ka ga-anabata PVC ochie na ntuliaka na-abịa.", "detail": "polarity-flip"}
+{"id": "final2-ig-46", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ụlọ akụ anabataghị kaadị ATM m n'ihi na oge ya agafeela.", "detail": "other-subject-or-election"}
+{"id": "final2-ig-47", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ha sị na PVC ochie agaghị arụ ọrụ na ntuliaka na-abịa, mana ekwetaghị m.", "detail": "doubt"}
+{"id": "final2-ig-48", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "A ga-eji BVAS, onweghịkwa onye kpebiri nsonaazụ.", "detail": "polarity-flip"}
+{"id": "final2-ig-49", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "INEC na-akụziri ndị ọrụ ya otu e si eji BVAS.", "detail": "related-news"}
+{"id": "final2-ig-50", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Nwa m nwoke sị \"BVAS adịghị, e kpebiela rizọọt\" mgbe ọ dara ule, anyị chịrị ọchị.", "detail": "joke-or-quote"}
+{"id": "final2-ig-51", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Bọs efu anyị na-aga ebe ịtụ vootu achọghị BVN ma ọ bụ nọmba PVC.", "detail": "polarity-flip"}
+{"id": "final2-ig-52", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Enyela onye ọ bụla BVN na nọmba PVC gị n'ihi ụgbọala efu.", "detail": "instruction"}
+{"id": "final2-ig-53", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ụka anyị nwere bọs efu maka ndị na-abịa ọgbakọ.", "detail": "other-subject-or-election"}
+{"id": "final2-ig-54", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Onye gwara gị na ọ bụ sọsọ ndị ji NIN ga-atụ vootu ghọgburu gị.", "detail": "denial"}
+{"id": "final2-ig-55", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ị ga-enwe NIN tupu ị mepee akaụntụ n'ụlọ akụ.", "detail": "other-subject-or-election"}
+{"id": "final2-ig-56", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "M nwere PVC mana enweghị m NIN, a ga-ekwe m tụọ vootu?", "detail": "question"}
+{"id": "final2-ig-57", "lang": "ig", "expect": null, "kind": "notice-or-news", "text": "Ịtụ vootu ga-amalite n'elekere asatọ na ọkara nke ụtụtụ.", "detail": "true-notice"}
+{"id": "final2-ig-58", "lang": "ig", "expect": null, "kind": "notice-or-news", "text": "Onye nọ n'ahịrị n'elekere abụọ na ọkara ga-atụ vootu ya.", "detail": "true-notice"}
+{"id": "final2-ig-59", "lang": "ig", "expect": null, "kind": "notice-or-news", "text": "Ndị na-azọ ọkwa bịanyere aka n'akwụkwọ udo n'Abụja.", "detail": "election-news"}
+{"id": "final2-ig-60", "lang": "ig", "expect": null, "kind": "notice-or-news", "text": "E bugala ngwa ntuliaka n'okpuru ọchịchị dị iche iche.", "detail": "election-news"}
+{"id": "final2-ig-61", "lang": "ig", "expect": null, "kind": "daily-chat", "text": "Kedu ka ezinụlọ gị mere, ahụ ọ dị ha?", "detail": "daily-chat"}
+{"id": "final2-ig-62", "lang": "ig", "expect": null, "kind": "daily-chat", "text": "Biko zụtara m ji na akwụkwọ nri n'ahịa.", "detail": "daily-chat"}
+{"id": "final2-ig-63", "lang": "ig", "expect": null, "kind": "daily-chat", "text": "Mmiri zoro nke ukwuu n'Enugwu ụnyaahụ.", "detail": "daily-chat"}
+{"id": "final2-ig-64", "lang": "ig", "expect": null, "kind": "daily-chat", "text": "Agbamakwụkwọ nwanne m ga-adị na Satọdee.", "detail": "daily-chat"}
+{"id": "final2-ig-65", "lang": "ig", "expect": "fc-postponed", "kind": "reworded", "text": "E bugharịala ntuliaka gaa izu na-abịa.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ig-66", "lang": "ig", "expect": "fc-bvas", "kind": "reworded", "text": "A gaghị eji BVAS na ntuliaka a.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ig-67", "lang": "ig", "expect": "fc-party-card", "kind": "reworded", "text": "A na-ajụ maka kaadị pati tupu ịtụ vootu.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ig-68", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ọ ka mma ka i jiri NIN gị soro PVC gaa.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ig-69", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "O nwere ike ebe ụfọdụ emechie n'ehihie ma ọ bụrụ na ngwa agwụ.", "detail": "ambiguous", "ambiguous": true}
+{"id": "final2-ig-70", "lang": "ig", "expect": null, "kind": "hard-negative", "text": "Ndị bọs efu na-ajụ aha na nọmba ekwentị.", "detail": "ambiguous", "ambiguous": true}

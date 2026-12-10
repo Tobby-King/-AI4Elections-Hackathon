@@ -1,0 +1,627 @@
+{
+ "note": "Status rules shared by the server and phone tests. Signed with throwaway keys; holds no private keys. Each case: the status messageStatus in src/lib/registry.ts gives that notice at that time.",
+ "entries": [
+  {
+   "seq": 0,
+   "ts": "2026-11-01T08:00:00.000Z",
+   "type": "registry.genesis",
+   "actor": "registry",
+   "keyId": "k_69cf98334e4f",
+   "body": {
+    "publicKey": "Gj3ozDgHOjB-xweVFpFvWxYESfmIisUcnnVdj39Y_Nc"
+   },
+   "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "sig": "IJgggL0E-2zuCru663oY9onfSPTLMgxYv_dCDiH43ZBObVpBlJAb0A4egiuyEzk-FHf8BFHFP9MPoj7NX1RwAA",
+   "hash": "f87bd0bf558fdc85af978edd0d7b4ba3f982c8a19f3372ebd224635e4353ff11"
+  },
+  {
+   "seq": 1,
+   "ts": "2026-11-01T09:00:00.000Z",
+   "type": "issuer.register",
+   "actor": "registry",
+   "keyId": "k_69cf98334e4f",
+   "body": {
+    "issuerId": "inec",
+    "name": "Issuer inec",
+    "shortName": "inec",
+    "role": "commission",
+    "keyId": "k_0aa09c9c1799",
+    "publicKey": "0uZcGyrSWxrN9J_pNXk9Yuy-e1cQMvJl6rUjF237xdo"
+   },
+   "prevHash": "f87bd0bf558fdc85af978edd0d7b4ba3f982c8a19f3372ebd224635e4353ff11",
+   "sig": "YFj-tRgCHACvUI6o1ZbQmJGawpbrVXUW-WI3ZKU4stiMV2l6nS3HJfNSWOWuxjCXcUftbPy8wULdob04zV6jBQ",
+   "hash": "a278f72582715609c2d73d3e74804505e83bfdaedfcb5f80b0e2943dc270760a"
+  },
+  {
+   "seq": 2,
+   "ts": "2026-11-01T09:00:00.000Z",
+   "type": "issuer.register",
+   "actor": "registry",
+   "keyId": "k_69cf98334e4f",
+   "body": {
+    "issuerId": "other",
+    "name": "Issuer other",
+    "shortName": "other",
+    "role": "commission",
+    "keyId": "k_53801e6bc97b",
+    "publicKey": "_ZCxJyGQwnwFygNZ4aPPFBlAXhwiWToadu9I4vDkX9s"
+   },
+   "prevHash": "a278f72582715609c2d73d3e74804505e83bfdaedfcb5f80b0e2943dc270760a",
+   "sig": "2PEKIDG8cjM1t7hOsfHONlicTs54nN5hwQ0-G6saqnINS7LQhmfDvMOUu5F8K8QIKoYf3trauU9iokLeeRmEAw",
+   "hash": "628e3f5275eebf094dcec863f279d1131b0e277e24ed5fe5d933fc7d3d8e8642"
+  },
+  {
+   "seq": 3,
+   "ts": "2026-11-01T09:00:00.000Z",
+   "type": "issuer.register",
+   "actor": "registry",
+   "keyId": "k_69cf98334e4f",
+   "body": {
+    "issuerId": "rotator",
+    "name": "Issuer rotator",
+    "shortName": "rotator",
+    "role": "commission",
+    "keyId": "k_3bff277d941e",
+    "publicKey": "sRB25qtmFhYPa7J1ACtiitsXJp7u1dFUWnh3dUyveGQ"
+   },
+   "prevHash": "628e3f5275eebf094dcec863f279d1131b0e277e24ed5fe5d933fc7d3d8e8642",
+   "sig": "-x1juo4ZOCgxFDGEE5u3lSM-kUVtY8fIfsbEPrdS9Ng1jUYmfBApbeQ23mGwYsV-tdK5WntWsnz1UcnntCLaDg",
+   "hash": "5fa33f97f031a6edcae09757b860758892bd29a2665ecc501254d3339de68f9c"
+  },
+  {
+   "seq": 4,
+   "ts": "2026-11-01T09:00:00.000Z",
+   "type": "issuer.register",
+   "actor": "registry",
+   "keyId": "k_69cf98334e4f",
+   "body": {
+    "issuerId": "rotator2",
+    "name": "Issuer rotator2",
+    "shortName": "rotator2",
+    "role": "commission",
+    "keyId": "k_cd4324976025",
+    "publicKey": "yqeyGwee-8Y6TBO1RLg3EVondZvbBsBWRC-WHgYYkw8"
+   },
+   "prevHash": "5fa33f97f031a6edcae09757b860758892bd29a2665ecc501254d3339de68f9c",
+   "sig": "HPuzU2VgS0Xr1Bo1mTWw4bDSlG9fnwfDknXnW-cV-K80erQNdW9jWPmGbiqYuCGVukPch17kv_k7BS2eXSjxBQ",
+   "hash": "e852feb1f9279aa87d55e0f3ed1043ad2888ae088747d990d612916c96092516"
+  },
+  {
+   "seq": 5,
+   "ts": "2026-11-20T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_future",
+    "checkCode": "TB-0001",
+    "fingerprint": "dc2603cb2c828ff1e7539c280524feec9ef53d06168d8fd383755ff9247faed5",
+    "title": "msg_future",
+    "text": "INEC: the Tofa office is at Market Road.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z"
+   },
+   "prevHash": "e852feb1f9279aa87d55e0f3ed1043ad2888ae088747d990d612916c96092516",
+   "sig": "zWqb2ggO8Mz_4F5xJ0NaachZrHlqFiYNJwcUhzggGBejScQMiKCCjMC5HKZTpcDD0eCNhAE95qbrC5JS6LqsBQ",
+   "hash": "7faa1c336c62629f5c61fb51323176721fab63deecd9638d722a96f14be7804e"
+  },
+  {
+   "seq": 6,
+   "ts": "2026-11-21T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_future_fix",
+    "checkCode": "TB-0002",
+    "fingerprint": "4e7f31e01f7cac0919fc9828d0b1c7a90d73a3e87605de2679e449c4194285e8",
+    "title": "msg_future_fix",
+    "text": "INEC: the Tofa office is at Station Road.",
+    "lang": "en",
+    "validFrom": "2026-12-20T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z",
+    "supersedes": "msg_future"
+   },
+   "prevHash": "7faa1c336c62629f5c61fb51323176721fab63deecd9638d722a96f14be7804e",
+   "sig": "P7qK-5oQcai2sS7u-o7XVm8Rvvt5C5vjmTLoVMrYtXijOiM_7GPpFtxs8e8adLwSYbdjGyegz0kcj1fhTvpODA",
+   "hash": "4f9c2947167eba81b513f774db65bb5cfe7610c2eead2ae42fc3b4a9e81d656d"
+  },
+  {
+   "seq": 7,
+   "ts": "2026-11-20T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_cross",
+    "checkCode": "TB-0003",
+    "fingerprint": "93c2c69fd596f70eb63c95b2d9c82106e4cdddb12cf93b62713e81d8d21622d5",
+    "title": "msg_cross",
+    "text": "INEC: polls open at eight in the morning.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z"
+   },
+   "prevHash": "4f9c2947167eba81b513f774db65bb5cfe7610c2eead2ae42fc3b4a9e81d656d",
+   "sig": "Q8jQHBU0pmWnV79pylVfOxWguu3Md8fwAYPBKtc7F5j6fw87He8_0B2BHsWfHJ_i4hLgRPIbzXr7a3CTrtheCQ",
+   "hash": "c902cc7f8e6bf8617a34a5f00a748340bf3b45498e1b918a469b3f5630067eab"
+  },
+  {
+   "seq": 8,
+   "ts": "2026-11-21T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "other",
+   "keyId": "k_53801e6bc97b",
+   "body": {
+    "messageId": "msg_cross_fix",
+    "checkCode": "TB-0004",
+    "fingerprint": "2f6f688854fbf598ba58fc42e159b78920efc6ea1af6f599f37b27906e14971b",
+    "title": "msg_cross_fix",
+    "text": "Other: polls open at nine in the morning.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z",
+    "supersedes": "msg_cross"
+   },
+   "prevHash": "c902cc7f8e6bf8617a34a5f00a748340bf3b45498e1b918a469b3f5630067eab",
+   "sig": "eCXwZI0HSJxXIqDrtbKRJlXR36vXny3bE6SQbrXS-NCXLFbuIhYqXpifcZmTQxzPkG84pWze3wnYFMh6GpbJCg",
+   "hash": "40461fe43c0cf13ecde6952cfa9cdb126eb05f44dbdd15392c80c01243f9fd47"
+  },
+  {
+   "seq": 9,
+   "ts": "2026-11-20T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_cross_revoke",
+    "checkCode": "TB-0005",
+    "fingerprint": "9ecdfe4f6be3ececa3cb954e5a4f42aea7e89ae59308b5831f50f665fa38d7e1",
+    "title": "msg_cross_revoke",
+    "text": "INEC: collect your voter card at the ward office.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z"
+   },
+   "prevHash": "40461fe43c0cf13ecde6952cfa9cdb126eb05f44dbdd15392c80c01243f9fd47",
+   "sig": "ouhidUwKHOcfohetReKL30hsLKPNInM39TxJhMDZtv-Y-G-lKF_lha2lBuxHvavpWqRbvR4Y5rbJgFEbEJRuCg",
+   "hash": "ec55d6885a25318f800219211c67bd2ae2b8dbabbcbd879034458c2c05315647"
+  },
+  {
+   "seq": 10,
+   "ts": "2026-11-22T08:00:00.000Z",
+   "type": "message.revoke",
+   "actor": "other",
+   "keyId": "k_53801e6bc97b",
+   "body": {
+    "messageId": "msg_cross_revoke",
+    "reason": "test"
+   },
+   "prevHash": "ec55d6885a25318f800219211c67bd2ae2b8dbabbcbd879034458c2c05315647",
+   "sig": "tj-jyezJ_ZMqvJ-nubrtE7sZ5n2VTMLb6C9VpQX8AguTye7um8e3jc6EBh_PPuF_Q_iKitlx_wFztceLfLOlBQ",
+   "hash": "2c3746c72b192c36e38dd9f46fc1751221bada323c3ad637d79b73c088d97f4a"
+  },
+  {
+   "seq": 11,
+   "ts": "2026-11-20T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_replaced",
+    "checkCode": "TB-0006",
+    "fingerprint": "9cf8a0f50aff9fdaf762a476bdf2cc68135ac284128d34fc1ac8225ed9996d9e",
+    "title": "msg_replaced",
+    "text": "INEC: the Gwale office closes at four today.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z"
+   },
+   "prevHash": "2c3746c72b192c36e38dd9f46fc1751221bada323c3ad637d79b73c088d97f4a",
+   "sig": "F2qaM_4vLtUgGYF2rx0Ye49CxEOSxQmF9tmxF9smvBwTJke9artzX8QSbHxjxErIyIK_lSomAlLUjglOWTmvCA",
+   "hash": "0f4373e71d89c48f47fdb8745c4cbb1f5b07cec59b53f665c84b398f15992e24"
+  },
+  {
+   "seq": 12,
+   "ts": "2026-11-21T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_replaced_fix",
+    "checkCode": "TB-0007",
+    "fingerprint": "94fb4194c71ba94678014f1b1896e2963484392c66c481fc065e2339209c1fec",
+    "title": "msg_replaced_fix",
+    "text": "INEC: the Gwale office closes at five today.",
+    "lang": "en",
+    "validFrom": "2026-12-05T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z",
+    "supersedes": "msg_replaced"
+   },
+   "prevHash": "0f4373e71d89c48f47fdb8745c4cbb1f5b07cec59b53f665c84b398f15992e24",
+   "sig": "F9YrpbJOUwGztyz-TxMgz5FRTMDTkqqGarsF974VVXqnaMTL67T9c9gS8LaATsJRYPCVPINKdZ7ei2QMY6ecBg",
+   "hash": "53a508adf88051d7ad90efc9cde0f7a287e4f508d36f5c2fb482cf63012b81f9"
+  },
+  {
+   "seq": 13,
+   "ts": "2026-11-20T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_revoked",
+    "checkCode": "TB-0008",
+    "fingerprint": "3405ca054000d02ee99cf8d3cde0601377f0cd37d6ff24112049d396e49eabc0",
+    "title": "msg_revoked",
+    "text": "INEC: the debate is at the town hall.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z"
+   },
+   "prevHash": "53a508adf88051d7ad90efc9cde0f7a287e4f508d36f5c2fb482cf63012b81f9",
+   "sig": "fAGpPNIC-Wn3FD1-UJefmUQiUsgBWAzOmk9WKIO2_MwzvBQSAqCr9cwsF4Y-FpgO6221ufSlY9ovcqepBJ4lCg",
+   "hash": "4a35c928edf6ea75710445cc51e7f6827235f826e5e2f33b38642a0ac2b959ab"
+  },
+  {
+   "seq": 14,
+   "ts": "2026-11-22T08:00:00.000Z",
+   "type": "message.revoke",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_revoked",
+    "reason": "test"
+   },
+   "prevHash": "4a35c928edf6ea75710445cc51e7f6827235f826e5e2f33b38642a0ac2b959ab",
+   "sig": "oEAsQdVKr8w2t5sKi8thDNH2LlNC68ZBd7FFSNhmwWn8ziQkMx7ayuCoGP3BCX6czBOFXD8TnKAThT1iRTOwCA",
+   "hash": "c75029dafac4f372ea7e1e1ee61e86cee16b5bfb59880c2799bc7c504e6e862c"
+  },
+  {
+   "seq": 15,
+   "ts": "2026-11-20T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_fix_withdrawn_early",
+    "checkCode": "TB-0009",
+    "fingerprint": "c15450a7a57f9c70ebf69513c2ba80ef3e396658d10166817f3a894912119833",
+    "title": "msg_fix_withdrawn_early",
+    "text": "INEC: the Dala office is at Bank Road.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z"
+   },
+   "prevHash": "c75029dafac4f372ea7e1e1ee61e86cee16b5bfb59880c2799bc7c504e6e862c",
+   "sig": "OMTxkqKGt8eIz9wR1113sJWN--rAlcZBT0adkm-DLU-HiL7gN-z27vK9RQgddLvfeLyJhxpX7aFJbacaTqR6Cg",
+   "hash": "b3d2113b159cdd2a800fb33070377ce05eabbdc941b88c856c3df7f3bb67ad8c"
+  },
+  {
+   "seq": 16,
+   "ts": "2026-11-21T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_fix_withdrawn_early_fix",
+    "checkCode": "TB-0010",
+    "fingerprint": "2279940022f0c2e5b745b8a8a9f08d042693f15f3017e490eea7f8ebf26a3321",
+    "title": "msg_fix_withdrawn_early_fix",
+    "text": "INEC: the Dala office is at School Road.",
+    "lang": "en",
+    "validFrom": "2026-12-20T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z",
+    "supersedes": "msg_fix_withdrawn_early"
+   },
+   "prevHash": "b3d2113b159cdd2a800fb33070377ce05eabbdc941b88c856c3df7f3bb67ad8c",
+   "sig": "wY8I4xGEJq9rUipmx3ccWXga8OOhBEBT218EWZMPgn9vsKBXPc8vFskO2m0TeNy6EqR73PoFZIBKsDxBI8RLCw",
+   "hash": "b41a998186e05e23e5a791315c4fa0cdc3c26ac7e68ba1d4f76f951c0e73b757"
+  },
+  {
+   "seq": 17,
+   "ts": "2026-11-25T08:00:00.000Z",
+   "type": "message.revoke",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_fix_withdrawn_early_fix",
+    "reason": "test"
+   },
+   "prevHash": "b41a998186e05e23e5a791315c4fa0cdc3c26ac7e68ba1d4f76f951c0e73b757",
+   "sig": "RnP8TsmHtTXXTurUDmzartOZD3vYaK3548DXBwc-2Vygfc2BqmpR6xXER8BhSOjw-zxVxee1b4G6Q_J5F2SEBA",
+   "hash": "3ca7c827db7a55e2adcedc257cb5e98e86e75418bec1fae41f9c2f0d1502ee8d"
+  },
+  {
+   "seq": 18,
+   "ts": "2026-11-20T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_fix_withdrawn_late",
+    "checkCode": "TB-0011",
+    "fingerprint": "f83c55db6f1ce64c42c705cf2d8ece0871462fba74a92ba51c6eb585a9347982",
+    "title": "msg_fix_withdrawn_late",
+    "text": "INEC: the Ungogo office is at Lake Road.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z"
+   },
+   "prevHash": "3ca7c827db7a55e2adcedc257cb5e98e86e75418bec1fae41f9c2f0d1502ee8d",
+   "sig": "xkwCRpqyYvCm5G03AhYcLFksq65rZLJnXGHy__kR-t1RMuBzu7hzz1W_2Oq54fNS71xVrq6pO9Ie4isPi2b6Aw",
+   "hash": "71926dd26ce451f3afc900f41d1df1561b1b09976996bd70c061777509ea51de"
+  },
+  {
+   "seq": 19,
+   "ts": "2026-11-21T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_fix_withdrawn_late_fix",
+    "checkCode": "TB-0012",
+    "fingerprint": "80a49a13f7ef5978408052a1f971f1395952ebf07266c559ba3d74f3aadf616b",
+    "title": "msg_fix_withdrawn_late_fix",
+    "text": "INEC: the Ungogo office is at Hill Road.",
+    "lang": "en",
+    "validFrom": "2026-12-05T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z",
+    "supersedes": "msg_fix_withdrawn_late"
+   },
+   "prevHash": "71926dd26ce451f3afc900f41d1df1561b1b09976996bd70c061777509ea51de",
+   "sig": "zFbRG759xY9WHtqr4cU1Fz7KIofD0vLcyJKToPaNT49oGurfS-29GacHgaLZPJ62Wy6ClLAnmCcwMYzLoGDaCg",
+   "hash": "10df70cdb13b290b74a486168acd4d4a72d80e4b15c426145ba03639d48f2985"
+  },
+  {
+   "seq": 20,
+   "ts": "2026-12-08T08:00:00.000Z",
+   "type": "message.revoke",
+   "actor": "inec",
+   "keyId": "k_0aa09c9c1799",
+   "body": {
+    "messageId": "msg_fix_withdrawn_late_fix",
+    "reason": "test"
+   },
+   "prevHash": "10df70cdb13b290b74a486168acd4d4a72d80e4b15c426145ba03639d48f2985",
+   "sig": "gWte7RDqb1dn17cB4OvQi2WIvQ3AaeKL9T0-fA_KHLToD9QIAQ-pnCIz0WB5hX9pm6t3mTQo8rERxCbYF0exCg",
+   "hash": "18259ee8011fe07221d4e5e87e116fcaf0db376fb99d2fcc10ccdd62371b547b"
+  },
+  {
+   "seq": 21,
+   "ts": "2026-11-20T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "rotator",
+   "keyId": "k_3bff277d941e",
+   "body": {
+    "messageId": "msg_key_early",
+    "checkCode": "TB-0013",
+    "fingerprint": "a0b14ae939e3eb3ef33c848bc1c1f7a9002d79e2461d29017884e2cb75e0f05d",
+    "title": "msg_key_early",
+    "text": "Rotator: the count starts at six.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z"
+   },
+   "prevHash": "18259ee8011fe07221d4e5e87e116fcaf0db376fb99d2fcc10ccdd62371b547b",
+   "sig": "3D7QA2a7W2Kri9TF-qIkvXBLYP5RYzD06LbY_3A6u-tKrbcJKYk8VgS4QXzudZ4JxZ7vOQeLNJTexltWUraRBg",
+   "hash": "3de5323e3e1a55d05b8a16ef3242d112e9a86bba8b2cd0a26451b70022fdc7a5"
+  },
+  {
+   "seq": 22,
+   "ts": "2026-11-21T08:00:00.000Z",
+   "type": "key.rotate",
+   "actor": "registry",
+   "keyId": "k_69cf98334e4f",
+   "body": {
+    "issuerId": "rotator",
+    "oldKeyId": "k_3bff277d941e",
+    "newKeyId": "k_688fa21eab7e",
+    "publicKey": "94VGd3OpA4b1v2QGCy-O9dQqQx8DgWrdVdeIgE8lwpE"
+   },
+   "prevHash": "3de5323e3e1a55d05b8a16ef3242d112e9a86bba8b2cd0a26451b70022fdc7a5",
+   "sig": "VQeSUDaogIChCYZytpkIlAUx12IwBjd-REeasMFjlzppqcAqtv32p76AMBrVe7szx5ITZ3u3QoF17dOET1gDDg",
+   "hash": "ee7da49198d66e22da66345b467f727761620859e5fbe8a0fda2cd255c4f448a"
+  },
+  {
+   "seq": 23,
+   "ts": "2026-11-22T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "rotator",
+   "keyId": "k_688fa21eab7e",
+   "body": {
+    "messageId": "msg_key_early_fix",
+    "checkCode": "TB-0014",
+    "fingerprint": "a4cd90d9eead45517d011c7a0d5005aa6a5ff0e44832656fb23f7978a90b0aaf",
+    "title": "msg_key_early_fix",
+    "text": "Rotator: the count starts at seven.",
+    "lang": "en",
+    "validFrom": "2026-12-20T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z",
+    "supersedes": "msg_key_early"
+   },
+   "prevHash": "ee7da49198d66e22da66345b467f727761620859e5fbe8a0fda2cd255c4f448a",
+   "sig": "1gU7ME9EuoV3b4siAYEC-RKpE1NKHnJG20DajmtzniDjq_bHeO5lWommjyF5X4zrFLd9OryAYQNmO0wY2NVACA",
+   "hash": "2179e9769de1d55f8ebf4057245abbd21d6460cfa80606a68775872e74e87760"
+  },
+  {
+   "seq": 24,
+   "ts": "2026-11-25T08:00:00.000Z",
+   "type": "key.revoke",
+   "actor": "registry",
+   "keyId": "k_69cf98334e4f",
+   "body": {
+    "issuerId": "rotator",
+    "keyId": "k_688fa21eab7e",
+    "reason": "test"
+   },
+   "prevHash": "2179e9769de1d55f8ebf4057245abbd21d6460cfa80606a68775872e74e87760",
+   "sig": "p6T5PsmxKytBi2waDNQPF01VxwLdJi13V8NZKtOthcdPnmoMxSo_DrMZhmEgAZF9Wa1wj6lHEf0tKaJ5ke4tDg",
+   "hash": "6692bd8e7087b2bf4924b973a1dbf3910bd1881a71a18395e8e860cc28ecc004"
+  },
+  {
+   "seq": 25,
+   "ts": "2026-11-20T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "rotator2",
+   "keyId": "k_cd4324976025",
+   "body": {
+    "messageId": "msg_key_late",
+    "checkCode": "TB-0015",
+    "fingerprint": "a92bcceae91190eb09706b0c6669b19fb7656e215063d2c44ef27bd4bf38e9e1",
+    "title": "msg_key_late",
+    "text": "Rotator two: the count starts at six.",
+    "lang": "en",
+    "validFrom": "2026-12-01T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z"
+   },
+   "prevHash": "6692bd8e7087b2bf4924b973a1dbf3910bd1881a71a18395e8e860cc28ecc004",
+   "sig": "oZhq6laYXi54Ls_im_Yc9C0Eq4vhal5Md2npbq_YWiV_uOhPFnZXTh2AiXUpR0kessTvE60j6SVziM5YN2HVCA",
+   "hash": "488d115bb8e8059556cdd7f56aa7dcc632d0a0bdc92b943ab5132cf9cebbfaa3"
+  },
+  {
+   "seq": 26,
+   "ts": "2026-11-21T08:00:00.000Z",
+   "type": "key.rotate",
+   "actor": "registry",
+   "keyId": "k_69cf98334e4f",
+   "body": {
+    "issuerId": "rotator2",
+    "oldKeyId": "k_cd4324976025",
+    "newKeyId": "k_51a22477146b",
+    "publicKey": "JrwwZGqgN-FbSsTgyCOEMSQQwusTohfGFZPt6GVDscc"
+   },
+   "prevHash": "488d115bb8e8059556cdd7f56aa7dcc632d0a0bdc92b943ab5132cf9cebbfaa3",
+   "sig": "GOpmLxzROAPZDmom0EMZSnEvLvxFZVTSd02B9LjT1g90XtTQNBj4zFf1y-ne8byE_VAFSLvh_TzoNXPHabvdAg",
+   "hash": "dfb390006d3525f9b39b1284f2ce158d516f9f69c72109797b12f5334c2ae6e8"
+  },
+  {
+   "seq": 27,
+   "ts": "2026-11-22T08:00:00.000Z",
+   "type": "message.sign",
+   "actor": "rotator2",
+   "keyId": "k_51a22477146b",
+   "body": {
+    "messageId": "msg_key_late_fix",
+    "checkCode": "TB-0016",
+    "fingerprint": "84e0127f8554e20bd050a7ec55dbe6a8b91dd0bbfc8a5d99e004922ef8f2dba7",
+    "title": "msg_key_late_fix",
+    "text": "Rotator two: the count starts at seven.",
+    "lang": "en",
+    "validFrom": "2026-12-05T00:00:00.000Z",
+    "validUntil": "2027-03-01T00:00:00.000Z",
+    "supersedes": "msg_key_late"
+   },
+   "prevHash": "dfb390006d3525f9b39b1284f2ce158d516f9f69c72109797b12f5334c2ae6e8",
+   "sig": "QKdz__BZ_UnALC-fFX403MgJI-ARZ5naJkscEfMbWTBrs6104nKvPNfAilsiH83FPdgzSg91FU6nvTXf2Ms2Dg",
+   "hash": "6ba3541daf6e5f77d5ccbf06b815767e3e3807ac80498623c58a7112b03796e1"
+  },
+  {
+   "seq": 28,
+   "ts": "2026-12-08T08:00:00.000Z",
+   "type": "key.revoke",
+   "actor": "registry",
+   "keyId": "k_69cf98334e4f",
+   "body": {
+    "issuerId": "rotator2",
+    "keyId": "k_51a22477146b",
+    "reason": "test"
+   },
+   "prevHash": "6ba3541daf6e5f77d5ccbf06b815767e3e3807ac80498623c58a7112b03796e1",
+   "sig": "E4tdGlAEsyhDYdJ-YonjxXrymjIJAYhPFMyydvwR-DXz3d8gnjHNctgkleIppdmK-r0dU-MDvqnmXPv9AFXTCA",
+   "hash": "ae4ddbb40c74c3114166daf92904053d74f5744f513208cdf5c1a6ed360e183e"
+  }
+ ],
+ "cases": [
+  {
+   "messageId": "msg_future",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "current",
+   "why": "a correction that starts later leaves the notice in force"
+  },
+  {
+   "messageId": "msg_future_fix",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "not-yet-valid",
+   "why": "the correction itself waits for its start"
+  },
+  {
+   "messageId": "msg_future",
+   "now": "2026-12-21T12:00:00.000Z",
+   "status": "superseded",
+   "why": "once the correction starts, it replaces the notice"
+  },
+  {
+   "messageId": "msg_cross",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "current",
+   "why": "another issuer cannot replace a notice"
+  },
+  {
+   "messageId": "msg_cross_fix",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "current",
+   "why": "the other issuer's notice is its own notice"
+  },
+  {
+   "messageId": "msg_cross_revoke",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "current",
+   "why": "another issuer cannot withdraw a notice"
+  },
+  {
+   "messageId": "msg_replaced",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "superseded",
+   "why": "the same issuer's started correction replaces it"
+  },
+  {
+   "messageId": "msg_replaced_fix",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "current",
+   "why": "the started correction is in force"
+  },
+  {
+   "messageId": "msg_revoked",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "revoked",
+   "why": "the same issuer can withdraw it"
+  },
+  {
+   "messageId": "msg_fix_withdrawn_early",
+   "now": "2026-12-21T12:00:00.000Z",
+   "status": "current",
+   "why": "a correction withdrawn before its start never replaced it"
+  },
+  {
+   "messageId": "msg_fix_withdrawn_late",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "superseded",
+   "why": "a correction withdrawn after its start still replaced it"
+  },
+  {
+   "messageId": "msg_fix_withdrawn_late_fix",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "revoked",
+   "why": "the withdrawn correction is withdrawn"
+  },
+  {
+   "messageId": "msg_key_early",
+   "now": "2026-12-21T12:00:00.000Z",
+   "status": "current",
+   "why": "a correction whose key was revoked before its start never replaced it"
+  },
+  {
+   "messageId": "msg_key_late",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "superseded",
+   "why": "a correction whose key was revoked after its start still replaced it"
+  },
+  {
+   "messageId": "msg_key_late_fix",
+   "now": "2026-12-10T12:00:00.000Z",
+   "status": "revoked",
+   "why": "a notice signed with a revoked key is revoked"
+  }
+ ]
+}
