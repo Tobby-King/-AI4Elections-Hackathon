@@ -22,16 +22,29 @@ export function publicDemo(): boolean {
   return !["", "false", "0", "no", "off"].includes((process.env.TABBAT_PUBLIC_DEMO ?? "").trim().toLowerCase());
 }
 
+/** Tabbat's own self-hosted model and voices: no per-use bill, no outside company. */
+const OWN_AI = ["TABBAT_LLM_URL", "TABBAT_TTS_URL", "TABBAT_EMBEDDINGS_URL"];
+
 /** Settings that let the app spend money or reach other services, including the keys that send WhatsApp and X replies. */
 const PAID = [
-  "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "TABBAT_LLM_URL", "TABBAT_TTS_URL", "TABBAT_EMBEDDINGS_URL",
+  "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", ...OWN_AI,
   "X_LIVE_ENABLED", "X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET",
   "WHATSAPP_TOKEN", "MONITOR_LIVE_SEARCH", "MONITOR_WORKER_SECRET",
 ];
 
+/**
+ * TABBAT_DEMO_OWN_AI=true keeps Tabbat's own self-hosted model and voices in
+ * the public demo. Claude, X, WhatsApp and live search stay off whatever it says.
+ */
+export function demoOwnAi(): boolean {
+  return publicDemo() && ["true", "1", "yes", "on"].includes((process.env.TABBAT_DEMO_OWN_AI ?? "").trim().toLowerCase());
+}
+
 /** In the public demo these are removed from the process, so no code path can use them. */
 export function dropPaidServices(): void {
-  if (publicDemo()) for (const k of PAID) delete process.env[k];
+  if (!publicDemo()) return;
+  const keep = demoOwnAi() ? OWN_AI : [];
+  for (const k of PAID) if (!keep.includes(k)) delete process.env[k];
 }
 dropPaidServices();
 
@@ -148,7 +161,9 @@ export async function llmHealth(): Promise<{ ready: boolean; model?: string; err
   const cfg = llmConfig();
   if (!cfg.url) return { ready: false, error: "TABBAT_LLM_URL not set" };
   try {
-    const res = await fetch(`${cfg.url.replace(/\/v1$/, "")}/health`, { signal: AbortSignal.timeout(3000) });
+    let res = await fetch(`${cfg.url.replace(/\/v1$/, "")}/health`, { signal: AbortSignal.timeout(3000) });
+    // Ollama has no /health; its OpenAI-style model list answers instead.
+    if (res.status === 404) res = await fetch(`${cfg.url}/models`, { headers: headers(), signal: AbortSignal.timeout(3000) });
     return res.ok ? { ready: true, model: cfg.model } : { ready: false, error: `health ${res.status}` };
   } catch (e) {
     return { ready: false, error: (e as Error).message };
