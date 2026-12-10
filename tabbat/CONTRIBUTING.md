@@ -67,4 +67,4 @@ Code: [MIT](LICENSE). The MIT licence also covers the documentation files in thi
 
 ## AI help
 
-See the [AI assistance disclosure](docs/ai-assistance-disclosure.md). The team still has to check and sign it.
+See the [AI declaration](docs/ai-assistance-disclosure.md).
