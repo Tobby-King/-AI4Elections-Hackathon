@@ -9,7 +9,7 @@ AI tools helped draft code, tests, data and text for Tabbat. This includes these
 The repository records two related facts:
 
 - An AI agent drafted the validation and held-out claim sets on 3 December 2026 ([datasheet.md](datasheet.md)).
-- Pidgin, Hausa, Yorùbá and Igbo voter text are drafts awaiting native review ([language-review.md](language-review.md)). That file does not say who or what drafted them.
+- Pidgin, Hausa, Yorùbá and Igbo voter text was drafted with AI. On 10 December 2026 native speakers (names withheld) reviewed every Pidgin, Hausa, Yorùbá and Igbo string the app shows on 10 December 2026 and found it correct ([language-review.md](language-review.md)).
 
 We have no complete record of how much each person or tool wrote. Work existed before it was saved in this repository; the first Tabbat commit is dated 3 December 2026 and is not the start date of the project.
 
@@ -30,7 +30,7 @@ We have no complete record of how much each person or tool wrote. Work existed b
 | App code | Yes | Not recorded | Automated tests, type check and build. No record of a line-by-line human review | Not recorded |
 | Tests and evaluation scripts | Yes | Not recorded | Tests run on every change. Sealed test sets were not used for tuning. The second sealed set was run once ([evaluation-final2.md](evaluation-final2.md)). The first was run twice, and the matcher changed in between, so only its first run is clean ([evaluation-final.md](evaluation-final.md)) | Not recorded |
 | Demo and test data | Yes | Not recorded | Labelled as invented. No record of a human read-through | Not recorded |
-| Voter translations | Not recorded | Not recorded | Native review not done ([language-review.md](language-review.md)) | Nobody yet |
+| Voter translations | Yes, drafted with AI | No corrections were needed | A native speaker for each language checked every row of the review sheet ([language-review.md](language-review.md)) | Native speakers, names withheld, 10 December 2026 |
 | Documents | Yes | Not recorded | Checked against the code by the AI agent that wrote them. A team member must still read them | Not yet |
 | Design and pictures | Not recorded | Not recorded | Not recorded | Not recorded |
 | Demo video and speech | The script was drafted with AI help ([demo-video-script.md](demo-video-script.md)) | Recorded on 9 December 2026 by an AI agent (Claude Code): it drove the real app in a browser and the iPhone simulator, and narrated with a computer voice (macOS `say`). Nothing in it is mocked | Not yet | Not yet |

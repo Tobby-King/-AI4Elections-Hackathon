@@ -142,14 +142,14 @@ test("the page never shows the tuning result without the weaker fresh one", asyn
   assert.ok(ev.fresh.heldOut.n > 0);
 });
 
-test("every language has every big answer word, and only English counts as reviewed", async () => {
+test("every language has every big answer word, and all five count as reviewed (10 Dec 2026)", async () => {
   const { BIG_WORDS, REVIEWED_LANGS } = await import("../src/lib/i18n");
   const keys = Object.keys(BIG_WORDS.en).sort();
   for (const l of ["pcm", "ha", "yo", "ig"] as const) {
     assert.deepEqual(Object.keys(BIG_WORDS[l]).sort(), keys);
     for (const k of keys) assert.ok(BIG_WORDS[l][k as keyof typeof BIG_WORDS.en].trim());
   }
-  assert.deepEqual([...REVIEWED_LANGS], ["en"]);
+  assert.deepEqual([...REVIEWED_LANGS], ["en", "pcm", "ha", "yo", "ig"]);
 });
 
 test("fonts are stored in the app and no page loads them from outside", async () => {
