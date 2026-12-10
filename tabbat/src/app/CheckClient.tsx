@@ -9,6 +9,8 @@ import { isBlank, parseTicket } from "@/lib/message";
 import { identifyLanguage } from "@/lib/langid";
 import { LANG_NAMES, LANGS, type Lang, type Outcome, type Rating, type VerifyResult } from "@/lib/types";
 import { isReviewed, reviewNote } from "@/lib/language-review";
+import { toSpeech } from "@/lib/speech-text";
+import { speakText, useVoices, voiceForLang } from "./dashboard/voice";
 
 export interface Sample {
   label: string;
@@ -75,7 +77,14 @@ function ScanCard({ startedAt, lang, final, outcome }: { startedAt: number; lang
   );
 }
 
-function TurnView({ t, onShown }: { t: Turn; onShown: () => void }) {
+/** What gets read aloud: the answer word, the headline, then the full explanation. */
+function spoken(r: VerifyResult): string {
+  return toSpeech(`${answerAnnouncement(r)}. ${r.body}`, r.lang);
+}
+
+type Reader = { state: (id: number) => "idle" | "loading" | "speaking"; toggle: (id: number, r: VerifyResult) => void; voiceFor: (r: VerifyResult) => string };
+
+function TurnView({ t, onShown, reader }: { t: Turn; onShown: () => void; reader: Reader }) {
   const settled = Boolean(t.result || t.error);
   const final = t.result ? RESOLVED_AT[t.result.outcome] : undefined;
   const [shown, setShown] = useState(false);
@@ -101,7 +110,19 @@ function TurnView({ t, onShown }: { t: Turn; onShown: () => void }) {
         </summary>
       </details>
       {shown && t.result ? (
-        <VerdictCard r={t.result} />
+        <>
+          <VerdictCard r={t.result} />
+          {reader.voiceFor(t.result) && (() => {
+            const st = reader.state(t.id);
+            const L = LABELS[t.result.lang];
+            return (
+              <button type="button" className={`chk-read${st !== "idle" ? " is-on" : ""}`} onClick={() => reader.toggle(t.id, t.result!)} aria-pressed={st === "speaking"} lang={t.result.lang}>
+                {st === "loading" ? <span className="chk-spin" aria-hidden /> : <Icon name={st === "speaking" ? "stop" : "speaker"} size={16} stroke={2.2} />}
+                {st === "idle" ? L.readAloud : L.stopReading}
+              </button>
+            );
+          })()}
+        </>
       ) : shown && t.error ? (
         <div className="chk-error" role="alert">
           <span className="chk-error-icon"><Icon name="warning" size={18} stroke={2.2} /></span>
@@ -129,6 +150,31 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
   const [allSamples, setAllSamples] = useState(false);
   const [ticketBusy, setTicketBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  // Read aloud: Tabbat's own voices when they answer, otherwise a voice on this device.
+  const vc = useVoices();
+  const [reading, setReading] = useState<{ id: number; loading: boolean } | null>(null);
+  const stopRead = useRef<() => void>(() => undefined);
+  const levelRef = useRef(0);
+  useEffect(() => () => stopRead.current(), []);
+  const reader: Reader = {
+    state: (id) => (reading?.id === id ? (reading.loading ? "loading" : "speaking") : "idle"),
+    voiceFor: (r) => voiceForLang(r.lang, vc.voice),
+    toggle: (id, r) => {
+      const same = reading?.id === id;
+      stopRead.current();
+      stopRead.current = () => undefined;
+      setReading(null);
+      const voice = voiceForLang(r.lang, vc.voice);
+      if (same || !voice) return;
+      setReading({ id, loading: true });
+      stopRead.current = speakText(spoken(r), voice, {
+        levelRef,
+        speed: vc.speed,
+        onStart: () => setReading((x) => (x?.id === id ? { id, loading: false } : x)),
+        onEnd: () => setReading((x) => (x?.id === id ? null : x)),
+      });
+    },
+  };
   const taRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -348,7 +394,7 @@ export function CheckClient({ samples }: { samples: Sample[] }) {
               </div>
             )}
             {/* Newest first, so the latest answer always sits next to the composer. */}
-            {[...turns].reverse().map((t) => <TurnView key={t.id} t={t} onShown={scrollToEnd} />)}
+            {[...turns].reverse().map((t) => <TurnView key={t.id} t={t} onShown={scrollToEnd} reader={reader} />)}
           </div>
         </section>
       </div>

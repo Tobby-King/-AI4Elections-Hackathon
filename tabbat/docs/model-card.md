@@ -20,7 +20,7 @@ This card follows the organisers' template, `docs/05_templates/MODEL_CARD.md` at
 | 3. Triage | Logistic regression on 7 features, with a rule floor of 0.8 | Reading order and reasons for fact-checkers | **Secondary helper.** A simple keyword list did better on the organisers' claims |
 | 4. Language detector | Weighted words and letters | One of five languages, or asks the user | Chooses the reply language |
 | 5. Draft writer (optional) | Qwen3-4B through llama.cpp (Docker default), or `claude-opus-5-5`; a fixed template otherwise | A draft that a person must edit and approve | Helper for fact-checkers |
-| 6. Dashboard planner (optional) | Same choices as part 5; built-in rules otherwise | A chart plan and, with Claude, a short note | Helper for staff |
+| 6. Dashboard planner | Built-in rules. Claude if connected; Tabbat's own model only with `TABBAT_PLANNER=model`, because it scored below the rules | A chart plan and, with Claude, a short note | Helper for staff |
 
 None of parts 1 to 6 checks a signature. A matched old fact-check is shown without a fresh human check (see [Human oversight](#human-oversight)).
 
@@ -118,7 +118,7 @@ Precision stayed at 100%, and Pidgin and Igbo are no longer at zero on the seale
 | Triage | Leave-one-out on 60 invented messages; also the organisers' 300 claims (keyword list: 136 reads to find 80% of false claims; Tabbat: 184) | [evaluation-report.md](evaluation-report.md) section 4; [evaluation-claims.md](evaluation-claims.md) Part A | **On the organisers' claims a simple keyword list did better than Tabbat.** Treat triage as a secondary helper |
 | Matching on the organisers' claims | 300 claims | [evaluation-claims.md](evaluation-claims.md), Part A | None answered from the archive; all sent to people |
 | Language detection | 30 texts | [evaluation-report.md](evaluation-report.md), section 5 | Small set |
-| Dashboard planner | 12 held-out questions, built-in rules only | [evaluation-report.md](evaluation-report.md), section 6 | AI planner not measured |
+| Dashboard planner | 40 development and 12 held-out questions; built-in rules and Qwen3 4B | [evaluation-report.md](evaluation-report.md), section 6 | Qwen3 4B scored below the rules (41.7% vs 58.3% held out), so the rules answer. Claude not measured |
 | Draft writer | Not measured | | |
 
 ## Error analysis

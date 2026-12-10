@@ -860,7 +860,9 @@ export async function streamAnswer(question: string, emit: (e: StreamEvent) => v
     if (sent.size > 0) engine = "claude";
   }
 
-  if (engine === "rules" && T.llmStatusCached().ready && modelAvailable()) {
+  // The built-in rules beat Tabbat's model on both question sets (evaluation report, section 6),
+  // so the model plans only when TABBAT_PLANNER=model asks for it, e.g. to try a stronger model.
+  if (engine === "rules" && plannerUsesModel() && T.llmStatusCached().ready && modelAvailable()) {
     emit({ type: "status", text: "Thinking with Tabbat's model" });
     const out = await llmJsonStream<AnswerPlan>(
       { system: PLANNER_SYSTEM, user: langNote ? `${q}${langNote}` : q, schemaName: "dashboard_plan", schema: PLAN_SCHEMA as unknown as Record<string, unknown>, maxTokens: 500 },
@@ -883,6 +885,10 @@ export async function streamAnswer(question: string, emit: (e: StreamEvent) => v
   if (!followUps.length) followUps = ruleFollowUps(q, plansShown);
   if (followUps.length) emit({ type: "followups", items: followUps });
   emit({ type: "done", ms: Date.now() - started });
+}
+
+export function plannerUsesModel(): boolean {
+  return (process.env.TABBAT_PLANNER ?? "").trim().toLowerCase() === "model";
 }
 
 /**
