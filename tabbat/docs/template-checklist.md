@@ -19,11 +19,11 @@ Sources: [general rules](../../docs/01_technical_briefs/00_general_challenge_rul
 | Problem statement, one page or less | [problem-statement.md](problem-statement.md) | Done | Team read |
 | Methodology | [methodology.md](methodology.md) | Done | Team read |
 | Evidence: metrics, test description, failures | [evaluation-final2.md](evaluation-final2.md), [evaluation-final.md](evaluation-final.md), [evaluation-report.md](evaluation-report.md), [evaluation-claims.md](evaluation-claims.md), [altered-notice-test.md](altered-notice-test.md) | Done | Team read |
-| Evidence: screenshots or recording | 36 screenshots with captions in [screenshots/README.md](screenshots/README.md); video shot list in [demo-video-script.md](demo-video-script.md) | Screenshots done; video is a human step | Record the video from the final version |
+| Evidence: screenshots or recording | 37 screenshots with captions in [screenshots/README.md](screenshots/README.md); [demo video](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) (2:53) | Done | Re-record if the app changes a lot before Demo Day |
 | Model/system card | [model-card.md](model-card.md) | Done | Follows the organisers' template, section by section. Maintainers and issue contact are named |
 | Safety and limitations | [safety-and-limitations.md](safety-and-limitations.md) | Done; human step | Follows the template, sections 1 to 6, and adds what is needed before any real-world testing. Human step: the team representative signs and dates section 6 |
 | Datasheet | [datasheet.md](datasheet.md) | Done | Follows the template's eight parts. Owner and creation details are given |
-| Demo video, at most 3 minutes | [demo-video-script.md](demo-video-script.md): timed script and shot list, 180 seconds or less; [demo-day-kit.md](demo-day-kit.md) for the offline copy | Human step | Script is complete. Record it, check it is 3:00 or less, and add the link |
+| Demo video, at most 3 minutes | [demo-video-script.md](demo-video-script.md): timed script and shot list, 180 seconds or less; [demo-day-kit.md](demo-day-kit.md) for the offline copy | Done | [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4), 2:53, computer-voice narration. A team member should watch it once |
 
 The organisers list some files under `docs/05_templates/`. Ours are in `tabbat/docs/`. Confirm that this location is accepted; we did not edit the organisers' templates.
 
@@ -36,7 +36,7 @@ The organisers list some files under `docs/05_templates/`. Ours are in `tabbat/d
 | MODEL_CARD | [model-card.md](model-card.md) | Done | Issue contact: the public GitHub repository |
 | DATASHEET | [datasheet.md](datasheet.md) | Done | All eight parts |
 | SAFETY_AND_LIMITATIONS | [safety-and-limitations.md](safety-and-limitations.md) | Done; human step | Signature and date |
-| README_TEMPLATE | [README](../README.md) | Human step | Another task owns the README. It needs the video link once recorded, and GitHub handles |
+| README_TEMPLATE | [README](../README.md) | Human step | The README has the video and demo links. It still needs the team members' GitHub handles |
 | EVALUATION_REPORT_TEMPLATE | [evaluation-report.md](evaluation-report.md), [evaluation-claims.md](evaluation-claims.md), [evaluation-final2.md](evaluation-final2.md), [evaluation-final.md](evaluation-final.md) | Done | The reports state plainly that no test with people was run, and that the [accessibility check](accessibility-check.md) was by program only. Those are limits, not missing sections |
 | CONTRIBUTING_AND_CODE_STYLE | [CONTRIBUTING.md](../CONTRIBUTING.md) | Done | Where the team has no written rule, the page says so |
 
