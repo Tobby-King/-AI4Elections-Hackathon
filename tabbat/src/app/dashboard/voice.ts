@@ -371,3 +371,15 @@ export function speakText(
     });
   return () => stopFn();
 }
+
+/**
+ * The voice that should read an answer written in `lang`, or "" when none can.
+ * English and Pidgin use the reader's chosen voice. Hausa, Yorùbá and Igbo need a
+ * device voice for that language: an English voice would mispronounce them.
+ */
+export function voiceForLang(lang: Lang, chosen: string): string {
+  if (lang === "en" || lang === "pcm") return chosen;
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return "";
+  const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(lang));
+  return v ? DEVICE_PREFIX + v.voiceURI : "";
+}

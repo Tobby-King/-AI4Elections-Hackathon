@@ -267,6 +267,9 @@ const LABELS_EN = {
   queuePriority: "Queue priority",
   rankedBy: "Ranked by: {x}.",
   why: "Why",
+  // Added 10 December 2026 with AI, after the native-speaker review: not yet reviewed in other languages.
+  readAloud: "Read aloud",
+  stopReading: "Stop reading",
   current: "current",
   expired: "expired",
   superseded: "superseded",
@@ -354,7 +357,7 @@ const LABELS_EN = {
 
 export type Label = keyof typeof LABELS_EN;
 
-/** Drafted 3 December 2026 with AI. Pidgin, Hausa, Yorùbá and Igbo were reviewed by native speakers on 10 December 2026. */
+/** Drafted 3 December 2026 with AI. Pidgin, Hausa, Yorùbá and Igbo were reviewed by native speakers on 10 December 2026, except readAloud and stopReading, added later that day. */
 export const LABELS: Record<Lang, Record<Label, string>> = {
   en: LABELS_EN,
   pcm: {
@@ -398,6 +401,8 @@ export const LABELS: Record<Lang, Record<Label, string>> = {
     queuePriority: "How e urgent for the queue",
     rankedBy: "Wetin we look: {x}.",
     why: "Why",
+    readAloud: "Read am loud",
+    stopReading: "Stop am",
     current: "e dey work now",
     expired: "e don expire",
     superseded: "new one don replace am",
@@ -523,6 +528,8 @@ export const LABELS: Record<Lang, Record<Label, string>> = {
     queuePriority: "Fifiko a layi",
     rankedBy: "An duba: {x}.",
     why: "Dalili",
+    readAloud: "Karanta da murya",
+    stopReading: "Tsaya",
     current: "yana aiki",
     expired: "wa'adi ya ƙare",
     superseded: "an maye gurbinsa",
@@ -648,6 +655,8 @@ export const LABELS: Record<Lang, Record<Label, string>> = {
     queuePriority: "Ipò kánjúkánjú nínú ìlà",
     rankedBy: "A wo: {x}.",
     why: "Ìdí",
+    readAloud: "Kà á sókè",
+    stopReading: "Dúró",
     current: "ó wúlò báyìí",
     expired: "àsìkò rẹ̀ ti parí",
     superseded: "a ti rọ́pò rẹ̀",
@@ -773,6 +782,8 @@ export const LABELS: Record<Lang, Record<Label, string>> = {
     queuePriority: "Mkpa ya n'ahịrị",
     rankedBy: "Ihe e lere anya: {x}.",
     why: "Ihe kpatara ya",
+    readAloud: "Gụọ ya n'olu",
+    stopReading: "Kwụsị",
     current: "dị irè ugbu a",
     expired: "oge ya agafeela",
     superseded: "e dochiela ya",
