@@ -68,7 +68,7 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 |---|---|---|
 | ![iPhone verified](docs/screenshots/ios-check-verified.png) | ![iPhone wrong registry](docs/screenshots/ios-registry-wrong-key.png) | ![Android altered](docs/screenshots/android-check-altered.png) |
 
-The builds in this repository are not pinned. They trust whatever registry key the server sends. Only a build with the operator's key built in ([`scripts/pin-operator-key.mts`](scripts/pin-operator-key.mts)) refuses another registry, as in the middle picture.
+Release builds are pinned to the hosted demo's key and open that demo by default, so they refuse another registry as in the middle picture. Debug builds are unpinned for local testing and trust the key the server sends. Another operator re-pins with [`scripts/pin-operator-key.mts`](scripts/pin-operator-key.mts).
 
 A known failure, shown on purpose: the same "election postponed" rumour in Hausa is **not** matched and goes to a person ([picture](docs/screenshots/web-check-hausa-rumour.png)).
 
