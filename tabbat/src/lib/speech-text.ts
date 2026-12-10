@@ -6,7 +6,7 @@ import type { Lang } from "./types";
  */
 type Words = { fewer: string; above: string; percent: string; to: string; versus: string; example: string; thatIs: string; then: string; and: string };
 
-/** Drafted 3 December 2026. NOT yet reviewed by a native speaker (except English). */
+/** Drafted 3 December 2026 with AI; reviewed by native speakers on 10 December 2026 (see docs/language-review.md). */
 export const SPEECH_WORDS: Record<Lang, Words> = {
   en: { fewer: "fewer than {n}", above: "{n} and above", percent: "{n} percent", to: "to", versus: "versus", example: "for example, ", thatIs: "that is, ", then: "then", and: "and" },
   pcm: { fewer: "less than {n}", above: "{n} and pass", percent: "{n} for every hundred", to: "reach", versus: "against", example: "like, ", thatIs: "e mean say, ", then: "after that", and: "plus" },
