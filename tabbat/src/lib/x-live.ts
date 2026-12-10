@@ -183,8 +183,9 @@ export async function pollMentions(): Promise<PollReport> {
       } else {
         try {
           const result = await verify(target, { channel: "x", xPostId: `live:${targetId}` });
-          text = botReplyText(result);
           note = codeNote(target, parent ? m.text : undefined, result.lang);
+          // Leave room for the note and suffix, so a fact-check's link is never cut.
+          text = botReplyText(result, "post", 270 - (note + (process.env.X_LIVE_REPLY_SUFFIX ?? "")).length);
         } catch (e) {
           // One post that cannot be checked must not stop the others.
           const reply = problemReply(e, target);

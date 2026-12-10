@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -161,6 +163,13 @@ private fun FactCheckBox(f: FactCheck) {
     Column(Modifier.inset(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("“${f.claim}”", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text("Rated ${f.rating.replace("-", " ")} by ${f.source.name}, ${Dates.show(f.publishedAt)}", style = MaterialTheme.typography.bodyMedium)
+        // The outlet's own article: real fact-checkers ask for credit and a link.
+        f.source.url?.takeIf { it.startsWith("https://") }?.let { url ->
+            val uri = LocalUriHandler.current
+            TextButton(onClick = { runCatching { uri.openUri(url) } }, modifier = Modifier.testTag("factCheckLink")) {
+                Text("Read it on ${f.source.name} ↗", fontWeight = FontWeight.SemiBold)
+            }
+        }
         Footnote("The wording was matched by computer. Check that the claim is the same.")
     }
 }
