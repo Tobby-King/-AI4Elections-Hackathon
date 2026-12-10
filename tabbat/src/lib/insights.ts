@@ -531,7 +531,7 @@ export async function answer(question: string): Promise<Answer> {
     plan = cached.plan;
     engine = cached.engine as "model" | "rules";
   } else {
-    const mp = q ? await modelPlan(q) : null;
+    const mp = q && plannerUsesModel() ? await modelPlan(q) : null;
     if (mp) {
       plan = mp.plan;
       engine = "model";
