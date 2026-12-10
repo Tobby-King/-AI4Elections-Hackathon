@@ -3,11 +3,13 @@
  *
  *   npx tsx scripts/pin-operator-key.mts https://your-server.example   reads /api/registry from your own server
  *   npx tsx scripts/pin-operator-key.mts registry.json                 reads a saved copy of /api/registry
- *   npx tsx scripts/pin-operator-key.mts --clear                       removes the key (test builds only)
+ *   npx tsx scripts/pin-operator-key.mts --clear                       removes the release key (test builds only)
  *   add --print to show the key and write nothing
  *
- * It writes ios/Config/Pinning.xcconfig and android/pinning.properties. Then build both apps.
- * A phone built this way accepts only a signed list whose first entry (the "genesis") carries this key.
+ * It writes the RELEASE key in ios/Config/Pinning.xcconfig and android/pinning.properties. Then build both apps.
+ * A release build accepts only a signed list whose first entry (the "genesis") carries this key.
+ * Debug builds get no key from these files, for testing against a local server.
+ * The committed files pin release builds to the hosted demo: HOSTED_DEMO_KEY below.
  *
  * The key is checked before it is written: the whole list must verify, and the genesis entry must be
  * signed by the key it names. That does not prove the server is yours. Compare the printed key with the
@@ -22,6 +24,10 @@ const { verifyChain } = ((Registry as { default?: typeof Registry }).default ?? 
 import type { RegistryEntry } from "../src/lib/types";
 
 const KEY = /^[A-Za-z0-9_-]{43}$/;
+
+/** The hosted public demo and its operator public key. Release builds are pinned to it by default. */
+export const HOSTED_DEMO = "https://tabbat-production.up.railway.app";
+export const HOSTED_DEMO_KEY = "rPwE5Z5ofDdQb5GuDKLziFkJQ-S8O_qltb3QssZR8uU";
 
 /** The operator key from a public registry export. Throws a plain-English error if the list is not sound. */
 export function operatorKeyFromExport(json: string): string {
@@ -39,30 +45,34 @@ export function operatorKeyFromExport(json: string): string {
 }
 
 export function xcconfig(key: string): string {
-  return `// The registry operator's PUBLIC key for this build: 43 letters, digits, - or _.
-// The app accepts only a signed list whose first entry carries this key.
+  return `// The registry operator's PUBLIC key for release builds: 43 letters, digits, - or _.
+// A release build accepts only a signed list whose first entry carries this key.
 // Never put a private key here.
 //
 // Set it from the tabbat folder with:
 //   npx tsx scripts/pin-operator-key.mts <server address or registry file>
 //
-// Empty means not pinned: the app trusts the key the server sends.
-// Use that only for testing against a local demo server.
-TABBAT_OPERATOR_KEY = ${key}
+// The committed key is the hosted demo's (${HOSTED_DEMO}).
+// Debug builds are never pinned: they trust the key the server sends, for testing
+// against a local demo server. An empty release key makes release builds unpinned too.
+TABBAT_OPERATOR_KEY =
+TABBAT_OPERATOR_KEY[config=Release] = ${key}
 `;
 }
 
 export function gradleProperties(key: string): string {
-  return `# The registry operator's PUBLIC key for this build: 43 letters, digits, - or _.
-# The app accepts only a signed list whose first entry carries this key.
+  return `# The registry operator's PUBLIC key for release builds: 43 letters, digits, - or _.
+# A release build accepts only a signed list whose first entry carries this key.
 # Never put a private key here.
 #
 # Set it from the tabbat folder with:
 #   npx tsx scripts/pin-operator-key.mts <server address or registry file>
 # or for one build: ./gradlew assembleRelease -Ptabbat.operatorKey=<key>
 #
-# Empty means not pinned: the app trusts the key the server sends.
-# Use that only for testing against a local demo server.
+# The committed key is the hosted demo's (${HOSTED_DEMO}).
+# Debug builds are not pinned (unless you pass -Ptabbat.operatorKey): they trust the key
+# the server sends, for testing against a local demo server. An empty release key makes
+# release builds unpinned too.
 tabbat.operatorKey=${key}
 `;
 }
@@ -83,7 +93,7 @@ async function main(args: string[]) {
   const rest = args.filter((a) => a !== "--print");
   let key = "";
   if (rest[0] === "--clear") {
-    console.log("Clearing the built-in key. Builds made now trust the key the server sends.");
+    console.log("Clearing the release key. Release builds made now trust the key the server sends.");
   } else if (rest.length === 1) {
     key = operatorKeyFromExport(await read(rest[0]));
     console.log(`Operator public key: ${key}`);
@@ -95,7 +105,7 @@ async function main(args: string[]) {
   if (print) return;
   writeFileSync(path.join(root, "ios/Config/Pinning.xcconfig"), xcconfig(key));
   writeFileSync(path.join(root, "android/pinning.properties"), gradleProperties(key));
-  console.log("Wrote ios/Config/Pinning.xcconfig and android/pinning.properties. Rebuild both apps.");
+  console.log("Wrote the release key to ios/Config/Pinning.xcconfig and android/pinning.properties. Rebuild both apps.");
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -9,7 +9,8 @@ import java.net.URI
 
 /** Settings kept on this phone. */
 object Settings {
-    const val DEFAULT_SERVER = "http://10.0.2.2:3000" // the host Mac, seen from the emulator
+    /** Debug: http://10.0.2.2:3000, the host computer seen from the emulator. Release: the hosted demo. */
+    const val DEFAULT_SERVER = BuildConfig.DEFAULT_SERVER
     const val MAX_LENGTH = 4000
 
     @Volatile private var context: Context? = null
