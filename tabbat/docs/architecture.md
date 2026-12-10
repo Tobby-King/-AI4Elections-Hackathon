@@ -81,7 +81,7 @@ There is no self-service deletion. An operator must remove data by hand.
 | Claim matcher | TF-IDF finds a claim. Subject, action, place and time must agree, and every word must be understood | Goes to people |
 | Triage | 7-feature logistic regression; floor of 0.8 for voting logistics | Never hides an item |
 | Draft writer | Open-weight model, then Claude, then a template, depending on setup | Template |
-| Dashboard planner | Optional Claude or open-weight model; built-in rules otherwise | Built-in rules |
+| Dashboard planner | Built-in rules; Claude if connected; open-weight model only with `TABBAT_PLANNER=model` | Built-in rules |
 
 Drafting instructions (prompts) are in `src/lib/debunk.ts`. They tell the model to use only supplied signed notices, stay neutral and mark the claim "missing context" if evidence is thin. A person must approve. The template draft starts as "missing context".
 
