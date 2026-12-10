@@ -214,7 +214,7 @@ docker compose up -d --build
 docker compose logs -f llm    # the first start downloads the model (a few minutes)
 ```
 
-Open `https://<your domain>/api/health`. It reports whether the model and the voices are reachable. Both are off in public demo mode. Until the model is ready, Ask Tabbat uses its built-in planner and nothing breaks. If the voice server is down, read-aloud uses the voices on the visitor's own device.
+Open `https://<your domain>/api/health`. It reports whether the model and the voices are reachable. In public demo mode both are off unless `TABBAT_DEMO_OWN_AI=true`, which keeps Tabbat's own model and voices on (paid outside services stay off either way). Until the model is ready, Ask Tabbat uses its built-in planner and nothing breaks. If the voice server is down, read-aloud uses the voices on the visitor's own device.
 
 ## 5. Check the model on this machine
 
