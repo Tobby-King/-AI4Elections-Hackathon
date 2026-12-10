@@ -32,6 +32,7 @@ extension Checked {
         var s = "Tabbat says: \(spoken)"
         if let m = result.message { s += "\n\nSigned notice: \(m.title) (\(m.checkCode), \(m.issuer.name))" }
         if let t = result.ticket { s += "\nTicket: \(t)" }
+        if let f = result.factCheck, let u = f.source.url, u.hasPrefix("https://") { s += "\nFact-check by \(f.source.name): \(u)" }
         return s + "\n\nDemo with invented data. Not an INEC service."
     }
 }

@@ -2,7 +2,7 @@
 
 Taken on 9 December 2026 from commit `990efd4`, on a freshly seeded local copy.
 
-> **Invented demo data, not an INEC service.** Every notice, key, issuer, date and staff account in these pictures is made up, including the election date (20 February 2027). INEC has not endorsed Tabbat. The only real items are the public fact-checks by CDD West Africa and DUBAWA, which link to the outlets' own articles.
+> **Invented demo data, not an INEC service.** Every notice, key, issuer, date and staff account in these pictures is made up, including the election date (20 February 2027). INEC has not endorsed Tabbat. Real public fact-checks (CDD West Africa, DUBAWA) are switched off until an outlet gives written permission, so none appears here.
 
 How they were made:
 
@@ -26,7 +26,6 @@ Ticket codes (`TQ-…`) are random and will differ on your copy.
 | [web-check-altered-mobile.png](web-check-altered-mobile.png) | The same altered notice at phone width, showing the word-level changes | Yes: altered message caught |
 | [web-check-genuine-official.png](web-check-genuine-official.png) | The genuine notice, forwarded with a flag emoji and the date written as 20/02/2027. Answer: **Official**, signed by INEC Headquarters (demo key) | |
 | [web-check-outdated-replaced.png](web-check-outdated-replaced.png) | A real-but-old Lagos PVC notice. Answer: **Outdated**: signed on 1 October 2026 but replaced by the newer notice `TB-JB72` | Yes: genuine but no longer current |
-| [web-check-public-factcheck-cdd.png](web-check-public-factcheck-cdd.png) | An unsigned claim ("vote without your voter card") matched to a real public fact-check by **CDD West Africa Fact-Check** (rated false, 26 Jan 2023), with the "Read the full check on CDD West Africa Fact-Check" link | |
 | [web-check-no-match-ticket.png](web-check-no-match-ticket.png) | A new unsigned rumour (polling units in Surulere "moved"). Tabbat gives no verdict: **In review**, sent to people with ticket `TQ-MW75` | Yes: abstains, hands to a person |
 | [web-check-no-match-ticket-mobile.png](web-check-no-match-ticket-mobile.png) | The same "In review" answer at phone width | Yes: abstains |
 | [web-check-pidgin-factcheck.png](web-check-pidgin-factcheck.png) | A Pidgin rumour ("INEC don shift presidential election") matched to an invented fact-check, answered in Pidgin and marked "Draft translation, nobody don review am yet" | Limit: Pidgin wording is an unreviewed AI draft |
@@ -39,7 +38,7 @@ Ticket codes (`TQ-…`) are random and will differ on your copy.
 | [web-phone-ussd-verified-hausa.png](web-phone-ussd-verified-hausa.png) | USSD: option 1, code `TBSW6S`. Reply in Hausa: genuine signed message from INEC Kano (demo key), with the start of the signed words | |
 | [web-phone-sms-ticket-status.png](web-phone-sms-ticket-status.png) | SMS `STATUS TQ-MW75`: "still with fact-checkers. Rely on official INEC channels until then." | Yes: no answer yet |
 | [web-phone-sms-unknown-code.png](web-phone-sms-unknown-code.png) | SMS with a code that does not exist (`TB-ZZZZ`). Reply in Hausa: no signed message has this code | Yes: unknown code refused |
-| [web-review-queue.png](web-review-queue.png) | Fact-checker review queue, signed in as the sample account "Tunde (fact-checker and approver, demo)". Shows a "possible match, below public threshold" that Tabbat did not show to the voter, and a paraphrase of a CDD claim ("No PVC? … VIN") that was not matched | Yes: missed matches wait for a person |
+| [web-review-queue.png](web-review-queue.png) | Fact-checker review queue, signed in as the sample account "Tunde (fact-checker and approver, demo)". Shows a "possible match, below public threshold" that Tabbat did not show to the voter, and a paraphrase of a CDD claim ("No PVC? … VIN") that was not matched (CDD fact-checks are now switched off) | Yes: missed matches wait for a person |
 | [web-staff-accounts.png](web-staff-accounts.png) | Staff accounts page, signed in as the sample admin. All accounts are invented sample accounts | |
 | [web-staff-audit-log.png](web-staff-audit-log.png) | Audit log: who added which account, and when | |
 | [web-staff-closed-public-demo.png](web-staff-closed-public-demo.png) | With `TABBAT_PUBLIC_DEMO=true`, staff pages are closed: "Staff tools are off" | Yes: staff tools refused in public demo |

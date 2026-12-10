@@ -24,7 +24,7 @@ import {
   type SignRequest,
 } from "./registry";
 import { SEED_FACTCHECKS, SEED_ISSUERS, SEED_MESSAGES, SEED_X_POSTS } from "./seed-data";
-import { PUBLIC_FACTCHECKS } from "./factchecks-public";
+import { loadedPublicFactChecks } from "./factchecks-public";
 import { changedWords, wordDiff } from "./similarity";
 import { loadDb, retentionDays, type Db } from "./store";
 import { claimsIssuer, extractFeatures, extractRegion, model as triageModel, score as triageScore } from "./triage";
@@ -66,12 +66,24 @@ export function db(): Db {
   return d;
 }
 
-/** Data made before the public fact-checks existed gets them once. A reviewer's own entries are never touched. */
+/**
+ * On start, brings the public fact-checks in line with their licences.
+ * Public fact-checks are off by default (see factchecks-public.ts). Any public
+ * entry that is not loaded now is removed, so a store that loaded it before
+ * stops showing and matching it. Allowed ones that are missing are added.
+ * A reviewer's own entries and the invented ones are never touched.
+ */
 function addPublicFactChecks(d: Db) {
+  const want = loadedPublicFactChecks();
+  const ids = new Set(want.map((f) => f.id));
+  const before = d.state.factChecks.length;
+  d.state.factChecks = d.state.factChecks.filter((f) => f.origin !== "public" || ids.has(f.id));
+  const removed = before - d.state.factChecks.length;
   const have = new Set(d.state.factChecks.map((f) => f.id));
-  const missing = PUBLIC_FACTCHECKS.filter((f) => !have.has(f.id));
-  if (!missing.length) return;
+  const missing = want.filter((f) => !have.has(f.id));
+  if (!missing.length && !removed) return;
   d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
+  if (removed) audit(d, "system", "public-factchecks.removed", undefined, `${removed} public fact-check(s) removed: no recorded permission, or switched off`);
   d.save();
 }
 
@@ -141,7 +153,7 @@ function seed(d: Db) {
     const key = activeKey(d, m.issuerId);
     append(d, "message.revoke", m.issuerId, key, { messageId: ids.get(m.key), reason: m.revoke }, "2026-11-02T08:00:00+01:00");
   }
-  d.state.factChecks.push(...SEED_FACTCHECKS, ...PUBLIC_FACTCHECKS.map((f) => structuredClone(f)));
+  d.state.factChecks.push(...SEED_FACTCHECKS, ...loadedPublicFactChecks().map((f) => structuredClone(f)));
   const now = Date.now();
   SEED_X_POSTS.forEach((p, i) =>
     d.state.xPosts.push({ id: `x_${i + 1}`, ...p, createdAt: new Date(now - (SEED_X_POSTS.length - i) * 17 * 60_000).toISOString(), synthetic: true }),
@@ -793,10 +805,29 @@ export function mentionTarget(text: string, parentText?: string): string | null 
 }
 
 /**
+ * The link to a published fact-check's own article, or "" if there is none.
+ * Real outlets ask for credit and a link (DUBAWA's terms do), so every short
+ * reply that shows a public fact-check ends with this link.
+ */
+export function sourceLink(r: VerifyResult): string {
+  const url = r.outcome === "factcheck" ? r.factCheck?.source.url : undefined;
+  return url && /^https:\/\/[^\s"<>]+$/.test(url) ? url : "";
+}
+
+/** Text cut to `max` characters, with the fact-check's link kept whole at the end. */
+export function withSourceLink(r: VerifyResult, text: string, max: number): string {
+  const link = sourceLink(r);
+  const room = link ? max - link.length - 1 : max;
+  const cut = text.length <= room ? text : `${text.slice(0, room - 1)}…`;
+  return link ? `${cut} ${link}` : cut;
+}
+
+/**
  * The public reply. Only proof (a signature or a published fact-check) or
  * "sent to fact-checkers". Never "false" on its own authority.
+ * A fact-check reply ends with the outlet's link and fits in `max` characters.
  */
-export function botReplyText(result: VerifyResult, subject = "post"): string {
+export function botReplyText(result: VerifyResult, subject = "post", max = 280): string {
   const S = STRINGS[result.lang];
   const L = LABELS[result.lang];
   let text: string;
@@ -821,7 +852,7 @@ export function botReplyText(result: VerifyResult, subject = "post"): string {
         ? `⏳ ${fill(L.xUnverified, { subject, ticket: result.ticket })}`
         : `⏳ ${result.body}`;
   }
-  return text;
+  return result.outcome === "factcheck" ? withSourceLink(result, text, max) : text;
 }
 
 const HELP_REPLY = `Hi! Reply to any election post with @${BOT_HANDLE} and I will check it: signed official notice, altered copy, outdated notice, published fact-check, or sent to human fact-checkers.`;

@@ -12,7 +12,7 @@ The big answer words (`BIG_WORDS` in `src/lib/i18n.ts`) were drafted on 3 Decemb
 
 **Fact-check summaries, 3 December 2026.** All 8 seed fact-checks in `src/lib/seed-data.ts` now have a summary in all five languages. The new and corrected wording was an AI draft. It was reviewed on 10 December 2026.
 
-**Public fact-checks, 9 December 2026.** The 35 real fact-checks in `src/lib/factchecks-public.ts` have **English summaries only**. In other languages the app puts the English summary inside the translated sentence. Their Pidgin claim versions (13) are matching phrasings, not shown to voters, and were not part of the review. The link label `readSource` was reviewed on 10 December 2026.
+**Public fact-checks, 9 December 2026.** The 35 real fact-checks in `src/lib/factchecks-public.ts` are switched off for licence reasons (see the datasheet). If turned on, they have **English summaries only**. In other languages the app puts the English summary inside the translated sentence. Their Pidgin claim versions (13) are matching phrasings, not shown to voters, and were not part of the review. The link label `readSource` was reviewed on 10 December 2026.
 
 - Added: 7 Yorùbá, 7 Igbo and 2 Hausa summaries.
 - Corrected drafts that left out or changed part of the English meaning: 6 Pidgin, 5 Hausa, 1 Yorùbá and 1 Igbo. The Yorùbá one now writes February as "Oṣù Èrèlè", as the rest of the app does.

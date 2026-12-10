@@ -55,6 +55,7 @@ fun shareAnswer(context: Context, c: Checked) {
         append("Tabbat says: ").append(c.spoken())
         c.result.message?.let { m -> append("\n\nSigned notice: ").append(m.title).append(" (").append(m.checkCode).append(", ").append(m.issuer.name).append(")") }
         c.result.ticket?.let { append("\nTicket: ").append(it) }
+        c.result.factCheck?.let { f -> f.source.url?.takeIf { it.startsWith("https://") }?.let { append("\nFact-check by ").append(f.source.name).append(": ").append(it) } }
         append("\n\nDemo with invented data. Not an INEC service.")
     }
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)

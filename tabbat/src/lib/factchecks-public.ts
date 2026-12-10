@@ -11,10 +11,20 @@
  * Variants are short phrasings we wrote ourselves, to help matching.
  * No party or candidate names appear here (tests/factchecks-public.test.ts).
  *
- * Every link was opened and checked on 8 December 2026. The outlets' reuse
- * terms are not yet confirmed: permission is to be sought before any public
- * launch. See docs/datasheet.md. Each `cand-` comment is the row in the
- * selection list the team approved.
+ * Every link was opened and checked on 8 December 2026. Each `cand-` comment
+ * is the row in the selection list the team approved.
+ *
+ * OFF BY DEFAULT. None of these entries is loaded, shown or matched unless
+ * both are true:
+ *   1. the outlet has given written permission, recorded in LICENCE below
+ *      (`allowed: true` and `permission: { date, by }`), and
+ *   2. the server runs with TABBAT_PUBLIC_FACTCHECKS=on.
+ * The setting alone does nothing: with no permission recorded, nothing loads.
+ * Today no outlet has given permission. DUBAWA's terms allow use only for
+ * "reporting and journalism" and forbid building a database of its work. CDD
+ * publishes no reuse terms. So every entry stays here, ready, but switched off.
+ * On start, tabbat.ts also removes any public entry that is not allowed from a
+ * data store that loaded it before. See docs/datasheet.md, section 2a.
  */
 import type { FactCheck, Lang, Rating } from "./types";
 
@@ -47,7 +57,69 @@ const pub = (e: Entry): FactCheck => ({
   origin: "public",
 });
 
-export const PUBLIC_FACTCHECKS: FactCheck[] = [
+/** What an outlet allows, and the written permission we hold, if any. */
+export interface Licence {
+  /** The site the articles are on. Checked against each link's host. */
+  site: string;
+  /** True only once written permission is recorded below. */
+  allowed: boolean;
+  /** Where the outlet's own terms are, if it publishes any. */
+  terms?: string;
+  /** When we last read the terms. */
+  checked: string;
+  why: string;
+  /** Written permission: when it was given, and by whom at the outlet. Without it nothing loads. */
+  permission?: { date: string; by: string };
+}
+
+/** The setting that turns public fact-checks on. It works only for outlets with recorded permission. */
+export const PUBLIC_SWITCH = "TABBAT_PUBLIC_FACTCHECKS";
+
+/** Reuse terms per publishing site. */
+export const LICENCE: Record<"DUBAWA" | "CDD", Licence> = {
+  DUBAWA: {
+    site: "dubawa.org",
+    allowed: false,
+    terms: "https://dubawa.org/terms-of-use/",
+    checked: "2026-12-10",
+    why: 'Use is allowed only "within the lines of reporting and journalism", and the terms forbid "unauthorized creation of an electronic database constituting all or part of Dubawa\'s intellectual property". Other use needs permission from contact@dubawa.org. Not yet asked for or given.',
+  },
+  CDD: {
+    site: "cddfactcheck.org",
+    allowed: false,
+    checked: "2026-12-09",
+    why: "No published reuse terms. Permission not yet given.",
+  },
+};
+
+export type LicenceKey = keyof typeof LICENCE;
+
+/** Which licence covers a fact-check, from the host of its link. Undefined if no licence is known. */
+export function licenceOf(f: FactCheck): LicenceKey | undefined {
+  let host = "";
+  try {
+    host = new URL(f.source.url ?? "").hostname.replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+  return (Object.keys(LICENCE) as LicenceKey[]).find((k) => LICENCE[k].site === host);
+}
+
+/** True only if the licence says allowed and a written permission (date and who) is recorded. */
+export const hasPermission = (l: Licence | undefined): boolean =>
+  Boolean(l?.allowed && l.permission && /^\d{4}-\d{2}-\d{2}$/.test(l.permission.date) && l.permission.by.trim());
+
+/** True only when the entry's outlet has given recorded permission. Unknown sites never are. */
+export const licenceAllows = (f: FactCheck): boolean => {
+  const k = licenceOf(f);
+  return k !== undefined && hasPermission(LICENCE[k]);
+};
+
+/** True when the server was started with the switch on. */
+export const publicSwitchOn = (env: Record<string, string | undefined> = process.env): boolean => env[PUBLIC_SWITCH]?.trim().toLowerCase() === "on";
+
+/** Every public fact-check we wrote up. None is loaded by default; see loadedPublicFactChecks. */
+export const ALL_PUBLIC_FACTCHECKS: FactCheck[] = [
   // cand-02
   pub({
     id: "pub-cdd-vin-without-pvc",
@@ -586,3 +658,11 @@ export const PUBLIC_FACTCHECKS: FactCheck[] = [
     url: "https://dubawa.org/dir/live-fact-checks-fct-area-council-election-saturday-february-21-2026/",
   }),
 ];
+
+/**
+ * The public fact-checks Tabbat loads: none unless the switch is on, and then
+ * only outlets with recorded permission. Today this is always empty.
+ */
+export function loadedPublicFactChecks(env: Record<string, string | undefined> = process.env): FactCheck[] {
+  return publicSwitchOn(env) ? ALL_PUBLIC_FACTCHECKS.filter(licenceAllows) : [];
+}
