@@ -83,6 +83,10 @@ struct VerdictView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("“\(f.claim)”").font(.headline)
             Text("Rated \(f.rating.replacingOccurrences(of: "-", with: " ")) by \(f.source.name), \(Dates.show(f.publishedAt))").font(.subheadline)
+            // The outlet's own article: real fact-checkers ask for credit and a link.
+            if let u = f.source.url, u.hasPrefix("https://"), let url = URL(string: u) {
+                Link("Read it on \(f.source.name) ↗", destination: url).font(.subheadline.weight(.semibold)).accessibilityIdentifier("factCheckLink")
+            }
             Text("The wording was matched by computer. Check that the claim is the same.").font(.footnote).foregroundStyle(Color.ink2)
         }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color.tile2, in: RoundedRectangle(cornerRadius: 14))
     }

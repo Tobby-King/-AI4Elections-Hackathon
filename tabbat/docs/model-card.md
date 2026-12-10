@@ -53,19 +53,19 @@ None of parts 1 to 6 checks a signature. A matched old fact-check is shown witho
 
 ## Training and data
 
-Full details: [datasheet.md](datasheet.md). All training and test data listed there is synthetic (invented), except the archive's 35 public fact-checks: real articles by CDD West Africa and DUBAWA, stored as our own short summary with a link.
+Full details: [datasheet.md](datasheet.md). All training and test data listed there is synthetic (invented). The archive is the 8 invented fact-checks. 35 real public fact-checks (22 CDD, 13 DUBAWA) are prepared but switched off: neither outlet publishes terms that clearly allow a stored archive, and the Track 1 rule says real fact-checks may be used only if the licence permits. They turn on only after an outlet gives written permission.
 
 | Part | Data | Size | Languages |
 |---|---|---|---|
 | Triage | `src/lib/triage-data.ts`, trained when the app starts | 60 messages (30 harmful, 30 not) | Mostly English, with some Pidgin and Hausa |
-| Claim matcher | Word weights from the fact-check archive and its variants, plus the English claims | 8 invented + 35 public fact-checks; 108 variants (26 invented, 82 we wrote for the public ones) | English, Pidgin, Hausa; Yorùbá and Igbo for one claim only |
+| Claim matcher | Word weights from the fact-check archive and its variants, plus the English claims | 8 invented fact-checks; 26 variants. (35 public fact-checks with 82 variants are prepared but switched off) | English, Pidgin, Hausa; Yorùbá and Igbo for one claim only |
 | Altered-notice check | The signed notices in the registry | 8 seed notices | 7 English, 1 Hausa |
 | Language detector | Built-in word and letter weights | Not a trained set | Five languages |
 | Draft writer and planner | Not trained by us. Their makers describe their own training data. We did not check it | Not known to us | Not known to us |
 
-**Collection method.** Written for the demo by the team, with AI help. No messages were collected from real people or live platforms. The 35 public fact-checks were read from the outlets' websites on 8 December 2026 (see the datasheet, section 2a).
+**Collection method.** Written for the demo by the team, with AI help. No messages were collected from real people or live platforms. The 35 prepared public fact-checks (switched off) were read from the outlets' websites on 8 December 2026 (see the datasheet, section 2a).
 
-**Licences.** Our data is MIT, with the code. The organisers' 300 synthetic claims, used only for testing, are CC BY 4.0 according to their data pack. The outlets' reuse terms for the public fact-checks are not yet confirmed; permission must be sought before any public launch.
+**Licences.** Our data is MIT, with the code. The organisers' 300 synthetic claims, used only for testing, are CC BY 4.0 according to their data pack. Neither outlet's terms clearly allow a stored archive, so the public fact-checks are switched off. They load only after an outlet gives written permission, recorded in the code, and the server sets `TABBAT_PUBLIC_FACTCHECKS=on`.
 
 **Known gaps.**
 
@@ -93,7 +93,7 @@ By kind of text: word-for-word claims 22 of 48 found, noisy text 8 of 48, **rewo
 
 **First sealed test.** 288 scored texts (144 should match). Run 2, on the same day and commit: precision 100% (13 of 13; 77–100%), recall 9.0% (13 of 144; 5–15%). By language: English 8.3%, Pidgin 4.2%, Hausa 20.8%, Yorùbá 6.3%, Igbo 8.3%. **Run 2 is not a clean test:** we changed the matcher after run 1's totals were known. Run 1, on 3 December 2026, was clean: recall 7.6% (11 of 144), precision 100%, and no matches at all in Pidgin or Igbo. Full tables: [evaluation-final.md](evaluation-final.md).
 
-**What changed between the runs.** We added hand-written phrasings in each language, tuned on the validation set ([matching-errors.md](matching-errors.md)). On the validation set recall rose from 10 to 116 of 160, but that is not a fair test. The older held-out set stayed at 0 of 160. We also added 35 real public fact-checks to the archive; no test set covers them.
+**What changed between the runs.** We added hand-written phrasings in each language, tuned on the validation set ([matching-errors.md](matching-errors.md)). On the validation set recall rose from 10 to 116 of 160, but that is not a fair test. The older held-out set stayed at 0 of 160. We also prepared 35 real public fact-checks; they are switched off for licence reasons, and no test set covers them.
 
 Precision means: of the answers given, how many were right. Recall means: of the claims that should be found, how many were found. F1 combines the two.
 

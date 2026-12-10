@@ -1,6 +1,6 @@
 # Methodology
 
-How we built Tabbat, what data we used and how we tested it. All data is synthetic (invented), except 35 public fact-checks by named Nigerian outlets in the archive.
+How we built Tabbat, what data we used and how we tested it. All data Tabbat uses is synthetic (invented). 35 real public fact-checks are prepared but switched off (see below).
 
 ## 1. Approach
 
@@ -19,7 +19,7 @@ Optional AI can draft text for a fact-checker or plan a dashboard. The main answ
 Full list: [datasheet.md](datasheet.md). We used:
 
 - our own invented notices, fact-checks, messages and test cases;
-- 35 real, public fact-checks by CDD West Africa and DUBAWA, stored as our own short claim and summary with the outlet's name, date and link (licence not yet confirmed; see the datasheet);
+- 35 real public fact-checks (22 CDD, 13 DUBAWA), prepared but switched off: neither outlet publishes terms that clearly allow a stored archive, and the Track 1 rule says real fact-checks may be used only if the licence permits. They turn on only after an outlet gives written permission (see the datasheet);
 - the organisers' 300 synthetic claims.
 
 No real user messages were used.
@@ -77,7 +77,10 @@ All evaluations were run on 9 December 2026, on commit `8e1d987`. The load test 
 - "Reading saved" counts messages. It does not measure a person's time.
 - Thirty answers are too few to promise high precision. The lower end of the 95% range is 89%.
 - Between the two runs of the first sealed test we added hand-written phrasings, tuned on the validation set. That raised validation recall from 10 to 116 of 160, but the older held-out test stayed at 0 of 160 ([matching-errors.md](matching-errors.md)). The sealed sets show a smaller gain, and none on reworded or chat-style text.
-- The 35 real public fact-checks (CDD West Africa, DUBAWA) were added after the sealed sets were written. No test set covers them.
+- The 35 real public fact-checks (CDD West Africa, DUBAWA) were prepared after the sealed sets were written, and are switched off. No test set covers them. The sealed results above were scored before they were switched off, and we did not re-run the sealed sets afterwards.
+- **Two experiments to find reworded claims, neither merged (development data only, 9–10 December 2026).**
+  - A multilingual embedding model (e5-small) changed 0 of 440 answers, because anything the strict check accepts is already TF-IDF's top answer ([embedding-experiment.md](embedding-experiment.md)).
+  - A looser "key parts" reading (the main words of each claim in any order) raised validation from 113 to 120 of 160 found, with 0 wrong. On the held-out development test set it stayed at 0 of 160: it read none of those texts as a claim. Versions loose enough to reach new wording gave wrong answers on trick messages such as "Church election has been shifted to next week". We did not merge it, because a gain only on the data we tuned on is not a real gain.
 - Only `scripts/eval-final.mts` can score a sealed set. `eval-claims.mts` refuses any set named `final*`, any set with a seal file, and any copy whose SHA-256 is in a seal file. From the next sealed run on, `eval-final.mts` also records the git commit, whether the code had uncommitted changes, and the SHA-256 of `normalize.ts`, `similarity.ts`, `seed-data.ts` and `factchecks-public.ts`.
 - No test with users or disabled people, and no outside security review, is recorded. We have a program-run [accessibility check](accessibility-check.md) and our own [security check](security-check.md).
 

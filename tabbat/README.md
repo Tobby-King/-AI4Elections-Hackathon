@@ -59,8 +59,8 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 | A changed "INEC notice" is caught, with the changed words | The real notice is official |
 |---|---|
 | ![Altered notice with word differences](docs/screenshots/web-check-altered-diff.png) | ![Genuine notice verified as official](docs/screenshots/web-check-genuine-official.png) |
-| **An unsigned rumour matched to a real CDD fact-check** | **No match: no verdict, handed to a person with a ticket** |
-| ![Rumour matched to a public fact-check](docs/screenshots/web-check-public-factcheck-cdd.png) | ![No match, ticket for a person](docs/screenshots/web-check-no-match-ticket.png) |
+| **A Pidgin rumour matched to an invented fact-check** | **No match: no verdict, handed to a person with a ticket** |
+| ![Pidgin rumour matched to a fact-check](docs/screenshots/web-check-pidgin-factcheck.png) | ![No match, ticket for a person](docs/screenshots/web-check-no-match-ticket.png) |
 | **Basic phone over USSD, in Hausa** | **Results published openly, weak spots included** |
 | ![USSD check in Hausa](docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](docs/screenshots/web-transparency.png) |
 
@@ -96,7 +96,7 @@ All test data is synthetic (invented). Precision means how many answers were rig
 | Load test, JSON file before (`cd7f94f`) and SQLite after (`a8b2dd6`) | 100 checks at once: 297 / 232 answers a second before, 1,048 / 865 after (two runs each). 0 errors in every row | Faster under load, on one busy laptop. Fit for a demo, not a national election |
 | `npm audit` | 0 known problems | Libraries checked on 9 December 2026 |
 
-The 35 real public fact-checks (CDD West Africa, DUBAWA) were added to the archive after the sealed sets were written. No test set covers them.
+The fact-check archive holds 8 invented fact-checks. 35 real public fact-checks (22 CDD, 13 DUBAWA) are prepared but switched off: neither outlet publishes terms that clearly allow a stored archive, and the Track 1 rule says real fact-checks may be used only if the licence permits. They turn on only after an outlet gives written permission. No test set covers them.
 
 Sources: [second sealed test](docs/evaluation-final2.md), [first sealed test](docs/evaluation-final.md), [older and organisers' tests](docs/evaluation-claims.md), [matching errors](docs/matching-errors.md), [edited notices](docs/altered-notice-test.md), [text cleaning and triage](docs/evaluation-report.md), [load test](docs/load-test.md) (before: `cd7f94f`, after: `a8b2dd6`), [security check](docs/security-check.md).
 
