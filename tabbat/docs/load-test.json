@@ -1,0 +1,2557 @@
+{
+  "storeComparison": {
+    "what": "The same load test, run twice on each store, on the same laptop on the same day. Runs were in this order: before run 1, after run 1, before run 2, after run 2.",
+    "date": "2026-12-09",
+    "machine": {
+      "cpu": "Apple M1",
+      "cores": 8,
+      "memoryGb": 16,
+      "os": "macOS (Darwin 25.5.0)",
+      "node": "v22.23.2"
+    },
+    "busyMachine": "Other work was running on the same laptop. The 1-minute load average was between 9 and 25 during the runs (see start.load1m and end.load1m in each run). Treat small differences as noise.",
+    "before": {
+      "store": "one JSON file (state.json), rewritten on every save",
+      "commit": "cd7f94f",
+      "runs": [
+        {
+          "measuredAt": "2026-12-09T10:25:11.335Z",
+          "note": "Synthetic messages. One local server, no network, no reverse proxy. Other work was running on the same computer, so times are a rough guide.",
+          "machine": {
+            "cpu": "Apple M1",
+            "cores": 8,
+            "memoryGb": 16,
+            "os": "Darwin 25.5.0",
+            "node": "v22.23.2"
+          },
+          "settings": {
+            "server": "TABBAT_TRUSTED_PROXY_HOPS=1 (second server: normal settings)",
+            "requestsPerLevel": 600,
+            "growthMessages": 2250,
+            "growthConcurrency": 10,
+            "addressPerRequest": "a different pretend X-Forwarded-For for every check, except the one-address test"
+          },
+          "start": {
+            "memoryMb": 161.3,
+            "stateBytes": 25664,
+            "load1m": 24.7
+          },
+          "pages": [
+            {
+              "concurrency": 1,
+              "requests": 600,
+              "seconds": 6.6,
+              "perSecond": 90.9,
+              "p50": 7.9,
+              "p95": 22.6,
+              "p99": 53,
+              "max": 116.5,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 158.8
+            },
+            {
+              "concurrency": 5,
+              "requests": 600,
+              "seconds": 7.03,
+              "perSecond": 85.4,
+              "p50": 42.5,
+              "p95": 115.1,
+              "p99": 157,
+              "max": 218.5,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 172.4
+            },
+            {
+              "concurrency": 10,
+              "requests": 600,
+              "seconds": 3.54,
+              "perSecond": 169.6,
+              "p50": 56.4,
+              "p95": 74.8,
+              "p99": 97,
+              "max": 149.3,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 234.3
+            },
+            {
+              "concurrency": 25,
+              "requests": 600,
+              "seconds": 2.9,
+              "perSecond": 207,
+              "p50": 120,
+              "p95": 127,
+              "p99": 322.3,
+              "max": 553.9,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 347.8
+            },
+            {
+              "concurrency": 50,
+              "requests": 600,
+              "seconds": 6.16,
+              "perSecond": 97.5,
+              "p50": 471,
+              "p95": 775.4,
+              "p99": 2630.3,
+              "max": 4074.4,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 401
+            },
+            {
+              "concurrency": 100,
+              "requests": 600,
+              "seconds": 3.14,
+              "perSecond": 191,
+              "p50": 333.4,
+              "p95": 2502.9,
+              "p99": 3113.7,
+              "max": 3139,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 409.7
+            }
+          ],
+          "knownChecks": [
+            {
+              "concurrency": 1,
+              "requests": 600,
+              "seconds": 1.03,
+              "perSecond": 581.9,
+              "p50": 1.6,
+              "p95": 2.7,
+              "p99": 3.5,
+              "max": 6.8,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 436,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 21.3
+            },
+            {
+              "concurrency": 5,
+              "requests": 600,
+              "seconds": 0.79,
+              "perSecond": 760.6,
+              "p50": 5.8,
+              "p95": 12.2,
+              "p99": 13.4,
+              "max": 16.8,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 458.9,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 21.3
+            },
+            {
+              "concurrency": 10,
+              "requests": 600,
+              "seconds": 0.81,
+              "perSecond": 740.8,
+              "p50": 12.2,
+              "p95": 22.8,
+              "p99": 30.3,
+              "max": 38.8,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 481.6,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 21.3
+            },
+            {
+              "concurrency": 25,
+              "requests": 600,
+              "seconds": 0.78,
+              "perSecond": 769.6,
+              "p50": 30.7,
+              "p95": 37,
+              "p99": 63.2,
+              "max": 64.7,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 503.3,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 21.3
+            },
+            {
+              "concurrency": 50,
+              "requests": 600,
+              "seconds": 0.94,
+              "perSecond": 638.5,
+              "p50": 72.9,
+              "p95": 104.5,
+              "p99": 145.1,
+              "max": 189.7,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 523.4,
+              "answers": {
+                "outdated": 135,
+                "altered": 176,
+                "verified": 223,
+                "factcheck": 66
+              },
+              "load1m": 20.1
+            },
+            {
+              "concurrency": 100,
+              "requests": 600,
+              "seconds": 2.02,
+              "perSecond": 296.7,
+              "p50": 313.1,
+              "p95": 445.4,
+              "p99": 505.2,
+              "max": 776.1,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 269.7,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 20.1
+            }
+          ],
+          "rateLimiter": {
+            "oneAddress": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.43,
+              "perSecond": 139.2,
+              "p50": 59.9,
+              "p95": 82.1,
+              "p99": 144.4,
+              "max": 144.4,
+              "ok": 60,
+              "limited": 140,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 279.7
+            },
+            "manyAddresses": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.58,
+              "perSecond": 346.8,
+              "p50": 47.9,
+              "p95": 102,
+              "p99": 108.3,
+              "max": 109.7,
+              "ok": 200,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 302.4
+            },
+            "normalSettingsManyPretendAddresses": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.67,
+              "perSecond": 90.1,
+              "p50": 32,
+              "p95": 130.4,
+              "p99": 226,
+              "max": 226,
+              "ok": 60,
+              "limited": 140,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": null
+            }
+          },
+          "growth": [
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.48,
+              "perSecond": 168.8,
+              "p50": 51.5,
+              "p95": 117,
+              "p99": 150.9,
+              "max": 167.2,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 281.4,
+              "newMessagesSoFar": 250,
+              "stateBytes": 189048,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.28,
+              "perSecond": 195.2,
+              "p50": 45.1,
+              "p95": 88.2,
+              "p99": 107,
+              "max": 114.6,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 287.1,
+              "newMessagesSoFar": 500,
+              "stateBytes": 352244,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.52,
+              "perSecond": 164.6,
+              "p50": 56.5,
+              "p95": 99,
+              "p99": 122.6,
+              "max": 139.6,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 305.4,
+              "newMessagesSoFar": 750,
+              "stateBytes": 515390,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.8,
+              "perSecond": 139.1,
+              "p50": 64.2,
+              "p95": 126.6,
+              "p99": 134.7,
+              "max": 161.8,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 305.4,
+              "newMessagesSoFar": 1000,
+              "stateBytes": 678404,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 4.34,
+              "perSecond": 57.6,
+              "p50": 149.1,
+              "p95": 364.6,
+              "p99": 533,
+              "max": 749.6,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 204.5,
+              "newMessagesSoFar": 1250,
+              "stateBytes": 841588,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 3.09,
+              "perSecond": 80.9,
+              "p50": 99.6,
+              "p95": 209.5,
+              "p99": 297,
+              "max": 320.8,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 244.5,
+              "newMessagesSoFar": 1500,
+              "stateBytes": 1004921,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 2.87,
+              "perSecond": 87.1,
+              "p50": 102.1,
+              "p95": 204.1,
+              "p99": 226.6,
+              "max": 241.7,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 223.5,
+              "newMessagesSoFar": 1750,
+              "stateBytes": 1168112,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 3.07,
+              "perSecond": 81.4,
+              "p50": 112.5,
+              "p95": 225.3,
+              "p99": 241,
+              "max": 266.5,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 213.7,
+              "newMessagesSoFar": 2000,
+              "stateBytes": 1331266,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 3.32,
+              "perSecond": 75.3,
+              "p50": 118.2,
+              "p95": 236.8,
+              "p99": 265.6,
+              "max": 278.1,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 226,
+              "newMessagesSoFar": 2250,
+              "stateBytes": 1331292,
+              "answers": {
+                "unverified": 250
+              }
+            }
+          ],
+          "stateBytesBeforeGrowth": 25677,
+          "knownChecksAfterGrowth": {
+            "concurrency": 10,
+            "requests": 600,
+            "seconds": 4.18,
+            "perSecond": 143.4,
+            "p50": 60.8,
+            "p95": 122.2,
+            "p99": 139.5,
+            "max": 184.4,
+            "ok": 600,
+            "limited": 0,
+            "noReply": 0,
+            "otherErrors": 0,
+            "memoryMb": 244.9,
+            "answers": {
+              "outdated": 135,
+              "verified": 223,
+              "altered": 176,
+              "factcheck": 66
+            }
+          },
+          "end": {
+            "memoryMb": 244.9,
+            "stateBytes": 1331293,
+            "dataFiles": 3,
+            "load1m": 20
+          }
+        },
+        {
+          "measuredAt": "2026-12-09T10:33:54.970Z",
+          "note": "Synthetic messages. One local server, no network, no reverse proxy. Other work was running on the same computer, so times are a rough guide.",
+          "machine": {
+            "cpu": "Apple M1",
+            "cores": 8,
+            "memoryGb": 16,
+            "os": "Darwin 25.5.0",
+            "node": "v22.23.2"
+          },
+          "settings": {
+            "server": "TABBAT_TRUSTED_PROXY_HOPS=1 (second server: normal settings)",
+            "requestsPerLevel": 600,
+            "growthMessages": 2250,
+            "growthConcurrency": 10,
+            "addressPerRequest": "a different pretend X-Forwarded-For for every check, except the one-address test"
+          },
+          "start": {
+            "memoryMb": 166.3,
+            "stateBytes": 25664,
+            "load1m": 10.7
+          },
+          "pages": [
+            {
+              "concurrency": 1,
+              "requests": 600,
+              "seconds": 3.99,
+              "perSecond": 150.2,
+              "p50": 5.9,
+              "p95": 9.6,
+              "p99": 17.2,
+              "max": 51.7,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 194.7
+            },
+            {
+              "concurrency": 5,
+              "requests": 600,
+              "seconds": 3.23,
+              "perSecond": 185.8,
+              "p50": 26,
+              "p95": 30.7,
+              "p99": 37,
+              "max": 51.3,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 224.5
+            },
+            {
+              "concurrency": 10,
+              "requests": 600,
+              "seconds": 2.97,
+              "perSecond": 202,
+              "p50": 48.9,
+              "p95": 52.1,
+              "p99": 57.9,
+              "max": 116.4,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 231.8
+            },
+            {
+              "concurrency": 25,
+              "requests": 600,
+              "seconds": 2.94,
+              "perSecond": 204.3,
+              "p50": 119.5,
+              "p95": 139.7,
+              "p99": 312.6,
+              "max": 546,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 299.4
+            },
+            {
+              "concurrency": 50,
+              "requests": 600,
+              "seconds": 2.87,
+              "perSecond": 209.3,
+              "p50": 233.6,
+              "p95": 260.9,
+              "p99": 1270.9,
+              "max": 1764.2,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 427.3
+            },
+            {
+              "concurrency": 100,
+              "requests": 600,
+              "seconds": 3.39,
+              "perSecond": 176.9,
+              "p50": 406.2,
+              "p95": 2704.2,
+              "p99": 3364.5,
+              "max": 3390.2,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 396.1
+            }
+          ],
+          "knownChecks": [
+            {
+              "concurrency": 1,
+              "requests": 600,
+              "seconds": 1.45,
+              "perSecond": 414.4,
+              "p50": 2.2,
+              "p95": 3.8,
+              "p99": 6.7,
+              "max": 14.7,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 421.1,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 8.8
+            },
+            {
+              "concurrency": 5,
+              "requests": 600,
+              "seconds": 1.08,
+              "perSecond": 555.4,
+              "p50": 7.4,
+              "p95": 16.8,
+              "p99": 22.3,
+              "max": 54.7,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 439.5,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 8.8
+            },
+            {
+              "concurrency": 10,
+              "requests": 600,
+              "seconds": 0.96,
+              "perSecond": 625,
+              "p50": 14.8,
+              "p95": 27.3,
+              "p99": 32.3,
+              "max": 37.9,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 466.2,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 8.2
+            },
+            {
+              "concurrency": 25,
+              "requests": 600,
+              "seconds": 1.12,
+              "perSecond": 537.4,
+              "p50": 43,
+              "p95": 65.7,
+              "p99": 90.9,
+              "max": 122.6,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 499.6,
+              "answers": {
+                "outdated": 135,
+                "factcheck": 66,
+                "verified": 223,
+                "altered": 176
+              },
+              "load1m": 8.2
+            },
+            {
+              "concurrency": 50,
+              "requests": 600,
+              "seconds": 1.87,
+              "perSecond": 320.9,
+              "p50": 139.4,
+              "p95": 331.7,
+              "p99": 354.7,
+              "max": 626.5,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 210.6,
+              "answers": {
+                "outdated": 135,
+                "altered": 176,
+                "verified": 223,
+                "factcheck": 66
+              },
+              "load1m": 8.2
+            },
+            {
+              "concurrency": 100,
+              "requests": 600,
+              "seconds": 2.59,
+              "perSecond": 231.5,
+              "p50": 117.9,
+              "p95": 2415.5,
+              "p99": 2577.7,
+              "max": 2588.3,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 413.3,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 9.5
+            }
+          ],
+          "rateLimiter": {
+            "oneAddress": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.16,
+              "perSecond": 372.3,
+              "p50": 30.4,
+              "p95": 35.4,
+              "p99": 65.3,
+              "max": 65.3,
+              "ok": 60,
+              "limited": 140,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 419.7
+            },
+            "manyAddresses": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.29,
+              "perSecond": 691.6,
+              "p50": 27.7,
+              "p95": 33.4,
+              "p99": 56.4,
+              "max": 60.7,
+              "ok": 200,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 420.6
+            },
+            "normalSettingsManyPretendAddresses": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.35,
+              "perSecond": 173.3,
+              "p50": 20.5,
+              "p95": 137.5,
+              "p99": 202.8,
+              "max": 202.8,
+              "ok": 60,
+              "limited": 140,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": null
+            }
+          },
+          "growth": [
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 0.92,
+              "perSecond": 273,
+              "p50": 33.1,
+              "p95": 65.2,
+              "p99": 73.7,
+              "max": 80.1,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 424.6,
+              "newMessagesSoFar": 250,
+              "stateBytes": 189048,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.71,
+              "perSecond": 146.3,
+              "p50": 56.1,
+              "p95": 125.5,
+              "p99": 187.8,
+              "max": 220.5,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 427.8,
+              "newMessagesSoFar": 500,
+              "stateBytes": 352244,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.83,
+              "perSecond": 136.4,
+              "p50": 67.5,
+              "p95": 137.3,
+              "p99": 156.1,
+              "max": 164.2,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 423.1,
+              "newMessagesSoFar": 750,
+              "stateBytes": 515390,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 2.1,
+              "perSecond": 119.1,
+              "p50": 78.1,
+              "p95": 148.6,
+              "p99": 162.5,
+              "max": 176.3,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 427.6,
+              "newMessagesSoFar": 1000,
+              "stateBytes": 678404,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 2.35,
+              "perSecond": 106.3,
+              "p50": 84.3,
+              "p95": 168.6,
+              "p99": 181.1,
+              "max": 195.5,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 310.4,
+              "newMessagesSoFar": 1250,
+              "stateBytes": 841588,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 2.88,
+              "perSecond": 86.7,
+              "p50": 99.2,
+              "p95": 216.4,
+              "p99": 231,
+              "max": 342.3,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 227.2,
+              "newMessagesSoFar": 1500,
+              "stateBytes": 1004921,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 3.4,
+              "perSecond": 73.6,
+              "p50": 123.5,
+              "p95": 243.5,
+              "p99": 262.7,
+              "max": 285.5,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 211.4,
+              "newMessagesSoFar": 1750,
+              "stateBytes": 1168112,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 3.84,
+              "perSecond": 65.1,
+              "p50": 135.2,
+              "p95": 268.7,
+              "p99": 332.5,
+              "max": 390.5,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 182.7,
+              "newMessagesSoFar": 2000,
+              "stateBytes": 1331266,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 3.66,
+              "perSecond": 68.4,
+              "p50": 129,
+              "p95": 253.5,
+              "p99": 308.5,
+              "max": 331.8,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 166.4,
+              "newMessagesSoFar": 2250,
+              "stateBytes": 1331292,
+              "answers": {
+                "unverified": 250
+              }
+            }
+          ],
+          "stateBytesBeforeGrowth": 25677,
+          "knownChecksAfterGrowth": {
+            "concurrency": 10,
+            "requests": 600,
+            "seconds": 4.75,
+            "perSecond": 126.4,
+            "p50": 70.4,
+            "p95": 137.1,
+            "p99": 170,
+            "max": 193.1,
+            "ok": 600,
+            "limited": 0,
+            "noReply": 0,
+            "otherErrors": 0,
+            "memoryMb": 188.3,
+            "answers": {
+              "outdated": 135,
+              "verified": 223,
+              "altered": 176,
+              "factcheck": 66
+            }
+          },
+          "end": {
+            "memoryMb": 188.3,
+            "stateBytes": 1331293,
+            "dataFiles": 3,
+            "load1m": 8.9
+          }
+        }
+      ]
+    },
+    "after": {
+      "store": "SQLite in WAL mode (state.db, keys.db), only changed rows written",
+      "commit": "a8b2dd6",
+      "runs": [
+        {
+          "measuredAt": "2026-12-09T10:32:52.379Z",
+          "note": "Synthetic messages. One local server, no network, no reverse proxy. Other work was running on the same computer, so times are a rough guide.",
+          "machine": {
+            "cpu": "Apple M1",
+            "cores": 8,
+            "memoryGb": 16,
+            "os": "Darwin 25.5.0",
+            "node": "v22.23.2"
+          },
+          "settings": {
+            "server": "TABBAT_TRUSTED_PROXY_HOPS=1 (second server: normal settings)",
+            "requestsPerLevel": 600,
+            "growthMessages": 2250,
+            "growthConcurrency": 10,
+            "addressPerRequest": "a different pretend X-Forwarded-For for every check, except the one-address test"
+          },
+          "start": {
+            "memoryMb": 177.6,
+            "stateBytes": 403432,
+            "load1m": 11.6
+          },
+          "pages": [
+            {
+              "concurrency": 1,
+              "requests": 600,
+              "seconds": 4.67,
+              "perSecond": 128.4,
+              "p50": 7.2,
+              "p95": 11.1,
+              "p99": 14,
+              "max": 33.7,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 195
+            },
+            {
+              "concurrency": 5,
+              "requests": 600,
+              "seconds": 4.53,
+              "perSecond": 132.4,
+              "p50": 32.9,
+              "p95": 66.5,
+              "p99": 93.5,
+              "max": 109.8,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 205.7
+            },
+            {
+              "concurrency": 10,
+              "requests": 600,
+              "seconds": 3.54,
+              "perSecond": 169.5,
+              "p50": 57.6,
+              "p95": 66.8,
+              "p99": 74.6,
+              "max": 160.4,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 215.9
+            },
+            {
+              "concurrency": 25,
+              "requests": 600,
+              "seconds": 6.39,
+              "perSecond": 93.9,
+              "p50": 172.8,
+              "p95": 482.4,
+              "p99": 515.9,
+              "max": 638.3,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 259.4
+            },
+            {
+              "concurrency": 50,
+              "requests": 600,
+              "seconds": 4.8,
+              "perSecond": 124.9,
+              "p50": 328.1,
+              "p95": 503.1,
+              "p99": 2382.8,
+              "max": 3024,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 476.9
+            },
+            {
+              "concurrency": 100,
+              "requests": 600,
+              "seconds": 4.18,
+              "perSecond": 143.6,
+              "p50": 449,
+              "p95": 3462.1,
+              "p99": 4153.8,
+              "max": 4178.2,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 451.8
+            }
+          ],
+          "knownChecks": [
+            {
+              "concurrency": 1,
+              "requests": 600,
+              "seconds": 0.78,
+              "perSecond": 766,
+              "p50": 1.2,
+              "p95": 2.1,
+              "p99": 2.6,
+              "max": 5.2,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 472.7,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 14.1
+            },
+            {
+              "concurrency": 5,
+              "requests": 600,
+              "seconds": 0.67,
+              "perSecond": 890.3,
+              "p50": 4.8,
+              "p95": 10.7,
+              "p99": 14.9,
+              "max": 22.5,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 494.2,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 14.1
+            },
+            {
+              "concurrency": 10,
+              "requests": 600,
+              "seconds": 0.66,
+              "perSecond": 911.9,
+              "p50": 10.2,
+              "p95": 18.3,
+              "p99": 21.8,
+              "max": 32.4,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 517.9,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 14.1
+            },
+            {
+              "concurrency": 25,
+              "requests": 600,
+              "seconds": 0.7,
+              "perSecond": 862.2,
+              "p50": 25,
+              "p95": 51.4,
+              "p99": 94.1,
+              "max": 117.2,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 540.3,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "factcheck": 66,
+                "altered": 176
+              },
+              "load1m": 14.1
+            },
+            {
+              "concurrency": 50,
+              "requests": 600,
+              "seconds": 0.6,
+              "perSecond": 1003,
+              "p50": 47.4,
+              "p95": 55.6,
+              "p99": 93.8,
+              "max": 109.3,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 555.1,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 14.1
+            },
+            {
+              "concurrency": 100,
+              "requests": 600,
+              "seconds": 0.57,
+              "perSecond": 1047.9,
+              "p50": 91.8,
+              "p95": 108,
+              "p99": 110.9,
+              "max": 204.6,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 567.1,
+              "answers": {
+                "outdated": 135,
+                "altered": 176,
+                "verified": 223,
+                "factcheck": 66
+              },
+              "load1m": 14.1
+            }
+          ],
+          "rateLimiter": {
+            "oneAddress": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.09,
+              "perSecond": 673.6,
+              "p50": 12.3,
+              "p95": 15.5,
+              "p99": 26,
+              "max": 26,
+              "ok": 60,
+              "limited": 140,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 572.3
+            },
+            "manyAddresses": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.15,
+              "perSecond": 1351.6,
+              "p50": 13.5,
+              "p95": 19.9,
+              "p99": 27.4,
+              "max": 33,
+              "ok": 200,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 589.8
+            },
+            "normalSettingsManyPretendAddresses": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.24,
+              "perSecond": 245.5,
+              "p50": 11.2,
+              "p95": 105.8,
+              "p99": 140.3,
+              "max": 140.3,
+              "ok": 60,
+              "limited": 140,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": null
+            }
+          },
+          "growth": [
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 0.65,
+              "perSecond": 383.2,
+              "p50": 22.7,
+              "p95": 46.3,
+              "p99": 61,
+              "max": 68.4,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 534.8,
+              "newMessagesSoFar": 250,
+              "stateBytes": 4345360,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.02,
+              "perSecond": 244.4,
+              "p50": 35.4,
+              "p95": 73.2,
+              "p99": 93.6,
+              "max": 121.8,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 359,
+              "newMessagesSoFar": 500,
+              "stateBytes": 4484624,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.24,
+              "perSecond": 202.4,
+              "p50": 44.2,
+              "p95": 84.9,
+              "p99": 107.8,
+              "max": 118.4,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 281.6,
+              "newMessagesSoFar": 750,
+              "stateBytes": 4619792,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.27,
+              "perSecond": 197.2,
+              "p50": 45.8,
+              "p95": 87.2,
+              "p99": 112.1,
+              "max": 133.2,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 277.1,
+              "newMessagesSoFar": 1000,
+              "stateBytes": 4759056,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.45,
+              "perSecond": 172.8,
+              "p50": 52.7,
+              "p95": 99.3,
+              "p99": 113.9,
+              "max": 127.6,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 259.8,
+              "newMessagesSoFar": 1250,
+              "stateBytes": 4906560,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.68,
+              "perSecond": 148.7,
+              "p50": 61.1,
+              "p95": 117.6,
+              "p99": 134.7,
+              "max": 144.6,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 231.4,
+              "newMessagesSoFar": 1500,
+              "stateBytes": 5041728,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 2.17,
+              "perSecond": 115.2,
+              "p50": 74.6,
+              "p95": 152.7,
+              "p99": 174.1,
+              "max": 223.2,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 193.5,
+              "newMessagesSoFar": 1750,
+              "stateBytes": 5180992,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 2.04,
+              "perSecond": 122.5,
+              "p50": 72.6,
+              "p95": 145.5,
+              "p99": 152,
+              "max": 173.7,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 196.8,
+              "newMessagesSoFar": 2000,
+              "stateBytes": 5320256,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 2.8,
+              "perSecond": 89.2,
+              "p50": 92.8,
+              "p95": 202,
+              "p99": 217.9,
+              "max": 296.8,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 193.6,
+              "newMessagesSoFar": 2250,
+              "stateBytes": 5426752,
+              "answers": {
+                "unverified": 250
+              }
+            }
+          ],
+          "stateBytesBeforeGrowth": 4189664,
+          "knownChecksAfterGrowth": {
+            "concurrency": 10,
+            "requests": 600,
+            "seconds": 3.06,
+            "perSecond": 196.3,
+            "p50": 44.8,
+            "p95": 88.4,
+            "p99": 103.6,
+            "max": 127.3,
+            "ok": 600,
+            "limited": 0,
+            "noReply": 0,
+            "otherErrors": 0,
+            "memoryMb": 236.7,
+            "answers": {
+              "outdated": 135,
+              "verified": 223,
+              "altered": 176,
+              "factcheck": 66
+            }
+          },
+          "end": {
+            "memoryMb": 236.7,
+            "stateBytes": 5426752,
+            "dataFiles": 7,
+            "load1m": 11.6
+          }
+        },
+        {
+          "measuredAt": "2026-12-09T10:34:41.935Z",
+          "note": "Synthetic messages. One local server, no network, no reverse proxy. Other work was running on the same computer, so times are a rough guide.",
+          "machine": {
+            "cpu": "Apple M1",
+            "cores": 8,
+            "memoryGb": 16,
+            "os": "Darwin 25.5.0",
+            "node": "v22.23.2"
+          },
+          "settings": {
+            "server": "TABBAT_TRUSTED_PROXY_HOPS=1 (second server: normal settings)",
+            "requestsPerLevel": 600,
+            "growthMessages": 2250,
+            "growthConcurrency": 10,
+            "addressPerRequest": "a different pretend X-Forwarded-For for every check, except the one-address test"
+          },
+          "start": {
+            "memoryMb": 180.6,
+            "stateBytes": 403432,
+            "load1m": 15.7
+          },
+          "pages": [
+            {
+              "concurrency": 1,
+              "requests": 600,
+              "seconds": 4.01,
+              "perSecond": 149.7,
+              "p50": 6.2,
+              "p95": 8.6,
+              "p99": 12.3,
+              "max": 65.3,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 203.4
+            },
+            {
+              "concurrency": 5,
+              "requests": 600,
+              "seconds": 3.37,
+              "perSecond": 177.8,
+              "p50": 26.3,
+              "p95": 36,
+              "p99": 66.6,
+              "max": 89.6,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 237.7
+            },
+            {
+              "concurrency": 10,
+              "requests": 600,
+              "seconds": 3.14,
+              "perSecond": 190.8,
+              "p50": 50.7,
+              "p95": 62.3,
+              "p99": 78.8,
+              "max": 120.4,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 254.1
+            },
+            {
+              "concurrency": 25,
+              "requests": 600,
+              "seconds": 3.16,
+              "perSecond": 190,
+              "p50": 123.1,
+              "p95": 174.5,
+              "p99": 352.1,
+              "max": 623.5,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 302.1
+            },
+            {
+              "concurrency": 50,
+              "requests": 600,
+              "seconds": 3.27,
+              "perSecond": 183.6,
+              "p50": 229.1,
+              "p95": 385,
+              "p99": 1392.1,
+              "max": 1947.6,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 425.5
+            },
+            {
+              "concurrency": 100,
+              "requests": 600,
+              "seconds": 3.07,
+              "perSecond": 195.3,
+              "p50": 337.3,
+              "p95": 2490,
+              "p99": 3046.9,
+              "max": 3070.5,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 427.7
+            }
+          ],
+          "knownChecks": [
+            {
+              "concurrency": 1,
+              "requests": 600,
+              "seconds": 1.03,
+              "perSecond": 580.7,
+              "p50": 1.4,
+              "p95": 3.5,
+              "p99": 5.2,
+              "max": 7.3,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 449.1,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 12.1
+            },
+            {
+              "concurrency": 5,
+              "requests": 600,
+              "seconds": 0.75,
+              "perSecond": 802.1,
+              "p50": 5.3,
+              "p95": 12,
+              "p99": 17.8,
+              "max": 26,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 470.8,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 12.1
+            },
+            {
+              "concurrency": 10,
+              "requests": 600,
+              "seconds": 0.89,
+              "perSecond": 675.2,
+              "p50": 12,
+              "p95": 32.9,
+              "p99": 40,
+              "max": 59.4,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 492.9,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 12.1
+            },
+            {
+              "concurrency": 25,
+              "requests": 600,
+              "seconds": 0.88,
+              "perSecond": 678.1,
+              "p50": 25.9,
+              "p95": 95.3,
+              "p99": 112.5,
+              "max": 192.2,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 449,
+              "answers": {
+                "outdated": 135,
+                "factcheck": 66,
+                "verified": 223,
+                "altered": 176
+              },
+              "load1m": 12.2
+            },
+            {
+              "concurrency": 50,
+              "requests": 600,
+              "seconds": 0.68,
+              "perSecond": 884.4,
+              "p50": 53.2,
+              "p95": 72.8,
+              "p99": 102.1,
+              "max": 133.3,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 426.8,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 12.2
+            },
+            {
+              "concurrency": 100,
+              "requests": 600,
+              "seconds": 0.69,
+              "perSecond": 864.8,
+              "p50": 100.6,
+              "p95": 160.9,
+              "p99": 171.1,
+              "max": 288,
+              "ok": 600,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 425,
+              "answers": {
+                "outdated": 135,
+                "verified": 223,
+                "altered": 176,
+                "factcheck": 66
+              },
+              "load1m": 12.2
+            }
+          ],
+          "rateLimiter": {
+            "oneAddress": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.1,
+              "perSecond": 614.5,
+              "p50": 13.4,
+              "p95": 17.9,
+              "p99": 27.4,
+              "max": 27.4,
+              "ok": 60,
+              "limited": 140,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 430.8
+            },
+            "manyAddresses": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.15,
+              "perSecond": 1301.6,
+              "p50": 14.7,
+              "p95": 18.3,
+              "p99": 29.8,
+              "max": 32.4,
+              "ok": 200,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 449.9
+            },
+            "normalSettingsManyPretendAddresses": {
+              "concurrency": 20,
+              "requests": 200,
+              "seconds": 0.25,
+              "perSecond": 236.4,
+              "p50": 10.9,
+              "p95": 114.9,
+              "p99": 150.5,
+              "max": 150.5,
+              "ok": 60,
+              "limited": 140,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": null
+            }
+          },
+          "growth": [
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 0.51,
+              "perSecond": 488,
+              "p50": 17.5,
+              "p95": 36.3,
+              "p99": 53.1,
+              "max": 57.8,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 435.8,
+              "newMessagesSoFar": 250,
+              "stateBytes": 4345360,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 0.77,
+              "perSecond": 323.7,
+              "p50": 26.7,
+              "p95": 53,
+              "p99": 66.2,
+              "max": 85.6,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 359.7,
+              "newMessagesSoFar": 500,
+              "stateBytes": 4484624,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.1,
+              "perSecond": 226.3,
+              "p50": 30.6,
+              "p95": 100.9,
+              "p99": 138.4,
+              "max": 155.1,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 484.7,
+              "newMessagesSoFar": 750,
+              "stateBytes": 4619792,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.06,
+              "perSecond": 235.9,
+              "p50": 38.3,
+              "p95": 77,
+              "p99": 81.5,
+              "max": 82.6,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 472.3,
+              "newMessagesSoFar": 1000,
+              "stateBytes": 4759056,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.54,
+              "perSecond": 162.5,
+              "p50": 53.6,
+              "p95": 104.9,
+              "p99": 146.9,
+              "max": 163.8,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 470.5,
+              "newMessagesSoFar": 1250,
+              "stateBytes": 4906560,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.77,
+              "perSecond": 141.1,
+              "p50": 61,
+              "p95": 119.5,
+              "p99": 147.3,
+              "max": 206.6,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 461.9,
+              "newMessagesSoFar": 1500,
+              "stateBytes": 5041728,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 1.69,
+              "perSecond": 147.9,
+              "p50": 59.6,
+              "p95": 118.8,
+              "p99": 125.8,
+              "max": 167.5,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 466.3,
+              "newMessagesSoFar": 1750,
+              "stateBytes": 5180992,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 2.18,
+              "perSecond": 114.8,
+              "p50": 77.2,
+              "p95": 145.3,
+              "p99": 185,
+              "max": 240,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 414.3,
+              "newMessagesSoFar": 2000,
+              "stateBytes": 5320256,
+              "answers": {
+                "unverified": 250
+              }
+            },
+            {
+              "concurrency": 10,
+              "requests": 250,
+              "seconds": 2.28,
+              "perSecond": 109.5,
+              "p50": 81.3,
+              "p95": 163.4,
+              "p99": 180.9,
+              "max": 199,
+              "ok": 250,
+              "limited": 0,
+              "noReply": 0,
+              "otherErrors": 0,
+              "memoryMb": 348.5,
+              "newMessagesSoFar": 2250,
+              "stateBytes": 5426752,
+              "answers": {
+                "unverified": 250
+              }
+            }
+          ],
+          "stateBytesBeforeGrowth": 4189664,
+          "knownChecksAfterGrowth": {
+            "concurrency": 10,
+            "requests": 600,
+            "seconds": 6.15,
+            "perSecond": 97.5,
+            "p50": 91.8,
+            "p95": 218.1,
+            "p99": 311.5,
+            "max": 487.5,
+            "ok": 600,
+            "limited": 0,
+            "noReply": 0,
+            "otherErrors": 0,
+            "memoryMb": 180.1,
+            "answers": {
+              "outdated": 135,
+              "verified": 223,
+              "altered": 176,
+              "factcheck": 66
+            }
+          },
+          "end": {
+            "memoryMb": 180.1,
+            "stateBytes": 5426752,
+            "dataFiles": 7,
+            "load1m": 12.9
+          }
+        }
+      ]
+    },
+    "stateBytesNote": "Before: size of state.json. After: size of state.db plus state.db-wal. The write-ahead log grows to about 4 MB and is then reused; state.db alone was about 1.27 MB with 2,000 review messages."
+  },
+  "earlierRun": {
+    "measuredAt": "2026-12-03T03:33:05.296Z",
+    "note": "Synthetic messages. One local server, no network, no reverse proxy. Other work was running on the same computer, so times are a rough guide.",
+    "machine": {
+      "cpu": "Apple M1",
+      "cores": 8,
+      "memoryGb": 16,
+      "os": "Darwin 25.5.0",
+      "node": "v22.23.2"
+    },
+    "settings": {
+      "server": "TABBAT_TRUSTED_PROXY_HOPS=1 (second server: normal settings)",
+      "requestsPerLevel": 600,
+      "growthMessages": 2250,
+      "growthConcurrency": 10,
+      "addressPerRequest": "a different pretend X-Forwarded-For for every check, except the one-address test"
+    },
+    "start": {
+      "memoryMb": 167,
+      "stateBytes": 22589,
+      "load1m": 5.7
+    },
+    "pages": [
+      {
+        "concurrency": 1,
+        "requests": 600,
+        "seconds": 3.34,
+        "perSecond": 179.9,
+        "p50": 4.4,
+        "p95": 12,
+        "p99": 18.1,
+        "max": 38.3,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 193.9
+      },
+      {
+        "concurrency": 5,
+        "requests": 600,
+        "seconds": 1.96,
+        "perSecond": 305.8,
+        "p50": 15.3,
+        "p95": 25.3,
+        "p99": 30.5,
+        "max": 34.7,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 205.1
+      },
+      {
+        "concurrency": 10,
+        "requests": 600,
+        "seconds": 2.13,
+        "perSecond": 281.1,
+        "p50": 29.7,
+        "p95": 52.2,
+        "p99": 163.1,
+        "max": 193.3,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 220.6
+      },
+      {
+        "concurrency": 25,
+        "requests": 600,
+        "seconds": 2.87,
+        "perSecond": 208.8,
+        "p50": 81.6,
+        "p95": 287.9,
+        "p99": 383.5,
+        "max": 590.9,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 247.5
+      },
+      {
+        "concurrency": 50,
+        "requests": 600,
+        "seconds": 1.82,
+        "perSecond": 330.3,
+        "p50": 128.4,
+        "p95": 246.6,
+        "p99": 884.8,
+        "max": 1138.4,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 386.4
+      },
+      {
+        "concurrency": 100,
+        "requests": 600,
+        "seconds": 1.52,
+        "perSecond": 394.9,
+        "p50": 161.6,
+        "p95": 1181.2,
+        "p99": 1495,
+        "max": 1518,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 400.5
+      }
+    ],
+    "knownChecks": [
+      {
+        "concurrency": 1,
+        "requests": 600,
+        "seconds": 1.42,
+        "perSecond": 421.5,
+        "p50": 2.1,
+        "p95": 4.3,
+        "p99": 6.5,
+        "max": 14.6,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 416.9,
+        "answers": {
+          "outdated": 135,
+          "verified": 223,
+          "altered": 176,
+          "factcheck": 66
+        },
+        "load1m": 5.5
+      },
+      {
+        "concurrency": 5,
+        "requests": 600,
+        "seconds": 1.22,
+        "perSecond": 493.3,
+        "p50": 8.4,
+        "p95": 20.5,
+        "p99": 25.1,
+        "max": 41.6,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 425,
+        "answers": {
+          "outdated": 135,
+          "verified": 223,
+          "altered": 176,
+          "factcheck": 66
+        },
+        "load1m": 5.5
+      },
+      {
+        "concurrency": 10,
+        "requests": 600,
+        "seconds": 0.88,
+        "perSecond": 680.1,
+        "p50": 13.2,
+        "p95": 26.6,
+        "p99": 32.5,
+        "max": 48.6,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 429.3,
+        "answers": {
+          "outdated": 135,
+          "verified": 223,
+          "altered": 176,
+          "factcheck": 66
+        },
+        "load1m": 5.5
+      },
+      {
+        "concurrency": 25,
+        "requests": 600,
+        "seconds": 1.08,
+        "perSecond": 557,
+        "p50": 36.6,
+        "p95": 97.1,
+        "p99": 106.1,
+        "max": 203.1,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 453.1,
+        "answers": {
+          "outdated": 135,
+          "factcheck": 66,
+          "verified": 223,
+          "altered": 176
+        },
+        "load1m": 5.5
+      },
+      {
+        "concurrency": 50,
+        "requests": 600,
+        "seconds": 0.78,
+        "perSecond": 771.6,
+        "p50": 61.4,
+        "p95": 86.2,
+        "p99": 121.6,
+        "max": 124.1,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 469.5,
+        "answers": {
+          "outdated": 135,
+          "verified": 223,
+          "altered": 176,
+          "factcheck": 66
+        },
+        "load1m": 5.5
+      },
+      {
+        "concurrency": 100,
+        "requests": 600,
+        "seconds": 0.68,
+        "perSecond": 876.4,
+        "p50": 110.6,
+        "p95": 122.1,
+        "p99": 125.8,
+        "max": 231.4,
+        "ok": 600,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 470.2,
+        "answers": {
+          "outdated": 135,
+          "altered": 176,
+          "verified": 223,
+          "factcheck": 66
+        },
+        "load1m": 5.5
+      }
+    ],
+    "rateLimiter": {
+      "oneAddress": {
+        "concurrency": 20,
+        "requests": 200,
+        "seconds": 0.11,
+        "perSecond": 569.8,
+        "p50": 16.3,
+        "p95": 20,
+        "p99": 33.8,
+        "max": 33.8,
+        "ok": 60,
+        "limited": 140,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 470.2
+      },
+      "manyAddresses": {
+        "concurrency": 20,
+        "requests": 200,
+        "seconds": 0.18,
+        "perSecond": 1127.5,
+        "p50": 16.7,
+        "p95": 23.6,
+        "p99": 34.5,
+        "max": 35.3,
+        "ok": 200,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 470.3
+      },
+      "normalSettingsManyPretendAddresses": {
+        "concurrency": 20,
+        "requests": 200,
+        "seconds": 0.3,
+        "perSecond": 201.5,
+        "p50": 15.3,
+        "p95": 96.4,
+        "p99": 153.4,
+        "max": 153.4,
+        "ok": 60,
+        "limited": 140,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": null
+      }
+    },
+    "growth": [
+      {
+        "concurrency": 10,
+        "requests": 250,
+        "seconds": 2.91,
+        "perSecond": 85.8,
+        "p50": 97.6,
+        "p95": 249.9,
+        "p99": 305.5,
+        "max": 462.9,
+        "ok": 250,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 470.6,
+        "newMessagesSoFar": 250,
+        "stateBytes": 185973,
+        "answers": {
+          "unverified": 250
+        }
+      },
+      {
+        "concurrency": 10,
+        "requests": 250,
+        "seconds": 6.86,
+        "perSecond": 36.4,
+        "p50": 252.2,
+        "p95": 459,
+        "p99": 591,
+        "max": 635.2,
+        "ok": 250,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 470.1,
+        "newMessagesSoFar": 500,
+        "stateBytes": 349169,
+        "answers": {
+          "unverified": 250
+        }
+      },
+      {
+        "concurrency": 10,
+        "requests": 250,
+        "seconds": 10.56,
+        "perSecond": 23.7,
+        "p50": 389.7,
+        "p95": 764.9,
+        "p99": 911.8,
+        "max": 950.7,
+        "ok": 250,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 472.7,
+        "newMessagesSoFar": 750,
+        "stateBytes": 512315,
+        "answers": {
+          "unverified": 250
+        }
+      },
+      {
+        "concurrency": 10,
+        "requests": 250,
+        "seconds": 16,
+        "perSecond": 15.6,
+        "p50": 537.6,
+        "p95": 1170,
+        "p99": 1474.3,
+        "max": 2062.8,
+        "ok": 250,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 395.5,
+        "newMessagesSoFar": 1000,
+        "stateBytes": 675329,
+        "answers": {
+          "unverified": 250
+        }
+      },
+      {
+        "concurrency": 10,
+        "requests": 250,
+        "seconds": 18.38,
+        "perSecond": 13.6,
+        "p50": 668.6,
+        "p95": 1335,
+        "p99": 1435.3,
+        "max": 1490.6,
+        "ok": 250,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 430.9,
+        "newMessagesSoFar": 1250,
+        "stateBytes": 838513,
+        "answers": {
+          "unverified": 250
+        }
+      },
+      {
+        "concurrency": 10,
+        "requests": 250,
+        "seconds": 22.56,
+        "perSecond": 11.1,
+        "p50": 831.6,
+        "p95": 1579.9,
+        "p99": 1702.7,
+        "max": 2124.3,
+        "ok": 250,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 470.3,
+        "newMessagesSoFar": 1500,
+        "stateBytes": 1001846,
+        "answers": {
+          "unverified": 250
+        }
+      },
+      {
+        "concurrency": 10,
+        "requests": 250,
+        "seconds": 24.68,
+        "perSecond": 10.1,
+        "p50": 934,
+        "p95": 1737.3,
+        "p99": 1909.3,
+        "max": 2015.4,
+        "ok": 250,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 440,
+        "newMessagesSoFar": 1750,
+        "stateBytes": 1165037,
+        "answers": {
+          "unverified": 250
+        }
+      },
+      {
+        "concurrency": 10,
+        "requests": 250,
+        "seconds": 28.28,
+        "perSecond": 8.8,
+        "p50": 1068,
+        "p95": 2009.1,
+        "p99": 2254.6,
+        "max": 2305,
+        "ok": 250,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 441.2,
+        "newMessagesSoFar": 2000,
+        "stateBytes": 1328191,
+        "answers": {
+          "unverified": 250
+        }
+      },
+      {
+        "concurrency": 10,
+        "requests": 250,
+        "seconds": 31.61,
+        "perSecond": 7.9,
+        "p50": 1180.6,
+        "p95": 2273.8,
+        "p99": 2466.8,
+        "max": 2671.4,
+        "ok": 250,
+        "limited": 0,
+        "noReply": 0,
+        "otherErrors": 0,
+        "memoryMb": 441.7,
+        "newMessagesSoFar": 2250,
+        "stateBytes": 1328217,
+        "answers": {
+          "unverified": 250
+        }
+      }
+    ],
+    "stateBytesBeforeGrowth": 22602,
+    "knownChecksAfterGrowth": {
+      "concurrency": 10,
+      "requests": 600,
+      "seconds": 4.94,
+      "perSecond": 121.4,
+      "p50": 69.4,
+      "p95": 145.5,
+      "p99": 187.7,
+      "max": 308.3,
+      "ok": 600,
+      "limited": 0,
+      "noReply": 0,
+      "otherErrors": 0,
+      "memoryMb": 442.3,
+      "answers": {
+        "outdated": 135,
+        "verified": 223,
+        "altered": 176,
+        "factcheck": 66
+      }
+    },
+    "end": {
+      "memoryMb": 437.2,
+      "stateBytes": 1328218,
+      "dataFiles": 3,
+      "load1m": 3.7
+    }
+  }
+}

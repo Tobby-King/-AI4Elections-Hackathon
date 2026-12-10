@@ -1,0 +1,131 @@
+# Tabbat on one machine: web app + Tabbat's own open-weight model + HTTPS.
+#
+#   cp .env.example .env    # then fill in secrets (see docs/aws-deploy.md)
+#   docker compose up -d --build
+#
+# The model service is on the internal network only; nothing outside the
+# machine can reach it. Caddy is the only service with public ports.
+
+services:
+  app:
+    build: .
+    image: tabbat-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TABBAT_DATA_DIR: /app/data
+      # Encrypts the private keys in the data volume. Required: make one with `openssl rand -base64 32`.
+      TABBAT_KEY_ENCRYPTION_KEY: ${TABBAT_KEY_ENCRYPTION_KEY:?set TABBAT_KEY_ENCRYPTION_KEY in .env}
+      # On: visitors can check messages, staff tools are closed. To open staff tools, set
+      # TABBAT_PUBLIC_DEMO=false in .env, then make the first admin on /staff with the
+      # one-time setup code from the log (docker compose logs app).
+      TABBAT_PUBLIC_DEMO: ${TABBAT_PUBLIC_DEMO:-true}
+      # Caddy is the one proxy in front of the app, so its address for the visitor is trusted.
+      TABBAT_TRUSTED_PROXY_HOPS: "1"
+      TABBAT_LLM_URL: http://llm:8080/v1
+      TABBAT_LLM_MODEL: ${TABBAT_LLM_MODEL:-qwen3-4b}
+      TABBAT_TTS_URL: http://tts:8880/v1
+    volumes:
+      - tabbat-data:/app/data
+    depends_on:
+      - llm
+      - tts
+    expose:
+      - "3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${TABBAT_APP_MEM:-1g}
+
+  llm:
+    # llama.cpp's OpenAI-compatible server. Pin a dated tag (e.g. server-bNNNN) for production.
+    image: ghcr.io/ggml-org/llama.cpp:server
+    restart: unless-stopped
+    environment:
+      LLAMA_CACHE: /models
+    command:
+      - -hf
+      - ${TABBAT_LLM_HF:-Qwen/Qwen3-4B-GGUF:Q4_K_M}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --ctx-size
+      - "4096"
+      - --threads
+      - ${TABBAT_LLM_THREADS:-2}
+      - --parallel
+      - "1"
+      - --jinja
+      - --api-key
+      - ${TABBAT_LLM_API_KEY:?set TABBAT_LLM_API_KEY in .env}
+    volumes:
+      - llm-models:/models
+    expose:
+      - "8080"
+    mem_limit: ${TABBAT_LLM_MEM:-6g}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 600s
+      retries: 5
+
+  tts:
+    # Kokoro text-to-speech (Kokoro-FastAPI, Apache 2.0; model hexgrad/Kokoro-82M, Apache 2.0). CPU build.
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:${KOKORO_TAG:-v0.10.0}
+    restart: unless-stopped
+    environment:
+      API_KEYS: '["${TABBAT_TTS_API_KEY:?set TABBAT_TTS_API_KEY in .env}"]'
+    expose:
+      - "8880"
+    mem_limit: ${TABBAT_TTS_MEM:-2g}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8880/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
+
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      TABBAT_DOMAIN: ${TABBAT_DOMAIN:-:80}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  # Benchmark the model's accuracy and speed on this machine:
+  #   docker compose --profile tools run --rm bench
+  bench:
+    profiles: ["tools"]
+    image: node:22.23.5-alpine
+    working_dir: /src
+    volumes:
+      - ./:/src:ro
+      - bench-modules:/src/node_modules
+    environment:
+      TABBAT_LLM_URL: http://llm:8080/v1
+      TABBAT_LLM_MODEL: ${TABBAT_LLM_MODEL:-qwen3-4b}
+      TABBAT_LLM_API_KEY: ${TABBAT_LLM_API_KEY}
+      TABBAT_LLM_TIMEOUT_MS: "120000"
+    command: sh -c "npm ci --no-audit --no-fund --ignore-scripts >/dev/null && npx tsx scripts/bench-model.mts"
+    depends_on:
+      - llm
+
+volumes:
+  bench-modules:
+  tabbat-data:
+  llm-models:
+  caddy-data:
+  caddy-config:

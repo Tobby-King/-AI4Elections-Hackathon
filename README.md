@@ -1,111 +1,136 @@
-# #AI4Elections Hackathon: Public Repository
+# Tabbat
 
-**Artificial Intelligence for Electoral Innovation, Integrity and Inclusion**
+**Tabbat checks whether an election message was really signed by the body it names.** If it cannot tell, it hands the message to a person.
 
-The **#AI4Elections Hackathon** is a nonpartisan, design-and-develop competition organised by **Rise Networks** from October 2026 to February 2027. Participants will develop working, responsible AI prototypes that address challenges related to Nigeria's electoral and civic processes.
+- **Track:** 1, Information Integrity (AI and Trustworthy Electoral Information)
+- **Team:** 10x Brains
+- **Live demo:** https://tabbat-production.up.railway.app/check (public demo mode: invented data, no sign-in, staff tools closed; [how it is hosted](tabbat/docs/railway-deploy.md))
+- **Demo video (2:53):** [watch or download](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [release page with subtitles](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09). Narration is a computer voice.
+- **App folder:** [`tabbat/`](tabbat/). Full guide: [tabbat/README.md](tabbat/README.md)
 
-> Institutional partners are named only with written permission. Participation by any institution does not imply endorsement. Winning does not constitute approval for operational deployment.
+> **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up. Do not use Tabbat for real voting decisions.
 
-## Start Here
+## What sets Tabbat apart
 
-Participants should begin with the following resources:
+- **It checks signatures.** Issuers sign each notice with Ed25519 and add it to a public, hash-chained registry ([`src/lib/registry.ts`](tabbat/src/lib/registry.ts)). Anyone, including the phone apps, can check the whole list again. (A signature is a code that only the real sender can make, and that anyone can check.) The keys are demo keys: no real issuer signs notices yet.
+- **Native iPhone and Android apps.** The phone apps check the signatures on the device itself. The builds in this repository are not pinned: they trust whatever registry key the server sends. A build with the operator's key built in ([`scripts/pin-operator-key.mts`](tabbat/scripts/pin-operator-key.mts)) refuses any other registry. See [iPhone](tabbat/ios/README.md) and [Android](tabbat/android/README.md).
+- **Feature phones too.** People without smartphones can check by USSD and SMS. In this prototype these run in a simulator at `/phone`, and through test webhooks.
+- **A person decides when it is unsure.** Tabbat never calls a claim false on its own. If there is no signature and no earlier fact-check, it says "not verified" and opens a ticket for a person.
 
-1. **Participant Onboarding Guide** - `docs/03_onboarding/onboarding_guide.md`
-   Timeline, preparation checklist, code of conduct and participant guidance.
+## How it works
 
-2. **Technical Challenge Briefs** - `docs/01_technical_briefs/`
-   General challenge rules and detailed briefs for each track.
+1. **Was this message signed?** Tabbat looks for the notice in a signed list (the registry). The answer is official, altered or outdated.
+2. **Has a person already fact-checked this claim?** Tabbat shows the published fact-check and its source.
+3. **Neither?** Tabbat says "not verified" and sends the message to a fact-checker.
 
-3. **Technical Curriculum and Resources** - `docs/02_curriculum/`
-   Learning modules, technical resources and recommended materials.
+Only a signature can say "official". Only a person can decide that a claim is false.
 
-4. **Pre-Technical Bootcamps** - `docs/04_bootcamps/`
-   Technical bootcamp plans and learning activities.
+## Run it
 
-5. **Synthetic Starter Data Pack** - `data/synthetic/`
-   Fictional datasets for experimentation, testing and prototype development, together with the data dictionary.
-
-6. **Starter Notebooks** - `notebooks/`
-   Practical examples and baseline workflows to help participants get started.
-
-7. **Developer Documentation Templates** - `docs/05_templates/`
-   Templates for project documentation, architecture, model cards, datasheets, safety, APIs and evaluation.
-
-## Challenge Tracks
-
-| Track | Challenge Area                                  | Starter Notebook |
-| ----- | ----------------------------------------------- | ---------------- |
-| 1     | AI and Trustworthy Electoral Information          | 01               |
-| 2     | Electoral Data Analysis, Operational Insight and Decision support                     | 02               |
-| 3     | Inclusive and Multilingual Civic Tech           | 03               |
-| 4     | Electoral Cybersecurity and Resilience          | 05            |
-| 5     | Election Observation and Citizen Accountability | 04          |
-
-## Getting Started
-
-Participants can set up the starter environment using the following commands:
+You need Node.js 22.13 or newer (check with `node -v`). Older versions lack the built-in SQLite module the app uses. No database, paid service or internet connection is needed.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python tools/generate_synthetic_data.py
-jupyter notebook notebooks/
+cd tabbat
+npm install
+npm run dev
 ```
 
-Windows users may activate the virtual environment with:
+Open http://localhost:3000. The checker is at http://localhost:3000/check. Demo data appears by itself. For the staff pages, run `npm run staff -- demo` once: it makes sample accounts and prints their passwords (local copies only).
+
+Automatic checks:
 
 ```bash
-.venv\Scripts\activate
+npm test
+npm run typecheck
+npm run build
 ```
 
-Participants who do not have access to a suitable local development environment may use platforms such as Google Colab or GitHub Codespaces, subject to availability.
+### With Docker
 
-## Repository Structure
+The public demo setup runs the app and Caddy (a web server that adds HTTPS). Staff pages, AI, voices and outside channels are off in it.
 
-The repository contains the following main sections:
+```bash
+cd tabbat
+echo "TABBAT_KEY_ENCRYPTION_KEY=$(openssl rand -base64 32)" > .env   # encrypts the signing keys; keep it
+docker compose -f docker-compose.demo.yml up -d --build
+```
 
-* **data/** - Synthetic starter datasets and supporting documentation.
-* **docs/** - Challenge briefs, curriculum, onboarding materials, bootcamp resources and documentation templates.
-* **notebooks/** - Starter notebooks and technical examples.
-* **src/** - Helper code and data-loading utilities.
-* **tools/** - Scripts for generating and working with the starter materials.
-* **requirements.txt** - Python dependencies for the starter environment.
-* **LICENSE** - Repository licensing information.
+Then open http://localhost/check. To stop it: `docker compose -f docker-compose.demo.yml down`. Docker was not installed on our laptop, so we did not run `docker compose` ourselves. The live demo is built from a near copy of the same image on Railway ([railway-deploy.md](tabbat/docs/railway-deploy.md)). See [tabbat/docs/aws-deploy.md](tabbat/docs/aws-deploy.md) for the full setup and how to put the public demo online.
 
-## Key Principles
+## Screenshots
 
-All participants are expected to:
+Invented demo data, not an INEC service. All 36 pictures, with captions and failure cases marked: [docs/screenshots/](tabbat/docs/screenshots/README.md).
 
-* Build nonpartisan solutions.
-* Use synthetic, public or properly authorised data.
-* Never access, test or interfere with live electoral systems or institutional infrastructure.
-* Keep humans involved in decisions where automated systems may affect people.
-* Develop working prototypes rather than idea-only proposals.
-* Clearly document the limitations, assumptions and risks of their solutions.
-* Respect applicable data protection, security, accessibility and open-source requirements.
+| A changed "INEC notice" is caught, with the changed words | The real notice is official |
+|---|---|
+| ![Altered notice with word differences](tabbat/docs/screenshots/web-check-altered-diff.png) | ![Genuine notice verified as official](tabbat/docs/screenshots/web-check-genuine-official.png) |
+| **An unsigned rumour matched to a real CDD fact-check** | **No match: no verdict, handed to a person with a ticket** |
+| ![Rumour matched to a public fact-check](tabbat/docs/screenshots/web-check-public-factcheck-cdd.png) | ![No match, ticket for a person](tabbat/docs/screenshots/web-check-no-match-ticket.png) |
+| **Basic phone over USSD, in Hausa** | **Results published openly, weak spots included** |
+| ![USSD check in Hausa](tabbat/docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](tabbat/docs/screenshots/web-transparency.png) |
 
-## Team Submissions
+| iPhone: official, checked on the phone | iPhone test build pinned to another key: this server is refused | Android: a changed notice |
+|---|---|---|
+| ![iPhone verified](tabbat/docs/screenshots/ios-check-verified.png) | ![iPhone wrong registry](tabbat/docs/screenshots/ios-registry-wrong-key.png) | ![Android altered](tabbat/docs/screenshots/android-check-altered.png) |
 
-Teams should follow the official submission instructions provided by the organisers.
+The builds in this repository are not pinned. They trust whatever registry key the server sends. Only a build with the operator's key built in refuses another registry, as in the middle picture.
 
-Participants should use the documentation templates and technical resources provided in this repository when developing and documenting their prototypes.
+A known failure, shown on purpose: the same "election postponed" rumour in Hausa is **not** matched and goes to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)).
 
-The prototype submission deadline is **13th December 2026**.
+## Submission package
+
+| Item | Where |
+|---|---|
+| Problem statement | [tabbat/docs/problem-statement.md](tabbat/docs/problem-statement.md) |
+| Methodology | [tabbat/docs/methodology.md](tabbat/docs/methodology.md) |
+| Evidence and evaluation (with metrics) | [Second sealed matching test](tabbat/docs/evaluation-final2.md) (the clean result), [first sealed test](tabbat/docs/evaluation-final.md), [evaluation report](tabbat/docs/evaluation-report.md), [claims tests](tabbat/docs/evaluation-claims.md), [edited notices test](tabbat/docs/altered-notice-test.md), [load test](tabbat/docs/load-test.md) |
+| Test sets | [tabbat/scripts/eval-sets/](tabbat/scripts/eval-sets/) and [tabbat/scripts/eval-data.ts](tabbat/scripts/eval-data.ts). All synthetic (invented) |
+| Failure cases | [tabbat/docs/matching-errors.md](tabbat/docs/matching-errors.md), and "Main limits" in [tabbat/README.md](tabbat/README.md#main-limits) |
+| Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/README.md): 36 pictures of web, USSD/SMS, iPhone and Android, failure cases marked |
+| Model/System Card (template `MODEL_CARD.md`) | [tabbat/docs/model-card.md](tabbat/docs/model-card.md) |
+| Safety and Limitations (template `SAFETY_AND_LIMITATIONS.md`) | [tabbat/docs/safety-and-limitations.md](tabbat/docs/safety-and-limitations.md), [threat model](tabbat/docs/threat-model.md) |
+| Data Sheet (template `DATASHEET.md`) | [tabbat/docs/datasheet.md](tabbat/docs/datasheet.md) |
+| Architecture (template `ARCHITECTURE.md`) and API | [tabbat/docs/architecture.md](tabbat/docs/architecture.md), [tabbat/docs/api.md](tabbat/docs/api.md) |
+| Demo script | [tabbat/docs/demo-script.md](tabbat/docs/demo-script.md), [3-minute video script and shot list](tabbat/docs/demo-video-script.md), [Demo Day kit and answers to hard questions](tabbat/docs/demo-day-kit.md) |
+| Demo video | [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) (2:53, computer-voice narration, subtitles in the [release](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09)) |
+| AI use | [tabbat/docs/ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) (a draft until the team signs it) |
+| Licence | [MIT](LICENSE) for our own work, also in [tabbat/LICENSE](tabbat/LICENSE). Other files keep their own licence: see [NOTICE](NOTICE) and below |
+
+## Results
+
+Measured on 9 December 2026, on commit `8e1d987`. All test data is synthetic. Ranges are 95% ranges. Full table and caveats: [tabbat/README.md](tabbat/README.md#results).
+
+Since then, the code has changed in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, in the report scripts, and in one safety change to the claim check (`8c104c4`). `git diff 8e1d987 -- tabbat/src/lib` lists every change. That change makes the check stricter. A fact-check's doubt flag now comes from its claim only, and laughing signs (😂 😆 💀) count as doubt, like 🤣. It can only hold back answers, never add one. On the development set (validation) it cost 3 true matches (recall 72.5% to 70.6%) and added no wrong ones. We did not re-run the sealed sets, so their recall on today's code may be a little lower than shown.
+
+| Test | Result |
+|---|---|
+| Signature check | Only the signed text is called official. A short list of harmless forwarding changes is allowed (spacing, capitals, forwarding banners, common emoji added when forwarding, *bold* marks, date and time formats, a dropped correct weekday). 0 of 4,470 edited notices were wrongly called official. Some punctuation changes are still ignored ([Main limits](tabbat/README.md#main-limits)) |
+| Altered-notice check | All 4,470 edits caught. 103 of 1,006 harmless changes wrongly called altered (10.2%) |
+| Claim matching, second sealed test, run once (the clean result) | 30 of 192 known claims found: **recall 15.6% (11–21%)**. All 30 answers right: **precision 100% (89–100%)**. 0 wrong on 144 hard negatives. Reworded 0 of 48, chat style 0 of 48 |
+| Same, by language | English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5% |
+| Claim matching, first sealed test | Run 2: recall 9.0% (5–15%), precision 100% (77–100%). **Not clean:** the matcher was changed after run 1. Run 1 (3 Dec, clean): recall 7.6%, precision 100% |
+| Triage (reading order) | A secondary helper. A plain keyword list does better: 136 reads to find 80% of false claims, Tabbat 184 |
+| Load test, before (`cd7f94f`) and after SQLite (`a8b2dd6`) | 100 checks at once: about 230–300 answers a second before, 865–1,048 after, 0 errors. One laptop, demo scale |
+| `npm audit` | 0 known problems |
+
+Matching finds few claims, so most messages go to a person. That is safe, but slow.
+
+## Rules we follow
+
+- Nonpartisan. Tabbat does not favour any party or candidate.
+- No contact with live electoral systems such as INEC's IReV.
+- Synthetic, public or authorised data only. The demo notices are invented.
+- People make every decision that matters. Tabbat never gives a true or false verdict on its own when it is unsure.
+- Limits are written down. See [safety and limitations](tabbat/docs/safety-and-limitations.md).
+
+## The hackathon
+
+This repository started from the organisers' public repository for the **#AI4Elections Hackathon**, run by Rise Networks. Their original README, with the challenge briefs, starter data and notebooks, is now at [docs/00_hackathon_template_README.md](docs/00_hackathon_template_README.md).
+
+- Challenge rules: [docs/01_technical_briefs/](docs/01_technical_briefs/)
+- Starter data: [data/synthetic/](data/synthetic/)
 
 ## Licences
 
-Unless otherwise stated:
-
-* **Code:** MIT License
-* **Documentation and synthetic data:** CC BY 4.0
-
-The organisers reserve the right to update licensing information where necessary.
-
-## Contact
-
-**Rise Networks**
-
-Website: ai4elections.risenetworks.org
-
-Official programme email and community channel details will be provided by the organisers.
+- **Tabbat (the `tabbat/` folder):** [MIT](LICENSE) (same text in [tabbat/LICENSE](tabbat/LICENSE)), except the fonts in `tabbat/public/fonts/` (SIL Open Font License 1.1) and the npm packages, which keep their own licences.
+- **Organisers' files:** code under MIT, documentation and synthetic data under CC BY 4.0, as stated in [their README](docs/00_hackathon_template_README.md#licences).

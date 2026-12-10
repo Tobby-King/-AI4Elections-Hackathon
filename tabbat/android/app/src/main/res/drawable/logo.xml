@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full Tabbat logo, same colours as TabbatMark on the website. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <path android:fillColor="#FFC6FF3D" android:pathData="M27,0h66a27,27 0,0 1,27 27v66a27,27 0,0 1,-27 27h-66a27,27 0,0 1,-27 -27v-66a27,27 0,0 1,27 -27z" />
+    <group android:translateX="-1" android:translateY="2">
+        <path android:pathData="M43,30v43a13,13 0,0 0,13 13" android:strokeColor="#0B0F00" android:strokeWidth="7.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M32,47h23" android:strokeColor="#4E6E00" android:strokeWidth="7.5" android:strokeLineCap="round" />
+        <path android:pathData="M67,30v56" android:strokeColor="#0B0F00" android:strokeWidth="7.5" android:strokeLineCap="round" />
+        <path android:pathData="M67,73a13,13 0,1 0,26 0a13,13 0,1 0,-26 0" android:strokeColor="#0B0F00" android:strokeWidth="7.5" />
+    </group>
+</vector>
