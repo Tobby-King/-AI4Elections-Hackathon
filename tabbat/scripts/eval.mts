@@ -333,7 +333,7 @@ the server computes every number, so a planning miss shows the wrong chart, neve
 | Built-in rules | ${pct(rulesTuned.acc)} | **${pct(rulesHeld.acc)}** |
 | Tabbat model (${llm.ready ? llm.model : "not connected"}) | ${modelTuned ? pct(modelTuned.acc) : "not run"} | ${modelHeld ? `**${pct(modelHeld.acc)}**` : "not run"} |
 
-The rules were tuned on the development set, so only the held-out column is a fair estimate. ${llm.ready ? "" : "Set TABBAT_LLM_URL and run again to score Tabbat's own model."}
+The rules were tuned on the development set, so only the held-out column is a fair estimate. ${llm.ready ? (modelHeld && modelHeld.acc > rulesHeld.acc ? "The model beats the rules here: set TABBAT_PLANNER=model to let it plan." : "The model does worse than the rules, so Ask Tabbat uses the rules. TABBAT_PLANNER=model turns the model on.") : "Set TABBAT_LLM_URL and run again to score Tabbat's own model."}
 
 Held-out misses (rules):
 
@@ -347,6 +347,6 @@ mkdirSync("docs", { recursive: true });
 writeFileSync("docs/evaluation-report.md", md);
 writeFileSync(
   "docs/evaluation.json",
-  JSON.stringify({ generatedAt: new Date().toISOString(), normalisation: normTotal, altered: { detection: tamperDetected / tamperN, falseVerified: tamperFalseVerified, falseAltered, n: tamperN }, matching: { threshold: MATCH_THRESHOLD, recommended, precision: overall.precision, recall: overall.recall, perLang }, triage: { topShare, baseRate, reviewed, randomReviewed }, language: { accuracy: lidAcc, certainAccuracy: lidCertainAcc, asked: lidAsked, n: lid.length }, planner: modelHeld ? { accuracy: modelHeld.acc, engine: "model", n: modelHeld.n } : { accuracy: rulesHeld.acc, engine: "rules", n: rulesHeld.n } }, null, 2),
+  JSON.stringify({ generatedAt: new Date().toISOString(), normalisation: normTotal, altered: { detection: tamperDetected / tamperN, falseVerified: tamperFalseVerified, falseAltered, n: tamperN }, matching: { threshold: MATCH_THRESHOLD, recommended, precision: overall.precision, recall: overall.recall, perLang }, triage: { topShare, baseRate, reviewed, randomReviewed }, language: { accuracy: lidAcc, certainAccuracy: lidCertainAcc, asked: lidAsked, n: lid.length }, planner: modelHeld && modelHeld.acc > rulesHeld.acc ? { accuracy: modelHeld.acc, engine: "model", n: modelHeld.n } : { accuracy: rulesHeld.acc, engine: "rules", n: rulesHeld.n } }, null, 2),
 );
 console.log(md);
