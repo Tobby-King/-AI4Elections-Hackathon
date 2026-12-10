@@ -5,7 +5,7 @@
 - **Track:** 1, Information Integrity (AI and Trustworthy Electoral Information)
 - **Team:** 10x Brains
 - **Live demo:** https://tabbat-production.up.railway.app/check (public demo mode: invented data, no sign-in, staff tools closed; [how it is hosted](tabbat/docs/railway-deploy.md))
-- **Demo video:** coming soon (link added before 13 Dec)
+- **Demo video (2:53):** [watch or download](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [release page with subtitles](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09). Narration is a computer voice.
 - **App folder:** [`tabbat/`](tabbat/). Full guide: [tabbat/README.md](tabbat/README.md)
 
 > **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up. Do not use Tabbat for real voting decisions.
@@ -92,7 +92,7 @@ A known failure, shown on purpose: the same "election postponed" rumour in Hausa
 | Data Sheet (template `DATASHEET.md`) | [tabbat/docs/datasheet.md](tabbat/docs/datasheet.md) |
 | Architecture (template `ARCHITECTURE.md`) and API | [tabbat/docs/architecture.md](tabbat/docs/architecture.md), [tabbat/docs/api.md](tabbat/docs/api.md) |
 | Demo script | [tabbat/docs/demo-script.md](tabbat/docs/demo-script.md), [3-minute video script and shot list](tabbat/docs/demo-video-script.md), [Demo Day kit and answers to hard questions](tabbat/docs/demo-day-kit.md) |
-| Demo video | Coming soon (link added before 13 Dec) |
+| Demo video | [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) (2:53, computer-voice narration, subtitles in the [release](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09)) |
 | AI use | [tabbat/docs/ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) (a draft until the team signs it) |
 | Licence | [MIT](LICENSE) for our own work, also in [tabbat/LICENSE](tabbat/LICENSE). Other files keep their own licence: see [NOTICE](NOTICE) and below |
 

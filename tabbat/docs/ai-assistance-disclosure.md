@@ -33,7 +33,7 @@ We have no complete record of how much each person or tool wrote. Work existed b
 | Voter translations | Not recorded | Not recorded | Native review not done ([language-review.md](language-review.md)) | Nobody yet |
 | Documents | Yes | Not recorded | Checked against the code by the AI agent that wrote them. A team member must still read them | Not yet |
 | Design and pictures | Not recorded | Not recorded | Not recorded | Not recorded |
-| Demo video and speech | The script was drafted with AI help ([demo-video-script.md](demo-video-script.md)) | The video is not recorded yet | Not yet | Not yet |
+| Demo video and speech | The script was drafted with AI help ([demo-video-script.md](demo-video-script.md)) | Recorded on 9 December 2026 by an AI agent (Claude Code): it drove the real app in a browser and the iPhone simulator, and narrated with a computer voice (macOS `say`). Nothing in it is mocked | Not yet | Not yet |
 
 Automated tests can find some code errors. They do not prove that a person has read the code or that facts and translations are right.
 

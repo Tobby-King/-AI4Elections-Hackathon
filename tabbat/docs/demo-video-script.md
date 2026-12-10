@@ -109,4 +109,4 @@ INEC notice: The Presidential and National Assembly elections will hold on Satur
 - The issuer screen (`/issuer`), where a notice is signed.
 - The Android app. The iPhone simulator is used to save time.
 
-We have not yet recorded the video or timed it with a voice. Rehearse once before recording.
+**Recorded on 9 December 2026:** [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4), 2:53. Differences from this script: it uses a 1280×720 window and a computer voice; the public scenes use the live demo; and it adds one staff scene on a local copy: a fact-checker opens the review queue, picks a rating and publishes, and the same rumour then shows as fact-checked. The issuer screen and the Android app are not shown.
