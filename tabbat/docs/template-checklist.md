@@ -52,7 +52,7 @@ Documents state these rules. A person must still confirm team conduct.
 | Human oversight | [architecture.md](architecture.md), section 5; [model-card.md](model-card.md), "Human oversight" | Done. Limit stated: a person wrote every verdict, but showing it for a matched message is automatic |
 | Working prototype | app code | Done. `npm test`, `npm run typecheck` and `npm run build` pass; 7 known faults are marked in the tests |
 | Limits and safeguards stated | [safety-and-limitations.md](safety-and-limitations.md) | Done |
-| Disclose AI help | [ai-assistance-disclosure.md](ai-assistance-disclosure.md) | Done as far as the repository records. Human step: the team corrects the "Not recorded" rows and signs |
+| Disclose AI help | [AI declaration](ai-assistance-disclosure.md) | Done. It lists what AI does in Tabbat and the AI tools used to build it |
 | Credit other work and licences | package files, font licences, [CONTRIBUTING.md](../CONTRIBUTING.md) "Licence" | Done. Packages and fonts keep their own licences. The organisers' claims are CC BY 4.0 and credited in [datasheet.md](datasheet.md) |
 
 ## Track 1

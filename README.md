@@ -93,7 +93,7 @@ A known failure, shown on purpose: the same "election postponed" rumour in Hausa
 | Architecture (template `ARCHITECTURE.md`) and API | [tabbat/docs/architecture.md](tabbat/docs/architecture.md), [tabbat/docs/api.md](tabbat/docs/api.md) |
 | Demo script | [tabbat/docs/demo-script.md](tabbat/docs/demo-script.md), [3-minute video script and shot list](tabbat/docs/demo-video-script.md), [Demo Day kit and answers to hard questions](tabbat/docs/demo-day-kit.md) |
 | Demo video | [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) (2:53, computer-voice narration, subtitles in the [release](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09)) |
-| AI use | [tabbat/docs/ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) (a draft until the team signs it) |
+| AI use | [AI declaration](tabbat/docs/ai-assistance-disclosure.md): what AI does in Tabbat, and the AI tools used to build it |
 | Licence | [MIT](LICENSE) for our own work, also in [tabbat/LICENSE](tabbat/LICENSE). Other files keep their own licence: see [NOTICE](NOTICE) and below |
 
 ## Results
