@@ -23,6 +23,7 @@ The team pays for this hosting itself. The hackathon gives only Azure credits, a
 | `TABBAT_TRUSTED_PROXY_HOPS` | `1` | Railway's edge proxy is the one proxy in front of the app, so rate limits apply per visitor |
 | `TABBAT_RETENTION_DAYS` | `2` | Pasted messages are deleted after 2 days |
 | `MONITOR_LIVE_SEARCH`, `X_LIVE_ENABLED` | `false` | No live outside feeds |
+| `TABBAT_PUBLIC_FACTCHECKS` | unset | Real public fact-checks stay off. No outlet has given written permission yet. On the next deploy the app also removes any it loaded before |
 | `RAILWAY_RUN_UID` | `0` | Railway volumes belong to root, so the app runs as root here. In `tabbat/Dockerfile` it runs as a normal user |
 | `PORT` | `3000` | The port the app listens on |
 

@@ -18,10 +18,16 @@ export const dynamic = "force-dynamic";
  */
 let lastIds: number[] = [];
 
+/** The short answer, with a fact-check's link kept at the end. */
+async function shortAnswer(text: string): Promise<string> {
+  const r = await T.verify(text, { channel: "telegram" });
+  return T.withSourceLink(r, r.short, 4000);
+}
+
 async function answer(text: string): Promise<string> {
   try {
     const ticket = parseTicket(text);
-    return ticket ? ticketLine(ticket, undefined, 4000) : (await T.verify(text, { channel: "telegram" })).short;
+    return ticket ? ticketLine(ticket, undefined, 4000) : await shortAnswer(text);
   } catch (e) {
     const reply = problemReply(e, text);
     if (reply) return reply;
