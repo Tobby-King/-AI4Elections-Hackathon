@@ -8,7 +8,7 @@
  *   TABBAT_TTS_API_KEY  shared secret (Kokoro-FastAPI API_KEYS)
  */
 
-import { publicDemo } from "./llm";
+import { demoOwnAi, publicDemo } from "./llm";
 
 export interface Voice {
   id: string;
@@ -18,7 +18,7 @@ export interface Voice {
 }
 
 function cfg() {
-  const url = publicDemo() ? undefined : process.env.TABBAT_TTS_URL?.replace(/\/$/, "");
+  const url = publicDemo() && !demoOwnAi() ? undefined : process.env.TABBAT_TTS_URL?.replace(/\/$/, "");
   return { url, key: process.env.TABBAT_TTS_API_KEY };
 }
 
