@@ -8,11 +8,13 @@ import { CountUp, Segmented, api, spotlight, timeAgo, useToast, scrollStyle } fr
 import { ENDED, formOf, isSignedOut, openTicket, useSessionEnd, type Form } from "./keep";
 import { LANG_NAMES, type AuditEvent, type DebunkDraft, type Lang, type PublicMessage, type QueueItem, type Rating, type TriageFeatures } from "@/lib/types";
 
-type Item = QueueItem & { hint?: { factCheckId: string; claim: string; score: number }; evidence: PublicMessage[] };
+type Item = Omit<QueueItem, "proposal"> & { hint?: { factCheckId: string; claim: string; score: number }; evidence: PublicMessage[]; proposal?: NonNullable<QueueItem["proposal"]> & { proposerName?: string; mine?: boolean } };
 interface QueueResponse {
+  /** Two-person rule: one person proposes a verdict, a different approver publishes it. */
+  twoPersonRule?: boolean;
   items: Item[];
   trends: { itemId: string; ticket: string; text: string; region?: string; lastHour: number; copies: number }[];
-  audit: (AuditEvent & { actorName?: string })[];
+  audit: (AuditEvent & { actorName?: string; proposerName?: string })[];
 }
 
 const SUMMARY_LANGS: Lang[] = ["en", "pcm", "ha", "yo", "ig"];
@@ -242,7 +244,7 @@ export function ReviewClient() {
         </section>
 
         <section aria-label="Selected item" ref={detailRef} className="rv-detail-col">
-          {selected ? <Detail key={selected.id} item={selected} gone={gone} edits={edits.current} onSignedOut={refresh} onDone={(msg) => {
+          {selected ? <Detail key={selected.id} item={selected} rule={Boolean(data?.twoPersonRule)} onProposed={(msg) => { toast.show(msg); void load(); }} gone={gone} edits={edits.current} onSignedOut={refresh} onDone={(msg) => {
             toast.show(msg);
             edits.current.delete(selected.id);
             setData((d) => d && { ...d, items: d.items.filter((i) => i.id !== selected.id) });
@@ -266,7 +268,7 @@ export function ReviewClient() {
           <div className="rv-log" key={i}>
             <span className="rv-log-dot" aria-hidden />
             <span className="mono footnote tertiary rv-log-time">{timeAgo(a.at)}</span>
-            <span className="rv-log-main subhead"><strong>{a.actorName ?? a.actor}</strong> {a.action}{a.ref ? <span className="mono rv-ref"> {a.ref}</span> : null}</span>
+            <span className="rv-log-main subhead"><strong>{a.actorName ?? a.actor}</strong> {a.action}{a.proposerName ? <> (proposed by <strong>{a.proposerName}</strong>)</> : null}{a.ref ? <span className="mono rv-ref"> {a.ref}</span> : null}</span>
             {a.detail && <span className="footnote tertiary rv-log-detail">{a.detail}</span>}
           </div>
         ))}
@@ -276,7 +278,7 @@ export function ReviewClient() {
   );
 }
 
-function Detail({ item, gone, edits, onSignedOut, onDone }: { item: Item; gone: boolean; edits: Map<string, Form>; onSignedOut: () => void; onDone: (msg: string) => void }) {
+function Detail({ item, rule, gone, edits, onSignedOut, onDone, onProposed }: { item: Item; rule: boolean; gone: boolean; edits: Map<string, Form>; onSignedOut: () => void; onDone: (msg: string) => void; onProposed: (msg: string) => void }) {
   // Filled once when the ticket opens. After that only the person, or a click on Redraft, changes it.
   const [form, setForm] = useState<Form>(() => edits.get(item.id) ?? formOf(item.draft));
   const { draft, claim, rating, summary, reply } = form;
@@ -311,11 +313,16 @@ function Detail({ item, gone, edits, onSignedOut, onDone }: { item: Item; gone: 
     }
   }
 
-  async function approve() {
+  async function approve(confirm = false) {
     setBusy(true);
     setErr(null);
     try {
-      await api(`/api/queue/${item.id}/approve`, { json: { claim, rating, summary: { ...summary, en: summary.en ?? "" }, reply } });
+      const r = await api<{ pending?: boolean }>(`/api/queue/${item.id}/approve`, { json: confirm ? { confirm: true } : { claim, rating, summary: { ...summary, en: summary.en ?? "" }, reply } });
+      if (r?.pending) {
+        setBusy(false);
+        onProposed(`${item.ticket} proposed. A different approver must approve it.`);
+        return;
+      }
       setPublished(true);
       const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       setTimeout(() => onDone(`${item.ticket} published`), reduce ? 600 : 1900);
@@ -446,12 +453,22 @@ function Detail({ item, gone, edits, onSignedOut, onDone }: { item: Item; gone: 
             </p>
           )}
           {gone && !published && <p className="rv-err footnote" role="status"><Icon name="warning" size={15} />This ticket is no longer open. Someone else may have handled it. Your text stays here until you open another ticket.</p>}
+          {rule && item.proposal && (
+            <div className="tile rv-resolved" role="status">
+              <span className="rv-resolved-icon"><Icon name="seal" size={18} stroke={2} /></span>
+              <p className="subhead secondary" style={{ margin: 0, flex: 1 }}>
+                Proposed by <strong>{item.proposal.proposerName ?? item.proposal.by}</strong> · {timeAgo(item.proposal.at)} · {item.proposal.rating}: “{item.proposal.claim}”.{" "}
+                {item.proposal.mine ? "Waiting for a different approver." : "A different person must approve it before it is published."}
+              </p>
+              {!item.proposal.mine && <button className="btn btn-green" onClick={() => approve(true)} disabled={busy}>Approve proposal</button>}
+            </div>
+          )}
           {err && <p className="rv-err footnote" role="alert"><Icon name="warning" size={15} />{err}</p>}
           <div className="rv-actions">
             <button className="btn btn-gray" onClick={dismiss} disabled={busy}><Icon name="xmark" size={16} />Dismiss</button>
             <span className="spacer" />
-            <button className="btn btn-green btn-lg rv-approve" onClick={approve} disabled={busy || !ready}>
-              {busy && !published ? <span className="rv-spin" aria-hidden /> : <Icon name="check" size={18} stroke={2.4} />} Approve &amp; publish
+            <button className="btn btn-green btn-lg rv-approve" onClick={() => approve()} disabled={busy || !ready}>
+              {busy && !published ? <span className="rv-spin" aria-hidden /> : <Icon name="check" size={18} stroke={2.4} />} {rule ? "Propose for approval" : <>Approve &amp; publish</>}
             </button>
           </div>
           {!ready && <p className="caption tertiary" style={{ margin: 0, textAlign: "right" }}>Needs claim and English summary.</p>}

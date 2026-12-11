@@ -101,6 +101,8 @@ export interface Draft {
   generator: "tabbat-model" | "claude" | "template";
   createdAt: string;
   createdBy: string;
+  /** The last person who changed the text. With the two-person rule, the approver must be someone else. */
+  editedBy?: string;
   status: "draft" | "approved";
   approvedAt?: string;
   approvedBy?: string;

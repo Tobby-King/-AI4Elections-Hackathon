@@ -14,6 +14,10 @@ export interface Session {
   name: string;
   roles: string[];
   issuerId?: string;
+  /** Two-step sign-in is on. */
+  twoStep?: boolean;
+  /** TABBAT_REQUIRE_2FA is on and this account must set up two-step sign-in at /account. */
+  needsTwoStep?: boolean;
 }
 
 interface SessionInfo {
@@ -130,6 +134,9 @@ export function SignIn({ role, info, onDone }: { role: PageRole; info: SessionIn
   const [show, setShow] = useState(false);
   const [shake, setShake] = useState(0);
   const [ok, setOk] = useState(false);
+  // Two-step sign-in: shown once the server says this account needs a code.
+  const [code, setCode] = useState("");
+  const [needCode, setNeedCode] = useState(false);
   // Signed in, but this account does not have the role this page needs.
   const other = info.session && !info.session.roles.includes(role) ? info.session : null;
 
@@ -137,12 +144,18 @@ export function SignIn({ role, info, onDone }: { role: PageRole; info: SessionIn
     setBusy(true);
     setErr(null);
     try {
-      await api("/api/session", { json: { username, password: pass } });
+      await api("/api/session", { json: { username, password: pass, ...(needCode && code.trim() ? { code: code.trim() } : {}) } });
       setPass("");
+      setCode("");
       setOk(true);
       onDone();
     } catch (e) {
-      setErr((e as Error).message);
+      const m = (e as Error).message;
+      if (/authenticator app/.test(m)) {
+        setNeedCode(true);
+        if (!needCode) return setErr(null);
+      }
+      setErr(m);
       setShake((n) => n + 1);
     } finally {
       setBusy(false);
@@ -194,8 +207,18 @@ export function SignIn({ role, info, onDone }: { role: PageRole; info: SessionIn
             </button>
           </span>
         </label>
+        {needCode && (
+          <label className="field">
+            <span>Code from your authenticator app, or a recovery code</span>
+            <span className="si-control">
+              <Icon name="shield" size={17} className="si-lead" />
+              <input className="input si-input" inputMode="text" autoComplete="one-time-code" autoFocus spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} />
+            </span>
+          </label>
+        )}
+        {other?.needsTwoStep && <p className="callout" role="status">Turn on two-step sign-in on the <a href="/account">Account</a> page to use approver, issuer and admin tools.</p>}
         {err && <p className="si-err footnote" role="alert"><Icon name="warning" size={15} />{err}</p>}
-        <button className="btn btn-filled btn-lg btn-block si-submit" disabled={busy || !username.trim() || !pass}>
+        <button className="btn btn-filled btn-lg btn-block si-submit" disabled={busy || !username.trim() || !pass || (needCode && !code.trim())}>
           {busy ? <span className="si-spin" role="img" aria-label="Signing in" /> : ok ? <><Icon name="check" size={18} stroke={2.6} />Signed in</> : <>Sign In<Icon name="chevron" size={16} stroke={2.4} className="si-arrow" /></>}
         </button>
       </form>}

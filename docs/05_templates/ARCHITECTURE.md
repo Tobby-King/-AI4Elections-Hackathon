@@ -1,5 +1,7 @@
 # Architecture and Technical Design
 
+> **Tabbat (team 10x Brains): this is the organisers' blank template, kept unchanged below. Our filled-in version is [tabbat/docs/architecture.md](../../tabbat/docs/architecture.md).** All submission files: [checklist](../../tabbat/docs/template-checklist.md).
+
 ## 1. Overview
 Purpose, users, system context diagram (Mermaid or image).
 ```mermaid

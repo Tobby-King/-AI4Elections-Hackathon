@@ -11,6 +11,8 @@ interface User {
   roles: string[];
   issuerId?: string;
   disabled?: boolean;
+  /** Two-step sign-in is on. */
+  twoStep?: boolean;
   createdAt: string;
 }
 interface Accounts {
@@ -22,6 +24,8 @@ interface Entry {
   at: string;
   actor: string;
   actorName: string;
+  /** Two-person rule: who proposed what actorName approved. */
+  proposerName?: string;
   action: string;
   ref?: string;
   detail?: string;
@@ -42,6 +46,12 @@ const ACTIONS: Record<string, string> = {
   "user.create": "added an account",
   "user.update": "changed an account",
   "user.password": "set a new password",
+  "verdict.propose": "proposed a fact-check",
+  "issuer.propose": "proposed a registry change",
+  "issuer.reject": "rejected a proposed registry change",
+  "user.2fa.on": "turned on two-step sign-in",
+  "user.2fa.off": "turned off two-step sign-in",
+  "user.2fa.recovery": "used a recovery code",
 };
 
 const EMPTY = { username: "", name: "", roles: ["reviewer"] as string[], issuerId: "", password: "" };
@@ -158,7 +168,7 @@ export function StaffClient() {
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {data.users.map((u) => (
               <li key={u.id} style={{ padding: "12px 0", borderTop: "1px solid var(--separator)" }}>
-                <div><strong>{u.name}</strong> <span className="mono footnote">{u.username}</span> {u.disabled && <span className="pill pill-red">Off</span>}</div>
+                <div><strong>{u.name}</strong> <span className="mono footnote">{u.username}</span> {u.disabled && <span className="pill pill-red">Off</span>} {u.twoStep && <span className="pill">Two-step on</span>}</div>
                 <div className="footnote secondary">{u.roles.map(roleLabel).join(", ")}{u.issuerId ? ` · signs for ${issuerName(u.issuerId)}` : ""} · added {timeAgo(u.createdAt)}</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
                   {(data.roles ?? []).map((r) => (
@@ -166,6 +176,7 @@ export function StaffClient() {
                       <input type="checkbox" disabled={busy || u.id === session.id || (r.id === "issuer" && !u.issuerId)} checked={u.roles.includes(r.id)} onChange={() => void change(u, { roles: toggle(u.roles, r.id) }, `Roles changed for ${u.username}.`)} /> {r.label}
                     </label>
                   ))}
+                  {u.twoStep && <button className="btn btn-gray btn-sm" disabled={busy || u.id === session.id} onClick={() => { if (window.confirm(`Reset two-step sign-in for ${u.username}? Only do this after checking who is asking, for example in person.`)) void change(u, { resetTwoStep: true }, `Two-step sign-in reset for ${u.username}.`); }}>Reset two-step</button>}
                   <button className="btn btn-gray btn-sm" disabled={busy || u.id === session.id} onClick={() => void change(u, { disabled: !u.disabled }, `${u.username} is now ${u.disabled ? "on" : "off"}.`)}>{u.disabled ? "Turn on" : "Turn off"}</button>
                   <button
                     className="btn btn-gray btn-sm"
@@ -188,7 +199,7 @@ export function StaffClient() {
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {log.map((a, i) => (
             <li key={`${a.at}-${i}`} className="subhead" style={{ padding: "8px 0", borderTop: "1px solid var(--separator)" }}>
-              <strong>{a.actorName}</strong> {ACTIONS[a.action] ?? a.action}
+              <strong>{a.actorName}</strong> {ACTIONS[a.action] ?? a.action}{a.proposerName ? <> (proposed by <strong>{a.proposerName}</strong>)</> : null}
               {a.ref ? <span className="mono"> {a.ref}</span> : null}
               {a.detail ? <span className="secondary"> · {a.detail}</span> : null}
               <span className="footnote tertiary"> · <time dateTime={a.at}>{new Date(a.at).toLocaleString()}</time></span>

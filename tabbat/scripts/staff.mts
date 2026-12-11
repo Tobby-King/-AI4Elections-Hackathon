@@ -87,6 +87,8 @@ async function demo() {
     { username: "amina", name: "Amina (fact-checker, demo)", roles: ["reviewer"] },
     { username: "tunde", name: "Tunde (fact-checker and approver, demo)", roles: ["reviewer", "approver"] },
     ...issuersPublic().map((i) => ({ username: i.id.replace(/[^a-z0-9._-]/g, "-").slice(0, 40), name: `${i.name} (demo signer)`, roles: ["issuer"] as StaffRole[], issuerId: i.id })),
+    // A second signer for the first issuer, so the two-person rule (TABBAT_TWO_PERSON_RULE=true) can be shown on a local copy.
+    ...issuersPublic().slice(0, 1).map((i) => ({ username: `${i.id.replace(/[^a-z0-9._-]/g, "-").slice(0, 36)}-2`, name: `${i.name} (second demo signer)`, roles: ["issuer"] as StaffRole[], issuerId: i.id })),
   ];
   console.log("Sample accounts (invented people, for a local copy only). Passwords are shown once:\n");
   for (const p of people) {
