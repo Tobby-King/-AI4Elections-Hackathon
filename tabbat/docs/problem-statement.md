@@ -5,7 +5,7 @@
 
 ## Who we serve
 
-- **Voters** who get forwarded election messages, in any of five languages, on a smartphone or a basic phone.
+- **Voters** who get forwarded election messages, in any of five languages, on a smartphone or a phone.
 - **Fact-checkers** who must choose what to read first.
 - **Bodies that send notices** (an electoral body, observers, newsrooms) and need people to know which messages are theirs.
 
