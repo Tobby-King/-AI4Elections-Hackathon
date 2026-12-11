@@ -1,5 +1,7 @@
 # Model / System Card: <name>
 
+> **Tabbat (team 10x Brains): this is the organisers' blank template, kept unchanged below. Our filled-in version is [tabbat/docs/model-card.md](../../tabbat/docs/model-card.md).** All submission files: [checklist](../../tabbat/docs/template-checklist.md).
+
 ## Summary
 What it does, model type, version, date, authors.
 
