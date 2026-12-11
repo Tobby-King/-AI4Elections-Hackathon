@@ -26,6 +26,27 @@ final class PhoneRules {
         let v = try call("bareCode", [raw])
         return v.isString ? v.toString() : nil
     }
+    /// The cleaned text the server fingerprints (normalize in src/lib/normalize.ts).
+    func normalize(_ raw: String) throws -> String {
+        guard let s = try call("normalizeText", [raw]).toString() else { throw TabbatError("Phone check failed.") }
+        return s
+    }
+    /// Index of the closest cleaned text scoring at least the threshold, or nil.
+    func nearest(_ query: String, in list: [String], threshold: Double) throws -> Int? {
+        let data = try JSONSerialization.data(withJSONObject: list)
+        let i = Int(try call("nearest", [query, String(decoding: data, as: UTF8.self), threshold]).toInt32())
+        return i >= 0 && i < list.count ? i : nil
+    }
+    /// The words changed between a signed text and a received one.
+    func diffWords(_ signed: String, _ received: String) throws -> [DiffOp] {
+        guard let s = try call("diffWords", [signed, received]).toString() else { throw TabbatError("Phone check failed.") }
+        return try JSONDecoder().decode([DiffOp].self, from: Data(s.utf8))
+    }
+    /// The first check code written in the text, as the server reads it.
+    func findCode(_ raw: String) throws -> String? {
+        let v = try call("findCode", [raw])
+        return v.isString ? v.toString() : nil
+    }
 }
 
 struct Entry: Codable, Identifiable {
@@ -125,6 +146,8 @@ struct StatusIndex {
 }
 
 struct Registry {
+    /// The signed list exactly as the server sent it, so a verified copy can be saved and checked again.
+    let source: String
     let entries: [Entry]
     let problems: [Problem]
     let rules: PhoneRules
@@ -137,6 +160,7 @@ struct Registry {
 
     /// Same checks as verifyChain in src/lib/registry.ts, plus the built-in operator key.
     init(json: String, rules: PhoneRules, pinnedKey: String? = Pinning.operatorKey) throws {
+        self.source = json
         self.rules = rules
         self.pinnedKey = Pinning.clean(pinnedKey)
         entries = try rules.prepare(json)
@@ -237,5 +261,96 @@ struct Registry {
             if let code = try rules.bareCode(sent) { return code == m.checkCode ? .codeOnly : .failed("The code belongs to another notice.") }
             return try rules.harmlessCopy(signed: m.text, raw: sent, code: m.checkCode) ? .confirmed : .failed("The words differ from the signed notice.")
         } catch { return .failed("The phone could not compare the words.") }
+    }
+}
+
+/// Answers from the signed list alone, with no server: for a phone with no connection.
+/// It runs the server's first layer only: check codes, exact copies (with harmless changes) and altered copies,
+/// with the same text rules. It cannot find fact-checks or send a message to fact-checkers. Answers are in English. The caller proves the answer with
+/// prove(), exactly as it proves a server's answer.
+extension Registry {
+    static let offlineDisclaimer = "Checked on this phone against a saved copy of the signed list, with no connection. Fact-checks and review by people need a connection. Demo with invented data. Not INEC."
+
+    private func issuerShort(_ id: String) -> String {
+        entries.last { $0.type == "issuer.register" && $0.fields["issuerId"] == id }?.fields["shortName"] ?? issuerName(id)
+    }
+
+    private func pub(_ e: Entry, now: Date) -> PublicMessage {
+        PublicMessage(messageId: e.fields["messageId"] ?? "", checkCode: e.fields["checkCode"] ?? "",
+                      issuer: PublicIssuer(id: e.actor, name: issuerName(e.actor), shortName: issuerShort(e.actor)),
+                      title: e.fields["title"] ?? "", text: e.fields["text"] ?? "", validFrom: e.fields["validFrom"] ?? "",
+                      validUntil: e.fields["validUntil"] ?? "", signedAt: e.ts, status: status(e, now: now), seq: e.seq)
+    }
+
+    /// The one in force if there is one, as preferCurrent on the server; otherwise the newest.
+    private func preferCurrent(_ es: [Entry], now: Date) -> Entry? { es.last { status($0, now: now) == "current" } ?? es.last }
+
+    private func byCode(_ code: String, now: Date) -> Entry? { preferCurrent(notices.filter { $0.fields["checkCode"] == code }, now: now) }
+
+    private func answer(_ outcome: Outcome, _ headline: String, _ body: String, code: String? = nil, message: PublicMessage? = nil,
+                        current: PublicMessage? = nil, reason: String? = nil, diff: [DiffOp]? = nil, trace: [VerifyResult.Step]) -> VerifyResult {
+        VerifyResult(outcome: outcome, lang: .en, detected: .init(lang: .en, certain: false, chosen: false), headline: headline, body: body,
+                     checkCode: code ?? message?.checkCode, message: message, current: current, outdatedReason: reason, diff: diff,
+                     factCheck: nil, ticket: nil, claimedIssuer: nil, trace: trace, disclaimer: Self.offlineDisclaimer)
+    }
+
+    /// Official, outdated or withdrawn, for a notice the message really is (or whose code was sent).
+    private func proven(_ e: Entry, now: Date, trace: [VerifyResult.Step]) -> VerifyResult {
+        let m = pub(e, now: now), who = m.issuer.name
+        switch m.status {
+        case "current":
+            return answer(.verified, "Official", "This is the signed wording of a notice from \(who), and it is in force.", message: m, trace: trace)
+        case "revoked":
+            return answer(.outdated, "Withdrawn", "\(who) signed this notice, then withdrew it.", message: m, reason: "revoked", trace: trace)
+        case "superseded":
+            return answer(.outdated, "Outdated", "\(who) has replaced this notice with a newer one.", message: m,
+                          current: statusIndex.replacedBy(e, now: now).map { pub($0, now: now) }, reason: "superseded", trace: trace)
+        case "not-yet-valid":
+            return answer(.outdated, "Not yet valid", "\(who) signed this notice, but it does not start until \(Dates.show(m.validFrom)).", message: m, reason: "not-yet-valid", trace: trace)
+        default:
+            return answer(.outdated, "Outdated", "\(who) signed this notice, but it ended on \(Dates.show(m.validUntil)).", message: m, reason: "expired", trace: trace)
+        }
+    }
+
+    func offlineAnswer(_ sent: String, now: Date = Date()) throws -> VerifyResult {
+        var trace: [VerifyResult.Step] = []
+        func step(_ s: String, _ r: String) { trace.append(.init(layer: 1, step: s, result: r)) }
+        let limits = "Offline, the phone can only find signed notices and their codes. It cannot look up fact-checks or send this to fact-checkers. That does not make the message false. Check again when you are online."
+
+        if let code = try rules.bareCode(sent) {
+            let e = byCode(code, now: now)
+            step("Check code", e == nil ? "\(code) is not in the saved list" : "\(code) found in the saved list")
+            guard let e else {
+                return answer(.unverified, "No match", "No signed notice in the list saved on this phone has the code \(code). \(limits)", code: code, trace: trace)
+            }
+            return proven(e, now: now, trace: trace)
+        }
+
+        let norm = try rules.normalize(sent)
+        let fp = Self.sha256(norm)
+        let found = norm.isEmpty ? [] : notices.filter { $0.fields["fingerprint"] == fp }
+        let exact = try preferCurrent(found.filter { try rules.harmlessCopy(signed: $0.fields["text"] ?? "", raw: sent, code: $0.fields["checkCode"] ?? "") }, now: now)
+        step("Exact wording", exact.map { "same as \($0.fields["checkCode"] ?? "")" }
+             ?? (found.first.map { "nearly the same as \($0.fields["checkCode"] ?? "")" } ?? "no signed notice has these words"))
+        if let exact { return proven(exact, now: now, trace: trace) }
+
+        // Nearly the same words as a signed notice, as the server's altered check (ALTERED_THRESHOLD 0.5 in src/lib/tabbat.ts).
+        // A message carrying a notice's code needs less (0.25), as on the server.
+        let all = notices
+        let near = norm.isEmpty ? nil : try rules.nearest(norm, in: all.map { $0.normalized ?? "" }, threshold: 0.5).map { all[$0] }
+        var codeNear: Entry?
+        if !norm.isEmpty, let code = try rules.findCode(sent), let m = byCode(code, now: now),
+           try rules.nearest(norm, in: [m.normalized ?? ""], threshold: 0.25) != nil { codeNear = m }
+        step("Nearly the same", near.map { "close to \($0.fields["checkCode"] ?? "")" } ?? "no signed notice is close")
+        if let closest = found.first ?? near ?? codeNear {
+            let e = preferCurrent(notices.filter { $0.fields["fingerprint"] == closest.fields["fingerprint"] }, now: now) ?? closest
+            let m = pub(e, now: now)
+            step("Altered copy", "\(m.checkCode), but the wording differs")
+            let cur = m.status == "current" ? nil : statusIndex.replacedBy(e, now: now).map { pub($0, now: now) }
+            return answer(.altered, "Altered", "This is not the signed wording of the notice from \(m.issuer.name). Compare it with the signed notice below.",
+                          message: m, current: cur, diff: try rules.diffWords(m.text, sent), trace: trace)
+        }
+        step("Saved list", "no signed notice found")
+        return answer(.unverified, "No match", "This message is not in the signed list saved on this phone. \(limits)", trace: trace)
     }
 }

@@ -122,3 +122,14 @@ Prepared 11 December 2026 by the Adoption & feasibility workstream. Nothing belo
 >
 > With thanks,
 > [your name], for 10x Brains
+
+## Offline phones (11 December 2026)
+
+Prepared by the Offline phones workstream. The iPhone and Android apps can now check messages with no connection, against the last signed list that passed every check on the phone. The code is tested (see the PR), but **no new build has been uploaded or installed**. The builds on phones today (TestFlight 202612091912 and the APK on the android-test-build release) do not have it. Do not mark a step done until it has happened.
+
+| # | Step | Who | Done |
+|---|---|---|---|
+| 1 | **iPhone:** after the PR is merged, archive and upload a new TestFlight build (`ios/tools/upload-testflight.sh`, Admin key), then install it on phone A | Tobi | |
+| 2 | **Android:** build a signed release APK with your own key (`./gradlew assembleRelease -Ptabbat.keystore=…`), check its fingerprint, attach it to the release, then install it on the Android phone | Tobi | |
+| 3 | **Test on each real phone before Demo Day:** open the app online once (Home saves the list), switch to airplane mode, and check the altered notice and `TB-K4Z3`. Expect **Altered.** with the changed words and **Compare the words.**, each with "No connection. Checked against the signed list saved on …". Note anything that differs. Nobody has tried this on a real phone; it was tested only in the iOS simulator's unit tests and an Android emulator | Any teammate | |
+| 4 | Only after step 3 passes: use the beat 3 offline option in [demo-day-kit.md](demo-day-kit.md), and update `ios/README.md` with the new TestFlight build number | Tobi | |

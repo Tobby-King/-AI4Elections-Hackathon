@@ -63,6 +63,10 @@ The text rules come from `src/lib/normalize.ts`, built into `ios/Shared/phone-ru
 
 It remembers the newest entry it saw from each server. If that entry later disappears or changes, it warns you. `npm run reset` on a demo server also causes this warning.
 
+## With no connection
+
+The same as on iPhone (see "With no connection" in `../ios/README.md`). The app keeps the last signed list that passed every check in its own files folder, checks it again on every read, and answers from it when the server cannot be reached: "No connection. Checked against the signed list saved on 11 Dec, 14:02", with a warning after 7 days. Offline it finds signed notices, their codes and altered copies only, in English. The test build attached to the release above was made before this and has no offline check.
+
 ## Built-in registry key
 
 Works as on iPhone (see `../ios/README.md`). As committed, **release builds** are pinned to the hosted demo's key and open https://tabbat-production.up.railway.app by default. **Debug builds** have no key and open `http://10.0.2.2:3000`, for testing against a local server.
@@ -79,8 +83,8 @@ The same as the iPhone app (see `../ios/README.md`), and also:
 ## Tests
 
 ```bash
-./gradlew testDebugUnitTest            # address rules, words, ticket answers, built-in registry key
-./gradlew connectedDebugAndroidTest    # signed-list checks; needs an emulator or phone
+./gradlew testDebugUnitTest            # address rules, words, ticket answers, built-in registry key, offline answers and the saved copy
+./gradlew connectedDebugAndroidTest    # signed-list checks and offline answers with the real text rules; needs an emulator or phone
 ```
 
 The device tests use `ios/TabbatTests/registry.json`, the public list of a freshly seeded demo server. After changing `src/lib/normalize.ts`, run `../ios/tools/build-rules.sh`.

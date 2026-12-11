@@ -5,7 +5,13 @@ import android.content.SharedPreferences
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
+import java.io.File
 import java.net.URI
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Settings kept on this phone. */
 object Settings {
@@ -100,5 +106,72 @@ object Pin {
         Settings.store.edit().putString(key(server), json.encodeToString(Saved.serializer(), Saved(h.seq, h.hash))).commit()
     }
 
-    fun forget(server: String) { Settings.store.edit().remove(key(server)).commit() }
+    /** Also deletes the saved copy, so the phone trusts nothing it kept from this server. */
+    fun forget(server: String) {
+        Settings.store.edit().remove(key(server)).commit()
+        SavedList.forget(server)
+    }
+}
+
+/**
+ * The last signed list that passed every check on this phone, kept so messages can be checked with no connection.
+ * Only a list that passed the full check (built-in key, signatures, hash chain, and the newest entry seen before)
+ * is saved. On reading it back, every check runs again; a copy that fails is ignored and deleted.
+ */
+object SavedList {
+    /** Older than this, answers warn that newer notices or withdrawals may be missing. */
+    val MAX_AGE: Duration = Duration.ofDays(7)
+
+    data class Copy(val registry: Registry, val savedAt: Instant)
+
+    @Serializable private data class Saved(val server: String, val savedAt: String, val registry: String)
+
+    val folder: File get() = File(Settings.app.filesDir, "signed-lists")
+
+    private fun file(server: String, dir: File) = File(dir, Registry.sha256(server).take(24) + ".json")
+
+    /** Saves the list only if it passed every check. Returns whether it was saved. */
+    fun keep(
+        reg: Registry, server: String, at: Instant = Instant.now(), dir: File = folder,
+        pinOk: (Registry) -> Boolean = { Pin.matches(it, server) },
+    ): Boolean {
+        if (!reg.ok || reg.wrongKey || !pinOk(reg)) return false
+        return try {
+            dir.mkdirs()
+            val tmp = File(dir, "saving-${System.nanoTime()}.tmp")
+            tmp.writeText(json.encodeToString(Saved.serializer(), Saved(server, at.toString(), reg.source)))
+            tmp.renameTo(file(server, dir)) || run { tmp.delete(); false }
+        } catch (_: Exception) { false }
+    }
+
+    /** The saved copy for this server, checked again from the start, or null. */
+    suspend fun load(
+        server: String, dir: File = folder,
+        verify: suspend (String) -> Registry = { Registry.build(it, PhoneRules.get()) },
+        pinOk: (Registry) -> Boolean = { Pin.matches(it, server) },
+    ): Copy? {
+        val f = file(server, dir)
+        if (!f.isFile) return null
+        val copy = try {
+            val s = json.decodeFromString(Saved.serializer(), f.readText())
+            val reg = verify(s.registry)
+            if (s.server == server && reg.ok && !reg.wrongKey && pinOk(reg)) Copy(reg, Instant.parse(s.savedAt)) else null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) { null }
+        if (copy == null) f.delete()
+        return copy
+    }
+
+    fun forget(server: String, dir: File = folder) { runCatching { file(server, dir).delete() } }
+
+    fun isStale(savedAt: Instant, now: Instant = Instant.now()): Boolean = Duration.between(savedAt, now) > MAX_AGE
+
+    /** Whole days, for the warning on an old copy. */
+    fun days(savedAt: Instant, now: Instant = Instant.now()): Long = maxOf(0, Duration.between(savedAt, now).toDays())
+
+    private val shown = DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.forLanguageTag("en-NG")).withZone(ZoneId.of("Africa/Lagos"))
+
+    /** "11 Dec, 14:02", in Nigerian time like every other date in the app. */
+    fun show(at: Instant): String = shown.format(at)
 }
