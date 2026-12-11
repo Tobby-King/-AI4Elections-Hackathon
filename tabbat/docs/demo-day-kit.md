@@ -66,7 +66,7 @@ If nothing else works, show the pictures in [screenshots/README.md](screenshots/
 2. [web-check-altered-diff.png](screenshots/web-check-altered-diff.png): altered, with the changed words
 3. [web-check-outdated-replaced.png](screenshots/web-check-outdated-replaced.png): outdated
 4. [web-check-no-match-ticket.png](screenshots/web-check-no-match-ticket.png): no match, ticket for a person
-5. [web-phone-ussd-verified-hausa.png](screenshots/web-phone-ussd-verified-hausa.png): basic phone, in Hausa
+5. [web-phone-ussd-verified-hausa.png](screenshots/web-phone-ussd-verified-hausa.png): phone, in Hausa
 6. [web-registry-tampering-detected.png](screenshots/web-registry-tampering-detected.png): tampering caught
 7. [ios-check-verified.png](screenshots/ios-check-verified.png) and [ios-registry-wrong-key.png](screenshots/ios-registry-wrong-key.png): iPhone, then the "Wrong registry" failure case
 8. [web-transparency.png](screenshots/web-transparency.png): the results, weak spots included
