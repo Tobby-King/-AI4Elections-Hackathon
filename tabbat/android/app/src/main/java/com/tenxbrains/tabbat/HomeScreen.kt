@@ -69,17 +69,23 @@ fun HomeScreen(onCheck: () -> Unit, onCheckText: (String) -> Unit, onTickets: ()
     var reg by remember { mutableStateOf<Registry?>(null) }
     var rewritten by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    // When the server cannot be reached: when the signed list saved on this phone was fetched.
+    var savedAt by remember { mutableStateOf<java.time.Instant?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
     val tickets = Tickets.all
 
-    // Read-only: the Signed list screen is the one that saves the pin.
+    // The Signed list screen is the one that saves the pin.
     LaunchedEffect(attempt) {
         error = null
         try {
             val r = Registry.build(Client.registryJSON(), PhoneRules.get())
             rewritten = !Pin.matches(r, Settings.server)
-            reg = r
-        } catch (e: CancellationException) { throw e } catch (e: Exception) { reg = null; error = e.message ?: e.toString() }
+            SavedList.keep(r, Settings.server) // only if it passed every check, for checking with no connection
+            reg = r; savedAt = null
+        } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            reg = null; error = e.message ?: e.toString()
+            savedAt = try { SavedList.load(Settings.server)?.savedAt } catch (c: CancellationException) { throw c } catch (_: Exception) { null }
+        }
     }
 
     Column(
@@ -112,7 +118,13 @@ fun HomeScreen(onCheck: () -> Unit, onCheckText: (String) -> Unit, onTickets: ()
             val r = reg
             val e = error
             Box(Modifier.weight(1f)) {
+                val at = savedAt
                 when {
+                    e != null && at != null -> Column {
+                        val old = SavedList.isStale(at)
+                        StatusLine("Offline · signed list saved ${SavedList.show(at)}", Icons.Filled.Warning, if (old) t.warn else t.ink)
+                        Footnote(if (old) "Over 7 days old. Checks still work, but may miss newer notices." else "Checks still work with this copy.")
+                    }
                     e != null -> StatusLine("Can't reach the server", Icons.Filled.Warning, t.bad)
                     r == null -> CircularProgressIndicator(Modifier.size(22.dp), color = t.ink2, strokeWidth = 2.dp)
                     r?.wrongKey == true -> StatusLine("Signed list is from another registry", Icons.Filled.Warning, t.bad)

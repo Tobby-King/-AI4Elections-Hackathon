@@ -41,7 +41,7 @@ This decides the fallback. Checked on 11 December 2026.
 | Staff pages: `/issuer`, `/review` | Closed | **Yes**, after `npm run staff -- demo` | |
 | AI draft for fact-checkers | Yes (model connected) | Fixed template, no model | Fine: the point is that a person must rewrite it |
 | Read aloud | Server voices | The device's own voices | |
-| iPhone and Android apps | Need a connection to the live demo | **Not with release builds.** They are pinned to the hosted demo's key, and a local copy has its own key, so they show **Wrong registry** | The apps keep no offline copy of the signed list. Do not promise an offline app check |
+| iPhone and Android apps | Installed builds (TestFlight 202612091912 and the current APK): need a connection. **New builds from the `sprint-offline-apps` change, once installed:** yes, against the signed list the phone saved while online | **Not with release builds.** They are pinned to the hosted demo's key, and a local copy has its own key, so they show **Wrong registry** | See the beat 3 note below. Until the new builds are on the phones, do not promise an offline app check |
 
 ## Failure plan
 
@@ -54,6 +54,8 @@ Needs venue internet or a phone hotspot. Bring a phone hotspot with data as the 
 ### 2. The laptop's own copy (no internet, no live AI)
 
 The whole script except beat 3's phone app part runs on it. Say: "This is the same app on my laptop, with no internet."
+
+**Beat 3 note: offline check in the phone app.** New iPhone and Android builds keep the last signed list that passed every check on the phone, check it again on every read, and use it to check messages when there is no connection. The answer says so: "No connection. Checked against the signed list saved on 11 Dec, 14:02", with a warning when the copy is over 7 days old. This becomes possible in the demo only **once the new builds are installed** on phone A (a human step: see [human-steps.md](human-steps.md#offline-phones-11-december-2026)). The builds installed on 11 December do not have it. Once installed: open the app once online (Home is enough to save the list), then switch to airplane mode and check the altered message in the app. Expected: **Altered.** with the changed words, the saved-list line, and "The notice below was checked on this phone". Offline, the app finds only signed notices and their codes: no fact-checks and no tickets.
 
 It needs **Node.js 22.13 or newer**. Many laptops have an older default `node`; check with `node -v`. On a Mac with Homebrew: `brew install node@22` and `export PATH="/opt/homebrew/opt/node@22/bin:$PATH"`.
 

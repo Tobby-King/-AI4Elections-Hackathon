@@ -10,6 +10,8 @@ struct VerdictView: View {
 
     private var color: Color {
         if failure != nil || c.proof == .codeOnly { return .warn }
+        // An old saved list may be missing a withdrawal, so its "Official" is not shown in the all-clear colour.
+        if c.stale && r.outcome == .verified { return .warn }
         switch r.outcome {
         case .verified: return .brand
         case .altered: return .bad
@@ -36,6 +38,7 @@ struct VerdictView: View {
             Text(failure != nil ? "Not confirmed." : c.proof == .codeOnly ? "Compare the words." : BigWords.word(for: r) + ".")
                 .font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(color)
                 .accessibilityAddTraits(.isHeader).accessibilityIdentifier("verdict")
+            if let at = c.savedAt { SavedCopyNote(savedAt: at) }
             if let failure {
                 Text("\(failure) Do not treat this message as official.").font(.body)
             } else {
@@ -89,6 +92,26 @@ struct VerdictView: View {
             }
             Text("The wording was matched by computer. Check that the claim is the same.").font(.footnote).foregroundStyle(Color.ink2)
         }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color.tile2, in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+/// Says the answer came from the signed list saved on this phone, and how old that list is.
+struct SavedCopyNote: View {
+    let savedAt: Date
+    var body: some View {
+        let stale = SavedList.isStale(savedAt)
+        VStack(alignment: .leading, spacing: 6) {
+            Label("No connection. Checked against the signed list saved on \(SavedList.show(savedAt)).", systemImage: "wifi.slash")
+                .font(.subheadline.weight(.semibold))
+            if stale {
+                Text("This saved list is \(SavedList.days(savedAt)) days old. Newer notices, corrections or withdrawals may be missing. Check again when you are online before you rely on it.")
+                    .font(.subheadline)
+            }
+        }
+        .foregroundStyle(stale ? Color.warn : Color.ink)
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.tile2, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .combine).accessibilityIdentifier("savedCopy")
     }
 }
 

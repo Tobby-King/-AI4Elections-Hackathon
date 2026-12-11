@@ -154,7 +154,7 @@ fun SettingsScreen(theme: String, onTheme: (String) -> Unit, onIntro: () -> Unit
             Text("Matching misses most known rumours: the final test found 11 of 144. “In review” does not mean true or false.")
         }
         Section("Privacy") {
-            Text("The text you check is sent to the server set above. Text that matches nothing is partly redacted and kept for 30 days by default. Names and addresses may remain. This phone keeps ticket codes, settings and a marker of the last signed list. It does not save messages.")
+            Text("The text you check is sent to the server set above. Text that matches nothing is partly redacted and kept for 30 days by default. Names and addresses may remain. This phone keeps ticket codes, settings, a marker of the last signed list, and a copy of the last signed list that passed its checks, for checking with no connection. That list holds only public signed notices. It does not save messages.")
         }
 
         Text("Tabbat $version", style = MaterialTheme.typography.bodySmall, color = t.ink2, modifier = Modifier.padding(horizontal = 18.dp))
@@ -169,7 +169,7 @@ fun SettingsScreen(theme: String, onTheme: (String) -> Unit, onIntro: () -> Unit
             text = {
                 Text(
                     if (clear) "The ticket codes on this phone will be deleted. You can still look a ticket up if you have its code."
-                    else "The phone will trust the next list it downloads from this server, as on first use."
+                    else "The phone will trust the next list it downloads from this server, as on first use. The saved copy for checking with no connection is deleted too."
                 )
             },
             confirmButton = {
