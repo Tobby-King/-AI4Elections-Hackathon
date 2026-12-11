@@ -8,7 +8,7 @@ Use this with [demo-script.md](demo-script.md). On the day itself, also bring th
 
 1. Turn off notifications. Plug in the laptop. Set the screen to 1280 × 800 or larger, text size Standard.
 2. Use a fresh copy with a new, empty data folder. **Do not run `npm run reset` on data you want to keep. It deletes the folder.**
-3. Make a production build and start it. Open it at `http://localhost`. Signing in needs localhost or HTTPS.
+3. Make a production build and start it. `npm start` refuses to start without `TABBAT_KEY_ENCRYPTION_KEY`: exact commands are in the [Demo Day kit](demo-day-kit.md#2-the-laptops-own-copy-no-internet-no-live-ai). Open it at `http://localhost`. Signing in needs localhost or HTTPS.
 4. Leave `MONITOR_LIVE_SEARCH` and `TABBAT_PUBLIC_DEMO` unset. The staff pages need them off.
 5. Use **two different browsers**, such as Chrome and Firefox. Sign in as the INEC Headquarters signer (`inec-hq`) in one and as Tunde in the other. One browser can hold only one sign-in.
 6. Open `/ai` or the dashboard only if you want the made-up traffic. Opening them adds many sample messages to the queue.
@@ -55,6 +55,8 @@ Staff accounts for a local copy: run `npm run staff -- demo` once. It makes samp
 This table is a record form. Write in it during each rehearsal. Empty cells mean that rehearsal has not happened yet.
 
 ## Six hard questions
+
+For Demo Day, use the fuller and newer [judge Q&A](judge-qa.md). The numbers below are from 9 December 2026 and will be replaced by the re-run.
 
 **1. Does INEC use or support this?**
 No. We have no agreement with INEC. Every notice and key is made up. The idea works only if real organisations choose to sign.
