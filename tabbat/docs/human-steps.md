@@ -81,3 +81,25 @@ Prepared 11 December 2026 by the Demo Day workstream. Script: [demo-script.md](d
 | 6 | Phone B: a teammate's WhatsApp with the altered notice ready to send on cue | Teammate | Demo Day | |
 | 7 | Morning of: run the [morning-of checklist](demo-day-kit.md#morning-of-checklist) | Presenter | Demo Day | |
 | 8 | Optional: re-cut the 3-minute submission video only if the headline numbers changed (plan task 23). Keep the current video if they did not | Team | Before the deadline, if needed | |
+
+## Security (11 December 2026)
+
+Nothing here is needed for the public demo. These are for any real use, and for showing the new controls on a local copy.
+
+### 1. Decide the production settings
+
+- **Who:** the team lead, with whoever would run a pilot.
+- **What:** keep `TABBAT_TWO_PERSON_RULE` on (it is on by default when `NODE_ENV=production`) and set `TABBAT_REQUIRE_2FA=true` for any copy with real staff. Each issuer needs at least two signer accounts held by two different people, and the fact-check desk needs at least two approvers, or nothing can be published. Only an admin can make accounts, so the admin must check that two accounts are not the same person.
+- [ ] Done by: ______ on ______
+
+### 2. Try the two-person rule and two-step sign-in by hand
+
+- **Who:** any teammate, on a local copy. The steps are in [security-check.md](security-check.md#added-on-11-december-2026). It needs a phone with an authenticator app.
+- **What to note:** whether the pages are clear enough (the review page says "Propose for approval" and "Approve proposal"; the issuer page has a "Waiting for a second person" list; `/account` sets up two-step sign-in). We tested the server code, not the pages with a person.
+- [ ] Done by: ______ on ______
+
+### 3. Check the name list with native speakers
+
+- **Who:** the language reviewers, if they agree.
+- **What:** read the name lists and the "left out because they are also words" list in `src/lib/names.ts`, and the misses in [name-redaction.md](name-redaction.md). Add common names we missed; flag any listed name that is also an everyday word in their language.
+- [ ] Done by: ______ on ______
