@@ -4,6 +4,53 @@ We sent many made-up messages to one copy of Tabbat and timed the answers. All n
 
 **Result:** Tabbat handled every request without errors, even with 100 at once. It is ready for a demo, not for a national election.
 
+## 11 December 2026: local build again, and the live demo
+
+Two runs on the same day. Numbers for both are in [load-test-2026-12-11.json](load-test-2026-12-11.json).
+
+### A. Full test on a local production build
+
+- Code: `main` at `04e9153` plus the onboarding branch. That branch does not change how messages are checked or saved.
+- Same laptop as before: Apple M1, 8 cores, 16 GB, Node 22.23.2. Load average 4.1 to 4.7 (quieter than on 9 December, so these numbers are not a fair before-and-after with that run).
+- Same script and settings: `scripts/load-test.mts`, 600 requests per row, 2,250 new messages.
+
+| Requests at once | Known checks a second | 95% within | Home page a second | 95% within | Errors |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 714 | 2.4 ms | 294.1 | 4.5 ms | 0 |
+| 10 | 934.1 | 18.2 ms | 408 | 29.3 ms | 0 |
+| 50 | 1,011 | 52.8 ms | 416.6 | 146.3 ms | 0 |
+| 100 | 1,048.7 | 97.3 ms | 401 | 1,199.2 ms | 0 |
+
+| New messages so far | Answers a second | Half within | 95% within |
+|---:|---:|---:|---:|
+| 250 | 468.9 | 18.6 ms | 37.9 ms |
+| 1,000 | 230.7 | 39.7 ms | 76.7 ms |
+| 2,250 | 119.4 | 74.9 ms | 149.6 ms |
+
+- No errors in any row. The rate limiter gave the same answers as before (60 answered, 140 told to wait).
+- **Still slows down as the review list grows**, as before: each new message is compared with every open message.
+- **Memory peaked at 501.7 MB**, above the 472.7 MB we saw on 3 December. A 2 GB server still has room, but the "2 GB is enough" guess in [growth-cost-pilot.md](growth-cost-pilot.md) has less margin than we said.
+
+### B. Polite test of the live demo on Railway
+
+`https://tabbat-production.up.railway.app`, the public demo that deploys from `main`. We ran this once, on purpose small, so judges using the demo were not slowed down.
+
+- Script: `scripts/load-test-live.mts`. It has hard caps in the code: at most 20 requests a second, 30 seconds, 20 in flight.
+- Mix per second: 18 page loads (`/`, `/check`, `/registry`, `/transparency`), 1 health check, 1 check of a notice already in the registry. The checks add no review items and nothing to the registry. They did add 30 to the public check counters.
+- From the same laptop, over an ordinary internet connection, so the times include the internet and Railway's proxy. We do not know the size of Railway's machine.
+
+| Where | Requests | OK | Half within | 95% within | 99% within | Slowest | Errors |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Railway demo, all | 600 | 600 | 198.3 ms | 405.6 ms | 542.1 ms | 756 ms | 0 |
+| Railway demo, checks only | 30 | 30 | 192 ms | 493.8 ms | 507.8 ms | 507.8 ms | 0 |
+| Same script, local build | 600 | 600 | 6.6 ms | 20.6 ms | 27.4 ms | 60.6 ms | 0 |
+
+What this shows, and what it does not:
+
+- The live demo answered every request at 20 a second, with no errors and nothing told to wait. Most of the time is the network.
+- **20 a second is not a capacity figure.** We did not push the live demo to its limit, and will not: it is shared with judges.
+- One client, one place. Not tested: many places at once, phones, slow networks.
+
 ## SQLite store: before and after (9 December 2026)
 
 We moved the data from one JSON file to SQLite (a small database in one file, built into Node). We ran the same test on both, twice each, on the same day.
@@ -159,7 +206,7 @@ The limiter allows 60 checks a minute, then says "please wait". We sent 200 chec
 
 ## Not tested
 
-Phones, slow networks, HTTPS, the AI model, voices, WhatsApp, Telegram, sign-in, live monitoring, two servers together, power loss, a full disk, or runs longer than a few minutes.
+Phones, slow networks, heavy load over HTTPS (only the polite 20-a-second run above), the AI model, voices, WhatsApp, Telegram, sign-in, live monitoring, two servers together, power loss, a full disk, or runs longer than a few minutes.
 
 ## Run it again
 
@@ -172,6 +219,12 @@ TABBAT_DATA_DIR=$PWD/d2 PORT=3322 HOSTNAME=127.0.0.1 node .next/standalone/serve
 
 # PID is the process number of the first server.
 npx tsx scripts/load-test.mts --url http://127.0.0.1:3321 --limit-url http://127.0.0.1:3322 --pid PID --data-dir /full/path/to/d1 --out run.json
+```
+
+The polite test of a deployed copy (hard caps: 20 a second, 30 seconds):
+
+```bash
+npx tsx scripts/load-test-live.mts --url https://your-copy.example --out live.json
 ```
 
 The script writes one run. For the before-and-after table, we ran it on a build of each commit, with new, empty data folders each time, and put the four runs together in `load-test.json` by hand.

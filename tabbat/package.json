@@ -18,7 +18,8 @@
     "reset": "rm -rf data && echo 'Tabbat data reset; it re-seeds on next start.'",
     "x:poll": "tsx scripts/x-poller.mts",
     "bench:model": "tsx scripts/bench-model.mts",
-    "staff": "tsx scripts/staff.mts"
+    "staff": "tsx scripts/staff.mts",
+    "issuer": "tsx scripts/issuer.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.6.0",
