@@ -246,7 +246,7 @@ These times are guesses. The [user test](kits/user-test.md) (task F2 and F3) is 
 ### What Tabbat must fix before a real issuer signs
 
 - **Keys.** Today an issuer's private key is kept on the Tabbat server (encrypted at rest), not by the issuer. The sandbox shows the target: the issuer keeps its own key and only the public half is sent. The real path is not built yet.
-- **Staff security.** Personal accounts with roles exist. A second sign-in factor and two-person approval are not built yet, and are needed before any real issuer signs (see [safety-and-limitations.md](safety-and-limitations.md)).
+- **Staff security.** Personal accounts with roles exist. Two-person approval (on by default in production) and an optional TOTP second sign-in factor (`TABBAT_REQUIRE_2FA=true`) were added on 11 December 2026 but have not been tried by a person in a browser yet; that, and each issuer having two signers, is needed before any real issuer signs (see [security-check.md](security-check.md)).
 - **Operator trust.** The registry operator's key registers every issuer. A public, signed list of operators and an outside mirror of the registry are needed so one operator cannot quietly add a fake issuer.
 
 ### Pilot for the next election cycle (proposal)

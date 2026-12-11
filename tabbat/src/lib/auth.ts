@@ -13,6 +13,7 @@ import { findUser, authenticate, ROLE_LABELS, type StaffRole, type StaffUser } f
 import { hmac, randomId, safeEqual } from "./crypto";
 import { publicDemo } from "./llm";
 import { db } from "./tabbat";
+import { checkSecondStep, CodeNeeded, mustEnrol, TooManyCodes, TWO_STEP_ROLES, WrongCode } from "./two-step";
 
 export type Role = StaffRole;
 export interface Session {
@@ -23,6 +24,10 @@ export interface Session {
   roles: Role[];
   /** For issuers: the issuer this person signs for. */
   issuerId?: string;
+  /** Two-step sign-in is on for this account. */
+  twoStep?: boolean;
+  /** TABBAT_REQUIRE_2FA is on and this person has not set up two-step sign-in: approver, issuer and admin tools are closed. */
+  needsTwoStep?: boolean;
   exp: number;
   /** Id in the server's list of open sessions. */
   sid: string;
@@ -45,7 +50,7 @@ const open = (g.__tabbatSessions ??= new Map());
 function current(uid: string, sid: string, exp: number): Session | null {
   const u = findUser(uid);
   if (!u || u.disabled) return null;
-  return { id: u.id, username: u.username, name: u.name, roles: [...u.roles], ...(u.issuerId ? { issuerId: u.issuerId } : {}), exp, sid };
+  return { id: u.id, username: u.username, name: u.name, roles: [...u.roles], ...(u.issuerId ? { issuerId: u.issuerId } : {}), twoStep: Boolean(u.totp), ...(mustEnrol(u) ? { needsTwoStep: true } : {}), exp, sid };
 }
 
 /** True while this session has not ended, been signed out, been closed by demo mode, or lost its account. */
@@ -59,10 +64,23 @@ export function endSessionsFor(uid: string): void {
   for (const [sid, o] of open) if (o.uid === uid) open.delete(sid);
 }
 
-export async function signIn(username: string, password: string): Promise<Session> {
+/**
+ * Signs in. For an account with two-step sign-in on, `code` must be the
+ * current 6-digit code or an unused recovery code: without it the answer is
+ * CodeRequired (401, and the password is not counted as wrong).
+ */
+export async function signIn(username: string, password: string, code?: string): Promise<Session> {
   if (publicDemo()) throw new HttpError(403, DEMO_OFF);
   const u: StaffUser | null = await authenticate(username, password);
   if (!u) throw new WrongPassword();
+  try {
+    checkSecondStep(u, code);
+  } catch (e) {
+    if (e instanceof CodeNeeded) throw new CodeRequired();
+    if (e instanceof WrongCode) throw new WrongTwoStepCode();
+    if (e instanceof TooManyCodes) throw new HttpError(429, "too many wrong codes for this account, try again in 15 minutes");
+    throw e;
+  }
   const exp = Date.now() + HOURS * 3600_000;
   const sid = randomId("s", 16);
   for (const [k, o] of open) if (o.exp <= Date.now()) open.delete(k);
@@ -104,8 +122,15 @@ export async function session(): Promise<Session | null> {
 
 /** What the browser needs to know. The session id stays on the server and in the cookie. */
 export function publicSession(s: Session | null): Omit<Session, "sid"> | null {
-  return s && { id: s.id, username: s.username, name: s.name, roles: s.roles, ...(s.issuerId ? { issuerId: s.issuerId } : {}), exp: s.exp };
+  return s && { id: s.id, username: s.username, name: s.name, roles: s.roles, ...(s.issuerId ? { issuerId: s.issuerId } : {}), twoStep: s.twoStep, ...(s.needsTwoStep ? { needsTwoStep: true } : {}), exp: s.exp };
 }
+
+/** The roles this session may use now. With TABBAT_REQUIRE_2FA on, approver, issuer and admin wait for two-step sign-in. */
+export function can(s: Session, role: Role): boolean {
+  return s.roles.includes(role) && !(s.needsTwoStep && TWO_STEP_ROLES.includes(role));
+}
+
+export const TWO_STEP_FIRST = "turn on two-step sign-in first: open /account. Approver, issuer and admin tools need it here.";
 
 export const DEMO_OFF = "This is a public demo. Staff tools, posting and paid services are switched off.";
 
@@ -126,6 +151,7 @@ export async function requireRole(role: Role | Role[]): Promise<Session> {
   const s = await session();
   if (!s) throw new HttpError(401, `sign in as ${A[want[0]]} first`);
   if (!want.some((r) => s.roles.includes(r))) throw new HttpError(403, `your account does not have the ${want.map((r) => ROLE_LABELS[r].toLowerCase()).join(" or ")} role`);
+  if (!want.some((r) => can(s, r))) throw new HttpError(403, TWO_STEP_FIRST);
   return s;
 }
 
@@ -144,5 +170,19 @@ export class HttpError extends Error {
 export class WrongPassword extends HttpError {
   constructor() {
     super(401, "wrong username or password");
+  }
+}
+
+/** The password was right, and this account needs its two-step code. */
+export class CodeRequired extends HttpError {
+  constructor() {
+    super(401, "enter the 6-digit code from your authenticator app, or a recovery code");
+  }
+}
+
+/** Counted with wrong passwords for the per-caller limit, and per account in two-step.ts. */
+export class WrongTwoStepCode extends HttpError {
+  constructor() {
+    super(401, "wrong or already used code");
   }
 }
