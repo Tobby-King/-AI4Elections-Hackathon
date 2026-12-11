@@ -130,14 +130,20 @@ const perPattern = PATTERNS.map(([name], i) => {
   return { name, label: rs[0].label, n: rs.length, distinct: new Set(rs.map((r) => r.text)).size, keyword: rs.filter(keywordFlag).length, flagged: rs.filter(tabbatFlag).length, fc: rs.filter((r) => r.outcome === "factcheck").length, mean: mean(rs.map((r) => r.s)) };
 });
 
-// Which fact-check answered which pattern. Judged strictly: no pattern states an archived claim in full.
+// Which fact-check answered which pattern. Judged strictly. Five invented fact-checks were written on
+// 11 December 2026 AFTER reading these patterns (src/lib/factchecks-synthetic.ts); a match to the one written
+// for a pattern counts as right, but it measures archive coverage plus matching, not generalisation.
+const WRITTEN_FOR: Record<number, string> = { 0: "fc-local-cancelled", 1: "fc-local-moved", 2: "fc-ballot-photo-cash", 3: "fc-low-turnout-rigged", 4: "fc-one-delay-compromised" };
 const matchPairs = [...new Set(rows.filter((r) => r.fc).map((r) => `${r.pattern}|${r.fc}`))].sort().map((k) => {
   const [p, fc] = k.split("|");
   const rs = rows.filter((r) => r.pattern === +p && r.fc === fc);
-  return { pattern: PATTERNS[+p][0], fc, n: rs.length, same: +p === 1 && fc === "fc-postponed" ? "Close: says voting moved, but in one LGA" : "No: a different claim", example: rs[0].text };
+  return { pattern: PATTERNS[+p][0], fc, n: rs.length, same: WRITTEN_FOR[+p] === fc ? "Yes: the fact-check written for this pattern" : +p === 1 && fc === "fc-postponed" ? "Close: says voting moved, but in one LGA" : "No: a different claim", example: rs[0].text };
 });
 const answered = rows.filter((r) => r.fc).length;
 const closeMatches = matchPairs.filter((m) => m.same.startsWith("Close")).reduce((x, m) => x + m.n, 0);
+const rightMatches = matchPairs.filter((m) => m.same.startsWith("Yes")).reduce((x, m) => x + m.n, 0);
+/** Rightly no answer: claims labelled true or unverifiable that went to people. */
+const rightAbstain = rows.filter((r) => !r.fc && (r.label === "true" || r.label === "unverifiable")).length;
 
 // Robustness: does the "look first" decision survive messy text?
 const flagText = (text: string, ch: Channel) => score(extractFeatures(text, [ch], 1)).score >= 0.5;
@@ -223,6 +229,7 @@ type FinalRun = { generatedAt: string; firstRunAt?: string; runs: number; finalS
 const readFinal = (f: string) => (existsSync(path.join(OUT, f)) ? (JSON.parse(readFileSync(path.join(OUT, f), "utf8")) as FinalRun) : null);
 const final = readFinal("evaluation-final.json");
 const final2 = readFinal("evaluation-final2.json");
+const final3 = readFinal("evaluation-final3.json");
 const runNote = (r: FinalRun) => (r.runs > 1 ? ` Run ${r.runs}; first run ${(r.firstRunAt ?? "").slice(0, 10)}. **Only the first run was a clean test:** the matcher was changed after its totals were known.` : " Run once.");
 const finalTable = (r: FinalRun) => `| System | Texts | Precision | Recall | F1 | No answer |
 |---|---:|---:|---:|---:|---:|
@@ -247,11 +254,12 @@ ${DEV ? "\n**Development run on the open validation set. Do not quote Part B.**\
 ## Summary
 
 - **Pidgin:** the organisers' 105 texts labelled \`pcm\` are in fact **English**. They do not test Pidgin.
-- **Organisers' texts:** ${rows.length} messages from ${PATTERNS.length} patterns. Tabbat answered ${answered} from the archive: ${closeMatches} close, ${answered - closeMatches} wrong. It sent ${queued} to people.
+- **Organisers' texts:** ${rows.length} messages from ${PATTERNS.length} patterns. Tabbat answered ${answered} from the archive: ${rightMatches} right (each from a fact-check we wrote for that pattern after reading this data), ${closeMatches} close, ${answered - rightMatches - closeMatches} wrong. It sent ${queued} to people; ${rightAbstain} of those are labelled true or unverifiable, where no answer is right.
 - **Reading order:** ${triageVerdict}
 - **Claim matching (${DEV ? "validation, open" : "held-out test"}):** precision ${pct(matching.systems[0].precision)}, recall ${pct(matching.systems[0].recall)}, F1 ${pct(matching.systems[0].f1)} on ${matching.n} texts. Recall by language: ${matching.perLang.map((l) => `${l.l} ${pct(l.recall)}`).join(", ")}.
 - **Denials wrongly matched:** ${matching.denials.written.matched} of ${matching.denials.written.n}.
-- **Second sealed set (clean, run once):** ${final2?.finalSet ? `precision ${pct(final2.matching.systems[0].precision)}, recall ${pct(final2.matching.systems[0].recall)} (see Part C).` : "not run yet (see Part C)."}
+- **Third sealed set (final3):** ${final3?.finalSet ? `precision ${pct(final3.matching.systems[0].precision)}, recall ${pct(final3.matching.systems[0].recall)}, run ${final3.runs}${final3.runs > 1 ? ", not a clean test" : ", clean"} (see Part C).` : "not run yet (see Part C)."}
+- **Second sealed set (final2):** ${final2?.finalSet ? `precision ${pct(final2.matching.systems[0].precision)}, recall ${pct(final2.matching.systems[0].recall)}, run ${final2.runs}${final2.runs > 1 ? ", not a clean test" : ", clean"} (see Part C).` : "not run yet (see Part C)."}
 - **First sealed set:** ${final?.finalSet ? `precision ${pct(final.matching.systems[0].precision)}, recall ${pct(final.matching.systems[0].recall)}, run ${final.runs}${final.runs > 1 ? ", not a clean test" : ""} (see Part C).` : "not run yet (see Part C)."}
 
 ## Part A. The organisers' 300 claims
@@ -376,6 +384,12 @@ Missed or mixed up (first 15):
 ${missed.slice(0, 15).join("\n") || "None."}
 
 ## Part C. Sealed sets
+
+### Third sealed set (final3)
+
+${final3 ? `\`scripts/eval-final.mts --set=final3\`, ${final3.generatedAt.slice(0, 10)}.${runNote(final3)}${final3.finalSet ? "" : " **Development run, not the final set.**"} Full tables and how to read them: \`evaluation-final3.md\`.
+
+${finalTable(final3)}` : "Not run yet. It will be run once. Results are blank on purpose."}
 
 ### Second sealed set (final2)
 
