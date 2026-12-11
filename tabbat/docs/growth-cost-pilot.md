@@ -51,6 +51,18 @@ Order of work:
 
 The SQLite store already writes one row per item, with one transaction per save. Each list maps to one table above, so moving the rows is a copy, not a redesign.
 
+### First step done: copying the data out (11 December 2026)
+
+We did not build a PostgreSQL storage adapter. The store is synchronous: the app changes lists in memory and calls `save()` without waiting. A PostgreSQL client always waits. Doing it properly means changing most of `src/lib/tabbat.ts`, which is more than the 4 hours we had, and a half-done version would put the live demo at risk. What we built instead is the data copy, step 3 above, with tests:
+
+- `scripts/export-sql.mts` reads `state.db` and writes plain SQL, one table per list: `registry_entries`, `fact_checks`, `review_items`, `social_posts`, `audit_events`, `counts`. It checks the registry chain first and refuses a broken one. **It never exports `keys.db`.**
+- Registry entries keep their body as the exact JSON text, so every hash and signature can be checked again after the move.
+- The two rules above are enforced by the database, not by trust: `prev_hash` is `UNIQUE`, so two entries can never follow the same entry; on PostgreSQL a trigger refuses any `UPDATE` or `DELETE` of `registry_entries` and `audit_events`.
+- Tests (`tests/sql-export.test.ts`, run in CI with SQLite as the stand-in): every row arrives, the registry re-verifies hash for hash, a forked entry is refused, quotes in messages cannot break out of the SQL, no key material is in the file.
+- **Tried once on a real PostgreSQL 16.14** on a laptop (not in CI): loaded a 15-entry registry, 8 fact-checks and 2 review items; read the registry back and re-verified the whole chain (same head hash); `UPDATE` and `DELETE` were refused by the trigger; a second entry with the same `prev_hash` was refused by the unique constraint.
+
+Still to do, in order: a storage layer that waits for the database (step 1), the move of the matcher to an index (so a second server helps), and keys in a key service. Until then **Tabbat runs on one server with SQLite**, and the cost tables below are for after that work.
+
 ### Cost of the PostgreSQL setup (estimate)
 
 **These are estimates, not quotes.** Nothing has been bought.

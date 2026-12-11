@@ -263,6 +263,36 @@ export function rotateKey(issuerId: string, compromised = false, actor = "regist
   return { keyId: k.keyId };
 }
 
+/** Who may sign. Parties, candidates and campaigns may not: Tabbat is nonpartisan. */
+export const ISSUER_ROLES = ["electoral-body", "observer", "newsroom"] as const;
+
+/**
+ * Operator action, after checking the organisation out of band: adds a new
+ * issuer and its first key to the registry. Run from the command line
+ * (scripts/issuer.mts), never from a public page.
+ */
+export function registerIssuer(
+  p: { id: string; name: string; shortName?: string; role: string; aliases?: string[] },
+  actor = "registry",
+): { issuerId: string; keyId: string; publicKey: string } {
+  requireSoundRegistry();
+  const d = db();
+  const id = p.id.trim();
+  const name = p.name.trim();
+  if (!/^[a-z0-9][a-z0-9-]{2,39}$/.test(id)) throw new Error("the issuer id must be 3 to 40 lower-case letters, digits or dashes");
+  if (name.length < 3 || name.length > 120) throw new Error("the name must be 3 to 120 characters");
+  if (!(ISSUER_ROLES as readonly string[]).includes(p.role)) throw new Error(`role must be one of: ${ISSUER_ROLES.join(", ")}. Parties, candidates and campaigns cannot sign.`);
+  if (buildIndexFrom(d).issuers.has(id) || d.keys.issuers[id]) throw new Error("an issuer with that id already exists");
+  const shortName = (p.shortName ?? "").trim().slice(0, 40) || name.slice(0, 40);
+  const aliases = [...new Set((p.aliases ?? []).map((a) => a.trim().slice(0, 80)).filter(Boolean))].slice(0, 10);
+  const k = generateEd25519();
+  d.keys.issuers[id] = [k];
+  append(d, "issuer.register", "registry", d.keys.operator, { issuerId: id, name, shortName, role: p.role, aliases, keyId: k.keyId, publicKey: k.publicKey });
+  audit(d, actor, "issuer.register", id, name);
+  d.save();
+  return { issuerId: id, keyId: k.keyId, publicKey: k.publicKey };
+}
+
 export function issuerMessages(issuerId: string): PublicMessage[] {
   const idx = index();
   return [...idx.messages.values()].filter((m) => m.issuerId === issuerId).sort((a, b) => b.seq - a.seq).map((m) => toPublic(m, idx));
