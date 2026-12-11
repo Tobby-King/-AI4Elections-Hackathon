@@ -1,4 +1,4 @@
-# Security check, 3 December 2026 (updated 9 December 2026)
+# Security check, 3 December 2026 (updated 11 December 2026)
 
 **The public demo lock worked in our tests. Finish the checks in [public-demo-plan.md](public-demo-plan.md) before opening one. Tabbat is not ready for real elections.** We tested only our own copy on one computer. No outside expert has reviewed it.
 
@@ -77,10 +77,10 @@ Not searched: `.env` files, ignored folders (`data/`, `node_modules`, builds) an
 
 ## Still unsafe for real use
 
-1. **No two-step sign-in.** A stolen password is enough. Admins set other people's passwords, and people cannot change their own yet.
+1. **Two-step sign-in is optional unless switched on.** It exists (TOTP with recovery codes), but only `TABBAT_REQUIRE_2FA=true` makes approvers, issuers and admins use it; without that flag a stolen password is enough for anyone who has not turned it on. The TOTP secret is stored with the password hash, so whoever reads `keys.db` and its encryption key gets both. There are no hardware keys (WebAuthn). Admins set other people's passwords, and people cannot change their own yet. An admin resetting a lost phone is trusted to check who is asking.
 2. **Keys are still on the server.** They are encrypted at rest, but the encryption key is in the server's settings. Anyone who gets into the running server can sign as an issuer. There is no command to change the encryption key. After a move from JSON, the old plain `keys.json` stays in the backup folder until someone deletes it.
-3. **One approver can publish.** No second approval.
-4. **Redaction misses things.** Foreign numbers, names and addresses still get through. The Nigerian number forms and the `t.me/` and `x.com/` links we first found are now removed.
+3. **The two-person rule is only on in production by default.** On a local copy, unless `TABBAT_TWO_PERSON_RULE=true`, one approver can still publish and one issuer account can still sign. With the rule on, two accounts held by the same person defeat it, and an admin can create such accounts. Dismissing a queue item and monitoring replies that are only copied by hand still need one person.
+4. **Redaction misses things.** Foreign numbers and addresses still get through. Names are caught only from a list of about 300 common Nigerian names, after a listed name, or after a title; other names, lower-case names and nicknames get through, and a few streets named after people are removed by mistake. See [name-redaction.md](name-redaction.md). The Nigerian number forms and the `t.me/` and `x.com/` links we first found are now removed.
 5. **Monitoring keeps pictures.** Post text and titles are redacted, but saved pictures are not deleted with their posts.
 6. **SMS and USSD need a signing proxy.** Real gateways do not add our signature headers by themselves. Not tried with a real gateway. A gateway also looks like one caller, so a busy gateway would hit the limit. Used nonces are kept in memory only.
 7. **Anyone can fill the queue.** At 2,000 items the least risky are dropped. A determined flood could push out real tickets.
@@ -89,6 +89,33 @@ Not searched: `.env` files, ignored folders (`data/`, `node_modules`, builds) an
 10. **Live search is not safe to turn on.** A picture link could redirect, or change address, to reach a private server.
 11. **Inline script is still allowed** by the content policy.
 12. **Wrong "official" answers** have their own section in [safety-and-limitations.md](safety-and-limitations.md).
+
+## Added on 11 December 2026
+
+| Gap | Before | Now | Tests |
+|---|---|---|---|
+| One approver could publish alone | One person's click published a verdict, signed a notice or approved an AI draft | With `TABBAT_TWO_PERSON_RULE` on, one person proposes and a different person approves; the proposer's own approval is refused with 403 in the server code (not only on the page); the log records `actor` and `proposer` and the audit pages show both names | `tests/two-person.test.ts` (8) |
+| No two-step sign-in | Password only | TOTP (RFC 6238) on node:crypto, no outside service; recovery codes hashed; used codes refused; 5 wrong codes per account per 15 minutes; required for approvers, issuers and admins with `TABBAT_REQUIRE_2FA=true` | `tests/two-step.test.ts` (7), including the RFC 6238 test vectors |
+| Names stored in queue text | Kept as sent | Common Nigerian names replaced with `[name]` before storage; another name makes another ticket | `tests/names.test.ts` (5) |
+
+**What judges see.** The public demo (`TABBAT_PUBLIC_DEMO=true`) has no staff sign-in, so neither rule can lock anyone out of it; it does not show them either. To see them, run a local copy:
+
+```bash
+TABBAT_TWO_PERSON_RULE=true TABBAT_REQUIRE_2FA=true npm run dev
+npm run staff -- demo        # prints sample accounts: amina proposes, tunde approves; the first issuer has two signers
+```
+
+Then: sign in as `amina` on `/review` and press **Propose for approval**; sign in as `tunde` and press **Approve proposal**. On `/issuer`, sign a notice as the first issuer's account and approve it as its `-2` account. With `TABBAT_REQUIRE_2FA=true`, `tunde` must first open `/account` and add the key to an authenticator app.
+
+## Moving the encryption key off the server
+
+Today `TABBAT_KEY_ENCRYPTION_KEY` sits in the server's own settings, next to `keys.db`. Anyone who gets into the running server can read both. Not built yet; the path, in order of effort:
+
+1. **Secret store, key fetched at start.** Keep the key in a managed secret store (AWS Secrets Manager, GCP Secret Manager, HashiCorp Vault, or Railway's sealed variables as a minimum) and give only the app's service identity read access. The app reads it once at start, as now. This stops the key from sitting in files, images and backups, but a person inside the running process can still read it from memory.
+2. **Envelope encryption with a KMS.** Make a random data key for `keys.db`, encrypt that data key with a KMS key (AWS KMS, GCP Cloud KMS, Azure Key Vault) and store only the encrypted data key beside `keys.db`. At start the app asks the KMS to decrypt it. The KMS key never leaves the KMS, every decrypt is logged by the provider, and access can be withdrawn at once. `key-encryption.ts` already seals one box with one key; the change is to unwrap that key through the KMS instead of reading it from the environment. A command to re-wrap under a new KMS key would also give the missing way to change the key.
+3. **Signing inside the KMS or an HSM.** Ed25519 signing keys held in the KMS or a hardware module (for example AWS KMS or a YubiHSM, where they support Ed25519), so the issuer private keys never exist in the app's memory. This is the real fix for a stolen key and needs the most work: `registry.ts` would call the KMS to sign.
+
+Any of these also needs the two-person rule on and two-step sign-in required, so that a stolen password alone cannot make the app sign.
 
 ## Not checked
 
@@ -114,10 +141,12 @@ Docker and Caddy (not installed here), HTTPS, real WhatsApp, Telegram, X and SMS
 | `TABBAT_TRUSTED_PROXY_HOPS` | 0; 1 in Compose | Number of our own proxies in front. At 0 everyone shares one limit |
 | `TABBAT_PUBLIC_URL` | empty | Needed only if a proxy changes the Host header |
 | `TABBAT_SESSION_SECRET` | made at first start | Used if 32 or more characters |
+| `TABBAT_TWO_PERSON_RULE` | off locally; on when `NODE_ENV=production` | `true`: verdicts, AI drafts, notices, withdrawals and key changes need a second person. `false` turns it off |
+| `TABBAT_REQUIRE_2FA` | off | `true`: approvers, issuers and admins must turn on two-step sign-in at `/account` before their tools open |
 
 ## Run it again
 
 ```bash
-node --import tsx --test tests/security.test.ts tests/accounts.test.ts tests/key-encryption.test.ts   # 58 tests, no network
+node --import tsx --test tests/security.test.ts tests/accounts.test.ts tests/key-encryption.test.ts tests/two-person.test.ts tests/two-step.test.ts tests/names.test.ts   # 85 tests, no network
 npm audit
 ```
