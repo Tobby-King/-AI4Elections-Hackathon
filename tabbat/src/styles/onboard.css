@@ -1,0 +1,32 @@
+/* Issuer onboarding sandbox (onb-). Uses tokens from src/app/globals.css only. */
+.onb { display: grid; gap: 4px; }
+.onb-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.onb-option { display: grid; gap: 4px; padding: 16px 18px; text-align: left; cursor: pointer; border: 1px solid var(--border); color: inherit; font: inherit; }
+.onb-option.on { border-color: var(--brand-2); box-shadow: 0 0 0 1px var(--brand-2), var(--shadow); }
+.onb-option-name { font-weight: 600; }
+.onb-form { display: grid; gap: 8px; }
+.onb-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; align-items: center; }
+.onb-error { color: var(--red-text); margin: 4px 0 0; }
+.onb-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; scroll-margin-top: 80px; }
+.onb-step { display: grid; gap: 8px; animation: onb-in 0.35s var(--ease) both; }
+.onb-step-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.onb-step-no { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--fill-2); color: var(--tint-text); }
+.onb-step-title { font-size: 1.02rem; font-weight: 600; margin: 0; }
+.onb-step .subhead { margin: 0; }
+.onb-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 16px; margin: 0; }
+.onb-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.onb-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.onb-check { padding: 10px 12px; border-radius: 12px; background: var(--fill-3); }
+.onb-check-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.onb-quote { margin: 6px 0 0; font-size: 0.9rem; color: var(--label-2); overflow-wrap: anywhere; }
+.onb-diff { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 0; }
+.onb-diff del { color: var(--red-text); }
+.onb-diff ins { color: var(--green-text); text-decoration: none; font-weight: 600; }
+.onb-done { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 12px; }
+.onb-done > div { flex: 1; min-width: 220px; }
+.onb-done.ok { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 40%, transparent); color: inherit; }
+.onb-done.ok > svg { color: var(--green-text); }
+.onb-done.bad > svg { color: var(--red-text); }
+.onb-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+@keyframes onb-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .onb-step { animation: none; } }

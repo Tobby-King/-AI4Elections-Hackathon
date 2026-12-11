@@ -338,7 +338,7 @@ const STAFF: [string, string, string, Record<string, string>?][] = [
   ["monitor/rumours/[id]/drafts", "POST", "reviewer", { id: "r" }], ["monitor/rumours/[id]/drafts/[draftId]", "PATCH", "reviewer", { id: "r", draftId: "d" }], ["monitor/rumours/[id]/drafts/[draftId]", "POST", "approver", { id: "r", draftId: "d" }],
   ["monitor/watchlists", "POST", "reviewer"], ["monitor/watchlists/[id]", "PUT", "reviewer", { id: "w" }], ["monitor/watchlists/[id]", "DELETE", "reviewer", { id: "w" }],
 ];
-const PUBLIC = ["staff/setup", "channels", "health", "insights", "insights/render", "insights/stream", "issuers", "monitor/sample/[kind]/[file]", "phone", "registry", "session", "sms", "telegram", "ticket/[code]", "transparency", "trends", "tts", "tts/voices", "ussd", "verify", "whatsapp", "x", "x/[id]/check"];
+const PUBLIC = ["staff/setup", "channels", "health", "insights", "insights/render", "insights/stream", "issuers", "monitor/sample/[kind]/[file]", "onboard", "phone", "registry", "session", "sms", "telegram", "ticket/[code]", "transparency", "trends", "tts", "tts/voices", "ussd", "verify", "whatsapp", "x", "x/[id]/check"];
 const SECRET = ["monitor/worker", "x/live/poll"];
 
 async function callStaff([p, method, , params]: (typeof STAFF)[number]) {

@@ -51,6 +51,18 @@ Order of work:
 
 The SQLite store already writes one row per item, with one transaction per save. Each list maps to one table above, so moving the rows is a copy, not a redesign.
 
+### First step done: copying the data out (11 December 2026)
+
+We did not build a PostgreSQL storage adapter. The store is synchronous: the app changes lists in memory and calls `save()` without waiting. A PostgreSQL client always waits. Doing it properly means changing most of `src/lib/tabbat.ts`, which is more than the 4 hours we had, and a half-done version would put the live demo at risk. What we built instead is the data copy, step 3 above, with tests:
+
+- `scripts/export-sql.mts` reads `state.db` and writes plain SQL, one table per list: `registry_entries`, `fact_checks`, `review_items`, `social_posts`, `audit_events`, `counts`. It checks the registry chain first and refuses a broken one. **It never exports `keys.db`.**
+- Registry entries keep their body as the exact JSON text, so every hash and signature can be checked again after the move.
+- The two rules above are enforced by the database, not by trust: `prev_hash` is `UNIQUE`, so two entries can never follow the same entry; on PostgreSQL a trigger refuses any `UPDATE` or `DELETE` of `registry_entries` and `audit_events`.
+- Tests (`tests/sql-export.test.ts`, run in CI with SQLite as the stand-in): every row arrives, the registry re-verifies hash for hash, a forked entry is refused, quotes in messages cannot break out of the SQL, no key material is in the file.
+- **Tried once on a real PostgreSQL 16.14** on a laptop (not in CI): loaded a 15-entry registry, 8 fact-checks and 2 review items; read the registry back and re-verified the whole chain (same head hash); `UPDATE` and `DELETE` were refused by the trigger; a second entry with the same `prev_hash` was refused by the unique constraint.
+
+Still to do, in order: a storage layer that waits for the database (step 1), the move of the matcher to an index (so a second server helps), and keys in a key service. Until then **Tabbat runs on one server with SQLite**, and the cost tables below are for after that work.
+
 ### Cost of the PostgreSQL setup (estimate)
 
 **These are estimates, not quotes.** Nothing has been bought.
@@ -191,3 +203,73 @@ A person, not Tabbat, decides every verdict. If the pilot stops, unreviewed mess
 ### Who pays later
 
 Not decided. Any funder must be named in public. No party, candidate or campaign may pay for, run or sign anything.
+
+## 4. Adoption path: signing does not wait for INEC
+
+The fair objection: "Tabbat only works if INEC signs, and nobody signs today." The second half is true: **no organisation signs with Tabbat today, and none has agreed to.** The first half is not. Any organisation that voters already listen to can sign its own statements, and a fake that borrows its name is then caught the same way a fake INEC notice is. INEC signing would make Tabbat more useful; it is not needed to start.
+
+**What exists now (11 December 2026):**
+
+- `/onboard` on the site: the whole life of an invented issuer in about ten seconds, open to everyone, also in the public demo. Create the issuer, make a key, register the public key, sign a notice, publish, a voter checks it (and an edited copy and a fake), rotate the key, revoke a stolen key. It runs on a throw-away registry built with the same code as the real one (`src/lib/registry.ts`), so nothing is saved and the public registry does not change. Four invented issuers: a civil-society situation room, a state electoral commission, a newsroom and a nonpartisan polling-unit volunteer network.
+- `npm run issuer -- add | rotate | revoke-key | list | sandbox` for the registry operator, then `npm run staff -- add --roles issuer --issuer <id>` for the issuer's staff, who sign on the Issuers page. The code refuses the "party" role.
+- Tests: `tests/onboarding.test.ts`.
+
+### Who signs first, and why
+
+| Order | Who | Why they might | What makes it hard |
+|---|---|---|---|
+| 1 | Civil-society situation rooms and observer groups | Fake statements in their name hurt them on election day. They already publish statements often and quickly | Small teams, busy on the day. Must trust Tabbat's operator |
+| 2 | Newsroom fact-check desks | Their corrections are copied and edited. A signed correction is harder to fake | Their own website already carries authority. Signing adds a step |
+| 3 | State independent electoral commissions (local council polls) | Smaller, more frequent elections, fewer channels of their own | Government body: slower to decide; procurement and legal review |
+| 4 | Nonpartisan polling-unit volunteer networks | Need a way to prove who is and is not their volunteer | Many people; key handling must be simple |
+| Later | INEC | The most-impersonated sender | Not in our control. No contact has been made, and none is assumed |
+
+Parties, candidates and campaigns are excluded, whatever they offer.
+
+### What it costs them (our estimate, not measured)
+
+- **Money:** nothing, while the registry is run on a grant or by the team. The running cost is the operator's (section 2: about $13 a month for a demo, about $117 for a one-month pilot without SMS).
+- **People:** one named signer and one backup. About **2 hours** of their time to join: a call to check who they are (30 minutes), account set-up (15 minutes), training and a test notice (1 hour). Then about **1 to 2 minutes** for each notice they sign, plus adding the check code to their broadcast.
+- **Elapsed time to join:** under a week, mostly waiting for the identity check and their letter. The technical part (`npm run issuer -- add`, then the staff account) takes minutes.
+- **Their risk:** a signed mistake is still a mistake with their name on it. They can withdraw a notice at once; the record of it stays public.
+
+These times are guesses. The [user test](kits/user-test.md) (task F2 and F3) is meant to check them with a real fact-checker.
+
+### What Tabbat needs from them
+
+1. A written, non-binding letter of interest (draft in [human-steps.md](human-steps.md)).
+2. A named contact, reachable through a phone number or website they already publish, so the operator can check they are who they say.
+3. A promise to sign only their own statements, and to add the check code to what they broadcast.
+4. A way to report a lost or stolen key the same day, and who may report it.
+5. Agreement to the rules: nonpartisan, invented or own data only, humans decide.
+
+### What Tabbat must fix before a real issuer signs
+
+- **Keys.** Today an issuer's private key is kept on the Tabbat server (encrypted at rest), not by the issuer. The sandbox shows the target: the issuer keeps its own key and only the public half is sent. The real path is not built yet.
+- **Staff security.** Personal accounts with roles exist. A second sign-in factor and two-person approval are not built yet, and are needed before any real issuer signs (see [safety-and-limitations.md](safety-and-limitations.md)).
+- **Operator trust.** The registry operator's key registers every issuer. A public, signed list of operators and an outside mirror of the registry are needed so one operator cannot quietly add a fake issuer.
+
+### Pilot for the next election cycle (proposal)
+
+Pick one off-cycle election (a governorship or local council poll) rather than a general election.
+
+| When | What | Stop if |
+|---|---|---|
+| 12 weeks before | Ask 3 to 5 organisations from rows 1 and 2 above. Aim for 2 letters | No letters: report that honestly and do not run the pilot |
+| 8 weeks before | Join the issuers (identity check, accounts, training). Run the user test again with their staff | Any issuer cannot sign without help after training |
+| 6 to 4 weeks before | Practice: each issuer signs made-up notices; invited testers check them (section 3, step 1) | Any false "official" answer |
+| 4 weeks before to 1 week after | Closed pilot: issuers sign real statements of their own; up to 50 invited voters check them (section 3, step 2) | Any target in section 3 missed |
+| 2 weeks after | Review with the issuers and an outside adviser. Publish what failed | |
+
+### Risks
+
+| Risk | What we do about it |
+|---|---|
+| Nobody signs | Start with groups that gain the most (rows 1 and 2). Report "no letters" plainly if that is the result |
+| Someone pretends to be an issuer during joining | Identity check through a channel they already publish, never through the request itself |
+| A key is lost or stolen | Same-day revocation; everything signed with that key shows as revoked (shown in `/onboard` step 8 and tested) |
+| Tabbat holds issuers' keys today | Do not start a real pilot until issuers hold their own keys, or say clearly that the operator holds them |
+| Partisan capture | Party role refused in code; any funder named in public |
+| Voters do not know what a check code is | Issuers explain it in their own broadcasts; the user test checks whether people understand it |
+| Signed but wrong | Signing proves who sent a notice, not that it is true. Say so on every "Official" answer |
+| Legal and timing | Nigeria Data Protection Act 2023 check and legal advice before any live pilot (section 3) |
