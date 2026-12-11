@@ -139,7 +139,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="shell">
       <nav className="sidebar" aria-label="Main">
-        <Link href="/" className="brand">
+        <Link href="/" className="brand" aria-label="Tabbat home">
           <span className="brand-logo"><TabbatMark size={22} color="#0b0f00" accent="#4e6e00" /></span>
           <span className="brand-name">Tabbat</span>
         </Link>
@@ -167,7 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="main">
         <aside className="demo-strip" aria-label="Demo notice">Demo. Made-up data, dates too. Not INEC. Do not share private details.</aside>
-        <header className="navbar" data-scrolled={scrolled}>
+        <header className="navbar" data-scrolled={scrolled} data-home={path === "/"}>
           <div className="navbar-inner">
             <Link href="/" className="navbar-mobile-brand" aria-label="Tabbat home">
               <span className="brand-logo" style={{ width: 32, height: 32, borderRadius: 10 }}><TabbatMark size={19} color="#0b0f00" accent="#4e6e00" /></span>

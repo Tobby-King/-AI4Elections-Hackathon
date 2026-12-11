@@ -43,7 +43,7 @@ Phone: the iPhone with the TestFlight build, mirrored to the screen (for example
 | 0:50 | Live `/check` | Press **Old notice reshared** | "It was real once, but a newer notice replaced it. Here is the newer one." |
 | 1:05 | Live `/check` | Press **Pidgin rumour** | "No signature, but a person already checked this claim. Tabbat finds that answer and shows who wrote it. The Pidgin wording was checked by a native speaker." |
 | 1:20 | Live `/check` | Press **New rumour**. Point at the ticket | "Tabbat does not know, so it does not guess. A person gets the message, and the voter gets a ticket." |
-| 1:35 | Live `/phone` | **USSD**, language **Hausa**. Dial `*347*82#`, press 1, enter `TBSW6S` | "This works on a basic phone. It is a simulator today." |
+| 1:35 | Live `/phone` | **USSD**, language **Hausa**. Dial `*347*82#`, press 1, enter `TBSW6S` | "This works on a phone. It is a simulator today." |
 | 1:55 | Live `/registry` | Press **Verify**. Turn on **Simulate tampering**, press **Verify** again | "Anyone can check the signed list. Change one date and it breaks." |
 | 2:15 | Local `/issuer` (browser 1) | Say you are switching to the laptop. Paste the prepared title and message. Press **Sign & publish**. Show the check code. Press **Done** | "Staff tools are off on the public site, so this is my laptop. Whoever sends a notice signs it once. Nobody can change it after that." |
 | 2:45 | Local `/check` (browser 1) | Press **New rumour** | "Same new rumour, on this copy. It goes to a person." |

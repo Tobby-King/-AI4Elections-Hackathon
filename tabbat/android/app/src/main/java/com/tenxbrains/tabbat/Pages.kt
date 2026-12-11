@@ -57,7 +57,7 @@ data class WebPage(val path: String, val title: String, val blurb: String, val i
 /** Every website page that has no screen of its own in the app, grouped like the website's sidebar. */
 val webPages: List<Pair<String, List<WebPage>>> = listOf(
     "For voters" to listOf(
-        WebPage("/phone", "Basic Phone", "Check by SMS or USSD", Icons.Filled.Phone),
+        WebPage("/phone", "Phone", "Check by SMS or USSD", Icons.Filled.Phone),
         WebPage("/social", "Social Feed", "Tag @TabbatCheck under a post", Icons.Filled.Share),
     ),
     "For teams" to listOf(
