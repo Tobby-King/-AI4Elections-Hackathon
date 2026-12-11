@@ -70,39 +70,42 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 
 Release builds are pinned to the hosted demo's key and open that demo by default, so they refuse another registry as in the middle picture. Debug builds are unpinned for local testing and trust the key the server sends. Another operator re-pins with [`scripts/pin-operator-key.mts`](scripts/pin-operator-key.mts).
 
-A known failure, shown on purpose: the same "election postponed" rumour in Hausa is **not** matched and goes to a person ([picture](docs/screenshots/web-check-hausa-rumour.png)).
+Until 11 December 2026 the same "election postponed" rumour in Hausa was **not** matched and went to a person ([picture of that failure](docs/screenshots/web-check-hausa-rumour.png)). It is matched now: the claim check learned the Hausa opener "hukumar zabe ta ce" ("the electoral commission says").
 
 ## Results
 
-Measured on 9 December 2026, on commit `8e1d987`. Since then, the code has changed in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, in the report scripts, and in one safety change to the claim check (`8c104c4`). `git diff 8e1d987 -- tabbat/src/lib` lists every change. That change makes the check stricter. A fact-check's doubt flag now comes from its claim only, and laughing signs (😂 😆 💀) count as doubt, like 🤣. It can only hold back answers, never add one. On the development set (validation) it cost 3 true matches (recall 72.5% to 70.6%) and added no wrong ones. We did not re-run the sealed sets, so their recall on today's code may be a little lower than shown.
+Claim matching was re-measured on 11 December 2026, on commit `29fb335`: the archive grew from 8 to 53 invented fact-checks and a slot check was added ([evaluation-final3.md](docs/evaluation-final3.md)). The other rows are from 9 December 2026, commit `8e1d987`; the altered-notice test was re-run on today's code with the same counts.
 
-All test data is synthetic (invented). Precision means how many answers were right. Recall means how many known claims were found. Ranges are 95% ranges.
+All test data is synthetic (invented) and AI-drafted. Precision means how many answers were right. Recall means how many known claims were found. Ranges are 95% Wilson ranges.
 
 | Test | Result | What it means |
 |---|---|---|
 | Signature check | Only the signed text is called official. A short list of harmless forwarding changes is allowed (spacing, capitals, forwarding banners, common emoji added when forwarding, *bold* marks, date and time formats, a dropped correct weekday). Automatic tests cover signing, the hash chain, key rotation and withdrawal | The main check. It does not guess. Some punctuation changes are still ignored (see [Main limits](#main-limits)) |
 | Edited notices wrongly called official | **0 of 4,470** scripted edits (range 0–0.1%). 1,407 before the fix | The fix was written while seeing these cases. Some punctuation changes are still ignored |
 | Harmless changes wrongly called altered | **103 of 1,006** (10.2%, range 8.5–12.3%). 88 before | More false alarms than before |
-| **Claim matching, second sealed test (clean, run once)** | **30 of 192 known claims found (15.6% recall, range 11–21%). All 30 answers right (100% precision, range 89–100%).** 0 wrong answers on 192 texts that should get none, 144 of them hard negatives | Careful, but misses most rumours |
-| Same test, recall by language | English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5% | Every language found some, but all are low |
-| Same test, by kind of text | Word-for-word claims: 22 of 48. **Reworded: 0 of 48. Chat style: 0 of 48** | New wording is not found |
-| Same test, simple word overlap | 21.9% recall, 48.8% precision | Finds more, but half its answers are wrong |
-| First sealed test, run 2 (**not a clean test**) | 13 of 144 found (9.0% recall, range 5–15%); 13 of 13 right (100% precision, range 77–100%) | The matcher was changed after run 1's totals were known |
-| First sealed test, run 1 (3 December, clean) | 11 of 144 found (7.6% recall); 11 of 11 right; Pidgin and Igbo 0 | History: the earlier code |
-| Older held-out matching test | 0 of 160 found, before and after the new phrasings | The new phrasings were tuned on the validation set and do not reach new text |
-| Organisers' 300 claims | 0 answered from the archive; 300 sent to people | No wrong matches, and no help from matching |
+| **Claim matching, third sealed test (new, clean, run once)** | 240 texts, 5 languages, sealed (SHA-256 in the doc) before any matcher change. **102 of 150 known claims found (68.0% recall, range 60–75%). 102 of 104 answers right (98.1% precision, range 93–99%).** No answer on 56.7% of texts | Finds most rumours about the new fact-checks; 2 wrong answers, both on messages that say the opposite |
+| Same test, by language (recall / precision) | English 73.3% / 100%, Pidgin 86.7% / 100%, Hausa 63.3% / 100%, Yorùbá 53.3% / 94.1%, Igbo 63.3% / 95.0% | Yorùbá is still the weakest |
+| Same test, by kind of text | Direct 9 of 20, **reworded 24 of 40, chat style 33 of 45**, noisy 36 of 45. Hard negatives: 2 wrong of 50; rumours not in the archive: 0 wrong of 25 | Rewording is found now, for the new fact-checks |
+| Same test, the first 8 fact-checks | 8 of 28 found | The slot check stays off for them: on our 300+ trick tests it answered 100+ messages it should not |
+| Same test, scripted typos | Recall 68.0% → 39.3% | Typos still hurt |
+| Same test, simple word overlap / plain TF-IDF | 46.7% / 50.0% recall, 84.3% / 88.2% precision | Tabbat finds more and is more often right |
+| **Previous run (commit `8e1d987`)**: second sealed test, clean | 30 of 192 found (15.6%, range 11–21%); 30 of 30 right (100%, range 89–100%). Reworded 0 of 48, chat 0 of 48 | The old matcher |
+| Second sealed test, run 2 on `29fb335` (**not clean**) | 30 of 192 found (15.6%); 30 of 31 right (96.8%) | One hard negative now gets a new fact-check |
+| First sealed test, run 3 on `29fb335` (**not clean**) | 13 of 144 found (9.0%); 13 of 16 right (81.3%) | 3 wrong, all from the slot check. Two rules were fixed after seeing them, and **not** re-scored. Run 2 (`8e1d987`): 13 of 13 right |
+| Older held-out matching test (`test.jsonl`) | 0 of 160 found; **2 wrong answers on 20 denials** (new fact-checks) | Its rumours are all about the first 8. The 2 errors are known and not fixed, so this set stays held out |
+| Organisers' 300 claims | **Before: 0 answered. Now: 159 answered, each with the fact-check written for its pattern; 0 wrong. 141 to people: 132 labelled true or unverifiable (rightly no answer), 9 "voting app cancelled" (false) not matched** | We wrote 5 fact-checks after reading this data, so this shows coverage, not skill on new rumours. Only 9 sentence patterns |
 | Triage (reading order) | 184 messages to find 80% of false claims; a keyword list needs **136** | The simple list wins. Triage is a secondary helper |
 | Text cleaning | 92.3% of 196 cases | Target of 100% missed |
 | Load test, JSON file before (`cd7f94f`) and SQLite after (`a8b2dd6`) | 100 checks at once: 297 / 232 answers a second before, 1,048 / 865 after (two runs each). 0 errors in every row | Faster under load, on one busy laptop. Fit for a demo, not a national election |
 | `npm audit` | 0 known problems | Libraries checked on 9 December 2026 |
 
-The fact-check archive holds 8 invented fact-checks. 35 real public fact-checks (22 CDD, 13 DUBAWA) are prepared but switched off: neither outlet publishes terms that clearly allow a stored archive, and the Track 1 rule says real fact-checks may be used only if the licence permits. They turn on only after an outlet gives written permission. No test set covers them.
+The fact-check archive holds 53 invented fact-checks: the first 8 (summaries reviewed by native speakers on 10 December) and 45 added on 11 December, drafted with AI and **not yet checked by an editor or native speakers** (their answers name the source "Demo Fact Desk, AI-drafted"). 35 real public fact-checks (22 CDD, 13 DUBAWA) are prepared but switched off: neither outlet publishes terms that clearly allow a stored archive, and the Track 1 rule says real fact-checks may be used only if the licence permits. They turn on only after an outlet gives written permission. No test set covers them.
 
-Sources: [second sealed test](docs/evaluation-final2.md), [first sealed test](docs/evaluation-final.md), [older and organisers' tests](docs/evaluation-claims.md), [matching errors](docs/matching-errors.md), [edited notices](docs/altered-notice-test.md), [text cleaning and triage](docs/evaluation-report.md), [load test](docs/load-test.md) (before: `cd7f94f`, after: `a8b2dd6`), [security check](docs/security-check.md).
+Sources: [third sealed test](docs/evaluation-final3.md), [second sealed test](docs/evaluation-final2.md), [first sealed test](docs/evaluation-final.md), [older and organisers' tests](docs/evaluation-claims.md), [matching errors](docs/matching-errors.md), [edited notices](docs/altered-notice-test.md), [text cleaning and triage](docs/evaluation-report.md), [load test](docs/load-test.md) (before: `cd7f94f`, after: `a8b2dd6`), [security check](docs/security-check.md).
 
 ## Main limits
 
-- Recall is far too low: 30 of 192 known claims on the clean sealed test. Reworded and chat-style claims were never found (0 of 96). Thirty right answers are too few to promise high precision.
+- Matching: 68% recall and 98% precision on the third sealed test, but the test, the dev set and the archive were all AI-drafted, so real WhatsApp text will do worse. For the first 8 fact-checks reworded and chat-style claims are still mostly missed. 2 of 104 answers were wrong, on messages saying the opposite of the claim; such a mistake can make a true correction look false.
 - "0 of 4,470" does not prove every edit is caught. A full stop after a time, brackets, colons and quote marks are still ignored.
 - The Pidgin, Hausa, Yorùbá and Igbo text the app shows was drafted with AI. On 10 December 2026 native speakers (names withheld) checked every row of the [review sheets](docs/language-review.md) and found it correct. The test texts were AI-drafted and were not part of that review.
 - No test by a voter, fact-checker or outside security expert is recorded.
