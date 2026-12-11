@@ -35,6 +35,6 @@ Only a signature can say "official". Only a person can say "false".
 
 - Every notice, post and fact-check in the demo is invented, and the election date is not the real one. 35 real fact-checks by named outlets are prepared but switched off until an outlet gives written permission. No real issuer uses Tabbat, and nobody has endorsed it.
 - We have not measured this problem with real voters or fact-checkers. The needs above come from the brief and our own reasoning.
-- The claim matcher is weak. On the second sealed test, run once on 9 December 2026, it found 30 of 192 known claims (15.6% recall, 95% range 11–21%). All 30 answers were right (100% precision, 95% range 89–100%). It found no reworded or chat-style claims. Source: [evaluation-final2.md](evaluation-final2.md)
+- The claim matcher is a helper, not a check. On the third sealed test (240 AI-written texts, run once on 11 December 2026) it found 102 of 150 known claims (68.0% recall, 95% range 60–75%), and 102 of its 104 answers were right (98.1% precision, 93–99%). Reworded and chat-style claims are now often found for the 45 newer fact-checks, but the 8 original ones are still mostly missed and Yorùbá is weakest (53.3%). Previous run (second sealed test, 9 December): 15.6% recall, 100% precision. Source: [evaluation-final3.md](evaluation-final3.md)
 - Edited notices wrongly called "official" are fixed for the tested cases. That does not prove every edit is caught. See [safety-and-limitations.md](safety-and-limitations.md).
 - This is a prototype. It is not approved for a real election.
