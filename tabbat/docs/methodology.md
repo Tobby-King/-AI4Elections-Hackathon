@@ -45,17 +45,25 @@ We compare with simple baselines: exact text, word overlap, a keyword list, rand
 
 ## 4. Current results
 
-All evaluations were run on 9 December 2026, on commit `8e1d987`. The load test is the exception: it ran on `cd7f94f` (before) and `a8b2dd6` (after). Since then, the code has changed in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, in the report scripts, and in one safety change to the claim check (`8c104c4`). `git diff 8e1d987 -- tabbat/src/lib` lists every change. That change makes the check stricter. A fact-check's doubt flag now comes from its claim only, and laughing signs (😂 😆 💀) count as doubt, like 🤣. It can only hold back answers, never add one. On the development set (validation) it cost 3 true matches (recall 72.5% to 70.6%) and added no wrong ones. We did not re-run the sealed sets, so their recall on today's code may be a little lower than shown. Precision is how many answers were right. Recall is how many known claims were found. Ranges are 95% ranges.
+Claim matching was re-run on 11 December 2026. The headline is the third sealed set, written and sealed before any matcher change and scored once on commit `29fb335`; two slot rules were made stricter after that run and the sealed sets were not re-scored with them ([evaluation-final3.md](evaluation-final3.md)). The other evaluations were re-run on the final code, except the dashboard planner and the load test. "Previous run" means 9 December 2026, commit `8e1d987`. Precision is how many answers were right. Recall is how many known claims were found. Ranges are 95% ranges.
 
 | Test | Result | Source |
 |---|---|---|
-| **Second sealed test (clean, run once)** | 30 of 192 found (15.6% recall, 11–21%); 30 right, 0 wrong (100% precision, 89–100%); 92.2% no answer | [evaluation-final2.md](evaluation-final2.md) |
-| Should-not-match texts wrongly matched | 0 of 192, including 0 of 144 hard negatives (denials, questions, related news and others) | same |
-| Recall by language | English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5% | same |
-| Recall by kind of text | Word for word 22 of 48; noisy 8 of 48; **reworded 0 of 48; chat style 0 of 48** | same |
-| Word-overlap baseline | 21.9% recall, 48.8% precision | same |
-| Typos added | Recall fell from 15.6% to 2.1% | same |
-| First sealed test, run 2 (**not clean**) | 13 of 144 found (9.0% recall, 5–15%); 13 right (100% precision, 77–100%). English 8.3%, Pidgin 4.2%, Hausa 20.8%, Yorùbá 6.3%, Igbo 8.3%. 0 of 36 denials matched | [evaluation-final.md](evaluation-final.md) |
+| **Third sealed test (clean, run once, 240 AI-written texts, 53 fact-checks)** | 102 of 150 found (68.0% recall, 60–75%); 102 right, 2 wrong (98.1% precision, 93–99%); 56.7% no answer | [evaluation-final3.md](evaluation-final3.md) |
+| Should-not-match texts wrongly matched (third) | 2 of 90, both claims turned the other way; 0 of 25 denials, 0 of 40 texts outside the archive | same |
+| Recall by language (third) | English 73.3%, Pidgin 86.7%, Hausa 63.3%, Yorùbá 53.3%, Igbo 63.3%. Precision 100% except Yorùbá 94.1% and Igbo 95.0% | same |
+| Recall by kind (third) | Word for word 9 of 20; reworded 24 of 40; chat style 33 of 45; noisy 36 of 45. First 8 fact-checks 8 of 28 (slot check off) | same |
+| Word-overlap baseline (third) | 46.7% recall, 84.3% precision | same |
+| Typos added (third) | Recall fell from 68.0% to 39.3% | same |
+| Second sealed test, previous run (clean, run once, commit `8e1d987`) | 30 of 192 found (15.6% recall, 11–21%); 30 right, 0 wrong (100% precision, 89–100%); 92.2% no answer | [evaluation-final2.md](evaluation-final2.md) |
+| Second sealed test, run 2 on the new code (**not clean**) | 30 of 31 right (96.8%), 15.6% recall | same |
+| Should-not-match texts wrongly matched (second, previous run) | 0 of 192, including 0 of 144 hard negatives (denials, questions, related news and others) | same |
+| Recall by language (second, previous run) | English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5% | same |
+| Recall by kind of text (second, previous run) | Word for word 22 of 48; noisy 8 of 48; **reworded 0 of 48; chat style 0 of 48** | same |
+| Word-overlap baseline (second, previous run) | 21.9% recall, 48.8% precision | same |
+| Typos added (second, previous run) | Recall fell from 15.6% to 2.1% | same |
+| First sealed test, run 3 on the new code (**not clean**) | 13 of 16 right (81.3% precision), 9.0% recall; 3 wrong answers led to two stricter slot rules (not re-scored) | [evaluation-final.md](evaluation-final.md) |
+| First sealed test, run 2 (**not clean**, previous run) | 13 of 144 found (9.0% recall, 5–15%); 13 right (100% precision, 77–100%). English 8.3%, Pidgin 4.2%, Hausa 20.8%, Yorùbá 6.3%, Igbo 8.3%. 0 of 36 denials matched | [evaluation-final.md](evaluation-final.md) |
 | First sealed test, run 1 (3 December, clean, older code) | 11 of 144 found (7.6% recall); 11 right (100% precision, 74–100%); Pidgin and Igbo 0% | same, and the git history of that file |
 | Older matching test (stale) | 0 of 160 found; no precision to report | [evaluation-claims.md](evaluation-claims.md) |
 | Development matching (optimistic) | 55.6% recall, 100% precision | [evaluation-report.md](evaluation-report.md), section 3 |

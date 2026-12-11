@@ -26,6 +26,8 @@
 
 The re-run of the older sealed set `final.jsonl` on the same commit (`evaluation-final.md`) showed 3 wrong answers: two messages saying "you can vote without NIN; your PVC is enough" (Yorùbá, Igbo) got `fc-vote-nin-no-pvc`, and "our local government election moved by one week" got `fc-local-moved`. We fixed both rules after the run (commit after `29fb335`, see `git log`): the "enough" word now has to belong to the NIN, not the PVC, and a local government (council) election is a different claim. **These fixes were made after seeing sealed results.** We did not re-score any sealed set with them, because that would turn the sealed sets into tuning data. They are covered by new unit tests and re-checked on the development sets only. To score them cleanly we need a fourth set written by someone new.
 
+**Name redaction.** Since main's name redaction (`redact()` in `tabbat.ts`, `names.ts`), the app strips names before matching; the eval scripts call the matcher directly. On the non-sealed sets this changes 1 of 250 `dev3` texts, 0 of 440 validation and older test texts and 0 of the organisers' 300, and changes no answer. `names.ts` was already in commit `29fb335`.
+
 To see the wrong texts, `final.jsonl` was scored a second time on 11 December with `--out` pointing outside the repo and `--show-errors`. That second scoring is not reflected in its run count.
 
 ## The one run (commit `29fb335`, 11 December 2026)
