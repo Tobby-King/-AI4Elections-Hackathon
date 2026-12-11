@@ -34,6 +34,8 @@ export interface PublicState {
   audit: AuditEvent[];
   /** Aggregated counters only: "outcome|channel|lang" → count. No per-user records. */
   metrics: Record<string, number>;
+  /** Registry changes waiting for a second person (two-person rule). See tabbat.ts proposeIssuerAction. */
+  pendingIssuer?: import("./tabbat").PendingIssuerAction[];
   /** Set once synthetic demo traffic has been run through the pipeline (see demo-traffic.ts). */
   demoTrafficAt?: string;
 }
