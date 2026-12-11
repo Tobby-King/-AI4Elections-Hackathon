@@ -53,6 +53,20 @@ Likelihood and impact are our own judgement, not measurements. Rates come from t
 - **Voice questions:** the browser's speech feature is used when available. The browser maker may process the sound on its own servers. We did not check those services.
 - **Outside services, only when switched on:** messages may go to WhatsApp, Telegram, X, an SMS provider or an AI service. No data transfer agreement or review is recorded.
 
+### Collectors that stay off
+
+The Monitoring code ships with collectors that would read outside websites. **All of them are off by default, off in the hosted demo, and must stay off for the hackathon.** They run only if an operator sets `MONITOR_LIVE_SEARCH=true` (that exact value). In public demo mode the app deletes that setting and the worker secret at start, so they stay off even if it is set by mistake. Nothing here has been run against a real site for this submission.
+
+| Collector | Code | What it would collect |
+|---|---|---|
+| News feeds (RSS) | `src/lib/monitor/sources.ts` | Headline, short description, link, date and picture link from the public feeds of 12 Nigerian outlets (Premium Times, Punch, Vanguard, Channels TV, Daily Trust, TheCable, The Guardian Nigeria, ThisDay, and BBC Pidgin, Hausa, Yorùbá and Igbo) |
+| Google News search | `src/lib/monitor/sources.ts` | The same fields from Google News search results for the watchlist's terms, kept to those outlets |
+| X search | `src/lib/monitor/sources.ts` | Recent public posts that match the terms, through X's official API: post text, link, date, like and repost counts, picture links. No author fields are asked for, but post text can name people |
+| Public Telegram channels | `src/lib/monitor/sources.ts` | Posts on public channel preview pages (`t.me/s/<channel>`): text, date, view count, photos |
+| Browser worker (Playwright) | `scripts/monitor-worker.mts` | Runs site searches in a real browser, opens each result, and sends the page text, pictures and a screenshot to Tabbat. It obeys robots.txt and never signs in |
+
+**Why they need authorisation first.** The hackathon allows only synthetic, public or authorised data, and no scraping of personal data. Posts, pages and screenshots can contain names, faces and other personal data. Each site's terms may forbid automated collection. Before anyone turns them on, they need written permission from the organisers, a legal check of each source's terms, a data protection assessment under the NDPA 2023, and human review of every flag. Details: [monitoring.md](monitoring.md#live-search-off). The test `tests/collectors-off.test.ts` checks that they are off in the default and public demo configurations.
+
 ## 4. Known limitations
 
 ### What Tabbat cannot do
@@ -132,6 +146,14 @@ No real person, real message or real notice should go through Tabbat until all o
 
 "This prototype is not approved for operational electoral deployment."
 
-Signed (team representative): not yet signed. The team representative signs here before submission.
+**Not yet signed.** The team representative fills in and signs this block before submission. Nobody else may sign it for them. The step is listed in [human-steps.md](human-steps.md).
 
-Date: the date of signing.
+| | |
+|---|---|
+| Name | _(team representative's full name)_ |
+| Role | _(e.g. team lead, 10x Brains)_ |
+| Team | 10x Brains |
+| Signature | _(type your full name, or sign a printed copy)_ |
+| Date | _(DD Month 2026)_ |
+
+By signing, the team representative confirms that the boxes in section 1 are true of the team's own conduct, and that this prototype is not approved for operational electoral deployment.

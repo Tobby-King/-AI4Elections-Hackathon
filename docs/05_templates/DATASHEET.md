@@ -1,5 +1,7 @@
 # Datasheet: <dataset name>
 
+> **Tabbat (team 10x Brains): this is the organisers' blank template, kept unchanged below. Our filled-in version is [tabbat/docs/datasheet.md](../../tabbat/docs/datasheet.md).** All submission files: [checklist](../../tabbat/docs/template-checklist.md).
+
 1. **Motivation:** why created, by whom, funded by.
 2. **Composition:** what each record is, counts, fields (attach data dictionary), label definitions, class balance, missing data. Is it synthetic, public, or authorised? Any personal or sensitive data? (Answer must be no or explain lawful basis and safeguards.)
 3. **Collection process:** sources, sampling, tools, time frame, consent, permissions and licences.

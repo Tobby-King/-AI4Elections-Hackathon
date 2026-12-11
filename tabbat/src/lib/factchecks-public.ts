@@ -615,7 +615,7 @@ export const ALL_PUBLIC_FACTCHECKS: FactCheck[] = [
     id: "pub-dubawa-efcc-nomination-forms",
     claim: "The new EFCC chairman told INEC not to sell nomination forms to aspirants under investigation.",
     variants: [
-      ["en", "EFCC directs INEC to stop selling nomination forms to aspirants under investigation"],
+      ["en", "EFCC tells INEC: no nomination forms for aspirants it is investigating"],
       ["en", "Aspirants being probed by EFCC cannot buy nomination forms, EFCC tells INEC"],
     ],
     rating: "false",
