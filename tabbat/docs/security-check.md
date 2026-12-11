@@ -11,7 +11,7 @@ Set `TABBAT_PUBLIC_DEMO=true`.
 | Check messages on the website, SMS and USSD | Sign in, even with the right password |
 | Look up a ticket | Sign, withdraw or publish anything |
 | Read the registry, totals and simulated posts | Add simulated posts |
-| Ask dashboard questions (answered by built-in rules) | See staff data, or use AI or server voices |
+| Ask dashboard questions (answered by built-in rules) | See staff data, or use paid AI. Tabbat's own model and server voices are off too, unless `TABBAT_DEMO_OWN_AI=true` (the hosted demo sets it) |
 
 - **Local default:** off, so staff screens can be shown.
 - **Container default:** on. Only `false`, `0`, `no`, `off` or an empty value turns it off, so a typing mistake leaves it on.
