@@ -30,6 +30,7 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
       { href: "/monitor", label: "Monitoring", short: "Monitor", icon: "radar", tint: "var(--red)" },
       { href: "/review", label: "Fact-Checkers", short: "Review", icon: "tray", tint: "var(--indigo)" },
       { href: "/issuer", label: "Issuers", short: "Issuers", icon: "pen", tint: "var(--orange)" },
+      { href: "/onboard", label: "Become an Issuer", short: "Onboard", icon: "key", tint: "var(--orange)" },
       { href: "/staff", label: "Staff Accounts", short: "Staff", icon: "shield", tint: "var(--gray)" },
     ],
   },
