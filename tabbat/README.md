@@ -61,7 +61,7 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 | ![Altered notice with word differences](docs/screenshots/web-check-altered-diff.png) | ![Genuine notice verified as official](docs/screenshots/web-check-genuine-official.png) |
 | **A Pidgin rumour matched to an invented fact-check** | **No match: no verdict, handed to a person with a ticket** |
 | ![Pidgin rumour matched to a fact-check](docs/screenshots/web-check-pidgin-factcheck.png) | ![No match, ticket for a person](docs/screenshots/web-check-no-match-ticket.png) |
-| **Basic phone over USSD, in Hausa** | **Results published openly, weak spots included** |
+| **Phone over USSD, in Hausa** | **Results published openly, weak spots included** |
 | ![USSD check in Hausa](docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](docs/screenshots/web-transparency.png) |
 
 | iPhone: official, checked on the phone | iPhone test build pinned to another key: this server is refused | Android: a changed notice |

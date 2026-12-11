@@ -88,7 +88,7 @@ The pictures taken so far, with captions, are in [screenshots/README.md](screens
 8. Issuers: the signed code
 9. Fact-Checkers: a draft being edited, before publishing
 10. Check a Message after publishing
-11. Basic Phone: USSD in Hausa
+11. Phone: USSD in Hausa
 12. Registry: intact, and broken after the tampering switch
 13. Transparency with the final numbers
 14. Home page on a phone, in light and dark

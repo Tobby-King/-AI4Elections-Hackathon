@@ -51,6 +51,6 @@ Where voters see it:
 
 Marking a language as reviewed changes only the label. It does not prove the wording is right; it records that a person checked it.
 
-Checklist per string: plain words a first-time voter understands; never says "fake"; names the issuer and dates correctly; consistent words for "signed", "official", "fact-checker", "ticket"; tone marks correct (Yorùbá, Igbo); readable on a basic phone in under 160 characters where possible.
+Checklist per string: plain words a first-time voter understands; never says "fake"; names the issuer and dates correctly; consistent words for "signed", "official", "fact-checker", "ticket"; tone marks correct (Yorùbá, Igbo); readable on a phone in under 160 characters where possible.
 
 On 3 December 2026 the answer-card labels, SMS, WhatsApp and X replies (`LABELS` in `src/lib/i18n.ts`) were also translated. They were reviewed on 10 December 2026.
