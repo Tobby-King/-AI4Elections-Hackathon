@@ -48,6 +48,17 @@ test("denials, questions, doubts and other bodies get no answer from the slot ch
     assert.equal(match(t), null, t);
 });
 
+test("after the sealed run: 'your PVC is enough' and a council election are not these claims", () => {
+  for (const t of [
+    "E le dibo laisi NIN, PVC yin ti to",
+    "I fit vote n'enweghi NIN, PVC gi ezuola",
+    "You can vote without NIN, the PVC is enough",
+    "Dem don shift the local government election for our area by one week",
+  ])
+    assert.equal(match(t), null, t);
+  assert.equal(match("Your NIN slip is enough to vote, no PVC needed"), "fc-vote-nin-no-pvc");
+});
+
 test("the slot check stays off for the first 8 fact-checks; their strict check decides", () => {
   // Reworded, so the whole-sentence check does not know it; the slot check would.
   assert.equal(match("Our people, the presidential vote don dey shift by one week, tell everybody make dem hold their transport fare"), null);

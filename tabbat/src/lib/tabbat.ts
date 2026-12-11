@@ -1165,7 +1165,7 @@ export interface EvaluationSummary {
 function freshResults(): EvaluationSummary["fresh"] {
   try {
     const j = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-claims.json"), "utf8"));
-    const final = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-final2.json"), "utf8"));
+    const final = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-final3.json"), "utf8"));
     const o = j.organiserClaims, m = final.matching.systems[0];
     // Messages read to find 80% of the claims labelled false: Tabbat's triage against a plain keyword list.
     const r = (o.reads as { t: string; tabbat: number; keyword: number }[] | undefined)?.find((x) => x.t === "isFalse");
