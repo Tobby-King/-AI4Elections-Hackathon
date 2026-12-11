@@ -66,7 +66,8 @@ fun VerdictView(c: Checked, modifier: Modifier = Modifier) {
     // Set when the server's answer rests on a notice this phone could not prove.
     val failure = (c.proof as? LocalProof.Failed)?.why
     val codeOnly = c.proof == LocalProof.CodeOnly
-    val color = if (failure != null || codeOnly) t.warn else when (r.outcome) {
+    // An old saved list may be missing a withdrawal, so its "Official" is not shown in the all-clear colour.
+    val color = if (failure != null || codeOnly || (c.stale && r.outcome == Outcome.VERIFIED)) t.warn else when (r.outcome) {
         Outcome.VERIFIED -> t.brand
         Outcome.ALTERED -> t.bad
         Outcome.OUTDATED -> t.warn
@@ -89,6 +90,7 @@ fun VerdictView(c: Checked, modifier: Modifier = Modifier) {
             c.word(), color = color, fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() }.testTag("verdict"),
         )
+        c.savedAt?.let { SavedCopyNote(it) }
         if (failure != null) {
             Text("$failure Do not treat this message as official.", style = MaterialTheme.typography.bodyLarge)
         } else {
@@ -137,6 +139,21 @@ fun VerdictView(c: Checked, modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+}
+
+/** Says the answer came from the signed list saved on this phone, and how old that list is. */
+@Composable
+fun SavedCopyNote(savedAt: java.time.Instant) {
+    val t = TabbatTheme.colors
+    val old = SavedList.isStale(savedAt)
+    val color = if (old) t.warn else t.ink
+    Column(Modifier.inset().testTag("savedCopy").semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("No connection. Checked against the signed list saved on ${SavedList.show(savedAt)}.", color = color, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        if (old) Text(
+            "This saved list is ${SavedList.days(savedAt)} days old. Newer notices, corrections or withdrawals may be missing. Check again when you are online before you rely on it.",
+            color = color, style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

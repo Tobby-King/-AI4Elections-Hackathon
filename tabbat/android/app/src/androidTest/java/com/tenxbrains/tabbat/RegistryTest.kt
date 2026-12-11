@@ -125,4 +125,46 @@ class RegistryTest {
             Pin.forget(s)
         }
     }
+
+    // Checking with no connection, with the real text rules.
+    private fun offline(sent: String) = runBlocking { reg.offlineAnswer(sent, now).let { it to reg.prove(it, sent, now) } }
+    private fun entry(title: String) = reg.notices.first { it.fields["title"] == title }
+
+    @Test fun offlineForwardIsOfficialAndProved() {
+        val t = notice.fields["text"]!!
+        val (r, p) = offline("Forwarded\n🇳🇬 *${t.replace("Saturday, 20 February 2027", "Saturday, 20/02/2027")}*")
+        assertEquals(Outcome.VERIFIED, r.outcome); assertEquals(LocalProof.Confirmed, p)
+        assertEquals("INEC HQ", r.message?.issuer?.shortName)
+    }
+
+    @Test fun offlineEditIsAlteredWithChangedWords() {
+        val (r, p) = offline(notice.fields["text"]!!.replace("20 February", "27 February"))
+        assertEquals(Outcome.ALTERED, r.outcome); assertEquals(LocalProof.NoticeConfirmed, p)
+        assertTrue(r.diff.toString(), r.diff!!.any { it.op == "added" && it.text.contains("27") })
+    }
+
+    @Test fun offlineCodeAndOldNotices() {
+        assertEquals(LocalProof.CodeOnly, offline(notice.fields["checkCode"]!!).second)
+        assertEquals(Outcome.UNVERIFIED, offline("TB-ZZZ9").first.outcome)
+        val (w, _) = offline(entry("Debate venue (withdrawn)").fields["text"]!!)
+        assertEquals("revoked", w.outdatedReason)
+        val (s, _) = offline(entry("PVC collection in Lagos").fields["text"]!!)
+        assertEquals("superseded", s.outdatedReason); assertEquals("PVC collection in Lagos extended", s.current?.title)
+        assertEquals(Outcome.UNVERIFIED, offline("INEC says voting is moved to Monday. Bring your BVN.").first.outcome)
+    }
+
+    @Test fun savedCopyRoundTripsAndEditsAreRejected() = runBlocking {
+        val s = "test-${UUID.randomUUID()}"
+        val dir = java.io.File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir, "saved-$s")
+        try {
+            assertTrue(SavedList.keep(reg, s, Instant.now(), dir) { true })
+            assertTrue(SavedList.load(s, dir, { Registry.build(it, rules) }) { true }!!.registry.ok)
+            val f = dir.listFiles()!!.single()
+            f.writeText(f.readText().replace("20 February 2027", "27 February 2027"))
+            assertEquals(null, SavedList.load(s, dir, { Registry.build(it, rules) }) { true })
+            assertFalse(f.exists())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }
