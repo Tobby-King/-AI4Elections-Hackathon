@@ -1,5 +1,7 @@
 # Contributing and Code Style (team template)
 
+> **Tabbat (team 10x Brains): this is the organisers' blank template, kept unchanged below. Our filled-in version is [tabbat/CONTRIBUTING.md](../../tabbat/CONTRIBUTING.md).** All submission files: [checklist](../../tabbat/docs/template-checklist.md).
+
 - Branching: `main` stable, feature branches `feat/<name>`, pull requests with one reviewer.
 - Commits: imperative, small, reference issue IDs.
 - Python: PEP 8, type hints on public functions, docstrings, `ruff`/`black` optional. Tests with `pytest` for core logic.

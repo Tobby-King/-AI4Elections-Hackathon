@@ -8,7 +8,7 @@
 |---|---|
 | Check a message, look up a ticket | Staff sign-in, signing and publishing |
 | Try the SMS and USSD simulator | Posting on the simulated feed |
-| Read the registry and the results | Monitoring, AI and voice services |
+| Read the registry and the results | Monitoring and paid AI. Tabbat's own model and voices are on in the hosted demo (`TABBAT_DEMO_OWN_AI=true`) |
 
 `TABBAT_PUBLIC_DEMO=true` closes the second column. It is on by default in Docker. Staff pages send visitors to `/staff-closed`, and WhatsApp and Telegram are off. `docker-compose.demo.yml` runs the public demo with this forced on; the steps are in [aws-deploy.md](aws-deploy.md#deploy-the-public-demo). We called the sign-in and posting routes directly with it on: both were refused, and checking messages still worked. We did not test Docker. Staff screens are shown in the video and the live demo on our own laptop.
 
@@ -43,13 +43,13 @@ Docker was not installed on our test laptop, so `docker compose` was **not teste
 - Anything unsigned shows as official.
 - Anyone gets into a staff page.
 - Private details show on a public page.
-- The bill passes the monthly limit the team sets before launch. No public demo is running, so no limit is set yet. The cost estimate is in [growth-cost-pilot.md](growth-cost-pilot.md).
+- The bill passes the monthly limit. On Railway: an email at $40 and a hard stop at $60 ([railway-deploy.md](railway-deploy.md#cost)). The cost estimate is in [growth-cost-pilot.md](growth-cost-pilot.md).
 
-How: `docker compose stop caddy app`. Save the logs. Tell the team. Put up a short notice. Do not restart until two people agree.
+How: on Railway, remove the app service's deployment (or delete the project); with Docker, `docker compose stop caddy app`. Save the logs. Tell the team. Put up a short notice. Do not restart until two people agree.
 
 ## Closing
 
-Planned last day: not set, because no public demo is running. The team sets it, and writes it here, before launch. On that day, delete the server, backups and data, remove the domain record, and check that the bill is zero.
+Planned last day: not set yet. The hosted demo has been running since 9 December 2026; the team sets the last day and writes it here. On that day, delete the server, backups and data, remove the domain record, and check that the bill is zero.
 
 ## Team approval
 
