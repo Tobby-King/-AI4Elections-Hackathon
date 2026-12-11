@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ThinkingOrb } from "thinking-orbs";
 import { VoiceBeam } from "voice-glow";
-import { VoiceOrb, type VoiceOrbState } from "voice-ring";
 import { Icon, TabbatMark } from "@/components/Icon";
 import { PixelReveal } from "@/components/PixelReveal";
 import { Widget } from "@/components/Widget";
@@ -77,19 +76,6 @@ function useDarkScheme(): boolean {
   return dark;
 }
 
-/** True below the given width, kept live. */
-function useNarrow(px = 640): boolean {
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${px}px)`);
-    const read = () => setNarrow(mq.matches);
-    read();
-    mq.addEventListener("change", read);
-    return () => mq.removeEventListener("change", read);
-  }, [px]);
-  return narrow;
-}
-
 /** Greeting by the visitor's local time of day. */
 /**
  * Generative answer: blocks are revealed one after another as they arrive,
@@ -156,15 +142,12 @@ export function AiExperience() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const stopSpeech = useRef<() => void>(() => undefined);
   const [pins, setPins] = useState<WidgetPlan[]>([]);
-  const [orbType, setOrbType] = useState<"pixel" | "aura">("pixel");
   const mic = useMicLevel();
   const outRef = useRef(0);
-  const orbRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const toast = useToast();
   const dark = useDarkScheme();
-  const narrow = useNarrow();
 
   // "/" jumps to the prompt from anywhere on the page.
   useEffect(() => {
@@ -183,8 +166,6 @@ export function AiExperience() {
     const saved = loadPins();
     if (saved) setPins(saved);
     else fetch("/api/insights").then((r) => r.json()).then((r: { defaultPins: WidgetPlan[] }) => { if (Array.isArray(r.defaultPins)) setPins(r.defaultPins); }).catch(() => undefined);
-    const o = new URLSearchParams(window.location.search).get("orb");
-    if (o === "aura" || o === "pixel") setOrbType(o);
   }, []);
 
   const micStop = mic.stop;
@@ -210,12 +191,7 @@ export function AiExperience() {
   }, [speech.error, toast]);
   useEffect(() => {
     if (turns.length) threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: scrollStyle() });
-  }, [turns]);
-
-  const orbState: VoiceOrbState = phase === "listening" ? "listening" : phase === "thinking" ? "processing" : phase === "answering" || phase === "speaking" ? "speaking" : "idle";
-  const orbLevel = useCallback(() => (phase === "speaking" ? outRef.current : mic.levelRef.current), [phase, mic.levelRef]);
-
-  async function toggleListening() {
+  }, [turns]);async function toggleListening() {
     if (speech.listening) return speech.stop();
     if (!speech.supported) return toast.show("Voice input needs Chrome, Edge or Safari. You can type instead.", "warning");
     window.speechSynthesis?.cancel();
@@ -356,7 +332,7 @@ export function AiExperience() {
     const next = [...pins, p];
     setPins(next);
     savePins(next);
-    toast.show("Pinned to Components");
+    toast.show("Pinned");
   }
   const isPinned = (w: ResolvedWidget) => pins.some((x) => planKey(x) === planKey(toPlan(w)));
 
@@ -369,19 +345,10 @@ export function AiExperience() {
   }[phase];
   const compact = turns.length > 0;
   const busy = phase === "thinking" || phase === "answering";
-  const orbButton = (
-    <button type="button" className={`ai-orb phase-${phase}`} onClick={toggleListening} aria-label={speech.listening ? "Stop listening" : "Start voice question"} aria-pressed={speech.listening}>
-      <div ref={orbRef} className="ai-orb-inner">
-        <VoiceOrb type={orbType} state={orbState} level={orbLevel} size={compact ? 60 : narrow ? 150 : 310} theme="light" color="#0b0f00" aria-label="Tabbat voice orb" />
-      </div>
-    </button>
-  );
-
   return (
     <div className={`ai-full ${compact ? "is-compact" : ""} ai-phase-${phase}`}>
-      <PixelReveal levelRef={mic.levelRef} orbRef={orbRef} className="ai-bg" />
+      <PixelReveal levelRef={mic.levelRef} className="ai-bg" />
 
-      <aside className="demo-strip" aria-label="Demo notice">Demo. Made-up data, dates too. Not INEC. Do not share private details.</aside>
       <header className="ai-top">
         <Link href="/" className="ai-brand" aria-label="Tabbat AI home">
           <span className="ai-brand-tile"><TabbatMark size={20} color="#0b0f00" accent="rgba(11,15,0,0.72)" /></span>
@@ -390,7 +357,9 @@ export function AiExperience() {
         </Link>
         {compact && (
           <div className="ai-top-orb">
-            {orbButton}
+            <button type="button" className={`ai-compact-mic ${speech.listening ? "on" : ""}`} onClick={toggleListening} aria-label={speech.listening ? "Stop listening" : "Speak your question"} aria-pressed={speech.listening}>
+              <Icon name={speech.listening ? "xmark" : "mic"} size={18} stroke={2.2} />
+            </button>
             <p className="ai-caption" aria-live="polite">{caption}</p>
           </div>
         )}
@@ -409,16 +378,21 @@ export function AiExperience() {
               <h1 className="ai-greeting">
                 <span className="ai-greet-q">Ask about the <span className="grad-text">numbers</span></span>
               </h1>
+              <form className={`ai-bar ai-start-composer${busy ? " is-busy" : ""}`} onSubmit={(e) => { e.preventDefault(); void ask(input); }}>
+                <label htmlFor="ai-start-q" className="sr-only">Ask about Tabbat&rsquo;s numbers</label>
+                <textarea id="ai-start-q" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} placeholder={speech.listening ? "Listening…" : "Ask Tabbat anything about election messages"} rows={2} />
+                {speech.listening && <div className="ai-recording" role="status"><span>Listening</span><span className="ai-waveform" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6].map((bar) => <i key={bar} style={{ "--bar": bar } as React.CSSProperties} />)}</span>{speech.interim && <span className="ai-recording-transcript">{speech.interim}</span>}</div>}
+                <div className="ai-composer-actions">
+                  <button type="button" className={`ai-mic ${speech.listening ? "on" : ""}`} onClick={toggleListening} aria-label={speech.listening ? "Stop listening" : "Speak your question"} aria-pressed={speech.listening}>
+                    <Icon name={speech.listening ? "xmark" : "mic"} size={19} stroke={2.2} />
+                  </button>
+                  <span className="ai-start-hint" aria-live="polite">{speech.listening ? "Speak your question" : "Type or use your voice"}</span>
+                  <button className="ai-send" type="submit" disabled={!input.trim() || phase === "thinking"} aria-label="Ask"><Icon name="arrowUp" size={19} stroke={2.6} /></button>
+                </div>
+              </form>
+              {mic.error && <p className="ai-error ai-start-error">{mic.error}</p>}
             </div>
           )}
-          <div className="ai-orb-tile tile">
-            {!compact && orbButton}
-            <div className="ai-orb-text">
-              <p className="ai-caption" aria-live="polite">{caption}</p>
-              {speech.listening && <p className="ai-interim">{speech.interim || " "}</p>}
-              {mic.error && <p className="ai-error">{mic.error}</p>}
-            </div>
-          </div>
           {!compact && (
             <div className="ai-suggest" role="group" aria-label="Suggested questions">
               {SUGGESTIONS.map((s, i) => (
