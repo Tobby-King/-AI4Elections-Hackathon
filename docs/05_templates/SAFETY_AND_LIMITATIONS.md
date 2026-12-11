@@ -1,5 +1,7 @@
 # Safety, Privacy and Limitations Statement
 
+> **Tabbat (team 10x Brains): this is the organisers' blank template, kept unchanged below. Our filled-in version is [tabbat/docs/safety-and-limitations.md](../../tabbat/docs/safety-and-limitations.md).** All submission files: [checklist](../../tabbat/docs/template-checklist.md).
+
 Required for submission. Be candid: honest limits score better than hidden ones.
 
 ## 1. Compliance with hackathon rules

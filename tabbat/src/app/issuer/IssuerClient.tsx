@@ -25,6 +25,9 @@ export function broadcastText(m: PublicMessage) {
 }
 
 /** Hex preview of the text being signed, for the signing animation only. */
+/** A registry change waiting for a second person (two-person rule). */
+type Pending = { id: string; proposedBy: string; proposedByName?: string; mine?: boolean; at: string; action: { kind: "sign"; req: { title: string } } | { kind: "revoke"; messageId: string } | { kind: "rotate"; compromised: boolean } };
+
 async function sha256Hex(s: string) {
   try {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -57,6 +60,8 @@ export function IssuerClient() {
   const [step, setStep] = useState(0);
   const [hash, setHash] = useState("");
   const [fresh, setFresh] = useState<string | null>(null);
+  // Two-person rule: changes one person proposed, waiting for another person from the same issuer.
+  const [pending, setPending] = useState<Pending[]>([]);
   const { copied, copy } = useCopy();
   const toast = useToast();
   const showToast = toast.show;
@@ -73,6 +78,7 @@ export function IssuerClient() {
     if (!session) return;
     try {
       setData(await api("/api/issuer/messages"));
+      setPending((await api<{ pending: Pending[] }>("/api/issuer/pending")).pending);
     } catch (e) {
       if (isSignedOut(e)) return void refresh();
       showToast((e as Error).message, "warning");
@@ -101,13 +107,17 @@ export function IssuerClient() {
     sha256Hex(text).then(setHash);
     try {
       const [m] = await Promise.all([
-        api<PublicMessage>("/api/issuer/sign", { json: { title, text, lang, validFrom: `${from}T00:00:00+01:00`, validUntil: `${until}T23:59:59+01:00`, supersedes: supersedes || undefined } }),
+        api<PublicMessage | { pending: Pending }>("/api/issuer/sign", { json: { title, text, lang, validFrom: `${from}T00:00:00+01:00`, validUntil: `${until}T23:59:59+01:00`, supersedes: supersedes || undefined } }),
         new Promise((r) => setTimeout(r, reduce ? 0 : 1900)),
       ]);
-      setStep(3);
-      await new Promise((r) => setTimeout(r, reduce ? 0 : 350));
-      setSigned(m);
-      setFresh(m.messageId);
+      if ("pending" in m) {
+        showToast("Proposed. Another person from your issuer must approve it before it is signed.");
+      } else {
+        setStep(3);
+        await new Promise((r) => setTimeout(r, reduce ? 0 : 350));
+        setSigned(m);
+        setFresh(m.messageId);
+      }
       setTitle("");
       setText("");
       setSupersedes("");
@@ -123,28 +133,40 @@ export function IssuerClient() {
 
   async function revoke() {
     if (!revoking) return;
+    let r: { pending?: Pending };
     try {
-      await api("/api/issuer/revoke", { json: { messageId: revoking.messageId, reason } });
+      r = await api("/api/issuer/revoke", { json: { messageId: revoking.messageId, reason } });
     } catch (e) {
       failed(e);
       return toast.show((e as Error).message, "warning");
     }
     setRevoking(null);
     setReason("");
-    toast.show(`${revoking.checkCode} revoked`);
+    toast.show(r?.pending ? `Withdrawal of ${revoking.checkCode} proposed. Another person must approve it.` : `${revoking.checkCode} revoked`);
     await load();
   }
 
   async function rotate(compromised: boolean) {
-    let r: { keyId: string };
+    let r: { keyId: string; pending?: Pending };
     try {
-      r = await api<{ keyId: string }>("/api/issuer/rotate", { json: { compromised } });
+      r = await api<{ keyId: string; pending?: Pending }>("/api/issuer/rotate", { json: { compromised } });
     } catch (e) {
       failed(e);
       return toast.show((e as Error).message, "warning");
     }
     setKeySheet(false);
-    toast.show(compromised ? `Key revoked. New key ${r.keyId}. Notices signed with the old key now show as withdrawn.` : `Key rotated to ${r.keyId}`);
+    toast.show(r.pending ? "Key change proposed. Another person from your issuer must approve it." : compromised ? `Key revoked. New key ${r.keyId}. Notices signed with the old key now show as withdrawn.` : `Key rotated to ${r.keyId}`);
+    await load();
+  }
+
+  async function decide(p: Pending, decision: "approve" | "reject") {
+    try {
+      await api("/api/issuer/pending", { json: { id: p.id, decision } });
+    } catch (e) {
+      failed(e);
+      return toast.show((e as Error).message, "warning");
+    }
+    toast.show(decision === "approve" ? "Approved and done" : "Rejected");
     await load();
   }
 
@@ -270,6 +292,25 @@ export function IssuerClient() {
         </section>
 
         <aside className="is-side">
+          {pending.length > 0 && (
+            <div className="tile is-msgs-tile">
+              <div className="is-msgs-title"><span className="tile-label">Waiting for a second person</span></div>
+              <div className="is-msgs">
+                {pending.map((p) => (
+                  <div key={p.id} className="is-msg">
+                    <div className="is-msg-main">
+                      <div className="subhead is-msg-title">{p.action.kind === "sign" ? `Sign: ${p.action.req.title}` : p.action.kind === "revoke" ? "Withdraw a notice" : p.action.compromised ? "Replace a compromised key" : "Replace the key"}</div>
+                      <div className="caption tertiary">Proposed by {p.proposedByName ?? p.proposedBy}{p.mine ? " (you): another person must approve" : ""}</div>
+                    </div>
+                    <div className="is-msg-actions">
+                      {!p.mine && <button className="btn btn-green" onClick={() => decide(p, "approve")}>Approve</button>}
+                      <button className="btn btn-gray" onClick={() => decide(p, "reject")}>Reject</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="tile is-msgs-tile">
             <div className="is-msgs-title"><span className="tile-label">Your notices</span></div>
             <div className="is-msgs stagger">

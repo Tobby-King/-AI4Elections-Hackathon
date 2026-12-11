@@ -193,7 +193,7 @@ cp .env.example .env
 Edit `.env`:
 
 - `TABBAT_LLM_API_KEY` and `TABBAT_TTS_API_KEY`: run `openssl rand -hex 24` once for each.
-- `TABBAT_PUBLIC_DEMO`: keep it `true` for a public site. It closes staff tools, posting, AI and voices. It is on in Docker and off locally.
+- `TABBAT_PUBLIC_DEMO`: keep it `true` for a public site. It closes staff tools, posting and paid services. Tabbat's own model and voices are off too, unless you set `TABBAT_DEMO_OWN_AI=true`. It is on in Docker and off locally.
 - Staff accounts: to open staff tools, set `TABBAT_PUBLIC_DEMO=false`, open `/staff`, and make the first admin with the one-time setup code from the app's log. There is no shared passcode.
 - `TABBAT_KEY_ENCRYPTION_KEY`: 32 random bytes in base64 (`openssl rand -base64 32`). Required in production. Keep it in the secret store, not in the data volume.
 - `TABBAT_CALLBACK_SECRET`: 16 or more characters, for signed SMS and USSD callbacks.

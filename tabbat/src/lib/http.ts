@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
 import { HttpError } from "./auth";
 import { isDataError, isTooLong } from "./message";
+import { TwoPersonError } from "./two-person";
 
 /**
  * Wraps a route handler: blocks other websites from sending changes, returns
@@ -24,7 +25,7 @@ export function route<A extends unknown[]>(fn: (...args: A) => Promise<unknown>)
 
 /** What may be told to the caller. Only messages written for people pass through. */
 export function safeError(e: unknown): { status: number; message: string } {
-  if (e instanceof HttpError) return { status: e.status, message: e.message };
+  if (e instanceof HttpError || e instanceof TwoPersonError) return { status: e.status, message: e.message };
   if (isTooLong(e)) return { status: 413, message: (e as Error).message };
   if (isDataError(e)) return { status: 503, message: (e as Error).message };
   // Plain `new Error("...")` is how the app words its own refusals. TypeError, file and network errors are not.

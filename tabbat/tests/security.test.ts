@@ -329,16 +329,16 @@ test("every changing route is guarded against other websites, or needs a shared 
 /** Route, method, the roles that may call it (any one of them), params. */
 const STAFF: [string, string, string, Record<string, string>?][] = [
   ["audit", "GET", "reviewer|admin"], ["queue", "GET", "reviewer"],
-  ["staff/users", "GET", "admin"], ["staff/users", "POST", "admin"], ["staff/users/[id]", "PATCH", "admin", { id: "u_1" }],
+  ["account/two-step", "GET", "reviewer|approver|issuer|admin"], ["account/two-step", "POST", "reviewer|approver|issuer|admin"], ["staff/users", "GET", "admin"], ["staff/users", "POST", "admin"], ["staff/users/[id]", "PATCH", "admin", { id: "u_1" }],
   ["queue/[id]/approve", "POST", "approver", { id: "q_1" }], ["queue/[id]/dismiss", "POST", "reviewer", { id: "q_1" }], ["queue/[id]/draft", "POST", "reviewer", { id: "q_1" }],
-  ["issuer/messages", "GET", "issuer"], ["issuer/sign", "POST", "issuer"], ["issuer/revoke", "POST", "issuer"], ["issuer/rotate", "POST", "issuer"],
+  ["issuer/messages", "GET", "issuer"], ["issuer/sign", "POST", "issuer"], ["issuer/revoke", "POST", "issuer"], ["issuer/rotate", "POST", "issuer"], ["issuer/pending", "GET", "issuer"], ["issuer/pending", "POST", "issuer"],
   ["monitor", "GET", "reviewer"], ["monitor/alerts", "GET", "reviewer"], ["monitor/alerts", "POST", "reviewer"], ["monitor/ingest", "POST", "reviewer"], ["monitor/run", "POST", "reviewer"],
   ["monitor/stream", "GET", "reviewer"], ["monitor/image/[file]", "GET", "reviewer", { file: "x" }],
   ["monitor/rumours/[id]", "GET", "reviewer", { id: "r" }], ["monitor/rumours/[id]", "POST", "reviewer", { id: "r" }],
   ["monitor/rumours/[id]/drafts", "POST", "reviewer", { id: "r" }], ["monitor/rumours/[id]/drafts/[draftId]", "PATCH", "reviewer", { id: "r", draftId: "d" }], ["monitor/rumours/[id]/drafts/[draftId]", "POST", "approver", { id: "r", draftId: "d" }],
   ["monitor/watchlists", "POST", "reviewer"], ["monitor/watchlists/[id]", "PUT", "reviewer", { id: "w" }], ["monitor/watchlists/[id]", "DELETE", "reviewer", { id: "w" }],
 ];
-const PUBLIC = ["staff/setup", "channels", "health", "insights", "insights/render", "insights/stream", "issuers", "monitor/sample/[kind]/[file]", "phone", "registry", "session", "sms", "telegram", "ticket/[code]", "transparency", "trends", "tts", "tts/voices", "ussd", "verify", "whatsapp", "x", "x/[id]/check"];
+const PUBLIC = ["staff/setup", "channels", "health", "insights", "insights/render", "insights/stream", "issuers", "monitor/sample/[kind]/[file]", "onboard", "phone", "registry", "session", "sms", "telegram", "ticket/[code]", "transparency", "trends", "tts", "tts/voices", "ussd", "verify", "whatsapp", "x", "x/[id]/check"];
 const SECRET = ["monitor/worker", "x/live/poll"];
 
 async function callStaff([p, method, , params]: (typeof STAFF)[number]) {

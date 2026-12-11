@@ -101,7 +101,9 @@ The setting alone does nothing. Today no outlet has a recorded permission, so no
 
 We kept two other PVC claims (cand-02, using your VIN; cand-30, using a printout) because they spread as separate tips. The 16-states claim appears once (cand-34).
 
-**Licence: not given, so switched off.** We store facts (claim, verdict, date) with credit and a link, not their writing. But neither outlet's terms clearly allow a stored archive. **We must ask each outlet for written permission** and record it before turning any of them on.
+**Licence: not given, so switched off.** We store facts (claim, verdict, date) with credit and a link, not their writing. But neither outlet's terms clearly allow a stored archive. **We must ask each outlet for written permission** and record it before turning any of them on. Draft emails to CDD and DUBAWA are in [human-steps.md](human-steps.md); none has been sent.
+
+**Copied-text check (11 December 2026).** We downloaded the 35 articles (33 opened; 2 CDD pages refused our automated request) and compared each stored claim, variant and summary with the article's words. The longest shared run of words was 7 to 10 words, in 7 places. Each was the rumour itself (for example "INEC is still recruiting ad hoc staff for the…") or a short fact ("a Federal High Court in Osogbo"), not the outlet's own writing. No paragraph or sentence of article text is stored. We reworded the one closest match (a 10-word claim version about nomination forms). The file keeps, for each item: our wording of the claim, our one or two sentence summary, the outlet's verdict label, the outlet's name, the date and the link. We do not store the outlet's headline. This is our own check, not legal advice.
 
 **Limits.**
 - Some checks are about one polling unit or one event. They say what happened there, not a general rule.
@@ -161,6 +163,18 @@ We kept two other PVC claims (cand-02, using your VIN; cand-30, using a printout
 | Second sealed test (from its README) | `84ef8708d841230dd6d1cbc1caa1dee67c197c7f0eac771c2c9e90a826e528cd` |
 | Older held-out test (from the evaluation report) | `7ec5e0308f42a9d94f870b2276876ed8ebf2213a12c587a2bd80ed8e57e43e7f` |
 | Organisers' claims | `dfa28c6b779bc1d5b53cd55ed9d495e59cd895e945c119b5fb485403ead9881e` |
+
+### Homepage pictures (credits)
+
+These are not data, but they ship in the repository, so their source belongs here. Jhmeel Mikail added them on 11 December 2026 (commit `6e55ffa`, "Refresh public homepage"), with no source or licence recorded.
+
+| File | Shows | Source | Licence |
+|---|---|---|---|
+| `public/home/basic-phone.jpeg` | A man in a cap reading his phone in a market | **To be confirmed by jhmeel** | **To be confirmed by jhmeel** |
+| `public/home/official-notice.jpeg` | A woman and a man in a hi-vis vest reading notices on a wall. The vest and the notices carry a round green seal that looks like INEC's or the national coat of arms | **To be confirmed by jhmeel** | **To be confirmed by jhmeel** |
+| `public/home/phone-verification.jpeg` | A hand holding a phone that shows "Verified official notice", with people at desks behind | **To be confirmed by jhmeel** | **To be confirmed by jhmeel** |
+
+The small print in the pictures is not readable text, and the phone screen shows Tabbat's own wording, so they may be AI-generated. We have not confirmed this. If they show real people, the people's consent is also needed. The seal in `official-notice.jpeg` could suggest that INEC is involved; it is not. The question is in [human-steps.md](human-steps.md).
 
 ## 7. Maintenance
 

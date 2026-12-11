@@ -10,7 +10,7 @@ Local base URL: `http://localhost:3000`. Most replies are JSON in UTF-8. This li
 - **Errors:** most are `{"error":"message"}`. Some routes return plain text.
 - **Sign-in:** session cookie with role `issuer` or `reviewer`. The word "reviewer" means fact-checker.
 - **Limits:** per client per minute, held in memory. They reset when the program restarts. `TABBAT_TRUSTED_PROXY_HOPS` is the number of our own proxies. At 0 (the default) all callers share each limit; Compose sets 1.
-- **Public demo:** `TABBAT_PUBLIC_DEMO` is on in Docker and off locally. When on, sign-in and posting return 403, and AI and voices are off.
+- **Public demo:** `TABBAT_PUBLIC_DEMO` is on in Docker and off locally. When on, sign-in and posting return 403, and paid services are off. Tabbat's own model and voices are off too, unless `TABBAT_DEMO_OWN_AI=true` (the hosted demo sets it).
 - **Other websites:** a browser request that changes data from another site gets 403.
 - **Size:** input is counted as it arrives. The limit is 64,000 bytes; WhatsApp allows 256,000 and monitoring import 12,000,000. Leaving out the size header does not avoid it.
 

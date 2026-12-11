@@ -32,7 +32,7 @@ Likelihood and impact are our own judgement, not measurements. Rates come from t
 | **Bias against language/group** | Pidgin, Hausa, Yorùbá and Igbo speakers | High | High | Results published by language; asks when unsure of the language; one native speaker per language checked every voter string on 10 December 2026 | One reviewer per language, names withheld. Region, gender and disability not tested |
 | **Privacy breach / re-identification** | Anyone named in a message | Medium | High | Partial redaction; queue text kept 30 days; ticket lookups never show the text | Names, addresses and some numbers are not removed |
 | **Misuse by bad actors:** used against opponents | Candidates, campaigners, the public | Medium | High | Follows claims, not accounts; partisan topics refused; staff actions logged | Names missing from the word list; one reviewer can publish |
-| **Misuse by bad actors:** stolen password or signing key | Everyone | Medium | High | One account per person, with roles; passwords of 12 or more characters, hashed with scrypt; lock after wrong tries; keys encrypted at rest (AES-256-GCM); public demo closes staff tools; issuers can withdraw keys and notices | No two-step sign-in; the encryption key sits in the same server's settings |
+| **Misuse by bad actors:** stolen password or signing key | Everyone | Medium | High | One account per person, with roles; passwords of 12 or more characters, hashed with scrypt; lock after wrong tries; keys encrypted at rest (AES-256-GCM); public demo closes staff tools; issuers can withdraw keys and notices | Two-step sign-in is optional unless `TABBAT_REQUIRE_2FA=true`; the encryption key sits in the same server's settings |
 | **Adversarial manipulation:** changed wording, spelling, images | Voters | High | Medium | Text cleaning; no verdict when unsure | Reworded text, images and voice notes get through |
 | **Adversarial manipulation:** fake SMS, USSD, WhatsApp or Telegram callbacks | Fact-checkers | Medium | Medium | Each callback must carry a signature: HMAC-SHA256 with a 5-minute window and one-time nonce (SMS, USSD), Meta's signature (WhatsApp) or the webhook secret (Telegram). Unsigned ones are refused outside a local test copy; rate and size limits | Real SMS gateways need a small signing proxy, not yet tried. Used nonces are kept in memory, so a restart forgets them |
 | **Adversarial manipulation:** queue flooding | Fact-checkers | Medium | High | Rate limits; copies grouped; at most 2,000 queue items | A flood can push out real tickets |
@@ -52,6 +52,20 @@ Likelihood and impact are our own judgement, not measurements. Rates come from t
 - **Anonymisation:** dashboard groups under 5 are hidden. No other anonymisation method is used, because the data is invented.
 - **Voice questions:** the browser's speech feature is used when available. The browser maker may process the sound on its own servers. We did not check those services.
 - **Outside services, only when switched on:** messages may go to WhatsApp, Telegram, X, an SMS provider or an AI service. No data transfer agreement or review is recorded.
+
+### Collectors that stay off
+
+The Monitoring code ships with collectors that would read outside websites. **All of them are off by default, off in the hosted demo, and must stay off for the hackathon.** They run only if an operator sets `MONITOR_LIVE_SEARCH=true` (that exact value). In public demo mode the app deletes that setting and the worker secret at start, so they stay off even if it is set by mistake. Nothing here has been run against a real site for this submission.
+
+| Collector | Code | What it would collect |
+|---|---|---|
+| News feeds (RSS) | `src/lib/monitor/sources.ts` | Headline, short description, link, date and picture link from the public feeds of 12 Nigerian outlets (Premium Times, Punch, Vanguard, Channels TV, Daily Trust, TheCable, The Guardian Nigeria, ThisDay, and BBC Pidgin, Hausa, Yorùbá and Igbo) |
+| Google News search | `src/lib/monitor/sources.ts` | The same fields from Google News search results for the watchlist's terms, kept to those outlets |
+| X search | `src/lib/monitor/sources.ts` | Recent public posts that match the terms, through X's official API: post text, link, date, like and repost counts, picture links. No author fields are asked for, but post text can name people |
+| Public Telegram channels | `src/lib/monitor/sources.ts` | Posts on public channel preview pages (`t.me/s/<channel>`): text, date, view count, photos |
+| Browser worker (Playwright) | `scripts/monitor-worker.mts` | Runs site searches in a real browser, opens each result, and sends the page text, pictures and a screenshot to Tabbat. It obeys robots.txt and never signs in |
+
+**Why they need authorisation first.** The hackathon allows only synthetic, public or authorised data, and no scraping of personal data. Posts, pages and screenshots can contain names, faces and other personal data. Each site's terms may forbid automated collection. Before anyone turns them on, they need written permission from the organisers, a legal check of each source's terms, a data protection assessment under the NDPA 2023, and human review of every flag. Details: [monitoring.md](monitoring.md#live-search-off). The test `tests/collectors-off.test.ts` checks that they are off in the default and public demo configurations.
 
 ## 4. Known limitations
 
@@ -92,7 +106,7 @@ The demo says the election is on **20 February 2027. That date is made up.** Voi
 
 This is what the code does. It is a prototype, not a secure service.
 
-- **Staff sign-in:** one account per person, with roles (fact-checker, approver, issuer, admin). Passwords need 12 or more characters and are hashed with scrypt (a slow, salted password hash). Too many wrong tries lock sign-in for 15 minutes. Only approvers can publish. Approvals, edits, rejections, signing and account changes are logged with the person's name. There is no default account or password. **Limits:** no two-step sign-in; people cannot change their own password, so an admin knows it; one approver alone can publish.
+- **Staff sign-in:** one account per person, with roles (fact-checker, approver, issuer, admin). Passwords need 12 or more characters and are hashed with scrypt (a slow, salted password hash). Too many wrong tries lock sign-in for 15 minutes. Only approvers can publish. Approvals, edits, rejections, signing and account changes are logged with the person's name. There is no default account or password. Two-step sign-in with an authenticator app (TOTP) and one-time recovery codes; `TABBAT_REQUIRE_2FA=true` makes it required for approvers, issuers and admins. Two-person rule (`TABBAT_TWO_PERSON_RULE`, on by default in production): one person proposes a verdict, AI draft or registry change and a different person approves it; the log names both. **Limits:** both are off on a local copy unless switched on, and the public demo has no staff sign-in, so judges cannot see them there; one person with two accounts defeats the two-person rule; people cannot change their own password, so an admin knows it.
 - **Signing keys:** stored in `data/keys.db`, encrypted with AES-256-GCM using `TABBAT_KEY_ENCRYPTION_KEY` from the environment. Production refuses to start without that key. **Limit:** the key sits in the same server's settings, so someone inside the running server can read it.
 - **Callbacks:** SMS and USSD callbacks need an HMAC-SHA256 signature (a shared-secret stamp) with a 5-minute window and a one-time nonce. WhatsApp checks Meta's signature. Telegram needs its webhook secret. Unsigned callbacks are refused unless `TABBAT_ALLOW_UNSIGNED_CALLBACKS=true` on a local test copy; that flag never works in production. The basic-phone simulator at `/phone` needs no signature.
 - **Phone apps:** the phone checks every signature itself. A build can carry the registry operator's public key (the "built-in key", also called key pinning). Then the phone accepts only a list signed with that key, and shows "Wrong registry" for any other list. Release builds in this repository carry the hosted demo's key and open the hosted demo by default. Debug builds have no key, for testing against a local server, so they trust the key the server sends. Another operator re-pins with `scripts/pin-operator-key.mts`. Details: [threat-model.md](threat-model.md), item 20.
@@ -124,7 +138,7 @@ No real person, real message or real notice should go through Tabbat until all o
 | Ethics approval for any study with people | Testing with voters must be safe and fair | Not requested |
 | A data protection assessment under the NDPA 2023 | Real messages may hold personal data | Not done |
 | Informed consent from every pilot user | People must know what is kept and why | No consent process yet. Draft forms: [kits](kits/README.md) |
-| A second sign-in factor, two-person approval, and a public appeal route | One person should not be able to publish alone | Not done. Per-person accounts with roles are in place |
+| A second sign-in factor, two-person approval, and a public appeal route | One person should not be able to publish alone | Two-step sign-in and the two-person rule are built and tested, and must be switched on for real use (`TABBAT_REQUIRE_2FA=true`; `TABBAT_TWO_PERSON_RULE` is on when `NODE_ENV=production`). No appeal route yet |
 | A trained fact-checking team with written rules | Every verdict comes from a person | Not in place |
 | Signing keys held in special hardware or a key service | A stolen key could sign false notices | Not done |
 
@@ -132,6 +146,14 @@ No real person, real message or real notice should go through Tabbat until all o
 
 "This prototype is not approved for operational electoral deployment."
 
-Signed (team representative): not yet signed. The team representative signs here before submission.
+**Not yet signed.** The team representative fills in and signs this block before submission. Nobody else may sign it for them. The step is listed in [human-steps.md](human-steps.md).
 
-Date: the date of signing.
+| | |
+|---|---|
+| Name | _(team representative's full name)_ |
+| Role | _(e.g. team lead, 10x Brains)_ |
+| Team | 10x Brains |
+| Signature | _(type your full name, or sign a printed copy)_ |
+| Date | _(DD Month 2026)_ |
+
+By signing, the team representative confirms that the boxes in section 1 are true of the team's own conduct, and that this prototype is not approved for operational electoral deployment.
