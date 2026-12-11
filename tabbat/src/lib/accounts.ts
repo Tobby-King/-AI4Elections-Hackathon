@@ -44,12 +44,16 @@ export interface StaffUser {
   createdAt: string;
   createdBy: string;
   passwordChangedAt: string;
+  /** Two-step sign-in (see two-step.ts). The secret is kept like the password hash: in keys.db, never public. */
+  totp?: { secret: string; enabledAt: string; recovery: string[]; lastStep?: number };
+  /** A secret being set up, until the person types a first code from their app. */
+  totpPending?: { secret: string; at: string };
 }
 
-/** What may leave the server: never the password hash. */
-export type PublicUser = Omit<StaffUser, "password">;
+/** What may leave the server: never the password hash, the two-step secret or the recovery code hashes. */
+export type PublicUser = Omit<StaffUser, "password" | "totp" | "totpPending"> & { twoStep: boolean };
 
-export const toPublicUser = ({ password: _hash, ...u }: StaffUser): PublicUser => u;
+export const toPublicUser = ({ password: _hash, totp, totpPending: _p, ...u }: StaffUser): PublicUser => ({ ...u, twoStep: Boolean(totp) });
 
 function users(): StaffUser[] {
   const k = db().keys;
@@ -115,6 +119,8 @@ export interface UserChange {
   roles?: StaffRole[];
   issuerId?: string;
   disabled?: boolean;
+  /** Turns off this person's two-step sign-in, for a lost phone. Another admin must do it. */
+  resetTwoStep?: boolean;
 }
 
 /**
@@ -137,14 +143,21 @@ export function updateUser(id: string, change: UserChange, actor: string): Publi
   if (wasAdmin && !staysAdmin && activeAdmins().length <= 1) throw new Error("this is the last admin: add another admin first");
   // Admin gives no other power on its own, so nobody may change their own roles or issuer.
   if (actor === u.id && (next.roles.join() !== u.roles.join() || next.issuerId !== u.issuerId)) throw new Error("you cannot change your own roles: another admin must change them");
+  if (change.resetTwoStep && actor === u.id) throw new Error("you cannot reset your own two-step sign-in: another admin must do it");
+  const reset = Boolean(change.resetTwoStep && (u.totp || u.totpPending));
   const what = [
     next.name !== u.name && `name: ${next.name}`,
     next.roles.join() !== u.roles.join() && `roles: ${next.roles.join(", ")}`,
     next.issuerId !== u.issuerId && `issuer: ${next.issuerId ?? "none"}`,
     Boolean(next.disabled) !== Boolean(u.disabled) && (next.disabled ? "turned off" : "turned on"),
+    reset && "two-step sign-in reset",
   ].filter(Boolean);
   if (!what.length) return toPublicUser(u);
   Object.assign(u, next);
+  if (reset) {
+    delete u.totp;
+    delete u.totpPending;
+  }
   if (!next.issuerId) delete u.issuerId;
   logAudit(actor, "user.update", u.id, `${u.username}: ${what.join("; ")}`);
   return toPublicUser(u);

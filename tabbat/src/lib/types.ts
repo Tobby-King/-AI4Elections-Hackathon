@@ -91,6 +91,8 @@ export interface FactCheck {
   source: { name: string; url?: string; label?: string };
   publishedAt: string;
   reviewerId: string;
+  /** With the two-person rule: who proposed it. reviewerId is the different person who approved it. */
+  proposedBy?: string;
   /** seed: invented demo data. public: a real outlet's published check. queue: approved by a Tabbat reviewer. */
   origin: "seed" | "public" | "queue";
   queueItemId?: string;
@@ -133,8 +135,10 @@ export interface QueueItem {
   features: TriageFeatures;
   reasons: string[];
   status: "open" | "resolved" | "dismissed";
-  resolution?: { factCheckId?: string; reviewerId: string; at: string; note?: string };
+  resolution?: { factCheckId?: string; reviewerId: string; at: string; note?: string; proposedBy?: string };
   draft?: DebunkDraft;
+  /** With the two-person rule: a verdict one person proposed, waiting for a different approver. */
+  proposal?: VerdictProposal;
   xPostIds: string[];
 }
 
@@ -157,6 +161,19 @@ export interface AuditEvent {
   action: string;
   ref?: string;
   detail?: string;
+  /** With the two-person rule: the person who proposed what `actor` approved. */
+  proposer?: string;
+}
+
+/** A verdict waiting for a second person (see two-person.ts). */
+export interface VerdictProposal {
+  by: string;
+  at: string;
+  claim: string;
+  rating: Rating;
+  summary: Partial<Record<Lang, string>> & { en: string };
+  reply?: string;
+  sourceName?: string;
 }
 
 // ---------------------------------------------------------------------------
