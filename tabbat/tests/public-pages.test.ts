@@ -16,7 +16,7 @@ test("the headline counts match the clean sealed test, run once", async () => {
   const { evaluationSummary } = await import("../src/lib/tabbat");
   const held = evaluationSummary()!.fresh!.heldOut;
   const h = freshHeadline(held)!;
-  const saved = JSON.parse(readFileSync(path.join(root, "docs/evaluation-final2.json"), "utf8"));
+  const saved = JSON.parse(readFileSync(path.join(root, "docs/evaluation-final3.json"), "utf8"));
   const t = saved.matching.systems[0];
   assert.deepEqual(h, { found: t.tp, known: t.tp + t.fn, right: t.tp, answered: t.tp + t.fp, n: t.n });
   assert.equal(saved.runs, 1, "the headline must come from a sealed set run only once");
