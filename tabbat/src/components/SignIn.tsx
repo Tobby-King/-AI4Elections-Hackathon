@@ -199,7 +199,7 @@ export function SignIn({ role, info, onDone }: { role: PageRole; info: SessionIn
           {busy ? <span className="si-spin" role="img" aria-label="Signing in" /> : ok ? <><Icon name="check" size={18} stroke={2.6} />Signed in</> : <>Sign In<Icon name="chevron" size={16} stroke={2.4} className="si-arrow" /></>}
         </button>
       </form>}
-      <div className="si-foot caption tertiary"><Icon name="shield" size={13} />Actions are logged with your name</div>
+
     </div>
   );
 }
