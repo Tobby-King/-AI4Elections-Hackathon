@@ -1,4 +1,7 @@
 # <Project Name>
+
+> **Tabbat (team 10x Brains): this is the organisers' blank template, kept unchanged below. Our filled-in version is [the root README](../../README.md) and [tabbat/README.md](../../tabbat/README.md).** All submission files: [checklist](../../tabbat/docs/template-checklist.md).
+
 > One-sentence value proposition. **Track:** <1-5> | **Team:** <name> | **Status:** Prototype
 
 ## Problem
