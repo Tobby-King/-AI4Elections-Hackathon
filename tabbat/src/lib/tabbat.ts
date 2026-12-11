@@ -8,6 +8,8 @@ import { draftDebunk } from "./debunk";
 import { BIG_WORDS, LABELS, STRINGS, fill, formatDate } from "./i18n";
 import { identifyLanguage } from "./langid";
 import { DataError, MAX_MESSAGE, TooLongError, isBlank, ticketInput } from "./message";
+import { redactNames } from "./names";
+import { requireSecondPerson, twoPersonRule, TwoPersonError } from "./two-person";
 import { ClaimMatcher, HINT_THRESHOLD, embeddingMatch } from "./matcher";
 import { allCheckCodes, exactForm, extractCheckCode, isBareCheckCode, isHarmlessCopy, looksLikeCheckCode, normalize } from "./normalize";
 import {
@@ -40,6 +42,7 @@ import type {
   Rating,
   SignedMessage,
   TraceStep,
+  VerdictProposal,
   VerifyResult,
   XPost,
 } from "./types";
@@ -129,8 +132,8 @@ function append(d: Db, type: EntryType, actor: string, key: KeyPair, body: Recor
   return e;
 }
 
-function audit(d: Db, actor: string, action: string, ref?: string, detail?: string) {
-  d.state.audit.push({ at: new Date().toISOString(), actor, action, ref, detail });
+function audit(d: Db, actor: string, action: string, ref?: string, detail?: string, proposer?: string) {
+  d.state.audit.push({ at: new Date().toISOString(), actor, action, ref, detail, ...(proposer ? { proposer } : {}) });
   if (d.state.audit.length > 5000) d.state.audit.splice(0, d.state.audit.length - 5000);
 }
 
@@ -226,17 +229,22 @@ function signInternal(d: Db, issuerId: string, req: SignRequest, ts?: string): S
   return buildIndexFrom(d).messages.get(messageId) ?? ({ messageId, checkCode, seq: e.seq } as SignedMessage);
 }
 
-/** `actor` is the person who signed (their account id); the registry records only the issuer. */
-export function signMessage(issuerId: string, req: SignRequest, actor = issuerId): PublicMessage {
+/**
+ * `actor` is the person who signed (their account id); the registry records only the issuer.
+ * With the two-person rule on, `proposedBy` must name a different person (see proposeIssuerAction).
+ */
+export function signMessage(issuerId: string, req: SignRequest, actor = issuerId, proposedBy?: string): PublicMessage {
+  if (twoPersonRule()) requireSecondPerson(proposedBy, actor, "notice");
   requireSoundRegistry();
   const d = db();
   const m = signInternal(d, issuerId, req);
-  audit(d, actor, "message.sign", m.checkCode, `${issuerId}: ${req.title}`);
+  audit(d, actor, "message.sign", m.checkCode, `${issuerId}: ${req.title}`, proposedBy);
   d.save();
   return toPublic(m, index());
 }
 
-export function revokeMessage(issuerId: string, messageId: string, reason: string, actor = issuerId): PublicMessage {
+export function revokeMessage(issuerId: string, messageId: string, reason: string, actor = issuerId, proposedBy?: string): PublicMessage {
+  if (twoPersonRule()) requireSecondPerson(proposedBy, actor, "withdrawal");
   requireSoundRegistry();
   const d = db();
   const idx = index();
@@ -244,13 +252,14 @@ export function revokeMessage(issuerId: string, messageId: string, reason: strin
   if (!m || m.issuerId !== issuerId) throw new Error("message not found for this issuer");
   if (m.revoked) throw new Error("already revoked");
   append(d, "message.revoke", issuerId, activeKey(d, issuerId), { messageId, reason: reason.trim().slice(0, 300) || "Withdrawn by issuer" });
-  audit(d, actor, "message.revoke", m.checkCode, `${issuerId}: ${reason}`);
+  audit(d, actor, "message.revoke", m.checkCode, `${issuerId}: ${reason}`, proposedBy);
   d.save();
   return toPublic(index().messages.get(messageId)!, index());
 }
 
 /** Operator action: replace an issuer's key. Old messages stay valid; revoke instead if compromised. */
-export function rotateKey(issuerId: string, compromised = false, actor = "registry"): { keyId: string } {
+export function rotateKey(issuerId: string, compromised = false, actor = "registry", proposedBy?: string): { keyId: string } {
+  if (twoPersonRule()) requireSecondPerson(proposedBy, actor, "key change");
   requireSoundRegistry();
   const d = db();
   const old = activeKey(d, issuerId);
@@ -258,9 +267,87 @@ export function rotateKey(issuerId: string, compromised = false, actor = "regist
   d.keys.issuers[issuerId].push(k);
   append(d, "key.rotate", "registry", d.keys.operator, { issuerId, oldKeyId: old.keyId, newKeyId: k.keyId, publicKey: k.publicKey });
   if (compromised) append(d, "key.revoke", "registry", d.keys.operator, { issuerId, keyId: old.keyId, reason: "reported compromised" });
-  audit(d, actor, compromised ? "key.revoke" : "key.rotate", issuerId, old.keyId);
+  audit(d, actor, compromised ? "key.revoke" : "key.rotate", issuerId, old.keyId, proposedBy);
   d.save();
   return { keyId: k.keyId };
+}
+
+// ---------------------------------------------------------------------------
+// Registry changes waiting for a second person (two-person rule, see two-person.ts)
+
+export type IssuerAction =
+  | { kind: "sign"; req: SignRequest }
+  | { kind: "revoke"; messageId: string; reason: string }
+  | { kind: "rotate"; compromised: boolean };
+
+export interface PendingIssuerAction {
+  id: string;
+  issuerId: string;
+  action: IssuerAction;
+  proposedBy: string;
+  at: string;
+}
+
+const MAX_PENDING = 50;
+
+function pendingList(d: Db): PendingIssuerAction[] {
+  return (d.state.pendingIssuer ??= []);
+}
+
+const ACTION_WORD: Record<IssuerAction["kind"], string> = { sign: "notice", revoke: "withdrawal", rotate: "key change" };
+
+/** One person asks to sign, withdraw or change a key. Nothing reaches the registry until someone else approves. */
+export function proposeIssuerAction(issuerId: string, action: IssuerAction, by: string): PendingIssuerAction {
+  requireSoundRegistry();
+  const d = db();
+  if (!index().issuers.has(issuerId)) throw new Error("unknown issuer");
+  if (action.kind === "sign") {
+    const r = action.req;
+    if (!r.title?.trim() || !r.text?.trim()) throw new Error("title and text are required");
+    if (Number.isNaN(Date.parse(r.validFrom)) || Number.isNaN(Date.parse(r.validUntil))) throw new Error("validity dates are required");
+  } else if (action.kind === "revoke") {
+    const m = index().messages.get(action.messageId);
+    if (!m || m.issuerId !== issuerId) throw new Error("message not found for this issuer");
+    if (m.revoked) throw new Error("already revoked");
+  }
+  const list = pendingList(d);
+  if (list.filter((p) => p.issuerId === issuerId).length >= MAX_PENDING) throw new Error("too many changes are waiting: approve or reject some first");
+  const p: PendingIssuerAction = { id: randomId("pa", 6), issuerId, action: structuredClone(action), proposedBy: by, at: new Date().toISOString() };
+  list.push(p);
+  const what = action.kind === "sign" ? `sign: ${action.req.title}` : action.kind === "revoke" ? `withdraw ${action.messageId}` : action.compromised ? "replace a compromised key" : "replace the key";
+  audit(d, by, "issuer.propose", p.id, `${issuerId}: ${what}`);
+  d.save();
+  return p;
+}
+
+export function pendingIssuerActions(issuerId: string): PendingIssuerAction[] {
+  return pendingList(db()).filter((p) => p.issuerId === issuerId);
+}
+
+/** A second person, from the same issuer, approves and carries out a proposed change. */
+export function approveIssuerAction(id: string, issuerId: string, by: string): { done: IssuerAction["kind"]; result: unknown } {
+  const d = db();
+  const p = pendingList(d).find((x) => x.id === id && x.issuerId === issuerId);
+  if (!p) throw new Error("no such change is waiting for this issuer");
+  requireSecondPerson(p.proposedBy, by, ACTION_WORD[p.action.kind]);
+  const a = p.action;
+  const result =
+    a.kind === "sign" ? signMessage(issuerId, a.req, by, p.proposedBy)
+    : a.kind === "revoke" ? revokeMessage(issuerId, a.messageId, a.reason, by, p.proposedBy)
+    : rotateKey(issuerId, a.compromised, by, p.proposedBy);
+  d.state.pendingIssuer = pendingList(d).filter((x) => x.id !== id);
+  d.save();
+  return { done: a.kind, result };
+}
+
+/** Anyone from the issuer, including the proposer, can turn a proposed change down. */
+export function rejectIssuerAction(id: string, issuerId: string, by: string): void {
+  const d = db();
+  const p = pendingList(d).find((x) => x.id === id && x.issuerId === issuerId);
+  if (!p) throw new Error("no such change is waiting for this issuer");
+  d.state.pendingIssuer = pendingList(d).filter((x) => x.id !== id);
+  audit(d, by, "issuer.reject", p.id, `${issuerId}: ${ACTION_WORD[p.action.kind]}`, p.proposedBy);
+  d.save();
 }
 
 export function issuerMessages(issuerId: string): PublicMessage[] {
@@ -531,9 +618,9 @@ const SENDER_DETAILS: [RegExp, string][] = [
   [/\b\d{11}\b/g, "[number]"],
 ];
 
-/** Strip sender details before anything is stored. */
+/** Strip sender details and people's names (see names.ts) before anything is stored. */
 export function redact(text: string): string {
-  return SENDER_DETAILS.reduce((s, [re, to]) => s.replace(re, to), text);
+  return redactNames(SENDER_DETAILS.reduce((s, [re, to]) => s.replace(re, to), text)).text;
 }
 
 /** Extra field on stored texts that had something removed. */
@@ -551,6 +638,7 @@ function hiddenParts(text: string): string | undefined {
     for (const m of s.match(re) ?? []) parts.push(to + m.trim().toLowerCase().replace(/[.,;:!?)]+$/, "").replace(to === "[phone]" || to === "[number]" ? /\D/g : /$^/, "").replace(to === "[phone]" ? /^234/ : /$^/, "0"));
     s = s.replace(re, to);
   }
+  for (const n of redactNames(s).names) parts.push(`[name]${n}`);
   return parts.length ? hmac(db().keys.sessionSecret, parts.join("|")).slice(0, 22) : undefined;
 }
 
@@ -574,7 +662,7 @@ function messageTest(text: string): (q: QueueItem) => boolean {
   const want = groupKey(clean);
   const hidden = hiddenParts(text);
   // Older items have no hash: if something was removed, we cannot tell, so they are not joined.
-  if (!hidden && /\[(?:phone|link|email|handle|number)\]/.test(clean)) return () => false;
+  if (!hidden && /\[(?:phone|link|email|handle|number|name)\]/.test(clean)) return () => false;
   return (q) => {
     let key = keyCache.get(q);
     if (key === undefined) keyCache.set(q, (key = groupKey(q.text)));
@@ -718,13 +806,55 @@ export interface Approval {
 
 const RATINGS: Rating[] = ["false", "misleading", "missing-context", "true"];
 
+function checkApproval(a: Approval): void {
+  if (!a.claim?.trim() || !a.summary?.en?.trim()) throw new Error("claim and English summary are required");
+  if (!RATINGS.includes(a.rating)) throw new Error("unknown rating");
+}
+
+/** The form compared when a second person approves: the same words, so nobody approves something other than what was proposed. */
+function approvalKey(a: Approval): string {
+  const t = (x?: string) => (x ?? "").trim();
+  const summary = Object.entries(a.summary ?? {}).map(([k, v]) => [k, t(v)]).filter(([, v]) => v).sort();
+  return JSON.stringify([t(a.claim).slice(0, 300), a.rating, summary, t(a.reply), t(a.sourceName)]);
+}
+
+/** Two-person rule: one person proposes a verdict; it waits for a different approver. A new proposal replaces the old one. */
+export function proposeVerdict(itemId: string, by: string, a: Approval): VerdictProposal {
+  const d = db();
+  const item = d.state.queue.find((q) => q.id === itemId);
+  if (!item) throw new Error("queue item not found");
+  if (item.status !== "open") throw new Error("already handled");
+  checkApproval(a);
+  const p: VerdictProposal = { by, at: new Date().toISOString(), claim: a.claim, rating: a.rating, summary: a.summary, ...(a.reply ? { reply: a.reply } : {}), ...(a.sourceName ? { sourceName: a.sourceName } : {}) };
+  const replaced = item.proposal;
+  item.proposal = p;
+  audit(d, by, "verdict.propose", item.ticket, `${a.rating}: ${a.claim.slice(0, 200)}${replaced ? " (replaces an earlier proposal)" : ""}`);
+  d.save();
+  return p;
+}
+
+/** The verdict waiting for a second person on this item, if any. */
+export function proposalFor(itemId: string): VerdictProposal | undefined {
+  return db().state.queue.find((q) => q.id === itemId)?.proposal;
+}
+
+/** True when `a` is word for word the proposal waiting on this item. */
+export function sameAsProposal(itemId: string, a: Approval): boolean {
+  const p = proposalFor(itemId);
+  return Boolean(p && approvalKey(p) === approvalKey(a));
+}
+
 export function approve(itemId: string, reviewerId: string, a: Approval): FactCheck {
   const d = db();
   const item = d.state.queue.find((q) => q.id === itemId);
   if (!item) throw new Error("queue item not found");
   if (item.status !== "open") throw new Error("already handled");
-  if (!a.claim?.trim() || !a.summary?.en?.trim()) throw new Error("claim and English summary are required");
-  if (!RATINGS.includes(a.rating)) throw new Error("unknown rating");
+  checkApproval(a);
+  let proposedBy: string | undefined;
+  if (twoPersonRule()) {
+    proposedBy = requireSecondPerson(item.proposal?.by, reviewerId, "verdict");
+    if (approvalKey(item.proposal!) !== approvalKey(a)) throw new TwoPersonError("two-person rule: this is not the verdict that was proposed. Propose your version instead, and a different approver approves it.");
+  }
   const fc: FactCheck = {
     id: randomId("fc", 5),
     claim: a.claim.trim().slice(0, 300),
@@ -734,13 +864,15 @@ export function approve(itemId: string, reviewerId: string, a: Approval): FactCh
     source: { name: a.sourceName?.trim() || "Tabbat fact-checker desk" },
     publishedAt: new Date().toISOString(),
     reviewerId,
+    ...(proposedBy ? { proposedBy } : {}),
     origin: "queue",
     queueItemId: item.id,
   };
   d.state.factChecks.push(fc);
   item.status = "resolved";
-  item.resolution = { factCheckId: fc.id, reviewerId, at: fc.publishedAt };
-  audit(d, reviewerId, "verdict.publish", item.ticket, `${fc.rating}: ${fc.claim}`);
+  item.resolution = { factCheckId: fc.id, reviewerId, at: fc.publishedAt, ...(proposedBy ? { proposedBy } : {}) };
+  delete item.proposal;
+  audit(d, reviewerId, "verdict.publish", item.ticket, `${fc.rating}: ${fc.claim}`, proposedBy);
 
   // Approved debunk goes out on X: in every thread that asked, and once on the bot account.
   const reply = (a.reply?.trim() || fc.summary.en).slice(0, 280);
@@ -1024,14 +1156,15 @@ export function llmStatusCached() {
 // ---------------------------------------------------------------------------
 // Used by monitoring
 
-export function logAudit(actor: string, action: string, ref?: string, detail?: string): void {
+export function logAudit(actor: string, action: string, ref?: string, detail?: string, proposer?: string): void {
   const d = db();
-  audit(d, actor, action, ref, detail);
+  audit(d, actor, action, ref, detail, proposer);
   d.save();
 }
 
 /** Publishes a fact-check written outside the queue (from monitoring). */
-export function publishFactCheck(reviewerId: string, a: { claim: string; rating: Rating; summaryEn: string; lang: Lang; variants: string[]; sourceName?: string; reply?: string }): FactCheck {
+export function publishFactCheck(reviewerId: string, a: { claim: string; rating: Rating; summaryEn: string; lang: Lang; variants: string[]; sourceName?: string; reply?: string }, proposedBy?: string): FactCheck {
+  if (twoPersonRule()) requireSecondPerson(proposedBy, reviewerId, "fact-check");
   const d = db();
   if (!a.claim.trim() || !a.summaryEn.trim()) throw new Error("claim and summary are required");
   const fc: FactCheck = {
@@ -1043,10 +1176,11 @@ export function publishFactCheck(reviewerId: string, a: { claim: string; rating:
     source: { name: a.sourceName?.trim() || "Tabbat monitoring desk" },
     publishedAt: new Date().toISOString(),
     reviewerId,
+    ...(proposedBy ? { proposedBy } : {}),
     origin: "queue",
   };
   d.state.factChecks.push(fc);
-  audit(d, reviewerId, "verdict.publish", fc.id, `monitoring · ${fc.rating}: ${fc.claim}`);
+  audit(d, reviewerId, "verdict.publish", fc.id, `monitoring · ${fc.rating}: ${fc.claim}`, proposedBy);
   if (a.reply) postBot(d, `Fact-check: “${fc.claim.slice(0, 120)}” is ${STRINGS.en.ratings[fc.rating]}. ${a.reply}`.slice(0, 280), undefined, reviewerId);
   d.save();
   matcherCache = undefined;

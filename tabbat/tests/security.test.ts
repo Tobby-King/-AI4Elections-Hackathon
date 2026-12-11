@@ -329,9 +329,9 @@ test("every changing route is guarded against other websites, or needs a shared 
 /** Route, method, the roles that may call it (any one of them), params. */
 const STAFF: [string, string, string, Record<string, string>?][] = [
   ["audit", "GET", "reviewer|admin"], ["queue", "GET", "reviewer"],
-  ["staff/users", "GET", "admin"], ["staff/users", "POST", "admin"], ["staff/users/[id]", "PATCH", "admin", { id: "u_1" }],
+  ["account/two-step", "GET", "reviewer|approver|issuer|admin"], ["account/two-step", "POST", "reviewer|approver|issuer|admin"], ["staff/users", "GET", "admin"], ["staff/users", "POST", "admin"], ["staff/users/[id]", "PATCH", "admin", { id: "u_1" }],
   ["queue/[id]/approve", "POST", "approver", { id: "q_1" }], ["queue/[id]/dismiss", "POST", "reviewer", { id: "q_1" }], ["queue/[id]/draft", "POST", "reviewer", { id: "q_1" }],
-  ["issuer/messages", "GET", "issuer"], ["issuer/sign", "POST", "issuer"], ["issuer/revoke", "POST", "issuer"], ["issuer/rotate", "POST", "issuer"],
+  ["issuer/messages", "GET", "issuer"], ["issuer/sign", "POST", "issuer"], ["issuer/revoke", "POST", "issuer"], ["issuer/rotate", "POST", "issuer"], ["issuer/pending", "GET", "issuer"], ["issuer/pending", "POST", "issuer"],
   ["monitor", "GET", "reviewer"], ["monitor/alerts", "GET", "reviewer"], ["monitor/alerts", "POST", "reviewer"], ["monitor/ingest", "POST", "reviewer"], ["monitor/run", "POST", "reviewer"],
   ["monitor/stream", "GET", "reviewer"], ["monitor/image/[file]", "GET", "reviewer", { file: "x" }],
   ["monitor/rumours/[id]", "GET", "reviewer", { id: "r" }], ["monitor/rumours/[id]", "POST", "reviewer", { id: "r" }],

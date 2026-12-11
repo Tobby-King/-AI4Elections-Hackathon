@@ -12,6 +12,7 @@ import { LIVE_OFF, PARTISAN_REFUSAL, isPartisan, isVotingTerm, liveSearchOn } fr
 import { SAMPLE_DATES, SAMPLE_PLACES, SAMPLE_RULES, sampleDatesItems, sampleLiveItems, samplePlacesItems, sampleRulesItems } from "./sample";
 import { collectNews, collectTelegram, collectX, xSearchReady } from "./sources";
 import { loadMonitor, saveMonitor } from "./store";
+import { requireSecondPerson, twoPersonRule } from "../two-person";
 import { SEVERITY_ORDER, hasUnconfirmed, type ActionId, type Draft, type Finding, type RawItem, type Rumour, type Severity, type SourceKind, type Watchlist } from "./types";
 
 export * from "./types";
@@ -276,11 +277,13 @@ export function editDraft(rumourId: string, draftId: string, patch: { title?: st
   const d = r?.drafts.find((x) => x.id === draftId);
   if (!r || !d) throw new Error("draft not found");
   if (d.status === "approved") throw new Error("This draft is already approved. Make a new one to change it.");
+  const before = `${d.title ?? ""}\u0000${d.body}`;
   if (typeof patch.body === "string") {
     if (!patch.body.trim()) throw new Error("The draft is empty.");
     d.body = patch.body.slice(0, d.action === "reply-x" ? 280 : 6000);
   }
   if (typeof patch.title === "string") d.title = patch.title.slice(0, 200) || undefined;
+  if (`${d.title ?? ""}\u0000${d.body}` !== before) d.editedBy = actor;
   saveMonitor();
   logAudit(actor, "monitor.draft.edit", r.id, d.id);
   return d;
@@ -296,6 +299,8 @@ export async function approveDraft(rumourId: string, draftId: string, actor: str
   const refusal = approvalBlock(r, d.action);
   if (refusal) throw new Error(refusal);
   if (patch) editDraft(rumourId, draftId, patch, actor);
+  // Two-person rule: whoever asked for the draft, or last changed its words, cannot also approve it.
+  const proposedBy = twoPersonRule() ? requireSecondPerson(d.editedBy ?? d.createdBy, actor, "draft") : undefined;
   const fs = st.findings.filter((f) => r.findingIds.includes(f.id));
   let note = "Approved and saved. Copy it and send it through the right channel.";
   if (hasUnconfirmed(d.title, d.body)) throw new Error("A person must confirm every [check: …] part before this can be approved. Replace each one with the confirmed fact, or delete it.");
@@ -303,7 +308,7 @@ export async function approveDraft(rumourId: string, draftId: string, actor: str
   // Claimed before anything is sent, so a second approval at the same moment is refused.
   Object.assign(d, { status: "approved", approvedAt: new Date().toISOString(), approvedBy: actor });
   try {
-    note = await carryOut(r, d, fs, actor, note);
+    note = await carryOut(r, d, fs, actor, note, proposedBy);
   } catch (e) {
     Object.assign(d, { status: "draft", approvedAt: undefined, approvedBy: undefined });
     throw e;
@@ -311,7 +316,7 @@ export async function approveDraft(rumourId: string, draftId: string, actor: str
   d.outcomeNote = note;
   r.status = "actioned";
   saveMonitor();
-  logAudit(actor, "monitor.draft.approve", r.id, `${ACTION_LABELS[d.action]}: ${note}`);
+  logAudit(actor, "monitor.draft.approve", r.id, `${ACTION_LABELS[d.action]}: ${note}`, proposedBy);
   publish({ type: "rumour", rumourId: r.id, watchlistId: r.watchlistId });
   return d;
 }
@@ -324,7 +329,7 @@ function approvalBlock(r: Rumour, action: ActionId): string | null {
 }
 
 /** Does what the approved action says, and returns what happened. */
-async function carryOut(r: Rumour, d: Draft, fs: Finding[], actor: string, note: string): Promise<string> {
+async function carryOut(r: Rumour, d: Draft, fs: Finding[], actor: string, note: string, proposedBy?: string): Promise<string> {
   if (d.action === "debunk") {
     const fc = publishFactCheck(actor, {
       claim: r.claim,
@@ -333,7 +338,7 @@ async function carryOut(r: Rumour, d: Draft, fs: Finding[], actor: string, note:
       lang: fs[0]?.lang ?? "en",
       variants: fs.filter((f) => f.stance !== "debunking").slice(0, 6).map((f) => f.text),
       reply: d.body.split(/(?<=[.!?])\s/)[0]?.slice(0, 200),
-    });
+    }, proposedBy);
     r.factCheckId = fc.id;
     note = "Published as a fact-check. Every future copy, on every channel, now gets this answer automatically.";
   } else if (d.action === "reply-x" || d.action === "share-factcheck") {
