@@ -1,5 +1,7 @@
 # API Reference: <service name> v<version>
 
+> **Tabbat (team 10x Brains): this is the organisers' blank template, kept unchanged below. Our filled-in version is [tabbat/docs/api.md](../../tabbat/docs/api.md).** All submission files: [checklist](../../tabbat/docs/template-checklist.md).
+
 Base URL: `http://localhost:8000` (local demo). Auth: <none/API key/OAuth>. Format: JSON, UTF-8.
 
 ## Conventions
