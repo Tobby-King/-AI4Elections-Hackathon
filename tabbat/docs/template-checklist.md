@@ -25,7 +25,7 @@ Sources: [general rules](../../docs/01_technical_briefs/00_general_challenge_rul
 | Datasheet | [datasheet.md](datasheet.md) | Done | Follows the template's eight parts. Owner and creation details are given |
 | Demo video, at most 3 minutes | [demo-video-script.md](demo-video-script.md): timed script and shot list, 180 seconds or less; [demo-day-kit.md](demo-day-kit.md) for the offline copy | Done | [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4), 2:53, computer-voice narration. A team member should watch it once |
 
-The organisers list some files under `docs/05_templates/`. Ours are in `tabbat/docs/`. Confirm that this location is accepted; we did not edit the organisers' templates.
+The organisers list some files under `docs/05_templates/`. Ours are in `tabbat/docs/`. On 11 December 2026 we added one line at the top of each template in `docs/05_templates/` that links to our filled-in file; the template text itself is unchanged. The root README links every item above in its first screen. Human step: confirm with the organisers that this location is accepted.
 
 ## Developer templates
 

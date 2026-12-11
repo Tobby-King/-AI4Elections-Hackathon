@@ -115,7 +115,7 @@ STRIDE threat list: [threat-model.md](threat-model.md). Short form:
 | Denial of service | Public API | Size limits; rate limits on main public routes; capped lists | A flood can push out real tickets; some small routes have no limit |
 | Elevation of privilege | Staff API | Role check on staff routes | No second approval and no two-step sign-in |
 
-- **Public demo:** `TABBAT_PUBLIC_DEMO` closes staff tools, posting, AI and voices. On in Docker, off locally.
+- **Public demo:** `TABBAT_PUBLIC_DEMO` closes staff tools and posting, and paid and outside services. Tabbat's own model and voices are off too, unless `TABBAT_DEMO_OWN_AI=true` (set on the hosted demo). On in Docker, off locally.
 - **Proxy:** `TABBAT_TRUSTED_PROXY_HOPS` says how many proxies are ours.
 - **Cookies:** 8 hours, HttpOnly, SameSite=Strict, and Secure in production.
 - **Secrets:** environment variables; `.env` files are ignored by git. Demo private keys are on the server.
