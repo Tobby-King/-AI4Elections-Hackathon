@@ -200,7 +200,7 @@ fun CheckScreen(model: CheckModel, modifier: Modifier = Modifier) {
                 enabled = model.trimmed.isNotEmpty() && !model.tooLong,
                 busy = model.busy,
             )
-            Footnote("Your message is sent to the Tabbat server. Unmatched messages go to fact-checkers, so remove private details first.")
+            Footnote("Your message is sent to the Tabbat server. Unmatched messages go to fact-checkers, so remove private details first. With no connection, the phone checks it against its saved signed list and sends nothing.")
         }
         model.error?.let { e ->
             Row(Modifier.tile(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

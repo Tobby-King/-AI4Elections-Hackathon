@@ -39,7 +39,7 @@ struct CheckScreen: View {
                             if tooLong { Text("Too long. The limit is 4,000 characters.").font(.footnote).foregroundStyle(Color.bad) }
                             Button { run() } label: { if busy { ProgressView() } else { Text("Check") } }
                                 .buttonStyle(LimeButton()).disabled(trimmed.isEmpty || busy || tooLong).accessibilityIdentifier("check")
-                            Text("Your message is sent to the Tabbat server. Unmatched messages go to fact-checkers, so remove private details first.")
+                            Text("Your message is sent to the Tabbat server. Unmatched messages go to fact-checkers, so remove private details first. With no connection, the phone checks it against its saved signed list and sends nothing.")
                                 .font(.footnote).foregroundStyle(Color.ink2)
                         }.tile()
                         if let error { Label(error, systemImage: "wifi.exclamationmark").foregroundStyle(Color.bad).tile() }

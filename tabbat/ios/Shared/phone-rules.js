@@ -30,8 +30,101 @@
   var WEEKDAYS = /\b(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\b,?/gi;
   var CHECK_CODE_RE = /\bTB[-\s]?([0-9A-HJKMNP-TV-Z]{4})\b/i;
   var QUOTE_MARKER = /^[ \t]*>+[ \t]?/gm;
-  var FORWARD_BANNER = /^[^\p{L}\p{N}\n]*(?:forwarded(?: many times)?|fwd?|fw|-+\s*forwarded message\s*-+)[^\p{L}\p{N}\n]*$/gimu;
-  var CHECK_FOOTER = /(?:^|\n)\s*(?:verify|check)(?: code)?\s*(?:at [^\n:]+)?:?\s*TB[-\s]?[0-9A-Z]{4}[^\n]*/gi;
+  var LINE_END = /[\n\r\u2028\u2029]/;
+  var PLAIN_SIGN = /[^\p{L}\p{N}\n]/u;
+  function dropBanners(s) {
+    const units = [...s];
+    const at = [];
+    units.forEach((c, i) => {
+      for (let k = 0; k < c.length; k++) at.push(i);
+    });
+    let out = "", from = 0;
+    for (const m of s.matchAll(/forwarded message|forwarded(?: many times)?|fwd?/gi)) {
+      const i0 = at[m.index];
+      if (i0 < from) continue;
+      let l = i0, r = i0 + m[0].length;
+      if (/message$/i.test(m[0])) {
+        while (l > from && /\s/.test(units[l - 1])) l--;
+        while (r < units.length && /\s/.test(units[r])) r++;
+        if (units[l - 1] !== "-" || l <= from || units[r] !== "-") continue;
+      }
+      while (l > from && PLAIN_SIGN.test(units[l - 1])) l--;
+      while (r < units.length && PLAIN_SIGN.test(units[r])) r++;
+      const dash = /message$/i.test(m[0]);
+      if (l > 0 && !LINE_END.test(units[l - 1])) {
+        while (l < i0 && !LINE_END.test(units[l])) l++;
+        if (l >= i0) continue;
+        l++;
+      }
+      if (r < units.length && units[r] !== "\n") {
+        while (r > i0 + m[0].length && !LINE_END.test(units[r - 1])) r--;
+        if (r <= i0 + m[0].length) continue;
+        r--;
+      }
+      if (dash && (!units.slice(l, i0).includes("-") || !units.slice(i0 + m[0].length, r).includes("-"))) continue;
+      out += units.slice(from, l).join("");
+      from = r;
+    }
+    return out + units.slice(from).join("");
+  }
+  function dropFooters(s) {
+    if (!/TB[-\s]?[0-9A-Z]{4}/i.test(s)) return s;
+    const code = /TB[-\s]?[0-9A-Z]{4}/iy;
+    const skip = (i) => {
+      while (i < s.length && /\s/.test(s[i])) i++;
+      return i;
+    };
+    const codeAt = (i) => {
+      code.lastIndex = i;
+      return code.test(s);
+    };
+    let out = "", from = 0;
+    for (const m of s.matchAll(/(?:verify|check)(?: code)?/gi)) {
+      if (m.index < from) continue;
+      let w = m.index;
+      while (w > from && /\s/.test(s[w - 1])) w--;
+      let start = -1;
+      if (w === 0) start = 0;
+      else {
+        const nl = s.indexOf("\n", w);
+        if (nl >= 0 && nl < m.index) start = nl;
+      }
+      if (start < 0) continue;
+      let end = -1;
+      for (const len of / code$/i.test(m[0]) ? [m[0].length, m[0].length - 5] : [m[0].length]) {
+        const i = skip(m.index + len);
+        if (/^at /i.test(s.slice(i, i + 3))) {
+          let e = i + 3;
+          while (e < s.length && s[e] !== "\n" && s[e] !== ":") e++;
+          if (e > i + 3) {
+            const j = skip(s[e] === ":" ? e + 1 : e);
+            if (codeAt(j)) end = j;
+            else for (const c of s.slice(i + 4, e + 8).matchAll(/TB[-\s]?[0-9A-Z]{4}/gi)) if (i + 4 + c.index <= e) end = i + 4 + c.index;
+          }
+        }
+        if (end < 0) {
+          const j = skip(s[i] === ":" ? i + 1 : i);
+          if (codeAt(j)) end = j;
+        }
+        if (end >= 0) break;
+      }
+      if (end < 0) continue;
+      code.lastIndex = end;
+      code.test(s);
+      let stop = code.lastIndex;
+      while (stop < s.length && s[stop] !== "\n") stop++;
+      out += `${s.slice(from, start)}
+`;
+      from = stop;
+    }
+    return out + s.slice(from);
+  }
+  function dropMarks(s) {
+    return s.replace(/[*_~]+/g, (run, i) => {
+      const next = s[i + run.length];
+      return i === 0 || /\s/.test(s[i - 1]) || next === void 0 || /[\s.,;:!?]/.test(next) ? "" : run;
+    });
+  }
   function pad(n) {
     return n < 10 ? `0${n}` : String(n);
   }
@@ -83,9 +176,7 @@
     let s = raw.normalize("NFKC");
     s = s.replace(/[\u200B-\u200D\u2060\uFEFF\uFE0E\uFE0F]/g, "").replace(new RegExp("\\p{Extended_Pictographic}", "gu"), " ").replace(/[\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]/gu, " ").replace(/[‘’‚‛′]/g, "'").replace(/[“”„‟″]/g, '"').replace(/[‐‑‒–—―]/g, "-").replace(/`{1,3}/g, "");
     s = s.replace(QUOTE_MARKER, "");
-    s = s.replace(FORWARD_BANNER, "");
-    s = s.replace(CHECK_FOOTER, "\n");
-    s = s.replace(/(^|\s)[*_~]+|[*_~]+(?=\s|$|[.,;:!?])/g, "$1");
+    s = dropMarks(dropFooters(dropBanners(s)));
     return s.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
   }
   function normalize(raw) {
@@ -97,19 +188,55 @@
     s = s.replace(/[^\p{L}\p{M}\p{N}:\-\s]+/gu, " ").replace(/(?<!\d)-|-(?!\d)/g, " ");
     return s.replace(/\s+/g, " ").trim();
   }
+  var HIDDEN = /[\u00AD\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFE00-\uFE0F\uFEFF]/g;
+  var showCode = (raw) => raw.normalize("NFKC").replace(HIDDEN, "").replace(/[\u2010-\u2015\u2212\u2043\uFE58]/g, "-");
+  function codeOnly(raw) {
+    if (raw.length > 5e3) return "";
+    const s = showCode(raw).replace(/["'“”‘’«»`*_~()[\]{}<>.,;:!?#|/\\]/g, " ").replace(/\s+/g, " ").trim();
+    return s.length > 60 ? "" : s.replace(/^(?:please )?(?:(?:check|verify) )?(?:(?:this|the|my) )?(?:check )?(?:code )?(?:is )?(?=TB)/i, "");
+  }
+  function bareCode(raw) {
+    const m = codeOnly(raw).match(/^TB( ?- ?| ?)([0-9A-HJKMNP-TV-Z]{4})$/i);
+    return m && (m[1].includes("-") || /\d/.test(m[2])) ? `TB-${m[2].toUpperCase()}` : null;
+  }
   function extractCheckCode(raw) {
-    const m = raw.normalize("NFKC").match(CHECK_CODE_RE);
-    return m ? `TB-${m[1].toUpperCase()}` : null;
+    const bare = bareCode(raw);
+    if (bare) return bare;
+    for (const m of showCode(raw).matchAll(new RegExp(CHECK_CODE_RE.source, "gi")))
+      if (/^TB-/i.test(m[0]) || /\d/.test(m[1])) return `TB-${m[1].toUpperCase()}`;
+    return null;
   }
   function isBareCheckCode(raw) {
-    return /^\s*TB[-\s]?[0-9A-HJKMNP-TV-Z]{4}\s*$/i.test(raw.normalize("NFKC"));
+    return bareCode(raw) !== null;
+  }
+  function tokenize(raw) {
+    const cleaned = cleanCopy(raw);
+    return cleaned.split(/\s+/).filter(Boolean).map((text) => ({ text, key: text.normalize("NFKC").toLowerCase().replace(new RegExp("[^\\p{L}\\p{M}\\p{N}\\p{S}\\p{Cf}%?@#.,/]+|[.,/]+(?!\\p{N})|(?<!\\p{N})[.,/]+", "gu"), "") })).filter((t) => t.key.length > 0);
   }
   var WEEKDAY = "(mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?";
   var DAY_INDEX = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
-  var COPY_QUOTE = /^[ \t]*>+[ \t]?(?![\s>]*[\d₦])/gm;
-  var COPY_BANNER = /^[ \t*_-]*(?:forwarded(?: many times)?|fwd?|fw|-+\s*forwarded message\s*-+)[ \t*_:-]*$/gim;
-  var OWN_FOOTER = /^[ \t]*(?:verify|check)(?: code)?(?: at tabbat\.ng)?[ \t]*:?[ \t]*TB[-\s]?[0-9A-HJKMNP-TV-Z]{4}(?: at tabbat\.ng(?: or sms it to 32082)?)?[ \t]*\.?[ \t]*$/gim;
+  var COPY_BANNER = /^(?:forwarded(?: many times)?|fwd?|fw|-{1,40} ?forwarded message ?-{1,40}):?$/i;
+  var OWN_FOOTER = /^(?:verify|check)(?: code)?(?: at tabbat\.ng)? ?:? ?TB[- ]?[0-9A-HJKMNP-TV-Z]{4}(?: at tabbat\.ng(?: or sms it to 32082)?)? ?\.?$/i;
+  function dropAddedLines(s) {
+    return s.split("\n").filter((l) => {
+      if (l.length > 200) return true;
+      const t = l.trim().replace(/[ \t]+/g, " ");
+      const bare = t.replace(/^[*_ -]{1,3}(?=[fF])/, "").replace(/[*_ -]{1,3}$/, "");
+      return !(t && (COPY_BANNER.test(t) || COPY_BANNER.test(bare) || OWN_FOOTER.test(t)));
+    }).join("\n");
+  }
+  function dropQuoteMarks(s) {
+    return s.split("\n").map((l) => {
+      const t = l.trimStart();
+      let i = 0;
+      while (t[i] === ">") i++;
+      if (!i) return l;
+      const rest = t.slice(i).trimStart();
+      return /^[\d₦]/.test(rest) ? l : rest;
+    }).join("\n");
+  }
   var DECORATION = /(?:🇳🇬|[🚨📢📣🔔🗳📌📍📝📄📰👉👇👆🙏🤝👍👏💪💚❤🤍✅✔☑🟢🔴⚠❗⭐🌟✨➡🔥🎉😀😃😄😊🙂][\u{1F3FB}-\u{1F3FF}]?)/gu;
+  var emojiName = (e) => e.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "");
   function dropCorrectWeekday(s) {
     return s.replace(new RegExp(`\\b${WEEKDAY}\\b\\.?,?\\s+(?:the\\s+)?(?=(\\d{4})-(\\d{2})-(\\d{2})\\b)`, "gi"), (m, day, y, mo, d) => {
       const t = new Date(Date.UTC(+y, +mo - 1, +d));
@@ -118,42 +245,137 @@
   }
   function exactTimes(s) {
     const to24 = (h, mi, ap, m) => {
-      const n = parseInt(h, 10);
+      const n = parseInt(h, 10), pm = ap.toLowerCase() === "p";
       if (n < 1 || n > 12 || parseInt(mi, 10) > 59) return m;
-      return `${pad(n % 12 + (ap.toLowerCase() === "p" ? 12 : 0))}:${mi}`;
+      const hour = n % 12 + (pm ? 12 : 0);
+      return `${pad(hour)}:${mi}${hour >= 10 && hour <= 12 ? "clock" : ""}`;
     };
-    return s.replace(/(?<![\d:.])(\d{1,2})[:.](\d{2})\s*([ap])\.?\s*m\b\.?/gi, (m, h, mi, ap) => to24(h, mi, ap, m)).replace(/(?<![\d:.])(\d{1,2})\s*([ap])\.?\s*m\b\.?/gi, (m, h, ap) => to24(h, "00", ap, m)).replace(/(?<![\d:])(\d):(\d{2})(?![\d:]|\s*[ap]\.?\s*m\b)/g, "0$1:$2");
+    return s.replace(/(?<![\d:.])(\d{1,2})[:.](\d{2})\s?([ap])\.?\s?m\b\.?/gi, (m, h, mi, ap) => to24(h, mi, ap, m)).replace(/(?<![\d:.])(\d{1,2})\s?([ap])\.?\s?m\b\.?/gi, (m, h, ap) => to24(h, "00", ap, m));
   }
-  function cleanCopy(raw) {
+  function setLinksAside(s, links) {
+    return s.split(/(\s+)/).map((t) => {
+      if (t.length < 4 || t.length > 300 || !/[@./]/.test(t)) return t;
+      let i = 0, j = t.length;
+      while (i < j && `"'([{<`.includes(t[i])) i++;
+      while (j > i && `"')]}>.,;:!?`.includes(t[j - 1])) j--;
+      if (j - i > 2 && t[i] === "*" && t[j - 1] === "*") {
+        i++;
+        j--;
+      }
+      const core = t.slice(i, j);
+      const isLink = /^https?:\/\//i.test(core) || /^www\./i.test(core) || /@[\p{L}\p{N}_*'.~-]/u.test(core) || /[\p{L}\p{N}-]\.[\p{L}]{2,}\//u.test(core) || /^[\p{L}\p{N}][\p{L}\p{N}-]*(?:\.[\p{L}\p{N}-]{2,}){1,4}$/u.test(core) && !new RegExp("\\p{Ll}\\.\\p{Lu}", "u").test(core) && new RegExp("\\.\\p{L}{2,}$", "u").test(core);
+      if (!isLink) return t;
+      links.push(core);
+      return `${t.slice(0, i)} \uF8EA${links.length - 1}\uF8EB ${t.slice(j)}`;
+    }).join("");
+  }
+  function cleanCopy(raw, keepEmoji = () => false, links = []) {
     let s = raw.replace(/[⁰¹²³⁴-⁹₀-₉]+/g, (m) => `^${m}`).normalize("NFKC");
-    s = s.replace(/[­​-‎⁠﻿︎️]/g, "").replace(DECORATION, " ").replace(/[‘’‚‛′]/g, "'").replace(/[“”„‟″]/g, '"').replace(/[‐‑‒–—―]/g, "-").replace(/`{1,3}/g, "");
-    s = s.replace(COPY_QUOTE, "");
-    s = s.replace(/~+(?=\S)([^~\n]*[^~\s])~+/g, "[crossed out] $1");
-    s = s.replace(/(^|[^\p{L}\p{N}])[*_~]+(?=[\p{L}\p{N}"'(*_~])/gmu, "$1").replace(/([\p{L}\p{N}.,;:!?"')])[*_~]+(?![\p{L}\p{N}])/gu, "$1");
-    s = s.replace(COPY_BANNER, "").replace(OWN_FOOTER, "");
-    return s.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    s = s.replace(/[\u00AD\u200B-\u200E\u2060\uFEFF\uFE0E\uFE0F\uE000-\uF8FF]/g, "").replace(/\r\n?/g, "\n").replace(DECORATION, (e) => keepEmoji(emojiName(e)) ? ` ${emojiName(e)} ` : " ").replace(/[‘’‚‛′]/g, "'").replace(/[“”„‟″]/g, '"').replace(/[‐‑‒–—―]/g, "-").replace(/```/g, "");
+    s = dropAddedLines(dropQuoteMarks(s));
+    s = setLinksAside(s, links);
+    s = s.replace(/~(?=[^\s~])([^~\n]+)~/g, "[crossed out] $1");
+    s = s.replace(/(?<![\p{L}\p{N}*])(\*{1,3})(?=[^\s*])([^*]+)(?<=\S)\1(?![\p{L}\p{N}*])/gu, "$2");
+    s = s.replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=[^\s_])([^_]+)(?<=\S)\1(?![\p{L}\p{N}_])/gu, "$2");
+    return s.replace(/[ \t]+/g, " ").replace(/ ?\n[ \n]*/g, "\n").trim();
   }
-  function exactForm(raw) {
-    let s = cleanCopy(raw);
+  function exactForm(raw, like) {
+    const links = [];
+    let s = cleanCopy(raw, (e) => !like || like.emoji.has(e), links);
+    s = s.replace(/\n/g, like && !like.lines ? " " : " \uF8F2 ");
     s = s.replace(new RegExp("(\\p{Ll})\\.(\\p{Lu})", "gu"), "$1. $2").toLowerCase();
     s = dropCorrectWeekday(datesToIso(s));
     s = exactTimes(s);
     s = s.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])/g, (m) => m[0] === "0" ? m : m.replace(/,/g, ""));
-    s = s.replace(/\bno\.\s*(\d)/g, "number $1").replace(/\bpu\b/g, "polling unit");
-    s = s.replace(/(?<=[\p{L}\p{M}\p{N}])[./_\-](?=[\p{L}\p{N}])|(?<=\d)[:,](?=\d)/gu, (c) => String.fromCharCode(57344 + c.charCodeAt(0)));
-    s = s.replace(/[.!…]+(?=[\s"')\]]|$)/g, " \uF8F0 ").replace(/(\d{2}[:\ue03a]\d{2}) \uf8f0/g, "$1").replace(/[,;]/g, " \uF8F1 ").replace(/[\s\uf8f0\uf8f1"')\]]+$/u, "");
-    s = s.replace(/\?/g, " ? ").replace(/[\p{Zs}\p{Zl}\p{Zp}\s]+/gu, " ");
-    s = s.replace(/[!"'(),.:;*_\-/\[\]{}…·•«»]/g, " ");
-    s = s.replace(/[]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 57344));
+    s = s.replace(/\bno\.\s?(\d)/g, "number $1").replace(/\bpu\b/g, "polling unit");
+    s = s.replace(/(?<=[\p{L}\p{M}\p{N}])[./_\-'](?=[\p{L}\p{N}])|(?<=\d)[:,](?=\d)/gu, (c) => String.fromCharCode(57344 + c.charCodeAt(0)));
+    s = s.replace(/(?<![.!…])[.!…]+(?=[\s"')\]]|$)/g, " \uF8F0 ").replace(/(\d{2}[:\ue03a]\d{2}) \uf8f0/g, "$1").replace(/[,;]/g, " \uF8F1 ");
+    s = s.replace(/(?<=\s)-{1,3}(?=\s)/g, " ").replace(/(?<=[\p{L}\p{N}):]):(?=\s|$)/gu, " ");
+    let end = s.length;
+    while (end > 0 && /[\s\uf8f0\uf8f1\uf8f2]/.test(s[end - 1])) end--;
+    s = s.slice(0, end);
+    s = s.replace(/([^\p{L}\p{M}\p{N}\s\ue000-\uf8ff])/gu, " $1 ");
+    s = s.replace(/[\ue000-\ue0ff]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 57344));
+    s = s.replace(/\uf8ea(\d+)\uf8eb/g, (_m, i) => `\uF8EA${links[+i]}\uF8EB`);
     return s.replace(/\s+/g, " ").trim();
   }
   function allCheckCodes(raw) {
-    return [...raw.normalize("NFKC").matchAll(new RegExp(CHECK_CODE_RE.source, "gi"))].map((m) => `TB-${m[1].toUpperCase()}`);
+    return [...showCode(raw).matchAll(new RegExp(CHECK_CODE_RE.source, "gi"))].map((m) => `TB-${m[1].toUpperCase()}`);
   }
   function isHarmlessCopy(signed, raw, checkCode) {
     const own = allCheckCodes(signed);
+    const like = { emoji: new Set([...signed.normalize("NFKC").matchAll(DECORATION)].map((m) => emojiName(m[0]))), lines: cleanCopy(signed).includes("\n") };
     const days = (t) => cleanCopy(t).match(WEEKDAYS)?.length ?? 0;
-    return days(raw) <= days(signed) && exactForm(signed) === exactForm(raw) && allCheckCodes(raw).every((c) => c === checkCode || own.includes(c));
+    return days(raw) <= days(signed) && exactForm(signed, like) === exactForm(raw, like) && allCheckCodes(raw).every((c) => c === checkCode || own.includes(c));
+  }
+
+  // ../src/lib/similarity.ts
+  var NUM_HASHES = 128;
+  var BANDS = 32;
+  var ROWS = NUM_HASHES / BANDS;
+  var SHINGLE = 5;
+  function shingles(normalized, k = SHINGLE) {
+    const s = ` ${normalized} `;
+    const out = /* @__PURE__ */ new Set();
+    if (s.length <= k) {
+      out.add(s);
+      return out;
+    }
+    for (let i = 0; i <= s.length - k; i++) out.add(s.slice(i, i + k));
+    return out;
+  }
+  function jaccard(a, b) {
+    let inter = 0;
+    for (const x of a) if (b.has(x)) inter++;
+    const union = a.size + b.size - inter;
+    return union === 0 ? 0 : inter / union;
+  }
+  function containment(a, b) {
+    if (a.size === 0) return 0;
+    let inter = 0;
+    for (const x of a) if (b.has(x)) inter++;
+    return inter / a.size;
+  }
+  function wordDiff(original, forwarded) {
+    const changed = (d) => d.some((x) => x.op !== "same");
+    const byWord = diffTokens(tokenize(original), tokenize(forwarded));
+    if (changed(byWord)) return byWord;
+    const asWritten = (s, lower) => s.normalize("NFC").replace(/\r\n?/g, "\n").replace(/\s*\n\s*/g, " \u21B5 ").trim().split(/\s+/).filter(Boolean).map((text) => ({ text, key: lower ? text.toLowerCase() : text }));
+    const byMark = diffTokens(asWritten(original, true), asWritten(forwarded, true));
+    return changed(byMark) ? byMark : diffTokens(asWritten(original, false), asWritten(forwarded, false));
+  }
+  function diffTokens(a, b) {
+    const n = a.length;
+    const m = b.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i2 = n - 1; i2 >= 0; i2--)
+      for (let j2 = m - 1; j2 >= 0; j2--)
+        dp[i2][j2] = a[i2].key === b[j2].key ? dp[i2 + 1][j2 + 1] + 1 : Math.max(dp[i2 + 1][j2], dp[i2][j2 + 1]);
+    const ops = [];
+    let i = 0;
+    let j = 0;
+    while (i < n && j < m) {
+      if (a[i].key === b[j].key) {
+        ops.push({ op: "same", text: b[j].text });
+        i++;
+        j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        ops.push({ op: "removed", text: a[i].text });
+        i++;
+      } else {
+        ops.push({ op: "added", text: b[j].text });
+        j++;
+      }
+    }
+    while (i < n) ops.push({ op: "removed", text: a[i++].text });
+    while (j < m) ops.push({ op: "added", text: b[j++].text });
+    const merged = [];
+    for (const o of ops) {
+      const last = merged[merged.length - 1];
+      if (last && last.op === o.op) last.text += ` ${o.text}`;
+      else merged.push({ ...o });
+    }
+    return merged;
   }
 
   // tools/phone-rules.mjs
@@ -173,4 +395,20 @@
   );
   globalThis.harmlessCopy = (signed, raw, code) => isHarmlessCopy(signed, raw, code);
   globalThis.bareCode = (raw) => isBareCheckCode(raw) ? extractCheckCode(raw) : null;
+  globalThis.normalizeText = (raw) => normalize(raw);
+  globalThis.findCode = (raw) => extractCheckCode(raw);
+  globalThis.nearest = (query, listJSON, threshold) => {
+    const sh = shingles(query);
+    let best = -1, top = -1;
+    JSON.parse(listJSON).forEach((t, i) => {
+      const c = shingles(t);
+      const score = Math.max(jaccard(sh, c), sh.size >= 40 ? containment(sh, c) * 0.95 : 0);
+      if (score >= threshold && score > top) {
+        best = i;
+        top = score;
+      }
+    });
+    return best;
+  };
+  globalThis.diffWords = (signed, received) => JSON.stringify(wordDiff(signed, received));
 })();
