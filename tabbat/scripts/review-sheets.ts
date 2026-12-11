@@ -93,7 +93,9 @@ export async function rowsFor(lang: ReviewLang, root: string): Promise<Row[]> {
     leaves(t[lang], "", mine);
     for (const k of new Set([...en.keys(), ...mine.keys()])) add(section, `${name}${k ? `.${k}` : ""}`, en.get(k) ?? "(no English text)", mine.get(k), "", src);
   };
-  const I18N = "src/lib/i18n.ts", SEED = "src/lib/seed-data.ts";
+  const I18N = "src/lib/i18n.ts";
+  // The first 8 live in seed-data.ts; the AI-drafted ones added on 11 December 2026 in factchecks-synthetic.ts.
+  const SEED = (f: { reviewerId: string }) => (f.reviewerId === "seed:ai-drafted" ? "src/lib/factchecks-synthetic.ts" : "src/lib/seed-data.ts");
 
   // 1-2. Everything in i18n.ts, big words first. New language tables are found automatically.
   table("1. Big answer words", "BIG_WORDS", i18n.BIG_WORDS, I18N);
@@ -107,16 +109,16 @@ export async function rowsFor(lang: ReviewLang, root: string): Promise<Row[]> {
 
   // 4. Fact-checks.
   for (const f of SEED_FACTCHECKS) {
-    add("4. Fact-check answers (synthetic)", `${f.id}.summary`, f.summary.en, f.summary[lang], f.summary[lang] ? "" : "Voters see the English text instead.", SEED);
+    add("4. Fact-check answers (synthetic)", `${f.id}.summary`, f.summary.en, f.summary[lang], f.summary[lang] ? "" : "Voters see the English text instead.", SEED(f));
   }
   for (const f of SEED_FACTCHECKS)
     f.variants.forEach((v, i) => {
-      if (v.lang === lang) add("5. Sample rumours used for matching (invented; do not forward)", `${f.id}.variant${i + 1}`, `Main claim, not word for word: ${f.claim}`, v.text, "Does it sound like something a person would really forward?", SEED);
+      if (v.lang === lang) add("5. Sample rumours used for matching (invented; do not forward)", `${f.id}.variant${i + 1}`, `Main claim, not word for word: ${f.claim}`, v.text, "Does it sound like something a person would really forward?", SEED(f));
     });
 
   // 6. Signed sample notices and draft templates.
   for (const m of SEED_MESSAGES)
-    if (m.lang === lang) for (const k of ["title", "text"] as const) add("6. Sample notices and staff draft templates", `${m.key}.${k}`, NOTICE_MEANING[m[k]] ?? "(English meaning needed; text has changed)", m[k], "Synthetic notice, not from INEC.", SEED);
+    if (m.lang === lang) for (const k of ["title", "text"] as const) add("6. Sample notices and staff draft templates", `${m.key}.${k}`, NOTICE_MEANING[m[k]] ?? "(English meaning needed; text has changed)", m[k], "Synthetic notice, not from INEC.", "src/lib/seed-data.ts");
   for (const withNotice of [false, true]) {
     const ev = withNotice ? [{ issuer: { shortName: "{issuer}", name: "{issuer}" }, checkCode: "{code}", title: "{title}", text: "{text}" }] : [];
     const d = await draftDebunk({ claim: "{claim}", lang, evidence: ev } as unknown as DraftIn);

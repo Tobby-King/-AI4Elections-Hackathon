@@ -62,6 +62,7 @@ export function db(): Db {
   if (!withPublic.has(d)) {
     withPublic.add(d);
     addPublicFactChecks(d);
+    addMissingSeedFactChecks(d);
   }
   return d;
 }
@@ -84,6 +85,19 @@ function addPublicFactChecks(d: Db) {
   if (!missing.length && !removed) return;
   d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
   if (removed) audit(d, "system", "public-factchecks.removed", undefined, `${removed} public fact-check(s) removed: no recorded permission, or switched off`);
+  d.save();
+}
+
+/**
+ * A store seeded before the invented archive grew (11 December 2026) gets the
+ * new invented fact-checks too. Only missing ids are added; nothing is changed or removed.
+ */
+function addMissingSeedFactChecks(d: Db) {
+  const have = new Set(d.state.factChecks.map((f) => f.id));
+  const missing = SEED_FACTCHECKS.filter((f) => !have.has(f.id));
+  if (!missing.length) return;
+  d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
+  audit(d, "system", "seed-factchecks.added", undefined, `${missing.length} invented fact-check(s) added to the archive`);
   d.save();
 }
 
