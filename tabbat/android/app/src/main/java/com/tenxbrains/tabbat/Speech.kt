@@ -35,8 +35,17 @@ object Speaker {
     }
 }
 
+/** Where the answer came from, when there was no connection. */
+fun Checked.savedNote(): String? {
+    val at = savedAt ?: return null
+    val base = "No connection. Checked against the signed list saved on ${SavedList.show(at)}."
+    return if (stale) "$base That list is ${SavedList.days(at)} days old, so newer notices or withdrawals may be missing." else base
+}
+
 /** What the answer says, in plain sentences, for reading aloud and sharing. */
-fun Checked.spoken(): String {
+fun Checked.spoken(): String = listOfNotNull(answerText(), savedNote()).joinToString(" ")
+
+private fun Checked.answerText(): String {
     val r = result
     return when (val p = proof) {
         is LocalProof.Failed -> "Not confirmed. ${p.why} Do not treat this message as official."

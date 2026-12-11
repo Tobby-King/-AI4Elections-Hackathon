@@ -45,6 +45,8 @@ struct RegistryScreen: View {
     @State private var tamper = false
     @State private var rewritten = false
     @State private var error: String?
+    /// Set when the server could not be reached and the list shown is the copy saved on this phone.
+    @State private var savedAt: Date?
     private let from = "20 February 2027", to = "27 February 2027"
 
     var body: some View {
@@ -64,6 +66,10 @@ struct RegistryScreen: View {
                             Image(systemName: reg.ok ? "checkmark.seal.fill" : "exclamationmark.triangle.fill").accessibilityHidden(true)
                             Text(reg.ok ? "Chain intact" : "Chain broken")
                         }.font(.title3.bold()).foregroundStyle(reg.ok ? Color.brand : Color.bad).accessibilityIdentifier("chain").fixedSize(horizontal: false, vertical: true)
+                        if let savedAt {
+                            Label("No connection. This is the copy saved on \(SavedList.show(savedAt)), checked again on this phone.\(SavedList.isStale(savedAt) ? " It is over 7 days old, so newer notices or withdrawals may be missing." : "")", systemImage: "wifi.slash")
+                                .font(.subheadline).foregroundStyle(SavedList.isStale(savedAt) ? Color.warn : Color.ink2).accessibilityIdentifier("savedCopy")
+                        }
                         Text(reg.ok ? "This phone checked all \(reg.entries.count) entries and signatures." : "\(tamper ? "Simulated. " : "")Entry #\(reg.problems[safe: 0]?.seq ?? 0): \(reg.problems.prefix(2).map(\.text).joined(separator: ", ")).")
                     } else { ProgressView() }
                 } footer: { Note("Keys and issuers are invented for the demo. \(Self.pinNote)") }
@@ -97,8 +103,13 @@ struct RegistryScreen: View {
     }
 
     @MainActor private func load() async {
-        do { json = try await Client.shared.registryJSON(); error = nil; build() }
-        catch { self.error = error.localizedDescription; reg = nil }
+        do { json = try await Client.shared.registryJSON(); error = nil; savedAt = nil; build() }
+        catch {
+            // With no connection, show the saved copy. It is checked again here, never saved again.
+            if let rules = try? PhoneRules(), let copy = SavedList.load(server: Settings.server, rules: rules) {
+                json = copy.registry.source; savedAt = copy.savedAt; self.error = nil; build()
+            } else { self.error = error.localizedDescription; reg = nil }
+        }
     }
     private func build() {
         guard let json else { return }
@@ -107,9 +118,9 @@ struct RegistryScreen: View {
             if tamper, let spot = j.range(of: from) { j.replaceSubrange(spot, with: to) }
             let r = try Registry(json: j, rules: PhoneRules())
             reg = r
-            if !tamper {
+            if !tamper && savedAt == nil {
                 rewritten = !Pin.matches(r, server: Settings.server)
-                if r.ok && !rewritten { Pin.save(r, server: Settings.server) }
+                if r.ok && !rewritten { Pin.save(r, server: Settings.server); SavedList.keep(r, server: Settings.server) }
             }
         } catch { self.error = error.localizedDescription }
     }
@@ -175,7 +186,7 @@ struct SettingsScreen: View {
                     Text("Matching misses most known rumours: the final test found 11 of 144. “In review” does not mean true or false.")
                 }
                 Section {
-                    Text("The text you check is sent to the server set above. Text that matches nothing is partly redacted and kept for 30 days by default. Names and addresses may remain. This phone keeps ticket codes, settings and a marker of the last signed list. It does not save messages.")
+                    Text("The text you check is sent to the server set above. Text that matches nothing is partly redacted and kept for 30 days by default. Names and addresses may remain. This phone keeps ticket codes, settings, a marker of the last signed list, and a copy of the last signed list that passed its checks, for checking with no connection. That list holds only public signed notices. It does not save messages.")
                 } header: { Note("Privacy") } footer: {
                     VStack(alignment: .leading, spacing: 6) { Note("Tabbat \(version)"); DemoNotice() }.padding(.top, 8)
                 }
@@ -189,7 +200,7 @@ struct SettingsScreen: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text(ask == "tickets" ? "The ticket codes on this phone will be deleted. You can still look a ticket up if you have its code." : "The phone will trust the next list it downloads from this server, as on first use.")
+                Text(ask == "tickets" ? "The ticket codes on this phone will be deleted. You can still look a ticket up if you have its code." : "The phone will trust the next list it downloads from this server, as on first use. The saved copy for checking with no connection is deleted too.")
             }
         }
     }

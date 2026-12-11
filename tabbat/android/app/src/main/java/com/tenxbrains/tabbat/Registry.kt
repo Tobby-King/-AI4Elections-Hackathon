@@ -18,11 +18,25 @@ import java.security.MessageDigest
 import java.time.Instant
 import java.util.Base64
 
+/** The server's text rules, as the phone runs them. PhoneRules is the real one; unit tests use a stand-in. */
+interface TextRules {
+    suspend fun harmlessCopy(signed: String, raw: String, code: String): Boolean
+    suspend fun bareCode(raw: String): String?
+    /** The cleaned text the server fingerprints (normalize in src/lib/normalize.ts). */
+    suspend fun normalize(raw: String): String
+    /** The first check code written in the text, as the server reads it. */
+    suspend fun findCode(raw: String): String?
+    /** Index of the closest cleaned text scoring at least [threshold], or null. */
+    suspend fun nearest(query: String, list: List<String>, threshold: Double): Int?
+    /** The words changed between a signed text and a received one. */
+    suspend fun diffWords(signed: String, received: String): List<DiffOp>
+}
+
 /**
  * Runs phone-rules.js, the server's own text rules, inside the app.
  * One sandbox and isolate per process, used by one call at a time, and made again if it dies.
  */
-class PhoneRules private constructor() {
+class PhoneRules private constructor() : TextRules {
     companion object {
         private val shared = PhoneRules()
         private val mutex = Mutex()
@@ -108,15 +122,34 @@ class PhoneRules private constructor() {
         return try { com.tenxbrains.tabbat.json.decodeFromString(entries, s) } catch (_: Exception) { throw TabbatError("Phone check failed.") }
     }
 
-    suspend fun harmlessCopy(signed: String, raw: String, code: String): Boolean =
+    override suspend fun harmlessCopy(signed: String, raw: String, code: String): Boolean =
         when (eval("String(harmlessCopy(${literal(signed)}, ${literal(raw)}, ${literal(code)}) === true)")) {
             "true" -> true
             "false" -> false
             else -> throw TabbatError("Phone check failed.")
         }
 
-    suspend fun bareCode(raw: String): String? {
-        val s = eval("(function () { var v = bareCode(${literal(raw)}); return typeof v === 'string' ? JSON.stringify(v) : 'null'; })()")
+    override suspend fun bareCode(raw: String): String? = maybeString("bareCode(${literal(raw)})")
+
+    override suspend fun findCode(raw: String): String? = maybeString("findCode(${literal(raw)})")
+
+    override suspend fun normalize(raw: String): String =
+        maybeString("normalizeText(${literal(raw)})") ?: throw TabbatError("Phone check failed.")
+
+    override suspend fun nearest(query: String, list: List<String>, threshold: Double): Int? {
+        val listJson = json.encodeToString(ListSerializer(String.serializer()), list)
+        val i = eval("String(nearest(${literal(query)}, ${literal(listJson)}, $threshold))").toIntOrNull() ?: throw TabbatError("Phone check failed.")
+        return i.takeIf { it in list.indices }
+    }
+
+    override suspend fun diffWords(signed: String, received: String): List<DiffOp> {
+        val s = eval("String(diffWords(${literal(signed)}, ${literal(received)}))")
+        return try { json.decodeFromString(ListSerializer(DiffOp.serializer()), s) } catch (_: Exception) { throw TabbatError("Phone check failed.") }
+    }
+
+    /** A JavaScript call that gives a string or null. */
+    private suspend fun maybeString(call: String): String? {
+        val s = eval("(function () { var v = $call; return typeof v === 'string' ? JSON.stringify(v) : 'null'; })()")
         if (s == "null") return null
         return try { json.decodeFromString(String.serializer(), s) } catch (_: Exception) { throw TabbatError("Phone check failed.") }
     }
@@ -207,7 +240,13 @@ class StatusIndex(entries: List<Entry>) {
     }
 }
 
-class Registry private constructor(val entries: List<Entry>, val problems: List<Problem>, private val rules: PhoneRules) {
+class Registry private constructor(
+    /** The signed list exactly as the server sent it, so a verified copy can be saved and checked again. */
+    val source: String,
+    val entries: List<Entry>,
+    val problems: List<Problem>,
+    private val rules: TextRules,
+) {
     /** The list was started by another registry operator than the one this app was built for. */
     val wrongKey: Boolean get() = problems.any { it.text == WRONG_KEY }
 
@@ -217,8 +256,12 @@ class Registry private constructor(val entries: List<Entry>, val problems: List<
         /** Same checks as verifyChain in src/lib/registry.ts, plus the built-in operator key. */
         suspend fun build(json: String, rules: PhoneRules, pinnedKey: String? = Pinning.operatorKey): Registry {
             val entries = rules.prepare(json)
-            return Registry(entries, check(entries, Pinning.clean(pinnedKey)), rules)
+            return Registry(json, entries, check(entries, Pinning.clean(pinnedKey)), rules)
         }
+
+        /** For tests on the computer, where phone-rules.js cannot run: entries already prepared, any text rules. */
+        internal fun of(entries: List<Entry>, rules: TextRules, pinnedKey: String? = null, source: String = ""): Registry =
+            Registry(source, entries, check(entries, Pinning.clean(pinnedKey)), rules)
 
         fun sha256(s: String): String =
             MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
@@ -299,6 +342,12 @@ class Registry private constructor(val entries: List<Entry>, val problems: List<
     /** Same rules as messageStatus in src/lib/registry.ts. */
     fun status(m: Entry, now: Instant = Instant.now()): String = statusIndex.status(m, now)
 
+    /** The newer notice that replaces this one, if one has taken effect. */
+    fun replacedBy(m: Entry, now: Instant = Instant.now()): Entry? = statusIndex.replacedBy(m, now)
+
+    /** The answer this list alone gives, with no server (see Offline). */
+    suspend fun offlineAnswer(sent: String, now: Instant = Instant.now()): VerifyResult = Offline.answer(this, rules, sent, now)
+
     fun issuerName(id: String): String =
         entries.lastOrNull { it.type == "issuer.register" && it.fields["issuerId"] == id }?.fields?.get("name") ?: id
 
@@ -333,5 +382,88 @@ class Registry private constructor(val entries: List<Entry>, val problems: List<
         } catch (_: Exception) {
             LocalProof.Failed("The phone could not compare the words.")
         }
+    }
+}
+
+/**
+ * Answers from the signed list alone, with no server: for a phone with no connection.
+ * It runs the server's first layer only: check codes, exact copies (with harmless changes) and altered copies,
+ * with the same text rules. It cannot find fact-checks or send a message to fact-checkers. Answers are in English.
+ * The caller proves the answer with prove(), exactly as it proves a server's answer.
+ */
+object Offline {
+    const val DISCLAIMER = "Checked on this phone against a saved copy of the signed list, with no connection. Fact-checks and review by people need a connection. Demo with invented data. Not INEC."
+    /** ALTERED_THRESHOLD in src/lib/tabbat.ts. A message carrying a notice's code needs less, as on the server. */
+    private const val ALTERED = 0.5
+    private const val ALTERED_WITH_CODE = 0.25
+    private const val LIMITS = "Offline, the phone can only find signed notices and their codes. It cannot look up fact-checks or send this to fact-checkers. That does not make the message false. Check again when you are online."
+
+    suspend fun answer(reg: Registry, rules: TextRules, sent: String, now: Instant = Instant.now()): VerifyResult {
+        val trace = ArrayList<VerifyResult.Step>()
+        fun step(s: String, r: String) { trace.add(VerifyResult.Step(1, s, r)) }
+        fun preferCurrent(es: List<Entry>): Entry? = es.lastOrNull { reg.status(it, now) == "current" } ?: es.lastOrNull()
+        fun byCode(code: String): Entry? = preferCurrent(reg.notices.filter { it.fields["checkCode"] == code })
+        fun pub(e: Entry): PublicMessage {
+            val name = reg.issuerName(e.actor)
+            val short = reg.entries.lastOrNull { it.type == "issuer.register" && it.fields["issuerId"] == e.actor }?.fields?.get("shortName") ?: name
+            return PublicMessage(
+                messageId = e.fields["messageId"] ?: "", checkCode = e.fields["checkCode"] ?: "", issuer = PublicIssuer(e.actor, name, short),
+                title = e.fields["title"] ?: "", text = e.fields["text"] ?: "", validFrom = e.fields["validFrom"] ?: "",
+                validUntil = e.fields["validUntil"] ?: "", signedAt = e.ts, status = reg.status(e, now), seq = e.seq,
+            )
+        }
+        fun answer(
+            outcome: Outcome, headline: String, body: String, code: String? = null, message: PublicMessage? = null,
+            current: PublicMessage? = null, reason: String? = null, diff: List<DiffOp>? = null,
+        ) = VerifyResult(
+            outcome = outcome, lang = Lang.EN, detected = VerifyResult.Detected(Lang.EN, certain = false, chosen = false),
+            headline = headline, body = body, checkCode = code ?: message?.checkCode, message = message, current = current,
+            outdatedReason = reason, diff = diff, trace = trace.toList(), disclaimer = DISCLAIMER,
+        )
+        /** Official, outdated or withdrawn, for a notice the message really is (or whose code was sent). */
+        fun proven(e: Entry): VerifyResult {
+            val m = pub(e)
+            val who = m.issuer.name
+            return when (m.status) {
+                "current" -> answer(Outcome.VERIFIED, "Official", "This is the signed wording of a notice from $who, and it is in force.", message = m)
+                "revoked" -> answer(Outcome.OUTDATED, "Withdrawn", "$who signed this notice, then withdrew it.", message = m, reason = "revoked")
+                "superseded" -> answer(Outcome.OUTDATED, "Outdated", "$who has replaced this notice with a newer one.", message = m,
+                    current = reg.replacedBy(e, now)?.let { pub(it) }, reason = "superseded")
+                "not-yet-valid" -> answer(Outcome.OUTDATED, "Not yet valid", "$who signed this notice, but it does not start until ${Dates.show(m.validFrom)}.", message = m, reason = "not-yet-valid")
+                else -> answer(Outcome.OUTDATED, "Outdated", "$who signed this notice, but it ended on ${Dates.show(m.validUntil)}.", message = m, reason = "expired")
+            }
+        }
+
+        rules.bareCode(sent)?.let { code ->
+            val e = byCode(code)
+            step("Check code", if (e == null) "$code is not in the saved list" else "$code found in the saved list")
+            return if (e == null) answer(Outcome.UNVERIFIED, "No match", "No signed notice in the list saved on this phone has the code $code. $LIMITS", code = code)
+            else proven(e)
+        }
+
+        val norm = rules.normalize(sent)
+        val fp = Registry.sha256(norm)
+        val found = if (norm.isEmpty()) emptyList() else reg.notices.filter { it.fields["fingerprint"] == fp }
+        val exact = preferCurrent(found.filter { rules.harmlessCopy(it.fields["text"] ?: "", sent, it.fields["checkCode"] ?: "") })
+        step("Exact wording", exact?.let { "same as ${it.fields["checkCode"]}" }
+            ?: found.firstOrNull()?.let { "nearly the same as ${it.fields["checkCode"]}" } ?: "no signed notice has these words")
+        if (exact != null) return proven(exact)
+
+        val all = reg.notices
+        val near = if (norm.isEmpty()) null else rules.nearest(norm, all.map { it.normalized ?: "" }, ALTERED)?.let { all[it] }
+        val codeNear = if (norm.isEmpty()) null else rules.findCode(sent)?.let { byCode(it) }
+            ?.takeIf { rules.nearest(norm, listOf(it.normalized ?: ""), ALTERED_WITH_CODE) != null }
+        step("Nearly the same", near?.let { "close to ${it.fields["checkCode"]}" } ?: "no signed notice is close")
+        val closest = found.firstOrNull() ?: near ?: codeNear
+        if (closest != null) {
+            val e = preferCurrent(reg.notices.filter { it.fields["fingerprint"] == closest.fields["fingerprint"] }) ?: closest
+            val m = pub(e)
+            step("Altered copy", "${m.checkCode}, but the wording differs")
+            val cur = if (m.status == "current") null else reg.replacedBy(e, now)?.let { pub(it) }
+            return answer(Outcome.ALTERED, "Altered", "This is not the signed wording of the notice from ${m.issuer.name}. Compare it with the signed notice below.",
+                message = m, current = cur, diff = rules.diffWords(m.text, sent))
+        }
+        step("Saved list", "no signed notice found")
+        return answer(Outcome.UNVERIFIED, "No match", "This message is not in the signed list saved on this phone. $LIMITS")
     }
 }

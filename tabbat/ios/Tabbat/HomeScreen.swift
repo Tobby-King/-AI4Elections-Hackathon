@@ -7,6 +7,8 @@ struct HomeScreen: View {
     @State private var reg: Registry?
     @State private var rewritten = false
     @State private var error: String?
+    /// When the server cannot be reached: when the signed list saved on this phone was fetched.
+    @State private var savedAt: Date?
     @State private var web: WebPage?
 
     var body: some View {
@@ -64,7 +66,15 @@ struct HomeScreen: View {
 
     @ViewBuilder private var status: some View {
         HStack(spacing: 10) {
-            if let error {
+            if let error, let savedAt {
+                VStack(alignment: .leading, spacing: 4) {
+                    line("Offline · signed list saved \(SavedList.show(savedAt))", "wifi.slash", SavedList.isStale(savedAt) ? .warn : .ink)
+                    Text(SavedList.isStale(savedAt) ? "Over 7 days old. Checks still work, but may miss newer notices." : "Checks still work with this copy.")
+                        .font(.footnote).foregroundStyle(Color.ink2)
+                }
+                Spacer()
+                Button("Retry") { self.error = nil; Task { await load() } }.foregroundStyle(Color.ink2).accessibilityHint(error)
+            } else if let error {
                 line("Can't reach the server", "exclamationmark.triangle.fill", .bad)
                 Spacer()
                 Button("Retry") { self.error = nil; Task { await load() } }.foregroundStyle(Color.ink2).accessibilityHint(error)
@@ -121,9 +131,13 @@ struct HomeScreen: View {
     @MainActor private func load() async {
         do {
             let r = try Registry(json: try await Client.shared.registryJSON(), rules: PhoneRules())
-            rewritten = !Pin.matches(r, server: Settings.server) // read-only: the Registry screen saves the pin
-            reg = r; error = nil
-        } catch { reg = nil; self.error = error.localizedDescription }
+            rewritten = !Pin.matches(r, server: Settings.server) // the Registry screen saves the pin
+            SavedList.keep(r, server: Settings.server) // only if it passed every check, for checking with no connection
+            reg = r; error = nil; savedAt = nil
+        } catch {
+            reg = nil; self.error = error.localizedDescription
+            savedAt = (try? PhoneRules()).flatMap { SavedList.load(server: Settings.server, rules: $0) }?.savedAt
+        }
     }
 }
 
