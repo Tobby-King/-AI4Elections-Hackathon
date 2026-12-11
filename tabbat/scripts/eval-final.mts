@@ -19,7 +19,7 @@ process.env.TABBAT_DATA_DIR = mkdtempSync(path.join(tmpdir(), "tabbat-eval-final
 delete process.env.TABBAT_EMBEDDINGS_URL;
 const opt = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const SET = opt("set") ?? "final";
-if (!["final", "final2", "final3"].includes(SET)) throw new Error("--set must be final, final2 or final3");
+if (!["final", "final2", "final3", "final4"].includes(SET)) throw new Error("--set must be final, final2, final3 or final4");
 const FINAL = path.resolve(`scripts/eval-sets/${SET}.jsonl`);
 const file = path.resolve(opt("file") ?? FINAL);
 const out = path.resolve(opt("out") ?? "docs");
