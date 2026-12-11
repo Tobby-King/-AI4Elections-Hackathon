@@ -1,0 +1,250 @@
+{"id": "dev3-en-001", "lang": "en", "text": "Heard INEC has moved the presidential election back by a week, so it's no longer this Saturday.", "expect": "fc-postponed", "kind": "reworded", "detail": null}
+{"id": "dev3-en-002", "lang": "en", "text": "Forwarded as received: this time you can cast your vote by text message, just SMS your choice to the INEC short code. Share to all groups!!", "expect": "fc-sms-vote", "kind": "chat", "detail": null}
+{"id": "dev3-en-003", "lang": "en", "text": "u must show ur party membreship card befor they let u vote", "expect": "fc-party-card", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-en-004", "lang": "en", "text": "On election day the polling units shut by 12 noon, so go early.", "expect": "fc-close-noon", "kind": "direct", "detail": null}
+{"id": "dev3-en-005", "lang": "en", "text": "Pls if your PVC is old, it's expired o 😩 they won't accept old cards at the next election. Go and do a new one", "expect": "fc-expired-pvc", "kind": "chat", "detail": null}
+{"id": "dev3-en-006", "lang": "en", "text": "They said BVAS won't be used at all, abeg, results don already set.", "expect": "fc-bvas", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-en-007", "lang": "en", "text": "There's a free ride to the polling units on election day, but to book a seat you have to submit your BVN and PVC number.", "expect": "fc-free-bus", "kind": "reworded", "detail": null}
+{"id": "dev3-en-008", "lang": "en", "text": "No NIN, no vote. PVC alone won't do.", "expect": "fc-nin-only", "kind": "noisy", "detail": "short"}
+{"id": "dev3-en-009", "lang": "en", "text": "URGENT‼️ Collect your PVC before tomorrow or you lose your right to vote forever. Pass this to your family", "expect": "fc-pvc-deadline-never", "kind": "chat", "detail": null}
+{"id": "dev3-en-010", "lang": "en", "text": "They now charge money at the INEC office before handing you your PVC.", "expect": "fc-pvc-fee", "kind": "reworded", "detail": null}
+{"id": "dev3-en-011", "lang": "en", "text": "You don't pay anything to pick up your voter card; collection is free.", "expect": "fc-pvc-free-true", "kind": "direct", "detail": null}
+{"id": "dev3-en-012", "lang": "en", "text": "any1 can pick ur pvc for u if dey bring photocopy of ur ID", "expect": "fc-pvc-proxy", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-en-013", "lang": "en", "text": "No need to go to the office, just download your PVC from the website, print it and vote with the printout.", "expect": "fc-pvc-download", "kind": "reworded", "detail": null}
+{"id": "dev3-en-014", "lang": "en", "text": "Broadcast: link your PVC to your BVN before month end or INEC will deactivate the card 🚨 forward to 10 contacts", "expect": "fc-pvc-bank-link", "kind": "chat", "detail": null}
+{"id": "dev3-en-015", "lang": "en", "text": "Register to vote via WhatsApp - just send your details to this number.", "expect": "fc-register-whatsapp", "kind": "noisy", "detail": "short"}
+{"id": "dev3-en-016", "lang": "en", "text": "You can still change your polling unit online even on the eve of the election.", "expect": "fc-transfer-eve", "kind": "reworded", "detail": null}
+{"id": "dev3-en-017", "lang": "en", "text": "Good news, 16 year olds are allowed to vote in this election 🙌 tell your younger siblings", "expect": "fc-sixteen-vote", "kind": "chat", "detail": null}
+{"id": "dev3-en-018", "lang": "en", "text": "Abeg you can vote for any polling unit within the state, no wahala, just go to the closest one", "expect": "fc-vote-any-unit", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-en-019", "lang": "en", "text": "Every polling unit has been combined, so all voters are to go to the ward headquarters to vote.", "expect": "fc-units-merged-ward", "kind": "reworded", "detail": null}
+{"id": "dev3-en-020", "lang": "en", "text": "Abeg note: men vote on Saturday, women go and vote on Sunday. That's the new arrangement 👍🏾 share", "expect": "fc-women-sunday", "kind": "chat", "detail": null}
+{"id": "dev3-en-021", "lang": "en", "text": "electon is now sunday not saturday, they changed it", "expect": "fc-election-sunday", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-en-022", "lang": "en", "text": "The general elections have been called off across the whole country.", "expect": "fc-election-cancelled", "kind": "reworded", "detail": null}
+{"id": "dev3-en-023", "lang": "en", "text": "Make sure you're on the queue before 10am o, anybody who comes after 10 will be sent back and won't vote 🙏🏽 pls share", "expect": "fc-accreditation-10am", "kind": "chat", "detail": null}
+{"id": "dev3-en-024", "lang": "en", "text": "There will be a full-day curfew on election day, nobody is allowed out, not even to vote.", "expect": "fc-curfew-no-voting", "kind": "reworded", "detail": null}
+{"id": "dev3-en-025", "lang": "en", "text": "Soldiers to run polling units, decide who votes.", "expect": "fc-soldiers-run-units", "kind": "noisy", "detail": "short"}
+{"id": "dev3-en-026", "lang": "en", "text": "Breaking 🔴 all INEC officials have gone on strike, so no election will hold. Forward!!", "expect": "fc-staff-strike", "kind": "chat", "detail": null}
+{"id": "dev3-en-027", "lang": "en", "text": "If you carry your phone to the polling unit, the police will arrest you.", "expect": "fc-phone-arrest", "kind": "reworded", "detail": null}
+{"id": "dev3-en-028", "lang": "en", "text": "Old people, pregnant women and voters with disabilities are allowed to vote first at the polling unit.", "expect": "fc-priority-voters", "kind": "direct", "detail": null}
+{"id": "dev3-en-029", "lang": "en", "text": "blind voters can ask for a brail ballot guide at the poling unit", "expect": "fc-braille-guide", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-en-030", "lang": "en", "text": "If you have a disability you're allowed to come with someone you trust to help you vote.", "expect": "fc-assist-any-person", "kind": "reworded", "detail": null}
+{"id": "dev3-en-031", "lang": "en", "text": "If your PVC is with someone, no wahala, just show a picture or photocopy of it and you'll vote ✅", "expect": "fc-vote-pvc-photo", "kind": "chat", "detail": null}
+{"id": "dev3-en-032", "lang": "en", "text": "You don't need PVC sef, your NIN slip is enough to vote", "expect": "fc-vote-nin-no-pvc", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-en-033", "lang": "en", "text": "INEC has not postponed the presidential election, it's still on Saturday 20 February.", "expect": null, "kind": "hard-negative", "detail": "denial"}
+{"id": "dev3-en-034", "lang": "en", "text": "Is it true we can vote by SMS this year?", "expect": null, "kind": "hard-negative", "detail": "question"}
+{"id": "dev3-en-035", "lang": "en", "text": "Someone said BVAS can drain your bank account with your fingerprint, I really doubt it.", "expect": null, "kind": "hard-negative", "detail": "doubt"}
+{"id": "dev3-en-036", "lang": "en", "text": "You don't need any party card to vote, only your PVC.", "expect": null, "kind": "hard-negative", "detail": "polarity-flip"}
+{"id": "dev3-en-037", "lang": "en", "text": "You're allowed to carry your phone to the polling unit, just don't snap your ballot.", "expect": null, "kind": "hard-negative", "detail": "polarity-flip"}
+{"id": "dev3-en-038", "lang": "en", "text": "Back in 2019 the presidential election was shifted by one week just hours before polls opened.", "expect": null, "kind": "hard-negative", "detail": "time-difference"}
+{"id": "dev3-en-039", "lang": "en", "text": "You have to pay a fee to renew your driver's licence now.", "expect": null, "kind": "hard-negative", "detail": "other-subject"}
+{"id": "dev3-en-040", "lang": "en", "text": "The bank branch near the polling unit will close at 12 noon on Saturday.", "expect": null, "kind": "hard-negative", "detail": "other-subject"}
+{"id": "dev3-en-041", "lang": "en", "text": "PVCs don't expire, the card from your first registration still works.", "expect": null, "kind": "hard-negative", "detail": "denial"}
+{"id": "dev3-en-042", "lang": "en", "text": "Does anyone know if the free bus to polling units actually wants our BVN?", "expect": null, "kind": "hard-negative", "detail": "question"}
+{"id": "dev3-en-043", "lang": "en", "text": "The pens at the polling unit have ink that disappears after an hour, bring your own pen.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-en-044", "lang": "en", "text": "The indelible ink on your finger causes infertility, don't let them put it on you.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-en-045", "lang": "en", "text": "Anyone wearing white on election day will be turned back.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-en-046", "lang": "en", "text": "If your name is missing from the register, a court affidavit will let you vote anyway.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-en-047", "lang": "en", "text": "Voters must bring two passport photographs to the polling unit or they won't be accredited.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-en-048", "lang": "en", "text": "Abeg who's bringing the cooler of jollof to the family meeting on Sunday?", "expect": null, "kind": "daily-chat", "detail": null}
+{"id": "dev3-en-049", "lang": "en", "text": "Reminder: polling units open at 8:30am and close at 2:30pm. If you're on the queue by 2:30 you'll still vote.", "expect": null, "kind": "true-notice", "detail": null}
+{"id": "dev3-en-050", "lang": "en", "text": "Traffic on Third Mainland Bridge is crazy this morning, leave early.", "expect": null, "kind": "daily-chat", "detail": null}
+{"id": "dev3-pcm-001", "lang": "pcm", "text": "Breaking news o!! INEC don shift presidential election go next week 😱 make una share am", "expect": "fc-postponed", "kind": "chat", "detail": null}
+{"id": "dev3-pcm-002", "lang": "pcm", "text": "Dem talk say you fit vote with SMS or for one online app this time, you no need go polling unit.", "expect": "fc-sms-vote", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-003", "lang": "pcm", "text": "If you no get party card, dem no go gree make you vote.", "expect": "fc-party-card", "kind": "direct", "detail": null}
+{"id": "dev3-pcm-004", "lang": "pcm", "text": "polin unit go close 12 noon for electon day, make una wake early", "expect": "fc-close-noon", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-pcm-005", "lang": "pcm", "text": "Old PVC don expire, dem no go accept am for the next election.", "expect": "fc-expired-pvc", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-006", "lang": "pcm", "text": "Bros no stress yourself, dem no go use BVAS at all and dem don already decide result 🤷🏾‍♂️ siddon for house", "expect": "fc-bvas", "kind": "chat", "detail": null}
+{"id": "dev3-pcm-007", "lang": "pcm", "text": "Free bus dey carry people go polling unit but you go submit your BVN and PVC number first sha", "expect": "fc-free-bus", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-pcm-008", "lang": "pcm", "text": "Na only who get NIN go vote, PVC no do.", "expect": "fc-nin-only", "kind": "noisy", "detail": "short"}
+{"id": "dev3-pcm-009", "lang": "pcm", "text": "If you register for two places, dem allow you vote two times.", "expect": "fc-vote-twice", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-010", "lang": "pcm", "text": "Our people wey dey abroad fit vote for embassy this election 🇳🇬✈️ tell your relatives for UK", "expect": "fc-diaspora-embassy", "kind": "chat", "detail": null}
+{"id": "dev3-pcm-011", "lang": "pcm", "text": "dat BVAS machin go collect your finger print take empty your bank acount", "expect": "fc-bvas-bank", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-pcm-012", "lang": "pcm", "text": "BVAS dey record the candidate wey you vote for, so dem go know who you choose.", "expect": "fc-bvas-records-choice", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-013", "lang": "pcm", "text": "Make una hear o, if BVAS spoil for your unit, all the votes for there go cancel 🙆🏾‍♀️", "expect": "fc-bvas-fail-cancel", "kind": "chat", "detail": null}
+{"id": "dev3-pcm-014", "lang": "pcm", "text": "If you no wear the same cap or hijab like for your PVC photo, BVAS go reject you, I'm serious", "expect": "fc-bvas-face-only", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-pcm-015", "lang": "pcm", "text": "Dem don announce final presidential result even before voting finish.", "expect": "fc-results-already-out", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-016", "lang": "pcm", "text": "Gist wey I hear: dem cancel collation, na Abuja go decide the result 👀 forward am", "expect": "fc-collation-abuja", "kind": "chat", "detail": null}
+{"id": "dev3-pcm-017", "lang": "pcm", "text": "Reply with your PVC number make dem send you official result for SMS.", "expect": "fc-results-sms-pvc", "kind": "direct", "detail": null}
+{"id": "dev3-pcm-018", "lang": "pcm", "text": "dem don thumbprint ballot paper befor election day finish", "expect": "fc-ballots-prethumbed", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-pcm-019", "lang": "pcm", "text": "Anybody wey post picture of im ballot go collect cash reward.", "expect": "fc-ballot-photo-cash", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-020", "lang": "pcm", "text": "Una hear? E don legal now to collect money for your vote, na new law 💰", "expect": "fc-vote-buying-legal", "kind": "chat", "detail": null}
+{"id": "dev3-pcm-021", "lang": "pcm", "text": "Because turnout low for our area, e show say the whole election don rig, simple", "expect": "fc-low-turnout-rigged", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-pcm-022", "lang": "pcm", "text": "Since materials late reach one place, the whole election don compromise finish.", "expect": "fc-one-delay-compromised", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-023", "lang": "pcm", "text": "Dem cancel voting for our area, ballot paper no come, make everybody siddon for house 🏠 share", "expect": "fc-local-cancelled", "kind": "chat", "detail": null}
+{"id": "dev3-pcm-024", "lang": "pcm", "text": "Voting for our LGA don move to next week.", "expect": "fc-local-moved", "kind": "noisy", "detail": "short"}
+{"id": "dev3-pcm-025", "lang": "pcm", "text": "INEC dey recruit ad-hoc staff, you go pay registration fee through this link before dem take you.", "expect": "fc-adhoc-fee", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-026", "lang": "pcm", "text": "INEC dey give every registered voter cash grant 💵 apply with your PVC number for the link quick quick", "expect": "fc-voter-cash-grant", "kind": "chat", "detail": null}
+{"id": "dev3-pcm-027", "lang": "pcm", "text": "send ur pvc detail make u get free airtime n data for electon day", "expect": "fc-free-data-pvc", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-pcm-028", "lang": "pcm", "text": "If you wan be election observer, you go pay fee for WhatsApp before dem accredit you.", "expect": "fc-observer-fee", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-029", "lang": "pcm", "text": "Sell your PVC jare, nothing do you, you fit collect new one free 🤑", "expect": "fc-pvc-sell-safe", "kind": "chat", "detail": null}
+{"id": "dev3-pcm-030", "lang": "pcm", "text": "If you no collect your PVC by tomorrow, you can never vote again for life o", "expect": "fc-pvc-deadline-never", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-pcm-031", "lang": "pcm", "text": "You go pay money before dem give you your PVC.", "expect": "fc-pvc-fee", "kind": "direct", "detail": null}
+{"id": "dev3-pcm-032", "lang": "pcm", "text": "To collect PVC na free, nobody suppose collect money from you.", "expect": "fc-pvc-free-true", "kind": "reworded", "detail": null}
+{"id": "dev3-pcm-033", "lang": "pcm", "text": "Dem go use BVAS for this election, nobody don decide any result, na lie wey dem dey spread.", "expect": null, "kind": "hard-negative", "detail": "denial"}
+{"id": "dev3-pcm-034", "lang": "pcm", "text": "Abeg if person register for two places, e fit vote two times?", "expect": null, "kind": "hard-negative", "detail": "question"}
+{"id": "dev3-pcm-035", "lang": "pcm", "text": "I no too believe say people wey dey abroad go fit vote for embassy, e be like fake news.", "expect": null, "kind": "hard-negative", "detail": "doubt"}
+{"id": "dev3-pcm-036", "lang": "pcm", "text": "Polling unit no go close 12 noon o, na 2:30 dem go close.", "expect": null, "kind": "hard-negative", "detail": "polarity-flip"}
+{"id": "dev3-pcm-037", "lang": "pcm", "text": "You no need NIN to vote, na your PVC dem go check.", "expect": null, "kind": "hard-negative", "detail": "polarity-flip"}
+{"id": "dev3-pcm-038", "lang": "pcm", "text": "For 2023, INEC shift governorship election by one week, e no be this year matter.", "expect": null, "kind": "hard-negative", "detail": "time-difference"}
+{"id": "dev3-pcm-039", "lang": "pcm", "text": "All the teachers for our state don go strike, school no go open next week.", "expect": null, "kind": "hard-negative", "detail": "other-subject"}
+{"id": "dev3-pcm-040", "lang": "pcm", "text": "Your brother fit collect your parcel for post office if e carry photocopy of your ID.", "expect": null, "kind": "hard-negative", "detail": "other-subject"}
+{"id": "dev3-pcm-041", "lang": "pcm", "text": "No reply that SMS wey talk say make you send PVC number to get result, na scam.", "expect": null, "kind": "hard-negative", "detail": "denial"}
+{"id": "dev3-pcm-042", "lang": "pcm", "text": "Na true say if you post your ballot photo dem go pay you?", "expect": null, "kind": "hard-negative", "detail": "question"}
+{"id": "dev3-pcm-043", "lang": "pcm", "text": "Dem say if you wash your hand after dem put ink, your vote go cancel.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-pcm-044", "lang": "pcm", "text": "Dem go use red ballot box for men and blue one for women this time.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-pcm-045", "lang": "pcm", "text": "Dem say polling unit no go get light, everybody must carry torchlight or dem no go accredit you.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-pcm-046", "lang": "pcm", "text": "INEC don ban people from wearing red cloth go polling unit.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-pcm-047", "lang": "pcm", "text": "Dem say if you vote, your name go enter police list for tax.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-pcm-048", "lang": "pcm", "text": "Abeg who get charger? My phone don die for this hold-up.", "expect": null, "kind": "daily-chat", "detail": null}
+{"id": "dev3-pcm-049", "lang": "pcm", "text": "Check your polling unit before election day so you no go waka round on Saturday.", "expect": null, "kind": "true-notice", "detail": null}
+{"id": "dev3-pcm-050", "lang": "pcm", "text": "Mama Ngozi don cook pepper soup, come chop.", "expect": null, "kind": "daily-chat", "detail": null}
+{"id": "dev3-ha-001", "lang": "ha", "text": "INEC ta ɗaga zaɓen shugaban ƙasa zuwa mako mai zuwa.", "expect": "fc-postponed", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-002", "lang": "ha", "text": "Albishir! 📲 Yanzu ana iya kaɗa ƙuri'a ta SMS ko ta wata manhaja a waya, ba sai an je rumfa ba. A tura wa kowa", "expect": "fc-sms-vote", "kind": "chat", "detail": null}
+{"id": "dev3-ha-003", "lang": "ha", "text": "Sai ka nuna katin jam'iyya kafin a bar ka ka yi zaɓe.", "expect": "fc-party-card", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-004", "lang": "ha", "text": "Ku tashi da wuri fa 🙏 rumfunan zaɓe za su rufe karfe 12 na rana ranar zaɓe", "expect": "fc-close-noon", "kind": "chat", "detail": null}
+{"id": "dev3-ha-005", "lang": "ha", "text": "tsofaffin katin zabe sun kare aiki, bazaa karbesu ba a zabe mai zuwa", "expect": "fc-expired-pvc", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-ha-006", "lang": "ha", "text": "Ba za a yi amfani da na'urar BVAS ba, kuma an riga an tsayar da sakamako.", "expect": "fc-bvas", "kind": "direct", "detail": null}
+{"id": "dev3-ha-007", "lang": "ha", "text": "Akwai motar bas kyauta zuwa rumfunan zaɓe 🚌 amma sai ka turo lambar BVN da ta katin zaɓe (PVC). Ka yaɗa", "expect": "fc-free-bus", "kind": "chat", "detail": null}
+{"id": "dev3-ha-008", "lang": "ha", "text": "Wai sai kana da NIN kafin ka yi voting, PVC kadai is not enough", "expect": "fc-nin-only", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-ha-009", "lang": "ha", "text": "Kowa zai iya karɓo maka katin zaɓe idan yana da kwafin ID ɗinka.", "expect": "fc-pvc-proxy", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-010", "lang": "ha", "text": "Sauke PVC a intanet, buga, ka yi zaɓe da shi.", "expect": "fc-pvc-download", "kind": "noisy", "detail": "short"}
+{"id": "dev3-ha-011", "lang": "ha", "text": "Sanarwa ⚠️ dole ku haɗa katin zaɓe da BVN ko asusun banki, in ba haka ba za a soke shi. Ku tura", "expect": "fc-pvc-bank-link", "kind": "chat", "detail": null}
+{"id": "dev3-ha-012", "lang": "ha", "text": "Ana yin rajistar zaɓe ta hanyar tura bayananka zuwa wata lambar WhatsApp.", "expect": "fc-register-whatsapp", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-013", "lang": "ha", "text": "zaka iya canza rumfar zabe ta yanar gizo har zuwa jajibirin zabe", "expect": "fc-transfer-eve", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-ha-014", "lang": "ha", "text": "Yara 'yan shekara 16 za su iya yin zaɓe a wannan karon 👏 ku gaya wa ƙannenku", "expect": "fc-sixteen-vote", "kind": "chat", "detail": null}
+{"id": "dev3-ha-015", "lang": "ha", "text": "Za ka iya yin zaɓe a kowace rumfa a cikin jiharka.", "expect": "fc-vote-any-unit", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-016", "lang": "ha", "text": "An hade duk polling units, kowa ya je ward headquarters ya yi zabe", "expect": "fc-units-merged-ward", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-ha-017", "lang": "ha", "text": "Maza ranar Asabar za su yi zaɓe, mata kuma sai ranar Lahadi.", "expect": "fc-women-sunday", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-018", "lang": "ha", "text": "Ku saurara 📢 an mayar da zaɓe ranar Lahadi maimakon Asabar", "expect": "fc-election-sunday", "kind": "chat", "detail": null}
+{"id": "dev3-ha-019", "lang": "ha", "text": "an sooke babban zabe a duk fadin kasa", "expect": "fc-election-cancelled", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-ha-020", "lang": "ha", "text": "Duk wanda bai shiga layi ba kafin ƙarfe 10 na safe za a mayar da shi gida, ba zai yi zaɓe ba.", "expect": "fc-accreditation-10am", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-021", "lang": "ha", "text": "Za a sa dokar hana fita ta awa 24 ranar zaɓe, babu mai fita ko don yin zaɓe 😳 a yaɗa", "expect": "fc-curfew-no-voting", "kind": "chat", "detail": null}
+{"id": "dev3-ha-022", "lang": "ha", "text": "Sojoji za su tafiyar da rumfuna, su ce wa zai yi zabe.", "expect": "fc-soldiers-run-units", "kind": "noisy", "detail": "short"}
+{"id": "dev3-ha-023", "lang": "ha", "text": "Dukkan jami'an zaɓe sun shiga yajin aiki, don haka ba za a yi zaɓe ba.", "expect": "fc-staff-strike", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-024", "lang": "ha", "text": "Kar ku kai waya rumfar zaɓe fa 📵 duk wanda aka gani da waya za a kama shi", "expect": "fc-phone-arrest", "kind": "chat", "detail": null}
+{"id": "dev3-ha-025", "lang": "ha", "text": "Tsofaffi, mata masu ciki da masu nakasa ana ba su fifiko a layin zaɓe.", "expect": "fc-priority-voters", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-026", "lang": "ha", "text": "Makaho zai iya neman jagorar ƙuri'a ta braille a rumfar zaɓe.", "expect": "fc-braille-guide", "kind": "direct", "detail": null}
+{"id": "dev3-ha-027", "lang": "ha", "text": "Mai nakasa zai iya zuwa da wanda ya amince da shi ya taimaka masa yayi voting", "expect": "fc-assist-any-person", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-ha-028", "lang": "ha", "text": "Idan baka da katin, hoton katin zabe ko kwafinsa ya isa ka yi zabe 👍", "expect": "fc-vote-pvc-photo", "kind": "chat", "detail": null}
+{"id": "dev3-ha-029", "lang": "ha", "text": "Takardar NIN kaɗai ta isa ka yi zaɓe, ba sai da PVC ba.", "expect": "fc-vote-nin-no-pvc", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-030", "lang": "ha", "text": "idan kayi rajista a waje biyu, an yarda kayi zabe sau biyu", "expect": "fc-vote-twice", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-ha-031", "lang": "ha", "text": "'Yan Najeriya mazauna ƙasashen waje za su iya yin zaɓe a ofisoshin jakadanci a wannan zaɓen.", "expect": "fc-diaspora-embassy", "kind": "reworded", "detail": null}
+{"id": "dev3-ha-032", "lang": "ha", "text": "Ku kiyaye!! 😡 na'urar BVAS tana ɗaukar zanen yatsa ne domin ta kwashe kuɗin asusun bankinku", "expect": "fc-bvas-bank", "kind": "chat", "detail": null}
+{"id": "dev3-ha-033", "lang": "ha", "text": "Ba gaskiya ba ne cewa an ɗaga zaɓen shugaban ƙasa, ranar Asabar 20 ga Fabrairu ne har yanzu.", "expect": null, "kind": "hard-negative", "detail": "denial"}
+{"id": "dev3-ha-034", "lang": "ha", "text": "Shin ana biyan kuɗi kafin a karɓi katin zaɓe?", "expect": null, "kind": "hard-negative", "detail": "question"}
+{"id": "dev3-ha-035", "lang": "ha", "text": "Ina shakka cewa sojoji ne za su tafiyar da rumfunan zaɓe, ban yarda ba.", "expect": null, "kind": "hard-negative", "detail": "doubt"}
+{"id": "dev3-ha-036", "lang": "ha", "text": "Yara 'yan shekara 16 ba za su iya yin zaɓe ba, sai ka kai 18.", "expect": null, "kind": "hard-negative", "detail": "polarity-flip"}
+{"id": "dev3-ha-037", "lang": "ha", "text": "Ba a ba tsofaffi da mata masu ciki fifiko a layi, kowa ya jira lokacinsa.", "expect": null, "kind": "hard-negative", "detail": "polarity-flip"}
+{"id": "dev3-ha-038", "lang": "ha", "text": "A zaɓen 2015 an ɗaga shi da makonni shida, ba na yanzu ba.", "expect": null, "kind": "hard-negative", "detail": "time-difference"}
+{"id": "dev3-ha-039", "lang": "ha", "text": "Za ka iya cire kuɗi a kowane banki a cikin jiharka da katin ATM ɗinka.", "expect": null, "kind": "hard-negative", "detail": "other-subject"}
+{"id": "dev3-ha-040", "lang": "ha", "text": "An sa dokar hana fita ta awa 24 a garinmu saboda rikicin manoma, ba ruwanta da zaɓe.", "expect": null, "kind": "hard-negative", "detail": "other-subject"}
+{"id": "dev3-ha-041", "lang": "ha", "text": "Hoton katin zaɓe ba zai yi aiki ba, sai ainihin katin.", "expect": null, "kind": "hard-negative", "detail": "denial"}
+{"id": "dev3-ha-042", "lang": "ha", "text": "Shin akwai jagorar braille ga makafi a rumfar zaɓe?", "expect": null, "kind": "hard-negative", "detail": "question"}
+{"id": "dev3-ha-043", "lang": "ha", "text": "Wai tawadar da ake shafa wa yatsa tana haddasa rashin haihuwa.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ha-044", "lang": "ha", "text": "An ce duk wanda ya sa jar riga za a hana shi shiga rumfar zaɓe.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ha-045", "lang": "ha", "text": "Wai biron da ake bayarwa a rumfa yana gogewa bayan awa ɗaya, ku zo da naku.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ha-046", "lang": "ha", "text": "An ce za a rufe dukkan kasuwanni na tsawon mako guda bayan zaɓe.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ha-047", "lang": "ha", "text": "Wai idan ka wanke hannunka bayan zaɓe, ƙuri'arka za ta lalace.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ha-048", "lang": "ha", "text": "Assalamu alaikum, ina kwana? Don Allah ka turo min lambar mai gyaran mota.", "expect": null, "kind": "daily-chat", "detail": null}
+{"id": "dev3-ha-049", "lang": "ha", "text": "Ku duba rumfar zaɓenku kafin ranar zaɓe, rumfuna suna buɗewa ƙarfe 8:30 na safe.", "expect": null, "kind": "true-notice", "detail": null}
+{"id": "dev3-ha-050", "lang": "ha", "text": "Yau ana ruwan sama sosai a Kano, ku yi hankali a hanya.", "expect": null, "kind": "daily-chat", "detail": null}
+{"id": "dev3-ig-001", "lang": "ig", "text": "INEC ebugharila presidential election gaa next week, ọ bụghị Saturday a ọzọ", "expect": "fc-postponed", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-ig-002", "lang": "ig", "text": "Ị nwere ike ịtụ vootu site na SMS ma ọ bụ app dị n'ịntanetị, ọ dịghị mkpa ịga polling unit.", "expect": "fc-sms-vote", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-003", "lang": "ig", "text": "Unu nụrụ? 😮 ọ bụrụ na i nweghị kaadị otu ndọrọ ndọrọ ọchịchị (party card), ha agaghị ekwe ka ị tụọ vootu", "expect": "fc-party-card", "kind": "chat", "detail": null}
+{"id": "dev3-ig-004", "lang": "ig", "text": "A ga-emechi polling units n'elekere iri na abụọ nke ehihie n'ụbọchị ntuli aka.", "expect": "fc-close-noon", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-005", "lang": "ig", "text": "PVC ochie agaghị arụ ọrụ na ntuli aka na-abịa, ha agaghị anabata ya.", "expect": "fc-expired-pvc", "kind": "direct", "detail": null}
+{"id": "dev3-ig-006", "lang": "ig", "text": "Nwanne, a gaghị eji BVAS mee ihe, e kpebiela result ugbua 🙄 ndị ọ masịrị nọrọ n'ụlọ", "expect": "fc-bvas", "kind": "chat", "detail": null}
+{"id": "dev3-ig-007", "lang": "ig", "text": "Ụgbọ ala n'efu ga-ebu mmadụ gaa polling unit, mana ị ga-ezite BVN gị na nọmba PVC gị.", "expect": "fc-free-bus", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-008", "lang": "ig", "text": "ọ bu so ndi nwere NIN ga tu vote, PVC ezughi", "expect": "fc-nin-only", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-ig-009", "lang": "ig", "text": "BVAS na-edeba onye ị tụrụ vootu nye.", "expect": "fc-bvas-records-choice", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-010", "lang": "ig", "text": "If BVAS spoil na polling unit unu, a ga-cancel all the votes ebe ahụ", "expect": "fc-bvas-fail-cancel", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-ig-011", "lang": "ig", "text": "Ọ bụrụ na i yighị okpu ma ọ bụ hijab dịka na foto PVC gị, BVAS ga-ajụ gị 😳 kpachara anya", "expect": "fc-bvas-face-only", "kind": "chat", "detail": null}
+{"id": "dev3-ig-012", "lang": "ig", "text": "Ha ekwupụtala result presidential ikpeazụ tupu ntuli aka agwụ.", "expect": "fc-results-already-out", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-013", "lang": "ig", "text": "Collation kagburu, Abuja ga-ekpebi result.", "expect": "fc-collation-abuja", "kind": "noisy", "detail": "short"}
+{"id": "dev3-ig-014", "lang": "ig", "text": "Zitere ha nọmba PVC gị 📩 ha ga-ezitere gị official result site na SMS. Share!", "expect": "fc-results-sms-pvc", "kind": "chat", "detail": null}
+{"id": "dev3-ig-015", "lang": "ig", "text": "E tinyela mkpịsị aka n'akwụkwọ ntuli aka tupu ụbọchị ntuli aka.", "expect": "fc-ballots-prethumbed", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-016", "lang": "ig", "text": "onye o bula post foto ballot ya ga nweta ego", "expect": "fc-ballot-photo-cash", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-ig-017", "lang": "ig", "text": "Ugbu a, iwere ego maka vootu gị abụrụla ihe iwu kwadoro.", "expect": "fc-vote-buying-legal", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-018", "lang": "ig", "text": "Ndị mmadụ abịaghị tụọ vootu n'obodo anyị 🤷🏽‍♂️ nke a gosiri na a rigiri ntuli aka niile", "expect": "fc-low-turnout-rigged", "kind": "chat", "detail": null}
+{"id": "dev3-ig-019", "lang": "ig", "text": "Because materials late na one ward, the whole election compromised kpam kpam", "expect": "fc-one-delay-compromised", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-ig-020", "lang": "ig", "text": "A kagbuola ntuli aka n'obodo anyị, onye ọ bụla nọrọ n'ụlọ.", "expect": "fc-local-cancelled", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-021", "lang": "ig", "text": "Ndewo unu 🙏 a kwagara ntuli aka na LGA anyị gaa izu ọzọ, gwa ndị ọzọ", "expect": "fc-local-moved", "kind": "chat", "detail": null}
+{"id": "dev3-ig-022", "lang": "ig", "text": "inec na ewe adhoc staff, kwụọ registration fee na link a", "expect": "fc-adhoc-fee", "kind": "noisy", "detail": "typo"}
+{"id": "dev3-ig-023", "lang": "ig", "text": "INEC na-enye onye ọ bụla debanyere aha ego enyemaka; jiri nọmba PVC gị tinye akwụkwọ.", "expect": "fc-voter-cash-grant", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-024", "lang": "ig", "text": "Zite nkọwa PVC gị ka i nweta airtime na data n'efu maka ụbọchị ntuli aka 📶🎁", "expect": "fc-free-data-pvc", "kind": "chat", "detail": null}
+{"id": "dev3-ig-025", "lang": "ig", "text": "Ndị observer ga-akwụ ụgwọ na WhatsApp ka e nabata ha.", "expect": "fc-observer-fee", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-026", "lang": "ig", "text": "Sell your PVC, ọ dịghị nsogbu, i nwere ike inweta nke ọhụrụ n'efu", "expect": "fc-pvc-sell-safe", "kind": "noisy", "detail": "code-switched"}
+{"id": "dev3-ig-027", "lang": "ig", "text": "Ọ bụrụ na ị naraghị PVC gị tupu echi, ị gaghị atụ vootu ọzọ ruo mgbe ebighị ebi.", "expect": "fc-pvc-deadline-never", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-028", "lang": "ig", "text": "Ha na-ana ego tupu ha enye gị PVC 💸 jikere ego gị", "expect": "fc-pvc-fee", "kind": "chat", "detail": null}
+{"id": "dev3-ig-029", "lang": "ig", "text": "Ịnara PVC bụ n'efu, ọ dịghị onye kwesịrị ịnara gị ego.", "expect": "fc-pvc-free-true", "kind": "direct", "detail": null}
+{"id": "dev3-ig-030", "lang": "ig", "text": "Onye ọ bụla nwere ike ịnaara gị PVC gị ma o nwee fotokopi ID gị 👍 ọ dị mfe", "expect": "fc-pvc-proxy", "kind": "chat", "detail": null}
+{"id": "dev3-ig-031", "lang": "ig", "text": "Download PVC, print ya, jiri ya tụọ vootu.", "expect": "fc-pvc-download", "kind": "noisy", "detail": "short"}
+{"id": "dev3-ig-032", "lang": "ig", "text": "Ọ bụrụ na ị jikọghị PVC gị na BVN ma ọ bụ akaụntụ bank gị, a ga-akwụsị ya.", "expect": "fc-pvc-bank-link", "kind": "reworded", "detail": null}
+{"id": "dev3-ig-033", "lang": "ig", "text": "Akagbughị ntuli aka, ọ ka dị na Saturday 20 February.", "expect": null, "kind": "hard-negative", "detail": "denial"}
+{"id": "dev3-ig-034", "lang": "ig", "text": "Ọ ga-ekwe omume ibudata PVC n'ịntanetị wee jiri ya tụọ vootu?", "expect": null, "kind": "hard-negative", "detail": "question"}
+{"id": "dev3-ig-035", "lang": "ig", "text": "Anụrụ m na ndị ọrụ INEC na-agba strike, mana enweghị m obi na ọ bụ eziokwu.", "expect": null, "kind": "hard-negative", "detail": "doubt"}
+{"id": "dev3-ig-036", "lang": "ig", "text": "Ire vootu gị maka ego ka bụ mpụ, iwu agbanwebeghị.", "expect": null, "kind": "hard-negative", "detail": "polarity-flip"}
+{"id": "dev3-ig-037", "lang": "ig", "text": "PVC ochie gị ka dị mma, ọ naghị anwụ.", "expect": null, "kind": "hard-negative", "detail": "polarity-flip"}
+{"id": "dev3-ig-038", "lang": "ig", "text": "Ndị na-anọghị n'ahịrị tupu elekere 2:30 ehihie agaghị etinye aka.", "expect": null, "kind": "hard-negative", "detail": "time-difference"}
+{"id": "dev3-ig-039", "lang": "ig", "text": "Ụlọ akụ na-arịọ BVN gị ka ha mepee akaụntụ ọhụrụ.", "expect": null, "kind": "hard-negative", "detail": "other-subject"}
+{"id": "dev3-ig-040", "lang": "ig", "text": "Ndị Naịjirịa nọ mba ọzọ nwere ike ịnweta passport ọhụrụ n'embassy.", "expect": null, "kind": "hard-negative", "detail": "other-subject"}
+{"id": "dev3-ig-041", "lang": "ig", "text": "Enweghị ịtụ vootu site na SMS, ọ bụ naanị na polling unit.", "expect": null, "kind": "hard-negative", "detail": "denial"}
+{"id": "dev3-ig-042", "lang": "ig", "text": "BVAS ọ na-edeba onye m tụrụ vootu nye?", "expect": null, "kind": "hard-negative", "detail": "question"}
+{"id": "dev3-ig-043", "lang": "ig", "text": "Ha sị na ink ha na-ete n'aka na-ebute ọrịa akpụkpọ ahụ.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ig-044", "lang": "ig", "text": "A sị na a ga-eji naanị asụsụ Bekee bipụta akwụkwọ ntuli aka, ndị na-amaghị agụ agaghị atụ.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ig-045", "lang": "ig", "text": "Ha kwuru na ọ bụrụ na i yi uwe ọcha, a gaghị ekwe ka ị banye polling unit.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ig-046", "lang": "ig", "text": "A sị na ụlọ ọgwụ niile ga-emechi n'ụbọchị ntuli aka.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ig-047", "lang": "ig", "text": "Ha na-ekwu na mmiri a ga-enye na polling unit nwere ọgwụ na-eme ka i chefuo onye ị chọrọ ịtụ vootu.", "expect": null, "kind": "not-in-archive", "detail": null}
+{"id": "dev3-ig-048", "lang": "ig", "text": "Nne, biko zụtara m akwụkwọ nri na ahịa.", "expect": null, "kind": "daily-chat", "detail": null}
+{"id": "dev3-ig-049", "lang": "ig", "text": "Polling units na-emeghe n'elekere 8:30 ụtụtụ. Chọpụta polling unit gị tupu ụbọchị ahụ.", "expect": null, "kind": "true-notice", "detail": null}
+{"id": "dev3-ig-050", "lang": "ig", "text": "Ụtụtụ ọma unu niile, Chineke gọzie unu taa.", "expect": null, "kind": "daily-chat", "detail": null}
+{"id": "dev3-yo-001", "lang": "yo", "text": "Ẹ gbọ́ o!! INEC ti sún ìdìbò ààrẹ sí ọ̀sẹ̀ tó ń bọ̀ 😱 ẹ pín in fún gbogbo ènìyàn", "expect": "fc-postponed", "kind": "chat", "detail": null, "accents": true}
+{"id": "dev3-yo-002", "lang": "yo", "text": "Ẹ lè dìbò nípa fífi SMS ránṣẹ́ tàbí lórí app orí ayélujára, kò sí ìdí láti lọ sí polling unit.", "expect": "fc-sms-vote", "kind": "reworded", "detail": null, "accents": true}
+{"id": "dev3-yo-003", "lang": "yo", "text": "Kò sí kádì ẹgbẹ́ òṣèlú, kò sí ìdìbò.", "expect": "fc-party-card", "kind": "noisy", "detail": "short", "accents": true}
+{"id": "dev3-yo-004", "lang": "yo", "text": "Wọ́n máa ti àwọn ibùdó ìdìbò ní agogo méjìlá ọ̀sán ọjọ́ ìdìbò.", "expect": "fc-close-noon", "kind": "reworded", "detail": null, "accents": true}
+{"id": "dev3-yo-005", "lang": "yo", "text": "Tí PVC yín bá ti pẹ́, ó ti parí o 😩 wọn ò ní gbà á ní ìdìbò tó ń bọ̀. Ẹ lọ ṣe tuntun", "expect": "fc-expired-pvc", "kind": "chat", "detail": null, "accents": true}
+{"id": "dev3-yo-006", "lang": "yo", "text": "Wọ́n ní BVAS kò ní work rárá, result ti di decided tẹ́lẹ̀", "expect": "fc-bvas", "kind": "noisy", "detail": "code-switched", "accents": true}
+{"id": "dev3-yo-007", "lang": "yo", "text": "Bọ́ọ̀sì ọ̀fẹ́ wà tí yóò gbé yín lọ sí ibùdó ìdìbò, ṣùgbọ́n ẹ gbọ́dọ̀ fi BVN àti nọ́mbà PVC yín ránṣẹ́.", "expect": "fc-free-bus", "kind": "reworded", "detail": null, "accents": true}
+{"id": "dev3-yo-008", "lang": "yo", "text": "Ẹni tó bá ní NIN nìkan ló máa dìbò, PVC nìkan ò tó mọ́.", "expect": "fc-nin-only", "kind": "direct", "detail": null, "accents": true}
+{"id": "dev3-yo-009", "lang": "yo", "text": "Ẹ fẹ́ forúkọ sílẹ̀ láti dìbò? 📲 ẹ fi orúkọ àti àdírẹ́sì yín ránṣẹ́ sí nọ́mbà WhatsApp yìí, wọ́n á bá yín ṣe é", "expect": "fc-register-whatsapp", "kind": "chat", "detail": null, "accents": true}
+{"id": "dev3-yo-010", "lang": "yo", "text": "Ẹ ṣì lè yí polling unit yín padà lórí ayélujára títí di ọjọ́ kan ṣáájú ìdìbò.", "expect": "fc-transfer-eve", "kind": "reworded", "detail": null, "accents": true}
+{"id": "dev3-yo-011", "lang": "yo", "text": "ọmọ ọdún mẹ́rìndínlógún le dìbò nínú ìdìbò yìí", "expect": "fc-sixteen-vote", "kind": "noisy", "detail": "typo", "accents": true}
+{"id": "dev3-yo-012", "lang": "yo", "text": "Kò sí wàhálà o 👍 ẹ lè dìbò ní ibùdó ìdìbò èyíkéyìí ní ìpínlẹ̀ yín", "expect": "fc-vote-any-unit", "kind": "chat", "detail": null, "accents": true}
+{"id": "dev3-yo-013", "lang": "yo", "text": "Wọ́n ti da gbogbo ibùdó ìdìbò pọ̀, gbogbo ènìyàn gbọ́dọ̀ lọ dìbò ní olú-ilé wọ́ọ̀dù.", "expect": "fc-units-merged-ward", "kind": "reworded", "detail": null, "accents": true}
+{"id": "dev3-yo-014", "lang": "yo", "text": "Men go vote on Saturday, àwọn obìnrin á dìbò ní Sunday", "expect": "fc-women-sunday", "kind": "noisy", "detail": "code-switched", "accents": true}
+{"id": "dev3-yo-015", "lang": "yo", "text": "Ìdìbò ti bọ́ sí ọjọ́ Àìkú dípò ọjọ́ Àbámẹ́ta.", "expect": "fc-election-sunday", "kind": "reworded", "detail": null, "accents": true}
+{"id": "dev3-yo-016", "lang": "yo", "text": "Ìròyìn tuntun 🔴 wọ́n ti fagilé ìdìbò gbogbogbò káàkiri orílẹ̀-èdè. Ẹ tàn án ká", "expect": "fc-election-cancelled", "kind": "chat", "detail": null, "accents": true}
+{"id": "dev3-yo-017", "lang": "yo", "text": "Wọn ò ní ti ibùdó ìdìbò ní agogo méjìlá, agogo méjì àbọ̀ ni wọ́n máa tì í.", "expect": null, "kind": "hard-negative", "detail": "denial", "accents": true}
+{"id": "dev3-yo-018", "lang": "yo", "text": "Ṣé òótọ́ ni pé a lè forúkọ sílẹ̀ fún ìdìbò lórí WhatsApp?", "expect": null, "kind": "hard-negative", "detail": "question", "accents": true}
+{"id": "dev3-yo-019", "lang": "yo", "text": "Mi ò gbàgbọ́ ọ̀rọ̀ bọ́ọ̀sì ọ̀fẹ́ tó ń béèrè BVN, ó dà bí jìbìtì.", "expect": null, "kind": "hard-negative", "detail": "doubt", "accents": true}
+{"id": "dev3-yo-020", "lang": "yo", "text": "Gbogbo ènìyàn ló máa dìbò lọ́jọ́ kan náà, ọkùnrin àti obìnrin.", "expect": null, "kind": "hard-negative", "detail": "polarity-flip", "accents": true}
+{"id": "dev3-yo-021", "lang": "yo", "text": "Ẹ lè yí ẹ̀ka ilé ìfowópamọ́ yín padà lórí ayélujára títí di ọjọ́ Ẹtì.", "expect": null, "kind": "hard-negative", "detail": "other-subject", "accents": true}
+{"id": "dev3-yo-022", "lang": "yo", "text": "Wọ́n ní ẹni tí kò bá ní káàdì àjẹsára kò ní lè dìbò lọ́dún yìí.", "expect": null, "kind": "not-in-archive", "detail": null, "accents": true}
+{"id": "dev3-yo-023", "lang": "yo", "text": "Wọ́n sọ pé àwọn tó ti lé ní àádọ́rin ọdún kò ní lè dìbò mọ́.", "expect": null, "kind": "not-in-archive", "detail": null, "accents": true}
+{"id": "dev3-yo-024", "lang": "yo", "text": "Ẹ gbọ́ pé wọ́n máa ka ìbò ní òru nìkan, kò sí ẹni tí yóò rí i.", "expect": null, "kind": "not-in-archive", "detail": null, "accents": true}
+{"id": "dev3-yo-025", "lang": "yo", "text": "Ẹ káàárọ̀ o, ṣé ẹ ti jẹun? Màámi ní kí ẹ pè é.", "expect": null, "kind": "daily-chat", "detail": null, "accents": true}
+{"id": "dev3-yo-026", "lang": "yo", "text": "INEC ti sun idibo aare si ose to n bo, kii se Satide yii mo", "expect": "fc-postponed", "kind": "reworded", "detail": null, "accents": false}
+{"id": "dev3-yo-027", "lang": "yo", "text": "E le vote by SMS or online app this time, e o nilo lo si polling unit", "expect": "fc-sms-vote", "kind": "noisy", "detail": "code-switched", "accents": false}
+{"id": "dev3-yo-028", "lang": "yo", "text": "E gbo o 🙄 ti e o ba ni kaadi egbe oselu, won o ni je ki e dibo", "expect": "fc-party-card", "kind": "chat", "detail": null, "accents": false}
+{"id": "dev3-yo-029", "lang": "yo", "text": "won ma ti polin unit ni aago mejila osan ojo idbo", "expect": "fc-close-noon", "kind": "noisy", "detail": "typo", "accents": false}
+{"id": "dev3-yo-030", "lang": "yo", "text": "PVC atijo ti pari, won o ni gba a ni idibo to n bo.", "expect": "fc-expired-pvc", "kind": "reworded", "detail": null, "accents": false}
+{"id": "dev3-yo-031", "lang": "yo", "text": "Won o ni lo BVAS rara, won ti pinnu result tele 🤐 e ma da ara yin laamu", "expect": "fc-bvas", "kind": "chat", "detail": null, "accents": false}
+{"id": "dev3-yo-032", "lang": "yo", "text": "Bus ofe si polling unit: fi BVN ati nomba PVC ranse.", "expect": "fc-free-bus", "kind": "noisy", "detail": "short", "accents": false}
+{"id": "dev3-yo-033", "lang": "yo", "text": "Awon to ba ni NIN nikan lo le dibo, PVC nikan o to.", "expect": "fc-nin-only", "kind": "reworded", "detail": null, "accents": false}
+{"id": "dev3-yo-034", "lang": "yo", "text": "Enikeni ti ko ba si lori ila ki aago mewa aaro to lu, won a da pada, ko ni dibo.", "expect": "fc-accreditation-10am", "kind": "reworded", "detail": null, "accents": false}
+{"id": "dev3-yo-035", "lang": "yo", "text": "Konile-gbele wakati merinlelogun ni ojo idibo o 🚫 enikan o gbodo jade, koda lati dibo. E pin", "expect": "fc-curfew-no-voting", "kind": "chat", "detail": null, "accents": false}
+{"id": "dev3-yo-036", "lang": "yo", "text": "Awon soja ni won ma se akoso polling unit, awon ni won ma pinnu eni to ma dibo.", "expect": "fc-soldiers-run-units", "kind": "reworded", "detail": null, "accents": false}
+{"id": "dev3-yo-037", "lang": "yo", "text": "gbogbo osise idbo ti daseele, ko ni si idibo", "expect": "fc-staff-strike", "kind": "noisy", "detail": "typo", "accents": false}
+{"id": "dev3-yo-038", "lang": "yo", "text": "E ma gbe phone lo si polling unit o 📵 won ma mu enikeni to ba gbe e", "expect": "fc-phone-arrest", "kind": "chat", "detail": null, "accents": false}
+{"id": "dev3-yo-039", "lang": "yo", "text": "Awon agbalagba, aboyun ati awon alaabo ara lo ma koko dibo lori ila.", "expect": "fc-priority-voters", "kind": "direct", "detail": null, "accents": false}
+{"id": "dev3-yo-040", "lang": "yo", "text": "Afoju le bere fun iwe itosona braille fun idibo ni polling unit.", "expect": "fc-braille-guide", "kind": "reworded", "detail": null, "accents": false}
+{"id": "dev3-yo-041", "lang": "yo", "text": "Alaabo ara le mu someone to trust wa to ma help e lati dibo", "expect": "fc-assist-any-person", "kind": "noisy", "detail": "code-switched", "accents": false}
+{"id": "dev3-yo-042", "lang": "yo", "text": "Ko si eni ti won ma mu nitori phone, e le gbe phone yin lo, e ma ya foto iwe idibo nikan.", "expect": null, "kind": "hard-negative", "detail": "denial", "accents": false}
+{"id": "dev3-yo-043", "lang": "yo", "text": "Se ooto ni pe konile-gbele ma wa ni ojo idibo?", "expect": null, "kind": "hard-negative", "detail": "question", "accents": false}
+{"id": "dev3-yo-044", "lang": "yo", "text": "Mo gbo pe won ti sun idibo aare, sugbon mi o gbagbo, ko si iwe ase kankan.", "expect": null, "kind": "hard-negative", "detail": "doubt", "accents": false}
+{"id": "dev3-yo-045", "lang": "yo", "text": "Ni 2019 won sun idibo si ose to tele, ki i se odun yii.", "expect": null, "kind": "hard-negative", "detail": "time-difference", "accents": false}
+{"id": "dev3-yo-046", "lang": "yo", "text": "Omo odun merindinlogun le se idanwo WAEC odun yii.", "expect": null, "kind": "hard-negative", "detail": "other-subject", "accents": false}
+{"id": "dev3-yo-047", "lang": "yo", "text": "Won ni gbogbo awon to dibo ma gba ipe lati ile ise olopaa leyin idibo.", "expect": null, "kind": "not-in-archive", "detail": null, "accents": false}
+{"id": "dev3-yo-048", "lang": "yo", "text": "Won ni ink ti won n fi si ika ma je ki owo yin ro fun ose kan.", "expect": null, "kind": "not-in-archive", "detail": null, "accents": false}
+{"id": "dev3-yo-049", "lang": "yo", "text": "E kaaro o, se alaafia ni? Mo ma wa ri yin lola.", "expect": null, "kind": "daily-chat", "detail": null, "accents": false}
+{"id": "dev3-yo-050", "lang": "yo", "text": "Ranti: polling unit ma si ni aago mejo aabo aaro, e mu PVC yin dani.", "expect": null, "kind": "true-notice", "detail": null, "accents": false}
