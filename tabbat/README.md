@@ -116,7 +116,13 @@ More: [safety and limitations](docs/safety-and-limitations.md), [security check]
 
 Tabbat does not write sender phone numbers or chat IDs to its data files. Unmatched text is partly redacted and kept for 30 days by default. Please do not enter private details.
 
-`TABBAT_PUBLIC_DEMO=true` closes staff tools, posting, AI and voices. It is on in Docker and in the [hosted demo](docs/railway-deploy.md), and off locally. See the [deployment guide](docs/aws-deploy.md).
+`TABBAT_PUBLIC_DEMO=true` closes staff tools and posting, and switches off paid and outside services (Claude, X, WhatsApp, live search). Tabbat's own self-hosted model and voices are off too, unless `TABBAT_DEMO_OWN_AI=true`. It is on in Docker and in the [hosted demo](docs/railway-deploy.md), and off locally. See the [deployment guide](docs/aws-deploy.md).
+
+The hosted demo sets `TABBAT_DEMO_OWN_AI=true`, so its `/api/health` reports the model as connected and 28 voices available. The Check page reads answers aloud with Tabbat's own voices. Ask Tabbat still answers with its built-in rules, because the model scored below them. No public page sends text to the model.
+
+## Collectors that stay off
+
+The Monitoring code includes collectors for news feeds (RSS), Google News search, X search, public Telegram channel pages and a Playwright browser worker (`scripts/monitor-worker.mts`). They would collect headlines, post text, dates, view and like counts, pictures, and page text and screenshots. **They are off by default, off in the hosted demo, and must stay off for the hackathon.** They run only with `MONITOR_LIVE_SEARCH=true`, and public demo mode removes that setting. Turning them on would need written permission from the organisers, a check of each site's terms and a data protection assessment. What each collects: [safety and limitations](docs/safety-and-limitations.md#collectors-that-stay-off). Test: `tests/collectors-off.test.ts`.
 
 ## AI use
 
