@@ -47,6 +47,19 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
 const ALL = SECTIONS.flatMap((s) => s.items);
 const TABS = ["/", "/check", "/phone", "/social"];
 
+function HomeStoreBadges() {
+  return (
+    <div className="navbar-download" role="img" aria-label="Download Tabbat. Coming soon on the Apple App Store and Google Play.">
+      <span className="navbar-download-copy"><strong>Download</strong><small>Coming soon</small></span>
+      <span className="navbar-download-platforms" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.12c.02 2.18 1.91 2.91 1.93 2.92-.02.05-.3 1.04-.99 2.06-.6.9-1.22 1.8-2.2 1.82-.96.02-1.27-.58-2.37-.58s-1.46.56-2.37.6c-.95.04-1.68-.97-2.29-1.87-1.25-1.82-2.2-5.15-.92-7.4a3.55 3.55 0 0 1 2.99-1.82c.93-.02 1.8.63 2.37.63.57 0 1.64-.78 2.77-.66.47.02 1.8.19 2.66 1.44-.07.04-1.59.93-1.58 2.86ZM14.55 6.63a3.47 3.47 0 0 0 .79-2.48 3.54 3.54 0 0 0-2.28 1.17 3.27 3.27 0 0 0-.81 2.4 2.92 2.92 0 0 0 2.3-1.09Z" /></svg>
+        <span className="navbar-download-divider">|</span>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 2.2c-.25.27-.4.68-.4 1.2v17.2c0 .52.15.93.4 1.2l9.1-9.8L3.4 2.2Zm1.25-.8L14.2 11l2.6-2.8-10.7-6.1a1.45 1.45 0 0 0-1.45-.7Zm11.25 10.8 2.4 2.6 2.1-1.2a1.8 1.8 0 0 0 0-3.2l-2-1.1-2.5 2.9Zm-1.7 1.8-9.6 8.6a1.4 1.4 0 0 0 1.5-.2l10.7-6.1-2.6-2.3Z" /></svg>
+      </span>
+    </div>
+  );
+}
+
 function isActive(path: string, href: string) {
   return href === "/" ? path === "/" : path.startsWith(href);
 }
@@ -139,7 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="shell">
       <nav className="sidebar" aria-label="Main">
-        <Link href="/" className="brand">
+        <Link href="/" className="brand" aria-label="Tabbat home">
           <span className="brand-logo"><TabbatMark size={22} color="#0b0f00" accent="#4e6e00" /></span>
           <span className="brand-name">Tabbat</span>
         </Link>
@@ -166,14 +179,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       <div className="main">
-        <aside className="demo-strip" aria-label="Demo notice">Demo. Made-up data, dates too. Not INEC. Do not share private details.</aside>
-        <header className="navbar" data-scrolled={scrolled}>
+        <header className="navbar" data-scrolled={scrolled} data-home={path === "/"}>
           <div className="navbar-inner">
             <Link href="/" className="navbar-mobile-brand" aria-label="Tabbat home">
               <span className="brand-logo" style={{ width: 32, height: 32, borderRadius: 10 }}><TabbatMark size={19} color="#0b0f00" accent="#4e6e00" /></span>
               <span className="brand-name" style={{ color: "var(--label)", fontSize: "1.15rem" }}>Tabbat</span>
             </Link>
             <span className="navbar-title" aria-hidden>{current?.label}</span>
+            {path === "/" && <HomeStoreBadges />}
             <div className="navbar-actions">
               <button className="btn btn-gray btn-sm btn-icon" onClick={toggleTheme} aria-label="Toggle light or dark mode">
                 <Icon name="moon" size={17} />
