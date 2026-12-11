@@ -4,9 +4,11 @@
 
 - **Track:** 1, Information Integrity (AI and Trustworthy Electoral Information)
 - **Team:** 10x Brains
-- **Live demo:** https://tabbat-production.up.railway.app/check (public demo mode: invented data, no sign-in, staff tools closed; [how it is hosted](tabbat/docs/railway-deploy.md))
+- **Live demo:** https://tabbat-production.up.railway.app/check (public demo mode: invented data, no sign-in, staff tools closed. Tabbat's own self-hosted model and voices are on; paid services are off. [How it is hosted](tabbat/docs/railway-deploy.md))
 - **Demo video (2:53):** [watch or download](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [release page with subtitles](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09). Narration is a computer voice.
 - **App folder:** [`tabbat/`](tabbat/). Full guide: [tabbat/README.md](tabbat/README.md)
+
+**Submission package, one click each:** [Live demo](https://tabbat-production.up.railway.app/check) · [Demo video](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [Problem statement](tabbat/docs/problem-statement.md) · [Methodology](tabbat/docs/methodology.md) · [Evaluation and evidence](tabbat/docs/evaluation-final2.md) · [Model card](tabbat/docs/model-card.md) · [Safety and limitations](tabbat/docs/safety-and-limitations.md) · [Datasheet](tabbat/docs/datasheet.md) · [Licence (MIT)](LICENSE) · [Full checklist](tabbat/docs/template-checklist.md)
 
 > **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up. Do not use Tabbat for real voting decisions.
 
@@ -47,7 +49,7 @@ npm run build
 
 ### With Docker
 
-The public demo setup runs the app and Caddy (a web server that adds HTTPS). Staff pages, AI, voices and outside channels are off in it.
+The public demo setup runs the app and Caddy (a web server that adds HTTPS). Staff pages, AI, voices and outside channels are off in it. (The hosted demo on Railway differs in one way: it also runs Tabbat's own model and voices, with `TABBAT_DEMO_OWN_AI=true`.)
 
 ```bash
 cd tabbat
@@ -119,6 +121,7 @@ Matching finds few claims, so most messages go to a person. That is safe, but sl
 
 - Nonpartisan. Tabbat does not favour any party or candidate.
 - No contact with live electoral systems such as INEC's IReV.
+- No scraping. The news, X, Telegram and browser collectors in the Monitoring code are off by default and in the live demo, and stay off for the hackathon ([what each would collect](tabbat/docs/safety-and-limitations.md#collectors-that-stay-off)).
 - Synthetic, public or authorised data only. The demo notices are invented.
 - People make every decision that matters. Tabbat never gives a true or false verdict on its own when it is unsure.
 - Limits are written down. See [safety and limitations](tabbat/docs/safety-and-limitations.md).

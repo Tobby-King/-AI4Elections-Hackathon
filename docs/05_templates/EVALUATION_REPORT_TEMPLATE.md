@@ -1,5 +1,7 @@
 # Evaluation Report: <project>
 
+> **Tabbat (team 10x Brains): this is the organisers' blank template, kept unchanged below. Our filled-in version is [tabbat/docs/evaluation-final2.md](../../tabbat/docs/evaluation-final2.md) (clean sealed matching test) and [tabbat/docs/evaluation-report.md](../../tabbat/docs/evaluation-report.md).** All submission files: [checklist](../../tabbat/docs/template-checklist.md).
+
 1. **Objective and success criteria** (link to track brief).
 2. **Test data:** source, size, how split, held-out guarantee, leakage checks.
 3. **Baselines:** simple rule/model you beat (or did not).
