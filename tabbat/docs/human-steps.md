@@ -103,3 +103,22 @@ Nothing here is needed for the public demo. These are for any real use, and for 
 - **Who:** the language reviewers, if they agree.
 - **What:** read the name lists and the "left out because they are also words" list in `src/lib/names.ts`, and the misses in [name-redaction.md](name-redaction.md). Add common names we missed; flag any listed name that is also an everyday word in their language.
 - [ ] Done by: ______ on ______
+
+## Adoption and user test
+
+Prepared 11 December 2026 by the Adoption & feasibility workstream. Nothing below has happened yet. Do not mark a step done until it has.
+
+| # | Step | Who | By when | Done |
+|---|---|---|---|---|
+| 1 | **Run the 15-minute user test** with 5 to 8 people, at least one a fact-checker or journalist: [kits/user-test.md](kits/user-test.md). Copy the sheet outside the project first. Then write the group summary, failures included, in `docs/user-test-results.md` | Team | Before Demo Day if possible | |
+| 2 | **Send the letter-of-interest request** below to one civil-society situation room or newsroom the team already knows. Check first that `/onboard` is live on the demo. Record only "sent", "replied yes", "replied no" or "no reply" here, never the person's name or address | Team lead | 12 December | |
+| 3 | If anyone replies yes, ask for their written letter on letterhead and keep it outside the repo. Mention it in the PR or docs only with their written permission | Team lead | When it arrives | |
+
+### Draft: letter-of-interest request (edit before sending)
+
+> Dear [name],
+>
+> We are 10x Brains, a team in the #AI4Elections Hackathon 2026. We built Tabbat, a free, nonpartisan tool that lets voters check whether an election message really came from the organisation it names. An organisation signs its own notices with a digital key; each notice gets a short check code that anyone can verify on the web (SMS and USSD are simulated in the prototype so far), and edited copies are caught. It does not need INEC: any trusted organisation, such as yours, can sign its own statements. You can try the whole flow in under a minute at https://tabbat-production.up.railway.app/onboard (a sandbox; nothing is saved). We are not asking for money or a commitment. We are asking whether you would write a short, non-binding letter saying you would consider piloting signed notices for your own statements in a future election, and what would stop you. Your answer, even a no, will shape what we build. Tabbat is a hackathon prototype, not an INEC service, and no party or campaign may use it.
+>
+> With thanks,
+> [your name], for 10x Brains
