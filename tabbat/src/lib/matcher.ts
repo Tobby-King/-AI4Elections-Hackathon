@@ -10,6 +10,18 @@
  * low, and typo robustness is weak. One typo per 25 letters cut recall from
  * 15.6% to 2.1%. Reworded and chat-style claims were not found (0 of 96).
  *
+ * Second route, 11 December 2026: the slot check (claim-slots.ts). For the 45
+ * AI-drafted fact-checks it accepts a reworded or chat-style message when every
+ * part of the claim is there, nothing is negated, denied, questioned or about
+ * another body, and at least SLOT_COVERAGE of the words are explained. It is
+ * OFF for the first 8 fact-checks: there it broke 100+ hand-written trick tests.
+ * Results: docs/evaluation-final3.md.
+ *
+ * No local embedding stage was added: the only offline multilingual model we
+ * tried (e5-small, Python service) needs a large new dependency in Node, and on
+ * development data it ranked well but could not be trusted to answer alone
+ * (docs/embedding-experiment.md).
+ *
  * Optional and experimental: with TABBAT_EMBEDDINGS_URL set, a multilingual
  * embedding service (services/embeddings, multilingual-e5-small) may propose
  * one more candidate. That candidate must pass the same strict check, so it
@@ -20,6 +32,7 @@
  * something false; no answer only costs a fact-checker's time.
  */
 import { checkClaim, foldForMatching, readMessage, studyFactCheck } from "./claim-check";
+import { readSlots, slotMatches } from "./claim-slots";
 import { normalize } from "./normalize";
 import type { FactCheck, Lang } from "./types";
 
@@ -30,6 +43,15 @@ import type { FactCheck, Lang } from "./types";
 export const MATCH_THRESHOLD = 0.28;
 /** Between these two, the archive match is shown to reviewers only as a hint. */
 export const HINT_THRESHOLD = 0.18;
+
+/**
+ * The slot check (claim-slots.ts) answers only when at least this share of the
+ * message's content words is explained by the claim. Chosen on development data
+ * only (dev3.jsonl and validation.jsonl, scripts/dev-match.mts --sweep): every bar
+ * from 0.35 to 0.50 gave 0 wrong answers and the same recall there, and we took
+ * the strictest of them. Never tuned on a sealed set.
+ */
+export const SLOT_COVERAGE = 0.5;
 
 /** The highest score a claim can have when the strict check says it is not the same claim. */
 const NOT_SAME_MAX = MATCH_THRESHOLD - 0.01;
@@ -75,12 +97,14 @@ export class ClaimMatcher {
   private df = new Map<string, number>();
   private byId = new Map<string, FactCheck>();
   private studied = new Map<string, ReturnType<typeof studyFactCheck>>();
+  private texts = new Map<string, string[]>();
 
-  constructor(factChecks: FactCheck[]) {
+  constructor(factChecks: FactCheck[], private slotBar = SLOT_COVERAGE) {
     const raw: { fc: FactCheck; lang: Lang; text: string; f: Map<string, number> }[] = [];
     for (const fc of factChecks) {
       this.byId.set(fc.id, fc);
       this.studied.set(fc.id, studyFactCheck(fc));
+      this.texts.set(fc.id, [fc.claim, ...fc.variants.map((v) => v.text)]);
       const variants = [{ lang: "en" as Lang, text: fc.claim }, ...fc.variants];
       for (const v of variants) raw.push({ fc, lang: v.lang, text: v.text, f: features(v.text, true) });
     }
@@ -121,7 +145,8 @@ export class ClaimMatcher {
         best.set(d.factCheckId, { factCheck: this.byId.get(d.factCheckId)!, score, matchedVariant: { lang: d.lang, text: d.text }, engine: "tfidf", same: false, reason: "" });
     }
     const msg = readMessage(text);
-    const out = [...best.values()].map((r) => this.judge(msg, r));
+    const slots = new Map(slotMatches(readSlots(text), this.texts).filter((x) => x.coverage >= this.slotBar).map((x) => [x.id, x]));
+    const out = [...best.values()].map((r) => this.judge(msg, r, slots.get(r.factCheck.id)));
     // Two different archived claims fit, or their ratings differ: not sure, so a person decides.
     const same = out.filter((r) => r.same);
     if (new Set(same.map((r) => r.factCheck.rating)).size > 1)
@@ -133,8 +158,10 @@ export class ClaimMatcher {
    * The score is not a probability. A claim that passes the strict check scores
    * from MATCH_THRESHOLD up to 1; any other stays below it and can only be a hint.
    */
-  private judge(msg: ReturnType<typeof readMessage>, r: MatchResult): MatchResult {
-    const c = checkClaim(msg, this.studied.get(r.factCheck.id)!);
+  private judge(msg: ReturnType<typeof readMessage>, r: MatchResult, slot?: { coverage: number; reason: string }): MatchResult {
+    let c = checkClaim(msg, this.studied.get(r.factCheck.id)!);
+    // The whole-sentence check failed, but every part of the claim is there and the message adds little that is unexplained.
+    if (!c.same && slot) c = { same: true, reason: slot.reason };
     const score = c.same ? MATCH_THRESHOLD + (1 - MATCH_THRESHOLD) * Math.min(1, r.score) : Math.min(r.score, NOT_SAME_MAX);
     return { ...r, same: c.same, reason: c.reason, score };
   }

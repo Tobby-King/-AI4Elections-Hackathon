@@ -54,10 +54,10 @@ const W: Record<string, string> = {
   BALLOT: "ballots?|ballot papers?|takardar zabe|takardun zabe|iwe idibo|akwukwo ntuli ?aka|ballot box",
   PHOTO: "photo\\w*|picture\\w*|pic|pics|selfie|snap\\w*|hoto\\w*|foto\\w*|aworan|ya aworan|see foto",
   POST: "post\\w*|upload\\w*|share|send|wallafa|tura|fi ranse|gbe si|zipu|zite",
-  UNIT: "polling units?|polling stations?|polin units?|poling units?|pu|pus|units?|rumfa\\w*|runfa\\w*|ibudo idibo|ibudo|ebe ntuli ?aka|ebe a na atu vootu|booth|polling booth",
+  UNIT: "polling units?|polling stations?|polin units?|poling units?|pu|pus|units?|rumfa\\w*|rumfu\\w*|runfa\\w*|ibudo idibo|ibudo|ebe ntuli ?aka|ebe a na atu vootu|booth|polling booth",
   WARD: "ward\\w*|wọọdu|woodu|wodu|mazab\\w*|ward headquarters|ward hq|olu ile",
-  MERGE: "merg\\w*|combin\\w*|join\\w*|hade\\w*|hada\\w*|da po|dapo|ko jo|jikota|jikọta|jikotara|jikoro|gbakoo|one place|all go",
-  ANY: "any|anywhere|whichever|nearest|closest|kowace|ko ina|kowanne|eyikeyi|ibikibi|ibi to ba wu|ebe obula|ebe o bula|nke obula|o bula",
+  MERGE: "da(?: \\w+){0,4} po|merg\\w*|combin\\w*|join\\w*|hade\\w*|hada\\w*|da po|dapo|ko jo|jikota|jikọta|jikotara|jikoro|gbakoo|one place|all go",
+  ANY: "eyikeyi\\w*|any|anywhere|whichever|nearest|closest|kowace|ko ina|kowanne|ibikibi|ibi to ba wu|ebe obula|ebe o bula|ebe ntuli aka obula",
   STATE: "state|jiha\\w*|ipinle\\w*|steeti|in your state|within",
   WOMEN: "women|woman|females?|mata|obinrin|umunwanyi|nwanyi|ndi nwanyi",
   MEN: "men|man|males?|maza|okunrin|umunwoke|nwoke|ndi nwoke",
@@ -138,6 +138,8 @@ interface Signature {
   slots: Slot[];
   /** Any of these means it is a different claim (another time, place, election or event). */
   conflict?: RegExp;
+  /** Written and measured, but switched off: see the note above the first 8. */
+  off?: boolean;
 }
 
 const s = (words: string, negative = false): Slot => ({ any: re(words), negative });
@@ -156,24 +158,28 @@ ha na ka nke a e unu anyi ya ndi onye niile ugbu biko ozo nwanne nwannem gi
 `.trim().split(/\s+/));
 
 const SIGS: Signature[] = [
-  // ---- the first 8 ----
-  { id: "fc-postponed", slots: [s("{ELECTION}|vote|ibo|zabe"), s("{POSTPONE}"), s("{NEXTWEEK}")], conflict: re("two weeks|2 weeks|three weeks|month|months|next year|2028|2019|2015|2023|governorship|governor\\w*|senate|primar\\w*|local government|lga|ward|our area|exam|match|wedding|rally|debate|school|meeting|makonni|wata|osu|onwa|gomina|gwamna|sunday|lahadi|aiku|uka") },
-  { id: "fc-sms-vote", slots: [s("{ELECTION}|vote|dibo|zabe|kuria|vootu"), s("{SMS}|online|app|apps|application|internet|website|manhaja\\w*|yanar gizo|ayelujara|intanet\\w*|phone|waya|foonu|ekwenti")], conflict: re("register\\w*|rajista\\w*|forukosile|results?|sakamako|esi|locate|find|check|transfer|news|pvc number|bvn") },
-  { id: "fc-party-card", slots: [s("party|jamiyya\\w*|egbe oselu|egbe|otu ndoro|pati|kaadi otu|otu"), s("card|katin|kaadi|kadi|kaadị|membership|id"), s("{ELECTION}|vote|dibo|zabe|kuria|vootu")] },
-  { id: "fc-close-noon", slots: [s("{UNIT}|polls|voting|zabe|idibo|ntuli ?aka"), s("clos\\w*|shut\\w*|end\\w*|stop\\w*|rufe|ti|tii|emechi|mechie|mechi|kpochi|over"), s("12|noon|midday|twelve|sha biyu|mejila|iri na abuo|etiti ehihie")] },
-  { id: "fc-expired-pvc", slots: [s("{PVC}"), s("old|expire\\w*|expiry|outdated|tsofaffin|tsohon|tsoho|tsofin|atijo|ti pe|ochie|gafere|kare|ti pari|pari|tey")], conflict: re("register\\w*|collect\\w*|fee|pay|money|free|still (?:valid|work|good)|does not expire|do not expire|no dey expire|naghi anwu|ba ya karewa|ko pari") },
-  { id: "fc-bvas", slots: [s("bvas|card reader|machine|na ?ura\\w*|ero|igwe"), s("not (?:be )?us\\w*|no (?:go )?use|not work|no work|ba za a yi amfani|ba za a yi amfani|ko ni lo|o ni lo|ko ni work|a gaghi eji|agaghi eji|gaghi eji|no be used|wont be used|will not be used|not going to be used|scrap\\w*|cancel\\w*|ban\\w*", true), s("{RESULTS}|result")] },
-  { id: "fc-free-bus", slots: [s("bus\\w*|ride|motor|transport|car|keke|mota\\w*|bas|boosi|bọọsi|ugbo ala|ugboala"), s("{BVN}"), s("{PVC}|pvc")] },
-  { id: "fc-nin-only", slots: [s("{NIN}"), s("only|alone|kadai|kawai|nikan|naani|nani|sai|so|na only|must|need|requir\\w*|no nin no vote|without|ba tare da|no get nin|gbodo|ga enwerịrị|ga enwerirị|ga enweriri|ma o bu na"), s("{ELECTION}|vote|dibo|zabe|vootu|votu|pvc")], conflict: re("no need|do not need|dont need|dont need|you no need|ba a bukatar|ko nilo|achoghi|not required|na your pvc|nin slip is enough|enough to vote|ya isa|to lati dibo|ezuola") },
+  // ---- the first 8: switched OFF ----
+  // These 8 keep only the strict whole-sentence check in claim-check.ts. With the
+  // slot check on, 100+ of the hand-written trick messages in tests/matching.test.ts
+  // (denials, other bodies, wishes, "nobody shifted...", polarity flips) got an
+  // answer. Their signatures stay here, measured and off, as a record.
+  { id: "fc-postponed", off: true, slots: [s("{ELECTION}|vote|ibo|zabe"), s("{POSTPONE}"), s("{NEXTWEEK}")], conflict: re("two weeks|2 weeks|three weeks|month|months|next year|2028|2019|2015|2023|governorship|governor\\w*|senat\\w*|house of reps|house of assembly|assembly|council\\w*|chairman\\w*|by ?election|re ?run|primar\\w*|local government|lga|ward|our area|exam|match|wedding|rally|debate|school|meeting|makonni|wata|osu|onwa|gomina|gwamna|sunday|lahadi|aiku|uka") },
+  { id: "fc-sms-vote", off: true, slots: [s("{ELECTION}|vote|dibo|zabe|kuria|vootu"), s("{SMS}|online|app|apps|application|internet|website|manhaja\\w*|yanar gizo|ayelujara|intanet\\w*|phone|waya|foonu|ekwenti")], conflict: re("wrong|problem\\w*|issue\\w*|cancel\\w*|spoil\\w*|hack\\w*|register\\w*|rajista\\w*|forukosile|results?|sakamako|esi|locate|find|check|transfer|news|pvc number|bvn") },
+  { id: "fc-party-card", off: true, slots: [s("party|jamiyya\\w*|egbe oselu|egbe|otu ndoro|pati|kaadi otu|otu"), s("card|katin|kaadi|kadi|kaadị|membership|id"), s("{ELECTION}|vote|dibo|zabe|kuria|vootu")], conflict: re("only (?:your )?pvc|need only|do not need|dont need|no need|not need|nobody (?:go |will )?ask|no voter is asked|ba a bukatar|ko nilo|achoghi|odighi onye|o dighi onye|belong") },
+  { id: "fc-close-noon", off: true, conflict: re("(?:unit|pu|ward|units|polling unit) \\d+|bank\\w*|branch|shop\\w*|market|office|school|kasuwa|banki|oja|ahia|ulo akwu|2 ?30|2:30|half past two|agogo meji abo|meji abo|karfe 2|elekere 2"), slots: [s("{UNIT}|polls|voting|zabe|idibo|ntuli ?aka"), s("clos\\w*|shut\\w*|end\\w*|stop\\w*|rufe|ti|tii|emechi|mechie|mechi|kpochi|over"), s("12|noon|midday|twelve|sha biyu|mejila|iri na abuo|etiti ehihie")] },
+  { id: "fc-expired-pvc", off: true, slots: [s("{PVC}"), s("old|expire\\w*|expiry|outdated|tsofaffin|tsohon|tsoho|tsofin|atijo|ti pe|ochie|gafere|kare|ti pari|pari|tey")], conflict: re("register\\w*|collect\\w*|fee|pay|money|free|still|si wulo|wulo|can still|fit still|zai iya|ka nwere ike|si le|does not expire|do not expire|dont expire|no dey expire|naghi anwu|ba ya karewa|ba ya lalacewa|ko pari|kii pari|ki i pari") },
+  { id: "fc-bvas", off: true, slots: [s("bvas|card reader|machine|na ?ura\\w*|ero|igwe"), s("not (?:be )?us\\w*|no (?:go )?use|not work|no work|ba za a yi amfani|ba za a yi amfani|ko ni lo|o ni lo|ko ni work|a gaghi eji|agaghi eji|gaghi eji|no be used|wont be used|will not be used|not going to be used|scrap\\w*|cancel\\w*|ban\\w*", true), s("{RESULTS}|result")] },
+  { id: "fc-free-bus", off: true, slots: [s("bus\\w*|ride|motor|transport|car|keke|mota\\w*|bas|boosi|bọọsi|ugbo ala|ugboala"), s("{BVN}"), s("{PVC}|pvc")] },
+  { id: "fc-nin-only", off: true, slots: [s("{NIN}"), s("only|alone|kadai|kawai|nikan|naani|nani|sai|so|na only|must|need|requir\\w*|no nin no vote|without|ba tare da|no get nin|gbodo|ga enwerịrị|ga enwerirị|ga enweriri|ma o bu na"), s("{ELECTION}|vote|dibo|zabe|vootu|votu|pvc")], conflict: re("no need|do not need|dont need|dont need|you no need|ba a bukatar|ko nilo|achoghi|not required|na your pvc|nin slip is enough|enough to vote|ya isa|to lati dibo|ezuola") },
   // ---- PVC and registration ----
   { id: "fc-pvc-deadline-never", slots: [s("{PVC}|card"), s("tomorrow|gobe|ola|echi|deadline|by friday|before|kafin|tupu"), s("never|forever|for life|lose (?:your )?right|no fit vote again|can not vote again|ba za ka sake|har abada|ko ni le dibo mo|titi lae|lailai|ebighi ebi|ma oli|ozo ma oli|lose|again for life|again|mo|ọzọ|ozo", true)], conflict: re("extend\\w*|still collect|can still|next window|later window") },
   { id: "fc-pvc-fee", slots: [s("{PVC}|card"), s("pay|paid|fee|fees|charge\\w*|money|naira|cash|kudi\\w*|biya\\w*|owo|san owo|sanwo|ego|ugwo|kwuo|\\d+k|n\\d+")], conflict: re("free|kyauta|ofe|n efu|nefu|efu|no pay|do not pay|dont pay|not pay|no money|ba a biya|ba biya|ko si owo|ko san|anaghi akwu|aghaghi ikwu|driver|licen[cs]e|passport|bank account|grant|reward|bvn|airtime|data|link|whatsapp|sell|buy") },
   { id: "fc-pvc-free-true", slots: [s("{PVC}|card"), s("free|kyauta|ofe|n efu|nefu|efu|no (?:need to )?pay|do not (?:have to )?pay|dont pay|not pay|nothing to pay|no money|pay nothing|ba a biya|ba biya|kyauta ne|ko si owo|e ko san|ko si san|anaghi akwu ugwo|onweghi ugwo|odighi ugwo|odighi onye kwesiri|nobody suppose collect money", true)], conflict: re("sell\\w*|buy|bus|ride|airtime|data|new one free") },
-  { id: "fc-pvc-proxy", slots: [s("{PVC}|card"), s("collect|pick|get|karba|karbo|karbi|gba|naara|nara|inara|ina"), s("photocopy|photo copy|copy|kwafi\\w*|fotokopi|eda|id|id card|identity")] },
+  { id: "fc-pvc-proxy", slots: [s("{PVC}|card"), s("collect|pick|get|karba|karbo|karbi|karbe|gba|naara|nara|inara|inaara|ina"), s("photocopy|photo copy|copy|kwafi\\w*|fotokopi|eda|id|id card|identity")] },
   { id: "fc-pvc-download", slots: [s("{PVC}|card"), s("{PRINT}"), s("{ELECTION}|vote|dibo|zabe|vootu|use")] },
   { id: "fc-pvc-bank-link", slots: [s("{PVC}|card"), s("{BVN}|bank|asusu\\w*|akaunt\\w*|account"), s("{LINKUP}|with|da|ati|na|so po|jikoghi|jikọghị")] },
   { id: "fc-register-whatsapp", slots: [s("{REGISTER}"), s("{WHATSAPP}")] },
-  { id: "fc-transfer-eve", slots: [s("transfer\\w*|change|canza|chanja|yi .{0,30}pada|gbanwe|igbanwe|move"), s("{UNIT}|polling|rumfa\\w*|ibudo"), s("{EVE}|election eve|eve of|even on|up to|until|till|har zuwa|titi di|ruo")], conflict: re("bank|ẹka ile|eka ile|branch|closed|close|weeks before|ended") },
+  { id: "fc-transfer-eve", slots: [s("you|your|ur|u|una|we|voters?|ka|ku|kana|kuna|e|yin|i|gi|unu|anyi|everyone|anybody"), s("transfer\\w*|change|canza|chanja|yi .{0,30}pada|gbanwe|igbanwe|move"), s("{UNIT}|polling|rumfa\\w*|ibudo"), s("{EVE}|election eve|eve of|even on|up to|until|till|har zuwa|titi di|ruo")], conflict: re("bank|ẹka ile|eka ile|branch|closed|close|weeks before|ended") },
   { id: "fc-sixteen-vote", slots: [s("{SIXTEEN}"), s("{ELECTION}|vote|dibo|zabe|vootu")], conflict: re("waec|exam|idanwo|must be 18|sai ka kai 18|18 or older|not allowed|ba za su iya|ko le|agaghi") },
   // ---- polling units and voting day ----
   { id: "fc-vote-any-unit", slots: [s("{ELECTION}|vote|dibo|zabe|vootu"), s("{ANY}"), s("{UNIT}|polling|rumfa\\w*|ibudo")], conflict: re("only|kadai|nikan|naani|where you register\\w*|inda ka yi rajista|bank|atm") },
@@ -191,7 +197,7 @@ const SIGS: Signature[] = [
   { id: "fc-assist-any-person", slots: [s("{DISABLED}|{BLIND}"), s("{HELPER}"), s("{TRUST}|bring|come with|zo da|mu|wa|kpota|soro|mu wa|wa pelu")] },
   // ---- what you can vote with ----
   { id: "fc-vote-pvc-photo", slots: [s("{PVC}|card|katin|kaadi"), s("photo\\w*|picture|pic|copy|photocopy|snap\\w*|screenshot|hoto\\w*|kwafi\\w*|foto|fotokopi|aworan|eda"), s("{ELECTION}|vote|dibo|zabe|vootu|ya isa|enough")], conflict: re("will not work|ba zai yi aiki|not accepted|need the real|sai ainihin|ainihin|bvas|ballot|post|reward|cash") },
-  { id: "fc-vote-nin-no-pvc", slots: [s("{NIN}|nin"), s("no pvc|without pvc|no need pvc|do not need (?:any |your )?pvc|dont need (?:any |your )?pvc|no need (?:for )?pvc|instead of pvc|enough|is enough|ya isa|ta isa|ba sai da pvc|replace|to lati dibo|ezuola|ezu|achoghi pvc|o to|ti to|kadai ta isa", true), s("{ELECTION}|vote|dibo|zabe|vootu")] },
+  { id: "fc-vote-nin-no-pvc", slots: [s("{NIN}|nin"), s("no pvc|without (?:a |any |your )?pvc|no need (?:for )?pvc|(?:do not|dont|no) need (?:any |your |a )?pvc|instead of (?:a |your |the )?pvc|ba sai da pvc|achoghi pvc|nin(?: \\w+){0,3} (?:is |ta |ya )?(?:enough|ya isa|ta isa|ti to|ezuola)|(?:slip|takarda\\w*)(?: \\w+){0,2} (?:is |ta |ya )?(?:enough|ya isa|ta isa|ti to|ezuola)|kadai ta isa|replace (?:the |your )?pvc", true), s("{ELECTION}|vote|dibo|zabe|vootu")], conflict: re("pvc (?:alone|nikan|kadai|naani|nani)|pvc (?:is |ya |ta )?(?:enough|ya isa|ta isa|ti to)|nin (?:is )?not (?:enough|needed)|nin no do|without (?:a |any )?nin|(?:do not|dont|no) need nin|ko nilo nin|achoghi nin|ba a bukatar nin|na (?:your )?pvc|only (?:voters with )?pvc") },
   { id: "fc-vote-twice", slots: [s("{TWICE}"), s("{ELECTION}|vote|dibo|zabe|vootu|votes"), s("allow\\w*|can|fit|may|permit\\w*|yarda|an yarda|iya|le|nwere ike|kwere|ekwe|register|rajista|regist\\w*|two places|waje biyu|ibi meji|ebe abuo")], conflict: re("offence|crime|laifi|ese|mpu|not allowed|ba a yarda") },
   { id: "fc-diaspora-embassy", slots: [s("{ABROAD}|abroad|waje"), s("{EMBASSY}"), s("{ELECTION}|vote|dibo|zabe|vootu")], conflict: re("passport|visa") },
   // ---- BVAS ----
@@ -209,8 +215,8 @@ const SIGS: Signature[] = [
   { id: "fc-low-turnout-rigged", slots: [s("{TURNOUT}|turnout|low"), s("{RIG}|compromis\\w*"), s("{PROOF}|{WHOLE}")] },
   { id: "fc-one-delay-compromised", slots: [s("{LATE}|delay\\w*|late"), s("{COMPROMISED}"), s("{WHOLE}|entire|whole")], conflict: re("arrived two hours late according|according to the observer|observer group|observer checklist|extended|extend\\w*") },
   // ---- cancelled or moved in one area ----
-  { id: "fc-local-cancelled", slots: [s("{CANCEL}"), s("{STAYHOME}|{LOCAL}"), s("vot\\w*|ballot\\w*|collation|polling|unit|register|app|election|zabe|idibo|ntuli ?aka|takardar zabe|rumfa\\w*")], conflict: re("{NATION}|strike|curfew|abuja|bvas") },
-  { id: "fc-local-moved", slots: [s("vot\\w*|election|zabe|idibo|ntuli ?aka|dibo"), s("{POSTPONE}"), s("{NEXTWEEK}"), s("{LOCAL}")], conflict: re("two weeks|month|governorship|2019|2023|2015|{NATION}") },
+  { id: "fc-local-cancelled", slots: [s("{CANCEL}"), s("{STAYHOME}"), s("{LOCAL}|ballot\\w*|collation|polling units?|the polling unit|voter register|register|takardar zabe|rumfa\\w*|ibudo idibo|ebe ntuli ?aka")], conflict: re("{NATION}|strike|curfew|abuja|bvas") },
+  { id: "fc-local-moved", slots: [s("vot\\w*|election|zabe|idibo|ntuli ?aka|dibo"), s("{POSTPONE}"), s("{NEXTWEEK}"), s("lga\\w*|l g a|local government\\w*|karamar hukuma|ijoba ibile|our area|una area|our community|our town|obodo\\w*|agbegbe\\w*")], conflict: re("ward\\w*|\\d+ states|two weeks|month|governorship|2019|2023|2015|{NATION}") },
   // ---- recruitment, money and scams ----
   { id: "fc-adhoc-fee", slots: [s("{RECRUIT}|ad ?hoc|adhoc|staff"), s("fee|fees|pay|paid|money|registration fee|kudi\\w*|owo|ego|ugwo|kwuo|biya")] , conflict: re("free|kyauta|ofe|n efu|observer\\w*") },
   { id: "fc-voter-cash-grant", slots: [s("grant|cash|money|stipend|tallafi|owo iranlowo|ego enyemaka|enyemaka|support"), s("{PVC}|pvc|voters?|registered|masu rajista|oludibo|debanyere|apply")], conflict: re("reward|ballot|photo|vote buying|sell") },
@@ -224,18 +230,41 @@ const SIGS: Signature[] = [
 
 /** Denials, doubt, questions and reports that a claim is a rumour: never an answer. */
 const DENY = re([
-  "not true|no be true|is (?:a )?(?:lie|false|hoax|rumou?r|scam|fake)|fake news|fake|false|hoax|na lie|lie wey|dem dey lie|rumou?rs?|ignore|disregard|do not believe|dont believe|i doubt|doubt\\w*|not sure|no believe|i no too believe|no dey believe|debunk\\w*|fact ?check\\w*|na scam|is scam|be like scam|e be like fake|misinformation|propaganda",
+  "not true|no be true|that is wrong|is wrong|but that is|did not at any time|has not|have not|never did|amma ba haka ba|ba haka ba ne|is (?:a )?(?:lie|false|hoax|rumou?r|scam|fake)|fake news|fake|false|hoax|na lie|lie wey|dem dey lie|rumou?rs?|ignore|disregard|do not believe|dont believe|i doubt|doubt\\w*|not sure|no believe|i no too believe|no dey believe|debunk\\w*|fact ?check\\w*|na scam|is scam|be like scam|e be like fake|misinformation|propaganda",
   "karya\\w*|jita ?jita|ba gaskiya ba|ban yarda|ban yarda ba|shakka|ina shakka|labarin karya",
   "iro|iro ni|ahese|ahesọ|mi o gbagbo|mi o gba|mi ko gbagbo|ko si ooto|kii se ooto|ki i se ooto|jibiti|ofege",
   "ugha|asiri|obughi eziokwu|o bughi eziokwu|abughi eziokwu|enweghi m obi|ekwetaghi m|ekweghi m|aghugho okwu",
 ].join("|"));
 const ASK = re("is it true|na true say|na true|e true say|is this true|does anyone know|anyone know|who knows|can someone confirm|confirm am|se ooto|se ooto ni|shey|shin|da gaske ne|gaskiya ne|o bu eziokwu|obu eziokwu|o ga ekwe omume|really\\?|abi na lie");
+/** Wishes, advice, plans and other people's demands are not the claim itself ("INEC should move it", "elders urged INEC to"). */
+const HEDGE = re("if|would|could|almost|nearly|failed|refus\\w*|soon|wan|dem for|for shift|dream\\w*|joke|lol|laugh|film|movie|liar|lied|says nobody|said nobody|who said|who talk|who tell|nobody (?:told|tell)|stop telling|reports? that|some people|people say|some claim|was arrested|arrest\\w*|denied|denies|deny|reversed|used to|years ago|before before|da an|da za a|ti won ba|oburu na|ana so|won fe|fe ki|wan make|kusa|an kusa|an hana|watsi|ki amincewa|da gaske|nje|choro|riorio|asi|o bu asi|sikwala|daina yada|ku daina|e ma gbagbo|anughi|should|ought|urg\\w*|begg?\\w*|plead\\w*|plan\\w* to|a plan|propos\\w*|argu\\w*|demand\\w*|call\\w* on|consider\\w*|might|maybe|perhaps|i think|i feel|wish|hope|want\\w* inec|wants? to|suggest\\w*|rejected|asked inec|petition\\w*|kamata|ya kamata|roko|yakamata|ye ki|o ye|o ye ki|yẹ|kwesiri|kwesịrị|riọ|rio|aririo");
+/**
+ * Another body, place, group or event than the claim's ("Ghana", "student union",
+ * "church", "the film", "in Zamfara only"). Blocks a claim unless the word is in
+ * that claim's own wording.
+ */
+const OTHER = re("ghana|kenya|estonia|niger republic|nijar|togo|benin republic|cameroon|abroad only|union|church|mosque|school|class|students?|pupils?|prefect|family|group|estate|cooperative|congress|convention|primar\\w*|party election|apc|pdp|nba|nurtw|asuu|club|team|football|match|player|singer|big brother|radio|station|food|exam|jarrabawa|quiz|mock|training|press|briefing|prisoners?|bank loans?|airport|lunch|tomorrow in|only for|only in|for staff|for group|our people|egbe akekoo|umu akwukwo|kungiyar|dalibai|ile iwe|otu|gasar|waka|posters?|queue moved|machines? moved|result announcement|announcement|hours|reopen|midnight|12 am|later|after 12|long after|hours after|still be open|optional|hide|leave before|removed|hate|zamfara|ekiti|ilorin|surulere|kano has|opposition|lawmakers|parliament|court|judge|majalisa|traders|elders|lawyers|analysts|contractors|oloselu");
 /** A year other than the coming election's: a past event, not this claim. */
 const PAST = re("(?:19|20)(?:[0-1]\\d|2[0-5])|back in|last election|in the past|zaben da ya gabata|ni idibo to koja|ntuli aka gara aga");
 /** Words that say "not" just before a word. Igbo negation is a verb ending (-ghi), checked separately. */
-const NEG = new Set("not no never nor neva cannot ba bai ban babu kada kar ko kii ki ma o mi".split(" "));
-const NEG_STRICT = new Set("not no never nor neva ba bai ban babu kada kar ko kii".split(" "));
-/** "No go", "no fit": Pidgin future and ability, which do negate, are covered by "no" above. */
+const NEG = new Set("not no never nor neva bai ban babu kar ko kii".split(" "));
+/** Hausa "ba" is "not" only with a closing "ba" later ("ba za a ... ba"); alone it can mean "give". */
+const negated = (p: Prepared, first: number) => {
+  const before = p.words.slice(Math.max(0, first - 4), first);
+  if (before.some((w) => NEG.has(w))) return true;
+  // Yoruba "ò ní" (will not), typed "o ni"; Pidgin and English "..., no" or "... not" at the very end.
+  if (/(?:^| )(?:o|ko) ni$/.test(before.join(" "))) return true;
+  if (/ (?:no|not|no be so|ba haka ba)$/.test(p.text)) return true;
+  if (before.includes("ba") && p.words.slice(first + 1).includes("ba")) return true;
+  // Igbo: a negative verb ends in -ghi ("agaghi", "ebugharighi").
+  return /ghi$/.test(p.words[first] ?? "") || /^(?:a|e)?gaghi$/.test(p.words[first - 1] ?? "");
+};
+/**
+ * Claims that themselves say "not" ("old PVCs will NOT be accepted", "PVC alone is
+ * NOT enough"): their slots are not checked for a "not" before them; their own
+ * words and conflict lists decide.
+ */
+const SAYS_NOT_IDS = new Set(["fc-expired-pvc", "fc-nin-only", "fc-accreditation-10am", "fc-curfew-no-voting", "fc-pvc-deadline-never", "fc-bvas"]);
 
 export interface Prepared {
   text: string;
@@ -276,7 +305,7 @@ const wordAt = (p: Prepared, offset: number) => {
 };
 
 /** Is the slot said, and not negated just before it? */
-function said(p: Prepared, slot: Slot): { ok: boolean; span: [number, number][] } {
+function said(p: Prepared, slot: Slot, checkNot = true): { ok: boolean; span: [number, number][] } {
   const span: [number, number][] = [];
   let ok = false;
   slot.any.lastIndex = 0;
@@ -284,13 +313,18 @@ function said(p: Prepared, slot: Slot): { ok: boolean; span: [number, number][] 
     if (m[0] === "") { slot.any.lastIndex++; continue; }
     const first = wordAt(p, m.index), last = wordAt(p, m.index + m[0].length - 1);
     span.push([first, last]);
-    if (slot.negative) { ok = true; continue; }
-    const before = p.words.slice(Math.max(0, first - 3), first);
-    const neg = before.some((w) => NEG_STRICT.has(w)) || before.slice(-1).some((w) => NEG.has(w)) || /gh[iị]$/.test(p.words[first] ?? "") || /^(?:a|e)?gaghi$/.test(p.words[first - 1] ?? "");
-    if (!neg) ok = true;
+    if (slot.negative || !checkNot || !negated(p, first)) ok = true;
   }
   slot.any.lastIndex = 0;
   return { ok, span };
+}
+
+function foreign(text: string, r: RegExp, own: Set<string>): boolean {
+  r.lastIndex = 0;
+  let hit = false;
+  for (let m = r.exec(text); m; m = r.exec(text)) if (!m[0].split(" ").every((w) => own.has(w))) { hit = true; break; }
+  r.lastIndex = 0;
+  return hit;
 }
 
 export interface SlotResult {
@@ -302,6 +336,7 @@ export interface SlotResult {
 
 /** Vocabulary of each claim: words of its claim text and variants. */
 let VOCAB: Map<string, Set<string>> | undefined;
+let NOTS: Set<string> | undefined;
 
 /**
  * Every archived claim whose slots the message fills, best first. `texts` gives
@@ -311,11 +346,18 @@ export function slotMatches(p: Prepared, texts: Map<string, string[]>): SlotResu
   if (p.blocked || p.words.length === 0) return [];
   if (!VOCAB || [...texts.keys()].some((k) => !VOCAB!.has(k))) {
     VOCAB = new Map();
-    for (const [id, list] of texts) VOCAB.set(id, new Set(list.flatMap((t) => plain(t).split(" "))));
+    NOTS = new Set();
+    for (const [id, list] of texts) {
+      VOCAB.set(id, new Set(list.flatMap((t) => plain(t).split(" "))));
+      if (SAYS_NOT_IDS.has(id)) NOTS.add(id);
+    }
   }
   const out: SlotResult[] = [];
   for (const sig of SIGS) {
     if (!texts.has(sig.id)) continue;
+    if (sig.off) continue;
+    // Another body or event, or a wish, plan, doubt or story: blocked unless those words are in the claim's own wording.
+    if (foreign(p.text, OTHER, VOCAB.get(sig.id)!) || foreign(p.text, HEDGE, VOCAB.get(sig.id)!)) continue;
     if (sig.conflict) {
       sig.conflict.lastIndex = 0;
       const c = sig.conflict.test(p.text);
@@ -325,7 +367,7 @@ export function slotMatches(p: Prepared, texts: Map<string, string[]>): SlotResu
     const covered = new Set<number>();
     let all = true;
     for (const slot of sig.slots) {
-      const r = said(p, slot);
+      const r = said(p, slot, !NOTS!.has(sig.id));
       if (!r.ok) { all = false; break; }
       for (const [a, b] of r.span) for (let i = a; i <= b; i++) covered.add(i);
     }
@@ -341,6 +383,28 @@ export function slotMatches(p: Prepared, texts: Map<string, string[]>): SlotResu
     out.push({ id: sig.id, coverage, reason: `every part of the claim is there (${sig.slots.length} parts), ${Math.round(coverage * 100)}% of the words explained` });
   }
   return out.sort((a, b) => b.coverage - a.coverage);
+}
+
+/** For development: why a claim's slots do or do not fit (scripts/dev-match.mts --why). */
+export function explainSlots(raw: string, id: string): string {
+  const p = readSlots(raw);
+  const sig = SIGS.find((x) => x.id === id);
+  if (!sig) return "no signature";
+  const parts = [`blocked=${p.blocked}`, `text="${p.text}"`];
+  if (sig.conflict) {
+    sig.conflict.lastIndex = 0;
+    const m = sig.conflict.exec(p.text);
+    sig.conflict.lastIndex = 0;
+    if (m) parts.push(`conflict="${m[0]}"`);
+  }
+  if (sig.off) parts.push("off");
+  const own = VOCAB?.get(id) ?? new Set<string>();
+  if (foreign(p.text, OTHER, own)) parts.push("other-body");
+  if (foreign(p.text, HEDGE, own)) parts.push("hedge");
+  sig.slots.forEach((sl, i) => parts.push(`slot${i}=${said(p, sl, !NOTS?.has(id)).ok}`));
+  const r = slotMatches(p, VOCAB ?? new Map()).find((x) => x.id === id);
+  if (r) parts.push(`coverage=${r.coverage.toFixed(2)}`);
+  return parts.join(" ");
 }
 
 /** Ids that have a slot signature. */
