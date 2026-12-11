@@ -142,6 +142,8 @@ fun RegistryScreen(modifier: Modifier = Modifier) {
     var rewritten by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var refreshing by remember { mutableStateOf(false) }
+    // Set when the server could not be reached and the list shown is the copy saved on this phone.
+    var savedAt by remember { mutableStateOf<java.time.Instant?>(null) }
 
     suspend fun build() {
         var j = json ?: return
@@ -149,15 +151,20 @@ fun RegistryScreen(modifier: Modifier = Modifier) {
             if (tamper) j = j.replaceFirst(from, to)
             val r = Registry.build(j, PhoneRules.get())
             reg = r
-            if (!tamper) {
+            if (!tamper && savedAt == null) {
                 rewritten = !Pin.matches(r, Settings.server)
-                if (r.ok && !rewritten) Pin.save(r, Settings.server)
+                if (r.ok && !rewritten) { Pin.save(r, Settings.server); SavedList.keep(r, Settings.server) }
             }
         } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.text() }
     }
     suspend fun load() {
-        try { json = Client.registryJSON(); error = null; build() }
-        catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.text(); reg = null }
+        try { json = Client.registryJSON(); error = null; savedAt = null; build() }
+        catch (e: CancellationException) { throw e } catch (e: Exception) {
+            // With no connection, show the saved copy. It is checked again here, never saved again.
+            val copy = try { SavedList.load(Settings.server) } catch (c: CancellationException) { throw c } catch (_: Exception) { null }
+            if (copy != null) { json = copy.registry.source; savedAt = copy.savedAt; error = null; build() }
+            else { error = e.text(); reg = null }
+        }
     }
     fun refresh() { scope.launch { refreshing = true; try { load() } finally { refreshing = false } } }
 
@@ -185,6 +192,14 @@ fun RegistryScreen(modifier: Modifier = Modifier) {
                     }
                     r != null -> {
                         Status(if (r.ok) "Chain intact" else "Chain broken", r.ok)
+                        savedAt?.let { at ->
+                            val old = SavedList.isStale(at)
+                            Footnote(
+                                "No connection. This is the copy saved on ${SavedList.show(at)}, checked again on this phone." +
+                                    if (old) " It is over 7 days old, so newer notices or withdrawals may be missing." else "",
+                                if (old) t.warn else t.ink2,
+                            )
+                        }
                         Text(
                             if (r.ok) "This phone checked all ${r.entries.count()} entries and signatures."
                             else "${if (tamper) "Simulated. " else ""}Entry #${r.problems.firstOrNull()?.seq ?: 0}: ${r.problems.take(2).joinToString(", ") { it.text }}."

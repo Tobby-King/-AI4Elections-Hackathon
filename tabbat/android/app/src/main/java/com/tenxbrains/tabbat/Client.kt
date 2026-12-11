@@ -10,8 +10,15 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.Instant
 
-data class Checked(val sent: String, val result: VerifyResult, val proof: LocalProof)
+/** [savedAt] is set when the answer came from the signed list saved on this phone, because the server could not be reached. */
+data class Checked(val sent: String, val result: VerifyResult, val proof: LocalProof, val savedAt: Instant? = null) {
+    val stale: Boolean get() = savedAt?.let { SavedList.isStale(it) } ?: false
+}
+
+/** The server could not be reached at all (no answer, not an error answer). */
+class Unreachable : Exception("Cannot reach Tabbat. Check your internet and the server address in About.")
 
 object Client {
     private const val TIMEOUT_MS = 15_000
@@ -45,7 +52,7 @@ object Client {
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            throw TabbatError("Cannot reach Tabbat. Check your internet and the server address in About.")
+            throw Unreachable()
         } finally {
             conn.disconnect()
         }
@@ -80,9 +87,25 @@ object Client {
                 if (ticket != null) put("ticket", ticket)
             }
         }
-        val r = decode<VerifyResult>(send(server, "/api/verify", body))
+        val data = try { send(server, "/api/verify", body) } catch (_: Unreachable) { return offline(text, server) }
+        val r = decode<VerifyResult>(data)
         r.ticket?.let { Tickets.add(it) }
         return Checked(text, r, prove(r, text, server))
+    }
+
+    /** No connection: answer from the signed list saved on this phone, checked again before use. */
+    suspend fun offline(text: String, server: String, now: Instant = Instant.now()): Checked {
+        val copy = SavedList.load(server) ?: throw TabbatError(
+            "Cannot reach Tabbat, and this phone has no saved signed list for this server yet. Open the app once while online, then it can check messages with no connection."
+        )
+        return try {
+            val r = copy.registry.offlineAnswer(text, now)
+            Checked(text, r, copy.registry.prove(r, text, now), copy.savedAt)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            throw TabbatError("The phone could not check this message against its saved signed list.")
+        }
     }
 
     private suspend fun prove(r: VerifyResult, sent: String, server: String): LocalProof {
@@ -94,7 +117,7 @@ object Client {
             if (reg.wrongKey) return reg.prove(r, sent)
             if (!Pin.matches(reg, server)) return LocalProof.Failed("The signed list was rewritten since this phone last saw it. See Registry.")
             val p = reg.prove(r, sent)
-            if (reg.ok) Pin.save(reg, server)
+            if (reg.ok) { Pin.save(reg, server); SavedList.keep(reg, server) }
             p
         } catch (e: CancellationException) {
             throw e
