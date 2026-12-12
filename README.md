@@ -88,7 +88,7 @@ A known failure, shown on purpose: on 9 December the same "election postponed" r
 | Evidence and evaluation (with metrics) | [Second sealed matching test](tabbat/docs/evaluation-final2.md) (the clean result), [first sealed test](tabbat/docs/evaluation-final.md), [evaluation report](tabbat/docs/evaluation-report.md), [claims tests](tabbat/docs/evaluation-claims.md), [edited notices test](tabbat/docs/altered-notice-test.md), [load test](tabbat/docs/load-test.md) |
 | Test sets | [tabbat/scripts/eval-sets/](tabbat/scripts/eval-sets/) and [tabbat/scripts/eval-data.ts](tabbat/scripts/eval-data.ts). All synthetic (invented) |
 | Failure cases | [tabbat/docs/matching-errors.md](tabbat/docs/matching-errors.md), and "Main limits" in [tabbat/README.md](tabbat/README.md#main-limits) |
-| Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/README.md): 36 pictures of web, USSD/SMS, iPhone and Android, failure cases marked |
+| Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/README.md): 49 pictures of web, USSD/SMS, iPhone and Android, failure cases marked, including the [two-person rule and two-step sign-in](tabbat/docs/screenshots/README.md#staff-safety-two-person-rule-and-two-step-sign-in) on a local copy |
 | Model/System Card (template `MODEL_CARD.md`) | [tabbat/docs/model-card.md](tabbat/docs/model-card.md) |
 | Safety and Limitations (template `SAFETY_AND_LIMITATIONS.md`) | [tabbat/docs/safety-and-limitations.md](tabbat/docs/safety-and-limitations.md), [threat model](tabbat/docs/threat-model.md) |
 | Data Sheet (template `DATASHEET.md`) | [tabbat/docs/datasheet.md](tabbat/docs/datasheet.md) |
