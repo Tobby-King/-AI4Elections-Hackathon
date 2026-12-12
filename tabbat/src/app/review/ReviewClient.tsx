@@ -6,6 +6,7 @@ import { BodyPortal, SignIn, StaffGate, StaffHero, StaffSkeleton, StaffUser, use
 import { NoticeCard } from "@/components/Verdict";
 import { CountUp, Segmented, api, spotlight, timeAgo, useToast, scrollStyle } from "@/components/ui";
 import { ENDED, formOf, isSignedOut, openTicket, useSessionEnd, type Form } from "./keep";
+import { auditLabel } from "@/lib/audit-labels";
 import { LANG_NAMES, type AuditEvent, type DebunkDraft, type Lang, type PublicMessage, type QueueItem, type Rating, type TriageFeatures } from "@/lib/types";
 
 type Item = Omit<QueueItem, "proposal"> & { hint?: { factCheckId: string; claim: string; score: number }; evidence: PublicMessage[]; proposal?: NonNullable<QueueItem["proposal"]> & { proposerName?: string; mine?: boolean } };
@@ -268,7 +269,7 @@ export function ReviewClient() {
           <div className="rv-log" key={i}>
             <span className="rv-log-dot" aria-hidden />
             <span className="mono footnote tertiary rv-log-time">{timeAgo(a.at)}</span>
-            <span className="rv-log-main subhead"><strong>{a.actorName ?? a.actor}</strong> {a.action}{a.proposerName ? <> (proposed by <strong>{a.proposerName}</strong>)</> : null}{a.ref ? <span className="mono rv-ref"> {a.ref}</span> : null}</span>
+            <span className="rv-log-main subhead"><strong>{a.actorName ?? a.actor}</strong> {auditLabel(a.action)}{a.proposerName ? <> (proposed by <strong>{a.proposerName}</strong>)</> : null}{a.ref ? <span className="mono rv-ref"> {a.ref}</span> : null}</span>
             {a.detail && <span className="footnote tertiary rv-log-detail">{a.detail}</span>}
           </div>
         ))}
