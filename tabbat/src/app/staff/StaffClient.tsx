@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { SignIn, StaffGate, StaffHero, StaffSkeleton, StaffUser, useSession } from "@/components/SignIn";
 import { api, timeAgo } from "@/components/ui";
+import { auditLabel } from "@/lib/audit-labels";
 
 interface User {
   id: string;
@@ -30,29 +31,6 @@ interface Entry {
   ref?: string;
   detail?: string;
 }
-
-/** What each audit action means, in plain words. Unknown actions are shown as they are. */
-const ACTIONS: Record<string, string> = {
-  "verdict.publish": "published a fact-check",
-  "queue.dismiss": "rejected a queue item",
-  "draft.create": "made a draft",
-  "monitor.draft.edit": "edited a draft",
-  "monitor.draft.approve": "approved a draft",
-  "monitor.draft.create": "made a draft",
-  "message.sign": "signed a notice",
-  "message.revoke": "withdrew a notice",
-  "key.rotate": "replaced a signing key",
-  "key.revoke": "revoked a signing key",
-  "user.create": "added an account",
-  "user.update": "changed an account",
-  "user.password": "set a new password",
-  "verdict.propose": "proposed a fact-check",
-  "issuer.propose": "proposed a registry change",
-  "issuer.reject": "rejected a proposed registry change",
-  "user.2fa.on": "turned on two-step sign-in",
-  "user.2fa.off": "turned off two-step sign-in",
-  "user.2fa.recovery": "used a recovery code",
-};
 
 const EMPTY = { username: "", name: "", roles: ["reviewer"] as string[], issuerId: "", password: "" };
 
@@ -199,7 +177,7 @@ export function StaffClient() {
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {log.map((a, i) => (
             <li key={`${a.at}-${i}`} className="subhead" style={{ padding: "8px 0", borderTop: "1px solid var(--separator)" }}>
-              <strong>{a.actorName}</strong> {ACTIONS[a.action] ?? a.action}{a.proposerName ? <> (proposed by <strong>{a.proposerName}</strong>)</> : null}
+              <strong>{a.actorName}</strong> {auditLabel(a.action)}{a.proposerName ? <> (proposed by <strong>{a.proposerName}</strong>)</> : null}
               {a.ref ? <span className="mono"> {a.ref}</span> : null}
               {a.detail ? <span className="secondary"> · {a.detail}</span> : null}
               <span className="footnote tertiary"> · <time dateTime={a.at}>{new Date(a.at).toLocaleString()}</time></span>
