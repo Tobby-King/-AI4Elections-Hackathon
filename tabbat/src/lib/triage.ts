@@ -41,7 +41,7 @@ const LOGISTICS = re([
 /** Tells people not to go, or to stay at home. */
 const STAY_AWAY = re([
   "stay (?:at )?home", "stay indoors", "stay (?:at|for) house", "do not (?:go|come) out", "don'?t go", "dont go", "dnt go", "do not go", "don t go", "not go out",
-  "no go out", "no comot", "no waste (?:una|your) time", "don'?t waste", "do not waste", "dont waste", "no need to (?:go|queue)", "make una no go", "no go there",
+  "not (?:come|go) out", "should not (?:go|come)", "keep away", "avoid (?:the )?polling", "no go out", "no comot", "no waste (?:una|your) time", "don'?t waste", "do not waste", "dont waste", "no need to (?:go|queue)", "make una no go", "no go there",
   "kada (?:ka|ku|a) (?:fita|je|tafi)", "zauna (?:a )?gida", "ku zauna", "ba zan fita", "kada ku bata", "bata lokaci",
   "ma jade", "ma lo", "duro sile", "duro ni ile", "e ma fi akoko", "soofo",
   "apula", "nodu n'ulo", "noro n ulo", "noro nulo", "nọrọ", "ejela", "unu apula", "echefula oge",
