@@ -145,7 +145,7 @@ Fill these the day before Demo Day from the final main. Copy, do not round up. I
 | Placeholder | Value on main at `04e9153` (11 December) | Copy the final value from |
 |---|---|---|
 | `{{ALTERED_N}}` | 4,470 changed notices, 0 called official | [altered-notice-test.md](altered-notice-test.md) |
-| `{{ALTERED_FALSE_ALARM}}` | 10.2% (103 of 1,006) | same |
+| `{{ALTERED_FALSE_ALARM}}` | 1.3% (14 of 1,103, sealed test run once on 12 Dec; 42.0% before) | [altered-notice-sealed.md](altered-notice-sealed.md) |
 | `{{CLAIM_RECALL}}` | 15.6% (30 of 192, 95% range 11 to 21%) | README headline and the newest `evaluation-final*.md` |
 | `{{CLAIM_PRECISION}}` | 100% (30 of 30) | same |
 | `{{ABSTENTION_RATE}}` | 92.2% of texts got no answer | same |

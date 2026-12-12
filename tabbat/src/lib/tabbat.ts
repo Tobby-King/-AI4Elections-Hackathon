@@ -6,12 +6,13 @@ import { ANY, safeCounts } from "./small-groups";
 import { generateEd25519, hmac, randomId, sha256Hex, shortCode, type KeyPair } from "./crypto";
 import { draftDebunk } from "./debunk";
 import { BIG_WORDS, LABELS, STRINGS, fill, formatDate } from "./i18n";
+import { DRAFT_REVIEWER, TEAM_REVIEW_PREFIX } from "./editor-review";
 import { identifyLanguage } from "./langid";
 import { DataError, MAX_MESSAGE, TooLongError, isBlank, ticketInput } from "./message";
 import { redactNames } from "./names";
 import { requireSecondPerson, twoPersonRule, TwoPersonError } from "./two-person";
 import { ClaimMatcher, HINT_THRESHOLD, embeddingMatch } from "./matcher";
-import { allCheckCodes, exactForm, extractCheckCode, isBareCheckCode, isHarmlessCopy, looksLikeCheckCode, normalize } from "./normalize";
+import { allCheckCodes, exactForm, extractCheckCode, forwardedCore, isBareCheckCode, isHarmlessCopy, looksLikeCheckCode, looseKey, normalize } from "./normalize";
 import {
   allocateCheckCode,
   buildIndex,
@@ -98,10 +99,28 @@ function addPublicFactChecks(d: Db) {
 function addMissingSeedFactChecks(d: Db) {
   const have = new Set(d.state.factChecks.map((f) => f.id));
   const missing = SEED_FACTCHECKS.filter((f) => !have.has(f.id));
-  if (!missing.length) return;
-  d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
-  audit(d, "system", "seed-factchecks.added", undefined, `${missing.length} invented fact-check(s) added to the archive`);
-  d.save();
+  if (missing.length) {
+    d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
+    audit(d, "system", "seed-factchecks.added", undefined, `${missing.length} invented fact-check(s) added to the archive`);
+  }
+  // The editor review (src/lib/factchecks-review.json) decides whether an AI-drafted entry gives a verdict.
+  // A store seeded earlier follows it: only the review fields change, both ways (approved, or back to draft).
+  const code = new Map(SEED_FACTCHECKS.map((f) => [f.id, f]));
+  let synced = 0;
+  for (const f of d.state.factChecks) {
+    const c = code.get(f.id);
+    if (f.origin !== "seed" || !c) continue;
+    const drafted = (r: string) => r === DRAFT_REVIEWER || r.startsWith(TEAM_REVIEW_PREFIX);
+    if (!drafted(f.reviewerId) || !drafted(c.reviewerId)) continue;
+    if (f.reviewerId === c.reviewerId && f.source.name === c.source.name && JSON.stringify(f.draftLangs) === JSON.stringify(c.draftLangs)) continue;
+    f.reviewerId = c.reviewerId;
+    f.source = { ...c.source };
+    if (c.draftLangs) f.draftLangs = [...c.draftLangs];
+    else delete f.draftLangs;
+    synced++;
+  }
+  if (synced) audit(d, "system", "seed-factchecks.reviewed", undefined, `${synced} AI-drafted fact-check(s) updated from the team's editor review`);
+  if (missing.length || synced) d.save();
 }
 
 let chainCache: { list: unknown; key: string; ok: boolean } | undefined;
@@ -540,23 +559,30 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
     });
   }
 
-  const norm = normalize(text);
+  // Lines and prefixes that chat and mail apps add ("Fwd:", "[12:30, 03/12/2026] Ade:", "Sent from my iPhone") are set aside first.
+  const core = forwardedCore(text);
+  const norm = normalize(core);
   const fp = sha256Hex(norm);
+  const fpAsSent = sha256Hex(normalize(text));
   // Two notices may share a fingerprint (a correction that only fixes a day name), so look at each.
-  const found = norm ? [...idx.messages.values()].filter((m) => m.fingerprint === fp) : [];
+  const found = norm ? [...idx.messages.values()].filter((m) => m.fingerprint === fp || m.fingerprint === fpAsSent) : [];
   // Words past the limit are never read, so such a message cannot be called official.
   const cutOff = rawText.length > text.length;
-  const exact = cutOff ? undefined : preferCurrent(found.filter((m) => isHarmlessCopy(m.text, rawText, m.checkCode)), idx);
+  // A harmless copy may not share the fingerprint (tone marks left out, a Hausa date or a phone number written
+  // another way), so notices with the same rough key are compared too. isHarmlessCopy alone decides.
+  const loose = norm && !cutOff ? looseKey(core) : "";
+  const alike = loose ? [...idx.messages.values()].filter((m) => !found.includes(m) && looseKey(m.text) === loose) : [];
+  const exact = cutOff ? undefined : preferCurrent([...found, ...alike].filter((m) => isHarmlessCopy(m.text, rawText, m.checkCode)), idx);
   step(1, L.tExact, exact ? fill(L.tExactFound, { code: exact.checkCode }) : found.length ? fill(L.tNearly, { code: found[0].checkCode }) : L.tExactNone);
   if (exact) return finish(provenAnswer(exact, idx, lang, trace));
 
   const codeMsg = code ? idx.byCode.get(code) : undefined;
   const near = norm ? idx.near.query(norm, ALTERED_THRESHOLD) : [];
   step(1, L.tNear, near.length ? fill(L.tNearFound, { code: near[0].item.checkCode }) : L.tNearNone);
-  const closest = found[0] ?? near[0]?.item ?? (codeMsg && idx.near.query(norm, 0.25).find((x) => x.item.messageId === codeMsg.messageId)?.item);
+  const closest = found[0] ?? alike[0] ?? near[0]?.item ?? (codeMsg && idx.near.query(norm, 0.25).find((x) => x.item.messageId === codeMsg.messageId)?.item);
   if (closest) {
     const candidate = preferCurrent([...idx.messages.values()].filter((m) => m.fingerprint === closest.fingerprint), idx) ?? closest;
-    const diff = wordDiff(candidate.text, cutOff ? rawText.slice(0, 4000).trimEnd() + " " + rawText.slice(4000).trim().slice(0, 500) : text);
+    const diff = wordDiff(candidate.text, cutOff ? rawText.slice(0, 4000).trimEnd() + " " + rawText.slice(4000).trim().slice(0, 500) : core);
     const wrongCode = allCheckCodes(rawText).find((c) => c !== candidate.checkCode && !allCheckCodes(candidate.text).includes(c));
     if (wrongCode && !diff.some((x) => x.op === "added" && x.text.includes(wrongCode))) diff.push({ op: "added", text: wrongCode });
     const { removed, added } = changedWords(diff);
@@ -612,14 +638,16 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
   if (best?.same) {
     const fc = best.factCheck;
     const summary = fc.summary[lang] ?? fc.summary.en;
-    const body = fill(S.factcheck.body, { source: fc.source.name.replace(/\s*\(synthetic\)/, ""), date: formatDate(fc.publishedAt, lang), rating: S.ratings[fc.rating], summary });
+    // An AI-drafted summary in this language that no native speaker has checked says so, even after the English was approved.
+    const draftTranslation = Boolean(fc.summary[lang] && fc.draftLangs?.includes(lang));
+    const body = fill(S.factcheck.body, { source: fc.source.name.replace(/\s*\(synthetic\)/, ""), date: formatDate(fc.publishedAt, lang), rating: S.ratings[fc.rating], summary }) + (draftTranslation ? ` (${L.draft})` : "");
     return finish({
       outcome: "factcheck",
       lang,
       headline: S.factcheck.headline,
       body: body + claimNote,
       short: `🔎 ${S.factcheck.headline}: ${body}`,
-      factCheck: { id: fc.id, claim: fc.claim, rating: fc.rating, summary, source: fc.source, publishedAt: fc.publishedAt, score: Math.round(best.score * 100) / 100 },
+      factCheck: { id: fc.id, claim: fc.claim, rating: fc.rating, summary, source: fc.source, publishedAt: fc.publishedAt, score: Math.round(best.score * 100) / 100, ...(draftTranslation ? { draftTranslation } : {}) },
       claimedIssuer: claimed,
       trace,
       disclaimer: S.disclaimer,
@@ -668,9 +696,12 @@ const SENDER_DETAILS: [RegExp, string][] = [
 ];
 
 /** Strip sender details and people's names (see names.ts) before anything is stored. */
-/** Seed entries drafted by AI and not yet reviewed by a person (src/lib/factchecks-synthetic.ts). They can be matched, but never give a verdict. */
+/**
+ * Seed entries drafted by AI that no editor and different approver have approved
+ * (src/lib/factchecks-synthetic.ts, src/lib/editor-review.ts). They can be matched, but never give a verdict.
+ */
 export function isUnreviewedDraft(fc: Pick<FactCheck, "reviewerId">): boolean {
-  return fc.reviewerId === "seed:ai-drafted";
+  return fc.reviewerId === DRAFT_REVIEWER;
 }
 
 export function redact(text: string): string {

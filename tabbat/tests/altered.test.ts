@@ -11,15 +11,9 @@ import { CATEGORIES, run, wilson, type Report } from "../scripts/eval-altered.mj
 interface Known { why: string; max: number }
 /** Changed messages that are still called official. Must stay empty: a changed message is never official. */
 const KNOWN_UNSAFE: Record<string, Known> = {};
-/** Unchanged notices that are not recognised. These are safe but unhelpful. Ceilings recorded at commit 8134454. */
+/** Unchanged notices that are not recognised. These are safe but unhelpful. Ceilings recorded on 12 Dec 2026 (sprint-altered). */
 const KNOWN_FALSE_ALARMS: Record<string, Known> = {
-  "ok-forward-other": { why: "only a mark on its own line is recognised", max: 40 },
-  "ok-punctuation": { why: "a dash in place of the colon: normalize() keeps colons after words", max: 8 },
-  "ok-invisible": { why: "soft hyphen and direction marks are not stripped", max: 44 },
-  "ok-date-format": { why: "Hausa dates are not read as dates", max: 4 },
-  "ok-weekday-dropped": { why: "Hausa day names are not read as days", max: 1 },
-  "ok-hausa-plain": { why: "ƙ, ɓ and ɗ are different letters from k, b and d", max: 3 },
-  "ok-phone-format": { why: "phone spacing is part of the fingerprint", max: 3 },
+  "ok-invisible": { why: "a right-to-left mark next to a digit is kept on purpose: it can change the order the digits are shown in", max: 1 },
 };
 
 let rep: Report;
