@@ -146,14 +146,14 @@ No real person, real message or real notice should go through Tabbat until all o
 
 "This prototype is not approved for operational electoral deployment."
 
-**Not yet signed.** The team representative fills in and signs this block before submission. Nobody else may sign it for them. The step is listed in [human-steps.md](human-steps.md).
+**Signed** by the team representative on 11 December 2026.
 
 | | |
 |---|---|
-| Name | _(team representative's full name)_ |
-| Role | _(e.g. team lead, 10x Brains)_ |
+| Name | Oluwatobi Olatunji |
+| Role | Team representative, 10x Brains |
 | Team | 10x Brains |
-| Signature | _(type your full name, or sign a printed copy)_ |
-| Date | _(DD Month 2026)_ |
+| Signature | Oluwatobi Olatunji |
+| Date | 11 December 2026 |
 
 By signing, the team representative confirms that the boxes in section 1 are true of the team's own conduct, and that this prototype is not approved for operational electoral deployment.
