@@ -4,7 +4,15 @@ This card follows the organisers' template, `docs/05_templates/MODEL_CARD.md` at
 
 > **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo election date, 20 February 2027, is made up and is not the real date.
 
-**About the numbers.** Claim-matching numbers were re-run on 11 December 2026. The headline is the third sealed set (`final3`), scored once on commit `29fb335`: [evaluation-final3.md](evaluation-final3.md). Two small slot rules were fixed after that run (commit `e4ce586`); they make the check stricter, and the sealed sets were not re-scored after them (evaluation-final3.md, "After the run"). The other evaluations ([evaluation-report.md](evaluation-report.md) sections 1 to 5, [evaluation-claims.md](evaluation-claims.md)) were re-run on the final code. The dashboard planner (section 6) and the load test keep their earlier runs. Rows marked "previous run" are from 9 December 2026, commit `8e1d987`. If this card and a report disagree, the report is right.
+**About the numbers.** Claim matching was re-measured on 11 and 12 December 2026, and each figure names its commit. The figures come from these sources:
+
+- **What the voter sees** is measured on the fourth sealed set (`final4`), scored once on `ef81fe2`, the shipped setting: [evaluation-final4.md](evaluation-final4.md).
+- **Matching accuracy** is measured on the third sealed set (`final3`), scored once on `29fb335`, before the review rule: [evaluation-final3.md](evaluation-final3.md).
+- **Re-runs of the older sealed sets** are not clean tests: [evaluation-rerun-2026-12-11.md](evaluation-rerun-2026-12-11.md). The clean reports of those sets are unchanged.
+- **Other evaluations** were re-run on the final code ([evaluation-report.md](evaluation-report.md) sections 1 to 5, [evaluation-claims.md](evaluation-claims.md)). The dashboard planner and the load test keep their earlier runs.
+- **"Previous run"** means 9 December 2026, commit `8e1d987`.
+
+The 45 new fact-checks, the development sets and `final3`/`final4` were all drafted by AI in the same two days, so the matching figures are upper bounds for that kind of text. If this card and a report disagree, the report is right.
 
 ## Summary
 
@@ -78,6 +86,17 @@ Full details: [datasheet.md](datasheet.md). All training and test data listed th
 
 This section gives the main figures and says where the full tables are. Ranges are 95% Wilson ranges.
 
+**Review rule (since `ef81fe2`).** The 45 AI-drafted fact-checks have not been reviewed by any person. The app matches them, but never shows them to the voter as a verdict. The voter gets "Not verified, sent to fact-checkers" and a ticket. A test checks this for every variant of every draft (`tests/unreviewed-drafts.test.ts`).
+
+**What the voter sees: fourth sealed test, run once (shipped setting).** Run on 12 December 2026, commit `ef81fe2`. The set has 320 texts in five languages: 190 should match and 130 (40.6%) should not. The 130 include 50 near misses (right topic, but the wrong date, place, number or body), 15 denials and 15 polarity flips. The set was sealed (`13623fa`) before the precision changes. **The voter was shown 6 verdicts, and all 6 were right: precision 100% (Wilson 95% range 61–100%). No wrong verdict on any of the 320 texts.** Recall was 3.2% (6 of 190, range 1–7%), and 98.1% of texts got no verdict. Six answers cannot show 99% precision. With about 150 answers, a 99% point estimate (1 wrong) has a lower bound of about 96%. The matcher's accuracy on the 45 drafts in this set was not measured. Full tables: [evaluation-final4.md](evaluation-final4.md).
+
+**High-precision setting, chosen on development data only.** Since `ef81fe2`, the matcher uses new general rules:
+- doubt, denial and scam-warning phrases in five languages ("e no enter my head", "INEC never said", "ndị wayo");
+- contracted negations ("cannot", "don't");
+- a "Fact:" opener read as a correction.
+
+The coverage bar stays at 0.50. On dev4, dev3, validation and `test.jsonl` (931 texts), both 0.45 and 0.50 give 0 wrong answers, out of 310 right at 0.50, with 50.3% recall. Before these rules there were 3 wrong answers on the same sets.
+
 **Claim matching: third sealed test, run once (the clean result).** Run on 11 December 2026, commit `29fb335`. 240 texts in five languages (48 each): 150 should match one of the 53 fact-checks and 90 should not (50 hard negatives such as denials, questions and polarity flips). The set was sealed (hash recorded) before any matcher change. Its texts and the tuning set (`dev3`) were written by AI agents, so this is a test on AI-written text, not on real messages. Full tables: [evaluation-final3.md](evaluation-final3.md).
 
 | Slice (language) | n | Precision | Recall | F1 | No answer |
@@ -95,11 +114,11 @@ The previous run is on a different set, so the two rows are not a like-for-like 
 
 By kind of text: word-for-word claims 9 of 20 found, **reworded 24 of 40, chat style 33 of 45**, noisy text 36 of 45. The 45 new fact-checks were found 94 times out of 122; the first 8 only 8 of 28, because the new slot check is switched off for them (it broke trick tests written for them). With typos added by a script, recall fell from 68.0% to 39.3%.
 
-**Second sealed test, re-run.** 384 scored texts. Run 2 on 11 December 2026 (commit `29fb335`): precision 96.8% (30 of 31), recall 15.6% (30 of 192). The previous run (commit `8e1d987`) gave 100% (30 of 30) and 15.6%. The new wrong answer is a Pidgin text about a different subject. This set covers only the first 8 fact-checks, where the slot check is off, so recall did not change. Run 2 is not a clean test. Full tables: [evaluation-final2.md](evaluation-final2.md).
+**Older sealed sets, re-run (not clean).** On `29fb335`, the second sealed set gave precision 96.8% (30 of 31) and recall 15.6%. The first gave 81.3% (13 of 16) and 9.0%. These re-runs came before the fixes they led to, and they were not re-scored after them. See [evaluation-rerun-2026-12-11.md](evaluation-rerun-2026-12-11.md). The clean reports ([evaluation-final2.md](evaluation-final2.md), [evaluation-final.md](evaluation-final.md)) are unchanged.
 
-**First sealed test.** 288 scored texts (144 should match). Run 3, on 11 December 2026 (commit `29fb335`): precision 81.3% (13 of 16), recall 9.0% (13 of 144). The previous run (run 2, commit `8e1d987`) gave precision 100% (13 of 13; 77–100%) and recall 9.0%. Three answers are now wrong: 2 denials and 1 related claim. Runs 2 and 3 are not clean tests. Run 1, on 3 December 2026, was clean: recall 7.6% (11 of 144), precision 100%, and no matches at all in Pidgin or Igbo. Full tables: [evaluation-final.md](evaluation-final.md).
+**First sealed test, clean run.** Run 1, on 3 December 2026, was clean: recall 7.6% (11 of 144), precision 100%, and no matches at all in Pidgin or Igbo. Run 2 (`8e1d987`) gave recall 9.0% with 100% precision.
 
-**What changed between the runs.** Between run 1 and the 9 December runs we added hand-written phrasings in each language, tuned on the validation set ([matching-errors.md](matching-errors.md)). On 11 December we added 45 AI-drafted fact-checks with text in all five languages, and a per-claim word-slot check that accepts reworded and chat-style messages when most of their words are the claim's own words and none signals denial, doubt, a question, a past event or another subject. Its coverage bar (0.5) was chosen on the `dev3` and validation sets only: every bar from 0.35 to 0.50 gave 0 wrong answers there, and the strictest was taken. On `dev3` it gave precision 100% and recall 68.1%. The older held-out set (`test.jsonl`) is still at 0 of 160 found, with 2 wrong answers on denials. We also prepared 35 real public fact-checks; they are switched off for licence reasons, and no test set covers them.
+**What changed between the runs.** Between run 1 and the 9 December runs we added hand-written phrasings in each language, tuned on the validation set ([matching-errors.md](matching-errors.md)). On 11 December we added 45 AI-drafted fact-checks with text in all five languages, and a per-claim word-slot check that accepts reworded and chat-style messages when most of their words are the claim's own words and none signals denial, doubt, a question, a past event or another subject. Its coverage bar (0.5) was chosen on the `dev3` and validation sets only: every bar from 0.35 to 0.50 gave 0 wrong answers there, and the strictest was taken. On `dev3` it gave precision 100% and recall 68.1%. The older test set (`test.jsonl`) is still at 0 of 160 found. Its 2 wrong answers on denials were read and used to write the denial rules, so it is now development data (0 wrong since `ef81fe2`). We also prepared 35 real public fact-checks; they are switched off for licence reasons, and no test set covers them.
 
 Precision means: of the answers given, how many were right. Recall means: of the claims that should be found, how many were found. F1 combines the two.
 
@@ -122,7 +141,7 @@ Recall on the newest sealed set rose to 68%, and reworded and chat-style claims 
 | Altered-notice check | 4,470 scripted edits and 1,006 harmless changes to the seed notices. 0 of 4,470 edits wrongly called official; 103 of 1,006 harmless changes (10.2%) wrongly called altered | [altered-notice-test.md](altered-notice-test.md), [evaluation-report.md](evaluation-report.md) section 2 | The fix was written while seeing these cases. Some punctuation changes are still ignored. Harmless changes are sometimes called altered |
 | Text cleaning | 196 cases; 92.3% still matched | [evaluation-report.md](evaluation-report.md), section 1 | Target of 100% not met |
 | Triage | Leave-one-out on 60 invented messages; also the organisers' 300 claims (keyword list: 136 reads to find 80% of false claims; Tabbat: 184) | [evaluation-report.md](evaluation-report.md) section 4; [evaluation-claims.md](evaluation-claims.md) Part A | **On the organisers' claims a simple keyword list did better than Tabbat.** Treat triage as a secondary helper |
-| Matching on the organisers' claims | 300 claims | [evaluation-claims.md](evaluation-claims.md), Parts A and C | Previous run: 0 answered. Now 159 answered, each with the fact-check written for its pattern after reading their data (so not a blind test). 141 sent to people: 132 are labelled true or unverifiable (right to hold back), and 9 "voting app cancelled" claims were missed |
+| Matching on the organisers' claims | 300 claims | [evaluation-claims.md](evaluation-claims.md), Parts A and C | Previous run: 0 matched. Now 159 matched, each to the fact-check written for its pattern. **This is coverage, not skill:** 5 fact-checks were written after reading this data. None is shown as a verdict yet, because those fact-checks are unreviewed. 132 of the 300 are labelled true or unverifiable, so no answer is right for them |
 | Language detection | 30 texts | [evaluation-report.md](evaluation-report.md), section 5 | Small set |
 | Dashboard planner | 40 development and 12 held-out questions; built-in rules and Qwen3 4B | [evaluation-report.md](evaluation-report.md), section 6 | Qwen3 4B scored below the rules (41.7% vs 58.3% held out), so the rules answer. Claude not measured |
 | Draft writer | Not measured | | |
