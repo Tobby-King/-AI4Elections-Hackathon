@@ -333,6 +333,8 @@ export function render(rep: Report, before?: Before): { markdown: string; json: 
 Written by \`scripts/eval-altered.mts\`. Do not edit by hand. Run it again with \`npx tsx scripts/eval-altered.mts\`.
 Every number here is also in [evaluation-altered.json](evaluation-altered.json).
 
+**This set is not held out.** It was used to fix the code, and its false alarms were used to tune the text rules on 12 Dec 2026. Read these numbers as development numbers. The held-out result is in [altered-notice-sealed.md](altered-notice-sealed.md).
+
 ## Result
 
 **The safety rule ${changed.falseOfficial ? "is broken" : "held in every case"}.** The rule: a changed message must never be called official. "Outdated" also counts as official here, because it tells the reader the message is genuine.

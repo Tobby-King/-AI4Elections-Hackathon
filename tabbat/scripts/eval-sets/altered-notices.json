@@ -1,0 +1,138 @@
+[
+ {
+  "key": "election-date",
+  "lang": "en",
+  "issuerId": "inec-hq",
+  "text": "INEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote.",
+  "split": "both",
+  "seed": true
+ },
+ {
+  "key": "pvc-lagos-old",
+  "lang": "en",
+  "issuerId": "inec-lagos",
+  "text": "INEC Lagos: Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026.",
+  "split": "both",
+  "seed": true
+ },
+ {
+  "key": "pvc-lagos-new",
+  "lang": "en",
+  "issuerId": "inec-lagos",
+  "text": "INEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027.",
+  "split": "both",
+  "seed": true
+ },
+ {
+  "key": "pu-kano",
+  "lang": "en",
+  "issuerId": "inec-kano",
+  "text": "INEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day.",
+  "split": "both",
+  "seed": true
+ },
+ {
+  "key": "offcycle-postponed",
+  "lang": "en",
+  "issuerId": "inec-hq",
+  "text": "INEC notice: The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date.",
+  "split": "both",
+  "seed": true
+ },
+ {
+  "key": "hausa-notice",
+  "lang": "ha",
+  "issuerId": "inec-kano",
+  "text": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC).",
+  "split": "both",
+  "seed": true
+ },
+ {
+  "key": "observer-hotline",
+  "lang": "en",
+  "issuerId": "observers",
+  "text": "Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN.",
+  "split": "both",
+  "seed": true
+ },
+ {
+  "key": "withdrawn",
+  "lang": "en",
+  "issuerId": "ledger",
+  "text": "Daily Ledger: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm.",
+  "split": "both",
+  "seed": true
+ },
+ {
+  "key": "yo-date",
+  "lang": "yo",
+  "issuerId": "inec-hq",
+  "text": "Ìkéde INEC: Ìdìbò Ààrẹ àti ti Ilé Ìgbìmọ̀ Aṣòfin Àpapọ̀ yóò wáyé ní ọjọ́ Àbámẹ́ta, 20 February 2027. Àwọn ibùdó ìdìbò yóò ṣí ní agogo 8:30am, wọn yóò sì tì ní agogo 2:30pm. Ẹ mú káàdì ìdìbò yín (PVC) lọ́wọ́.",
+  "split": "both",
+  "seed": false
+ },
+ {
+  "key": "yo-pvc",
+  "lang": "yo",
+  "issuerId": "inec-lagos",
+  "text": "INEC Eko: E le gba kaadi idibo yin ni gbogbo ofiisi ijoba ibile 20 lati ojo Aje si ojo Eti, lati agogo 9am si agogo 3pm, titi di 12 January 2027. Ko si owo kankan ti e o san.",
+  "split": "sealed",
+  "seed": false
+ },
+ {
+  "key": "ig-date",
+  "lang": "ig",
+  "issuerId": "inec-hq",
+  "text": "Ọkwa INEC: A ga-eme ntuli aka onye isi ala na nke ndị omebe iwu etiti na Satọdee, 20 February 2027. Ebe ntuli aka ga-emeghe n'elekere 8:30am, mechie n'elekere 2:30pm. Bịanụ na kaadị ntuli aka unu (PVC).",
+  "split": "both",
+  "seed": false
+ },
+ {
+  "key": "ig-relocate",
+  "lang": "ig",
+  "issuerId": "inec-hq",
+  "text": "INEC Enugu: E bugharịala ebe ntuli aka 014 site n'Ụlọ Akwụkwọ Praịmarị Ogui gaa n'Ụlọ Nzukọ Ọha Nsukka, nke dị mita 400 site ebe ochie. Ndị debanyere aha na ebe ntuli aka 014 ga-atụ vootu n'ebe ọhụrụ ahụ.",
+  "split": "sealed",
+  "seed": false
+ },
+ {
+  "key": "pcm-date",
+  "lang": "pcm",
+  "issuerId": "inec-hq",
+  "text": "INEC notice: Presidential and National Assembly election go hold for Saturday, 20 February 2027. Polling unit go open by 8:30am and close by 2:30pm. Make you carry your PVC come. Anybody wey dey line by 2:30pm go vote.",
+  "split": "both",
+  "seed": false
+ },
+ {
+  "key": "pcm-hotline",
+  "lang": "pcm",
+  "issuerId": "observers",
+  "text": "Civic Observers Network: If wahala happen for your polling unit, call our free line 0809 111 2222 or WhatsApp 0703 444 5555. We no dey ask for your PVC number or BVN. Nobody suppose pay you money to vote.",
+  "split": "sealed",
+  "seed": false
+ },
+ {
+  "key": "en-allowance",
+  "lang": "en",
+  "issuerId": "inec-lagos",
+  "text": "INEC Lagos: Ad-hoc staff for the 2027 elections will receive a training allowance of ₦15,000 by 30 January 2027. Report any unpaid allowance on 0700 222 3333 or at www.inec-adhoc.example/claims. Do not pay anyone to be selected.",
+  "split": "both",
+  "seed": false
+ },
+ {
+  "key": "en-townhall",
+  "lang": "en",
+  "issuerId": "ledger",
+  "text": "Daily Ledger: Our voter-education town hall holds on Thursday, 14 January 2027 at 4pm at Ikeja Civic Centre. Entry is free. Bring your PVC if you want help finding your polling unit. Details: ledger.example/townhall",
+  "split": "sealed",
+  "seed": false
+ },
+ {
+  "key": "ha-pvc",
+  "lang": "ha",
+  "issuerId": "inec-kano",
+  "text": "INEC Kano: Ana ci gaba da raba katin zaɓe a ofisoshin ƙananan hukumomi 44 daga Litinin zuwa Juma'a, daga ƙarfe 9 na safe zuwa ƙarfe 3 na yamma, har zuwa 15 ga Janairu 2027. Ba a biyan ko sisi.",
+  "split": "sealed",
+  "seed": false
+ }
+]
