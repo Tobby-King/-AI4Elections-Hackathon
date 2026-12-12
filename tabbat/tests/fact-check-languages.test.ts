@@ -23,7 +23,7 @@ const times = (s: string, l: Lang) => [...s.matchAll(/\d+:\d+/g)].map((m) => {
 });
 
 test("every seed fact-check has a summary in all five languages", () => {
-  assert.equal(SEED_FACTCHECKS.length, 8);
+  assert.equal(SEED_FACTCHECKS.length, 53);
   for (const f of SEED_FACTCHECKS)
     for (const l of LANGS) {
       const s = f.summary[l];

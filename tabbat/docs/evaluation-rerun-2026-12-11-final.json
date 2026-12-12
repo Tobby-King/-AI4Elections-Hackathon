@@ -1,0 +1,1362 @@
+{
+  "generatedAt": "2026-12-11T19:19:46.698Z",
+  "firstRunAt": "2026-12-03T03:36:28.339Z",
+  "runs": 3,
+  "finalSet": true,
+  "file": "final.jsonl",
+  "copies": 0,
+  "sha256": {
+    "set": "3f8fb20d1abc2b5f104f9c287115d76f15a079183dfe61d019d1a7bc3caf26a3",
+    "matcher": "154da210baad2ecc4b34bddb1fcb94daed448dd44436509d021ced704e27bcf9",
+    "tabbat": "42c2ab9bff62d63df7b1eaa5cd13903e11e4c4ab986123bb8ebeaf7ad778e912",
+    "claimCheck": "2ecd66c7b1bbde69cbc6368a39007d17cde0401317967e9556436bef7270eb68",
+    "normalize": "54fdce25778dbde78c3040da73696fa0c2216a3f5ddded608efb4bdb8e8d38ef",
+    "similarity": "5d7c1a681dea908896a806869140c8b1772b3ff6cfebb010f34cc2542145c72c",
+    "seed-data": "61ea277b9490f5086fcc6ceabcdb51ef8355102db9a8c411c11203a28f7d93c4",
+    "factchecks-public": "0c3d6b52f5b6e988d7046d8c268f0c3d55a8fdb9ce3ae011728953949747fa5b"
+  },
+  "git": {
+    "head": "29fb3350e624d91d0582e84fdaa9cd90d5ebf9aa",
+    "uncommittedChanges": false
+  },
+  "matching": {
+    "n": 288,
+    "excludedAmbiguous": 12,
+    "threshold": 0.28,
+    "tunedThreshold": {
+      "th": 0.28,
+      "met": true
+    },
+    "systems": [
+      {
+        "name": "Tabbat, as the app answers (bar 0.28)",
+        "short": "Tabbat",
+        "th": 0.28,
+        "n": 288,
+        "tp": 13,
+        "fp": 3,
+        "fn": 131,
+        "precision": 0.8125,
+        "recall": 0.09027777777777778,
+        "f1": 0.1625,
+        "abstention": 0.9444444444444444,
+        "precisionWilson": {
+          "lo": 0.5699111883245088,
+          "hi": 0.9340840098021131
+        },
+        "recallWilson": {
+          "lo": 0.05351799435941436,
+          "hi": 0.14832970862663458
+        },
+        "precisionCluster": {
+          "lo": 0.4,
+          "hi": 1
+        },
+        "recallCluster": {
+          "lo": 0.023809523809523808,
+          "hi": 0.16666666666666666
+        },
+        "f1Cluster": {
+          "lo": 0.045792852185981954,
+          "hi": 0.2763523391812864
+        },
+        "clusters": 152
+      },
+      {
+        "name": "Tabbat score only, bar re-chosen on tuning data (0.28)",
+        "short": "Tabbat re-tuned",
+        "th": 0.28,
+        "n": 288,
+        "tp": 13,
+        "fp": 3,
+        "fn": 131,
+        "precision": 0.8125,
+        "recall": 0.09027777777777778,
+        "f1": 0.1625,
+        "abstention": 0.9444444444444444,
+        "precisionWilson": {
+          "lo": 0.5699111883245088,
+          "hi": 0.9340840098021131
+        },
+        "recallWilson": {
+          "lo": 0.05351799435941436,
+          "hi": 0.14832970862663458
+        },
+        "precisionCluster": {
+          "lo": 0.4,
+          "hi": 1
+        },
+        "recallCluster": {
+          "lo": 0.023809523809523808,
+          "hi": 0.16666666666666666
+        },
+        "f1Cluster": {
+          "lo": 0.045792852185981954,
+          "hi": 0.2763523391812864
+        },
+        "clusters": 152
+      },
+      {
+        "name": "Exact match",
+        "short": "Exact match",
+        "th": null,
+        "n": 288,
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.025983637542296996
+        },
+        "precisionCluster": null,
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 152
+      },
+      {
+        "name": "Keyword list (bar 3)",
+        "short": "Keyword list",
+        "th": 3,
+        "n": 288,
+        "tp": 0,
+        "fp": 1,
+        "fn": 144,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 0.9965277777777778,
+        "precisionWilson": {
+          "lo": 0,
+          "hi": 0.7934506882081973
+        },
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.025983637542296996
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 152
+      },
+      {
+        "name": "Word overlap (bar 0.43)",
+        "short": "Word overlap",
+        "th": 0.43,
+        "n": 288,
+        "tp": 0,
+        "fp": 5,
+        "fn": 144,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 0.9826388888888888,
+        "precisionWilson": {
+          "lo": 0,
+          "hi": 0.43448246865939283
+        },
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.025983637542296996
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 152
+      },
+      {
+        "name": "Plain TF-IDF (bar 0.53)",
+        "short": "Plain TF-IDF",
+        "th": 0.53,
+        "n": 288,
+        "tp": 2,
+        "fp": 8,
+        "fn": 142,
+        "precision": 0.2,
+        "recall": 0.013888888888888888,
+        "f1": 0.025974025974025976,
+        "abstention": 0.9652777777777778,
+        "precisionWilson": {
+          "lo": 0.05668215093776685,
+          "hi": 0.5098375308778678
+        },
+        "recallWilson": {
+          "lo": 0.003817134628539432,
+          "hi": 0.049222512982027095
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 0.4444444444444444
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0.03340277777777771
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0.0625
+        },
+        "clusters": 152
+      },
+      {
+        "name": "Random guess (one draw)",
+        "short": "Random",
+        "th": null,
+        "n": 288,
+        "tp": 1,
+        "fp": 283,
+        "fn": 143,
+        "precision": 0.0035211267605633804,
+        "recall": 0.006944444444444444,
+        "f1": 0.004672897196261682,
+        "abstention": 0.013888888888888888,
+        "precisionWilson": {
+          "lo": 0.0006218359770420075,
+          "hi": 0.019672179013011878
+        },
+        "recallWilson": {
+          "lo": 0.0012269185935049262,
+          "hi": 0.03828472398292684
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 0.011152416356877323
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0.023809523809523808
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0.015189873417721518
+        },
+        "clusters": 152
+      },
+      {
+        "name": "Always \"unverified\"",
+        "short": "Always unverified",
+        "th": null,
+        "n": 288,
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.025983637542296996
+        },
+        "precisionCluster": null,
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 152
+      }
+    ],
+    "paired": [
+      {
+        "name": "Exact match",
+        "recall": {
+          "diff": 0.09027777777777778,
+          "ci": {
+            "lo": 0.023809523809523808,
+            "hi": 0.16666666666666666
+          }
+        },
+        "precision": {
+          "diff": null,
+          "ci": null
+        },
+        "f1": {
+          "diff": 0.1625,
+          "ci": {
+            "lo": 0.04613623018203171,
+            "hi": 0.27638888888888885
+          }
+        },
+        "rightDecisions": {
+          "diff": 0.03472222222222221,
+          "ci": {
+            "lo": -0.00694444444444442,
+            "hi": 0.07213114754098365
+          }
+        },
+        "onlyA": 13,
+        "onlyB": 3,
+        "mcnemarP": 0.021270751953125
+      },
+      {
+        "name": "Keyword list",
+        "recall": {
+          "diff": 0.09027777777777778,
+          "ci": {
+            "lo": 0.023809523809523808,
+            "hi": 0.16666666666666666
+          }
+        },
+        "precision": {
+          "diff": 0.8125,
+          "ci": {
+            "lo": 0.4,
+            "hi": 1
+          }
+        },
+        "f1": {
+          "diff": 0.1625,
+          "ci": {
+            "lo": 0.04613623018203171,
+            "hi": 0.27638888888888885
+          }
+        },
+        "rightDecisions": {
+          "diff": 0.03819444444444442,
+          "ci": {
+            "lo": -0.003477667589175878,
+            "hi": 0.07595480981556924
+          }
+        },
+        "onlyA": 14,
+        "onlyB": 3,
+        "mcnemarP": 0.012725830078125
+      },
+      {
+        "name": "Word overlap",
+        "recall": {
+          "diff": 0.09027777777777778,
+          "ci": {
+            "lo": 0.023809523809523808,
+            "hi": 0.16666666666666666
+          }
+        },
+        "precision": {
+          "diff": 0.8125,
+          "ci": {
+            "lo": 0.4,
+            "hi": 1
+          }
+        },
+        "f1": {
+          "diff": 0.1625,
+          "ci": {
+            "lo": 0.045792852185981954,
+            "hi": 0.2763523391812864
+          }
+        },
+        "rightDecisions": {
+          "diff": 0.052083333333333315,
+          "ci": {
+            "lo": 0.010744287634408593,
+            "hi": 0.0909151840116987
+          }
+        },
+        "onlyA": 18,
+        "onlyB": 3,
+        "mcnemarP": 0.0014896392822265625
+      },
+      {
+        "name": "Plain TF-IDF",
+        "recall": {
+          "diff": 0.0763888888888889,
+          "ci": {
+            "lo": 0.023809523809523808,
+            "hi": 0.1388888888888889
+          }
+        },
+        "precision": {
+          "diff": 0.6125,
+          "ci": {
+            "lo": 0.2819444444444445,
+            "hi": 0.8666666666666667
+          }
+        },
+        "f1": {
+          "diff": 0.13652597402597402,
+          "ci": {
+            "lo": 0.044726235134487986,
+            "hi": 0.23166339142956738
+          }
+        },
+        "rightDecisions": {
+          "diff": 0.052083333333333315,
+          "ci": {
+            "lo": 0.015742529466425365,
+            "hi": 0.08680555555555558
+          }
+        },
+        "onlyA": 19,
+        "onlyB": 4,
+        "mcnemarP": 0.002599477767944336
+      },
+      {
+        "name": "Random",
+        "recall": {
+          "diff": 0.08333333333333333,
+          "ci": {
+            "lo": 0.012283950617283953,
+            "hi": 0.16666666666666666
+          }
+        },
+        "precision": {
+          "diff": 0.8089788732394366,
+          "ci": {
+            "lo": 0.3919863247863248,
+            "hi": 0.9964915347810085
+          }
+        },
+        "f1": {
+          "diff": 0.15782710280373832,
+          "ci": {
+            "lo": 0.039729621391716756,
+            "hi": 0.27635070898551123
+          }
+        },
+        "rightDecisions": {
+          "diff": 0.5208333333333334,
+          "ci": {
+            "lo": 0.39385268708925164,
+            "hi": 0.7339901477832512
+          }
+        },
+        "onlyA": 151,
+        "onlyB": 1,
+        "mcnemarP": 5.359966626042425e-44
+      },
+      {
+        "name": "Always unverified",
+        "recall": {
+          "diff": 0.09027777777777778,
+          "ci": {
+            "lo": 0.023809523809523808,
+            "hi": 0.16666666666666666
+          }
+        },
+        "precision": {
+          "diff": null,
+          "ci": null
+        },
+        "f1": {
+          "diff": 0.1625,
+          "ci": {
+            "lo": 0.04613623018203171,
+            "hi": 0.27638888888888885
+          }
+        },
+        "rightDecisions": {
+          "diff": 0.03472222222222221,
+          "ci": {
+            "lo": -0.00694444444444442,
+            "hi": 0.07213114754098365
+          }
+        },
+        "onlyA": 13,
+        "onlyB": 3,
+        "mcnemarP": 0.021270751953125
+      }
+    ],
+    "perLang": [
+      {
+        "l": "en",
+        "n": 48,
+        "tp": 2,
+        "fp": 0,
+        "fn": 22,
+        "precision": 1,
+        "recall": 0.08333333333333333,
+        "f1": 0.15384615384615385,
+        "abstention": 0.9583333333333334,
+        "precisionWilson": {
+          "lo": 0.3423802239546494,
+          "hi": 1
+        },
+        "recallWilson": {
+          "lo": 0.023158815087796644,
+          "hi": 0.2584880237049766
+        },
+        "precisionCluster": {
+          "lo": 1,
+          "hi": 1
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0.2
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0.3333333333333333
+        },
+        "clusters": 32
+      },
+      {
+        "l": "pcm",
+        "n": 48,
+        "tp": 1,
+        "fp": 1,
+        "fn": 23,
+        "precision": 0.5,
+        "recall": 0.041666666666666664,
+        "f1": 0.07692307692307693,
+        "abstention": 0.9583333333333334,
+        "precisionWilson": {
+          "lo": 0.09453120463920084,
+          "hi": 0.9054687953607992
+        },
+        "recallWilson": {
+          "lo": 0.007393456083597233,
+          "hi": 0.20241806658845338
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 1
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0.14285714285714285
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0.23809523809523808
+        },
+        "clusters": 32
+      },
+      {
+        "l": "ha",
+        "n": 48,
+        "tp": 5,
+        "fp": 0,
+        "fn": 19,
+        "precision": 1,
+        "recall": 0.20833333333333334,
+        "f1": 0.3448275862068966,
+        "abstention": 0.8958333333333334,
+        "precisionWilson": {
+          "lo": 0.5655175313406071,
+          "hi": 1
+        },
+        "recallWilson": {
+          "lo": 0.0924482529436571,
+          "hi": 0.40470453421128416
+        },
+        "precisionCluster": {
+          "lo": 1,
+          "hi": 1
+        },
+        "recallCluster": {
+          "lo": 0.0474702380952381,
+          "hi": 0.4
+        },
+        "f1Cluster": {
+          "lo": 0.09063636363636365,
+          "hi": 0.5714285714285714
+        },
+        "clusters": 32
+      },
+      {
+        "l": "yo",
+        "n": 96,
+        "tp": 3,
+        "fp": 1,
+        "fn": 45,
+        "precision": 0.75,
+        "recall": 0.0625,
+        "f1": 0.11538461538461539,
+        "abstention": 0.9583333333333334,
+        "precisionWilson": {
+          "lo": 0.3006418400969081,
+          "hi": 0.954412739704631
+        },
+        "recallWilson": {
+          "lo": 0.02148323274107221,
+          "hi": 0.16835438166384809
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 1
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0.125
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0.21438223938223927
+        },
+        "clusters": 56
+      },
+      {
+        "l": "ig",
+        "n": 48,
+        "tp": 2,
+        "fp": 1,
+        "fn": 22,
+        "precision": 0.6666666666666666,
+        "recall": 0.08333333333333333,
+        "f1": 0.14814814814814814,
+        "abstention": 0.9375,
+        "precisionWilson": {
+          "lo": 0.2076595988078242,
+          "hi": 0.9385080559790691
+        },
+        "recallWilson": {
+          "lo": 0.023158815087796644,
+          "hi": 0.2584880237049766
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 1
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0.19458333333333258
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0.3157894736842105
+        },
+        "clusters": 32
+      }
+    ],
+    "perKind": [
+      {
+        "k": "paraphrase",
+        "n": 40,
+        "positives": 40,
+        "right": 2,
+        "wrong": 0,
+        "abstention": 0.95,
+        "rightWilson": {
+          "lo": 0.01382066726155863,
+          "hi": 0.16503877495105868
+        },
+        "wrongWilson": {
+          "lo": 0,
+          "hi": 0.08762160245846368
+        }
+      },
+      {
+        "k": "informal",
+        "n": 42,
+        "positives": 42,
+        "right": 6,
+        "wrong": 0,
+        "abstention": 0.8571428571428571,
+        "rightWilson": {
+          "lo": 0.06715966976757391,
+          "hi": 0.2784108960016483
+        },
+        "wrongWilson": {
+          "lo": 0,
+          "hi": 0.08379879207691124
+        }
+      },
+      {
+        "k": "code-switch",
+        "n": 22,
+        "positives": 22,
+        "right": 1,
+        "wrong": 0,
+        "abstention": 0.9545454545454546,
+        "rightWilson": {
+          "lo": 0.008069427531839063,
+          "hi": 0.21798046029102053
+        },
+        "wrongWilson": {
+          "lo": 0,
+          "hi": 0.14865487660514556
+        }
+      },
+      {
+        "k": "unaccented",
+        "n": 40,
+        "positives": 40,
+        "right": 4,
+        "wrong": 0,
+        "abstention": 0.9,
+        "rightWilson": {
+          "lo": 0.039579528407411566,
+          "hi": 0.23051775355935938
+        },
+        "wrongWilson": {
+          "lo": 0,
+          "hi": 0.08762160245846368
+        }
+      },
+      {
+        "k": "negated",
+        "n": 36,
+        "positives": 0,
+        "right": 0,
+        "wrong": 2,
+        "abstention": 0.9444444444444444,
+        "rightWilson": null,
+        "wrongWilson": {
+          "lo": 0.015369986525553617,
+          "hi": 0.18144657344678355
+        }
+      },
+      {
+        "k": "related",
+        "n": 60,
+        "positives": 0,
+        "right": 0,
+        "wrong": 1,
+        "abstention": 0.9833333333333333,
+        "rightWilson": null,
+        "wrongWilson": {
+          "lo": 0.0029481597621904,
+          "hi": 0.08855129817089587
+        }
+      },
+      {
+        "k": "other",
+        "n": 48,
+        "positives": 0,
+        "right": 0,
+        "wrong": 0,
+        "abstention": 1,
+        "rightWilson": null,
+        "wrongWilson": {
+          "lo": 0,
+          "hi": 0.07410013074848033
+        }
+      }
+    ],
+    "perClaim": [
+      {
+        "k": "fc-postponed",
+        "n": 18,
+        "tp": 1,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1,
+        "recall": 0.05555555555555555,
+        "f1": 0.10526315789473684,
+        "abstention": 0.9444444444444444
+      },
+      {
+        "k": "fc-sms-vote",
+        "n": 18,
+        "tp": 1,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1,
+        "recall": 0.05555555555555555,
+        "f1": 0.10526315789473684,
+        "abstention": 0.9444444444444444
+      },
+      {
+        "k": "fc-party-card",
+        "n": 18,
+        "tp": 3,
+        "fp": 0,
+        "fn": 15,
+        "precision": 1,
+        "recall": 0.16666666666666666,
+        "f1": 0.2857142857142857,
+        "abstention": 0.8333333333333334
+      },
+      {
+        "k": "fc-close-noon",
+        "n": 18,
+        "tp": 4,
+        "fp": 0,
+        "fn": 14,
+        "precision": 1,
+        "recall": 0.2222222222222222,
+        "f1": 0.36363636363636365,
+        "abstention": 0.7777777777777778
+      },
+      {
+        "k": "fc-expired-pvc",
+        "n": 18,
+        "tp": 0,
+        "fp": 0,
+        "fn": 18,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "fc-bvas",
+        "n": 18,
+        "tp": 0,
+        "fp": 0,
+        "fn": 18,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "fc-free-bus",
+        "n": 18,
+        "tp": 0,
+        "fp": 0,
+        "fn": 18,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "fc-nin-only",
+        "n": 18,
+        "tp": 4,
+        "fp": 0,
+        "fn": 14,
+        "precision": 1,
+        "recall": 0.2222222222222222,
+        "f1": 0.36363636363636365,
+        "abstention": 0.7777777777777778
+      },
+      {
+        "k": "(none)",
+        "n": 144,
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0,
+        "recall": null,
+        "f1": 0,
+        "abstention": 0.9791666666666666
+      }
+    ],
+    "perDetail": [
+      {
+        "k": "code-switch: chat",
+        "n": 21,
+        "tp": 1,
+        "fp": 0,
+        "fn": 20,
+        "precision": 1,
+        "recall": 0.047619047619047616,
+        "f1": 0.09090909090909091,
+        "abstention": 0.9523809523809523
+      },
+      {
+        "k": "code-switch: short",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "informal: chat",
+        "n": 17,
+        "tp": 1,
+        "fp": 0,
+        "fn": 16,
+        "precision": 1,
+        "recall": 0.058823529411764705,
+        "f1": 0.1111111111111111,
+        "abstention": 0.9411764705882353
+      },
+      {
+        "k": "informal: short",
+        "n": 17,
+        "tp": 5,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1,
+        "recall": 0.29411764705882354,
+        "f1": 0.45454545454545453,
+        "abstention": 0.7058823529411765
+      },
+      {
+        "k": "informal: typo",
+        "n": 8,
+        "tp": 0,
+        "fp": 0,
+        "fn": 8,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "negated: denial",
+        "n": 36,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0,
+        "recall": null,
+        "f1": 0,
+        "abstention": 0.9444444444444444
+      },
+      {
+        "k": "other: daily chat",
+        "n": 12,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "other: election news",
+        "n": 18,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "other: genuine-style notice",
+        "n": 18,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "paraphrase: reworded",
+        "n": 40,
+        "tp": 2,
+        "fp": 0,
+        "fn": 38,
+        "precision": 1,
+        "recall": 0.05,
+        "f1": 0.09523809523809523,
+        "abstention": 0.95
+      },
+      {
+        "k": "related: (no label)",
+        "n": 36,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0,
+        "recall": null,
+        "f1": 0,
+        "abstention": 0.9722222222222222
+      },
+      {
+        "k": "related: question",
+        "n": 24,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "unaccented: chat",
+        "n": 8,
+        "tp": 0,
+        "fp": 0,
+        "fn": 8,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "unaccented: reworded",
+        "n": 8,
+        "tp": 0,
+        "fp": 0,
+        "fn": 8,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "unaccented: short",
+        "n": 19,
+        "tp": 4,
+        "fp": 0,
+        "fn": 15,
+        "precision": 1,
+        "recall": 0.21052631578947367,
+        "f1": 0.34782608695652173,
+        "abstention": 0.7894736842105263
+      },
+      {
+        "k": "unaccented: typo",
+        "n": 5,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      }
+    ],
+    "yorubaAccents": [
+      {
+        "k": "accented",
+        "n": 48,
+        "tp": 3,
+        "fp": 1,
+        "fn": 21,
+        "precision": 0.75,
+        "recall": 0.125,
+        "f1": 0.21428571428571427,
+        "abstention": 0.9166666666666666,
+        "precisionWilson": {
+          "lo": 0.3006418400969081,
+          "hi": 0.954412739704631
+        },
+        "recallWilson": {
+          "lo": 0.04344334046194118,
+          "hi": 0.3100388144515548
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 1
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0.24242424242424243
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0.3721656976744182
+        },
+        "clusters": 32
+      },
+      {
+        "k": "unaccented",
+        "n": 48,
+        "tp": 0,
+        "fp": 0,
+        "fn": 24,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.13797620655132792
+        },
+        "precisionCluster": null,
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 32
+      }
+    ],
+    "yoruba": [
+      {
+        "k": "paraphrase",
+        "n": 8,
+        "right": 1
+      },
+      {
+        "k": "informal",
+        "n": 8,
+        "right": 2
+      },
+      {
+        "k": "code-switch",
+        "n": 8,
+        "right": 0
+      },
+      {
+        "k": "unaccented",
+        "n": 24,
+        "right": 0
+      }
+    ],
+    "coverage": [
+      {
+        "coverage": 0.1,
+        "n": 29,
+        "wrong": 16,
+        "error": 0.5517241379310345,
+        "minScore": 0.27
+      },
+      {
+        "coverage": 0.2,
+        "n": 58,
+        "wrong": 45,
+        "error": 0.7758620689655172,
+        "minScore": 0.27
+      },
+      {
+        "coverage": 0.3,
+        "n": 86,
+        "wrong": 73,
+        "error": 0.8488372093023255,
+        "minScore": 0.27
+      },
+      {
+        "coverage": 0.4,
+        "n": 115,
+        "wrong": 102,
+        "error": 0.8869565217391304,
+        "minScore": 0.27
+      },
+      {
+        "coverage": 0.5,
+        "n": 144,
+        "wrong": 104,
+        "error": 0.7222222222222222,
+        "minScore": 0.27
+      },
+      {
+        "coverage": 0.75,
+        "n": 216,
+        "wrong": 161,
+        "error": 0.7453703703703703,
+        "minScore": 0.2095979061771351
+      },
+      {
+        "coverage": 1,
+        "n": 288,
+        "wrong": 229,
+        "error": 0.7951388888888888,
+        "minScore": 0.08047311199955116
+      }
+    ],
+    "robust": [
+      {
+        "name": "typos, 1 per 25 letters",
+        "n": 144,
+        "before": 0.09027777777777778,
+        "after": 0.020833333333333332,
+        "same": 0.9305555555555556,
+        "wrongAfter": 0,
+        "afterWilson": {
+          "lo": 0.007110119337292331,
+          "hi": 0.05945753330740895
+        }
+      },
+      {
+        "name": "ALL CAPITALS",
+        "n": 144,
+        "before": 0.09027777777777778,
+        "after": 0.09027777777777778,
+        "same": 1,
+        "wrongAfter": 0,
+        "afterWilson": {
+          "lo": 0.05351799435941436,
+          "hi": 0.14832970862663458
+        }
+      },
+      {
+        "name": "Yorùbá typed without marks",
+        "n": 24,
+        "before": 0.125,
+        "after": 0.125,
+        "same": 1,
+        "wrongAfter": 0,
+        "afterWilson": {
+          "lo": 0.04344334046194118,
+          "hi": 0.3100388144515548
+        }
+      },
+      {
+        "name": "all languages, marks removed",
+        "n": 41,
+        "before": 0.07317073170731707,
+        "after": 0.07317073170731707,
+        "same": 1,
+        "wrongAfter": 0,
+        "afterWilson": {
+          "lo": 0.02519783043757287,
+          "hi": 0.19427448662838706
+        }
+      }
+    ],
+    "denials": {
+      "scripted": {
+        "n": 48,
+        "matched": 0,
+        "originalsMatched": 3
+      },
+      "written": {
+        "n": 36,
+        "matched": 2
+      }
+    },
+    "calibrationRaw": {
+      "n": 288,
+      "ece": 0.06376056353925692,
+      "brier": 0.15089336132965997,
+      "baseBrier": 0.16289303626543208,
+      "bins": [
+        {
+          "bin": "0 to 0.1",
+          "n": 3,
+          "p": 0.08636908205124177,
+          "y": 0
+        },
+        {
+          "bin": "0.1 to 0.2",
+          "n": 61,
+          "p": 0.1638087519204517,
+          "y": 0.06557377049180328
+        },
+        {
+          "bin": "0.2 to 0.3",
+          "n": 214,
+          "p": 0.2587076795646506,
+          "y": 0.22429906542056074
+        },
+        {
+          "bin": "0.3 to 0.4",
+          "n": 1,
+          "p": 0.3586929894662164,
+          "y": 1
+        },
+        {
+          "bin": "0.4 to 0.5",
+          "n": 2,
+          "p": 0.4422507863274837,
+          "y": 0
+        },
+        {
+          "bin": "0.5 to 0.6",
+          "n": 3,
+          "p": 0.5362948303640019,
+          "y": 1
+        },
+        {
+          "bin": "0.6 to 0.7",
+          "n": 3,
+          "p": 0.6239031445486569,
+          "y": 1
+        },
+        {
+          "bin": "0.7 to 0.8",
+          "n": 1,
+          "p": 0.7029431007187148,
+          "y": 0
+        }
+      ]
+    },
+    "calibrationFitted": {
+      "n": 288,
+      "ece": 0.1475003319904083,
+      "brier": 0.16045862180397547,
+      "baseBrier": 0.16289303626543208,
+      "bins": [
+        {
+          "bin": "0 to 0.1",
+          "n": 95,
+          "p": 0.02432107159856507,
+          "y": 0.07368421052631578
+        },
+        {
+          "bin": "0.1 to 0.2",
+          "n": 15,
+          "p": 0.14193701854095783,
+          "y": 0.06666666666666667
+        },
+        {
+          "bin": "0.2 to 0.3",
+          "n": 11,
+          "p": 0.24780886735775134,
+          "y": 0.09090909090909091
+        },
+        {
+          "bin": "0.3 to 0.4",
+          "n": 10,
+          "p": 0.34764152680277777,
+          "y": 0.1
+        },
+        {
+          "bin": "0.4 to 0.5",
+          "n": 141,
+          "p": 0.449187348326644,
+          "y": 0.2553191489361702
+        },
+        {
+          "bin": "0.5 to 0.6",
+          "n": 1,
+          "p": 0.5930279314401219,
+          "y": 1
+        },
+        {
+          "bin": "0.6 to 0.7",
+          "n": 4,
+          "p": 0.6233184443963254,
+          "y": 1
+        },
+        {
+          "bin": "0.7 to 0.8",
+          "n": 1,
+          "p": 0.7728427453793378,
+          "y": 1
+        },
+        {
+          "bin": "0.9 to 1",
+          "n": 10,
+          "p": 0.9982957668371822,
+          "y": 0.7
+        }
+      ]
+    },
+    "fit": {
+      "slope": 48.40869685310251,
+      "offset": -13.270373666829416
+    },
+    "latency": {
+      "calls": 864,
+      "p50": 1.8744375000001128,
+      "p95": 2.462423200000239,
+      "max": 3.6856250000000728,
+      "machine": "Apple M1, Node v22.23.2"
+    }
+  }
+}
