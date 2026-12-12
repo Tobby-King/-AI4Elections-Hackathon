@@ -74,3 +74,10 @@ test("the Hausa demo rumour is matched like the Pidgin one", () => {
   assert.equal(match("Hukumar zabe ta ce an dage zaben shugaban kasa zuwa mako mai zuwa. Kada ku fita ranar Asabar."), "fc-postponed");
   assert.equal(match("Hukumar zabe ta ce ba a dage zaben shugaban kasa zuwa mako mai zuwa ba"), null);
 });
+
+test("doubt, corrections and scam warnings are not the claim (development-set error types, 11 December 2026)", () => {
+  assert.equal(match("This one wey dem talk say 16 years fit vote, e no enter my head at all."), null);
+  assert.equal(match("Fact: you cannot vote by text message or on any app. Voting happens in person at your polling unit."), null);
+  assert.equal(match("Enyela onye ọ bụla BVN ma ọ bụ nọmba PVC gị maka bọs n'efu, ọ bụ ndị wayo."), null);
+  assert.equal(readSlots("INEC never said the election has moved").blocked, "denies or doubts the claim");
+});
