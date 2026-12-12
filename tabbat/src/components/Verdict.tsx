@@ -202,7 +202,8 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
   const word = BIG_WORDS[r.lang][bigWord(r)];
   // Marks above and below letters take no width, so they must not shrink the type.
   const len = word.normalize("NFD").replace(/\p{M}/gu, "").length + 1;
-  const draft = !REVIEWED_LANGS.includes(r.lang);
+  // The fixed wording of this language, or this fact-check's summary in it, is still an unchecked AI draft.
+  const draft = !REVIEWED_LANGS.includes(r.lang) || Boolean(r.factCheck?.draftTranslation);
   const strip = facts(r);
   const inStrip = (v: string) => strip.some((f) => f.v === v);
   const codeOnly = isCodeOnly(r);
