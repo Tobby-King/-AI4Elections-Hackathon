@@ -235,13 +235,61 @@
       return /^[\d₦]/.test(rest) ? l : rest;
     }).join("\n");
   }
-  var DECORATION = /(?:🇳🇬|[🚨📢📣🔔🗳📌📍📝📄📰👉👇👆🙏🤝👍👏💪💚❤🤍✅✔☑🟢🔴⚠❗⭐🌟✨➡🔥🎉😀😃😄😊🙂][\u{1F3FB}-\u{1F3FF}]?)/gu;
+  var DECORATION = /(?:🇳🇬|[🚨📢📣🔔🔊🔉🗣🗳📌📍📝📄📰📋📃👉👇👆👈☝🙏🤲🤝👍👏💪💚💙💛🧡💜❤🤍✅✔☑🟢🔴⚠❗❕‼⭐🌟✨➡↪🔥🎉😀😃😄😊🙂⏰⏱⌚🕐-🕧📅📆🗓☎📞📱🏛🏢🏫🏬🏤🏦💯][\u{1F3FB}-\u{1F3FF}]?)/gu;
   var emojiName = (e) => e.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "");
   function dropCorrectWeekday(s) {
-    return s.replace(new RegExp(`\\b${WEEKDAY}\\b\\.?,?\\s+(?:the\\s+)?(?=(\\d{4})-(\\d{2})-(\\d{2})\\b)`, "gi"), (m, day, y, mo, d) => {
+    s = s.replace(new RegExp(`\\b${WEEKDAY}\\b\\.?\\s?,?\\s+(?:the\\s+)?(?=(\\d{4})-(\\d{2})-(\\d{2})\\b)`, "gi"), (m, day, y, mo, d) => {
       const t = new Date(Date.UTC(+y, +mo - 1, +d));
       return t.getUTCDate() === +d && DAY_INDEX[day.slice(0, 3).toLowerCase()] === t.getUTCDay() ? "" : m;
     });
+    return s.normalize("NFD").replace(new RegExp(`(?<![\\p{L}\\p{M}])(${OTHER_DAY.source})(?![\\p{L}\\p{M}])\\s?,?\\s+(?=(\\d{4})-(\\d{2})-(\\d{2})\\b)`, "giu"), (m, day, y, mo, d) => {
+      const t = new Date(Date.UTC(+y, +mo - 1, +d));
+      return t.getUTCDate() === +d && otherDayIndex(day) === t.getUTCDay() ? "" : m;
+    }).normalize("NFC");
+  }
+  var OTHER_DAYS = [
+    ["lahadi", "aiku", "sonde"],
+    ["litinin", "aje", "monde"],
+    ["talata", "isegun", "tiuzdee"],
+    ["laraba", "ojoru", "wenezdee"],
+    ["alhamis", "ojobo", "tozdee"],
+    ["juma'a", "jumma'a", "eti", "fraidee"],
+    ["asabar", "abameta", "satodee"]
+  ];
+  var loose = (w) => [...w].map((c) => `${c === "'" ? "['\u2019]" : c}\\p{M}*`).join("");
+  var OTHER_DAY = new RegExp(`(?:${loose("ojo")}\\s+)?(?:${OTHER_DAYS.flat().map(loose).join("|")})`, "iu");
+  function otherDayIndex(day) {
+    const bare = day.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLowerCase().replace(/’/g, "'").replace(/^ojo\s+/, "");
+    return OTHER_DAYS.findIndex((names) => names.includes(bare));
+  }
+  function dayCount(text) {
+    const t = text.normalize("NFD");
+    return (t.match(WEEKDAYS)?.length ?? 0) + (t.match(new RegExp(`(?<![\\p{L}\\p{M}])(?:${OTHER_DAY.source})(?![\\p{L}\\p{M}])`, "giu"))?.length ?? 0);
+  }
+  var SHORT_DAY = { mon: "monday", tue: "tuesday", tues: "tuesday", wed: "wednesday", thu: "thursday", thur: "thursday", thurs: "thursday", fri: "friday", sat: "saturday", sun: "sunday" };
+  var longDayNames = (s) => s.replace(/\b(mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\.?(?=\s?,)|\b(mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\.(?=\s(?:\d|to\b|-|–))/g, (_m, a, b) => SHORT_DAY[a ?? b]);
+  var HA_MONTHS = ["janairu", "fabrairu", "maris", "afrilu", "mayu", "yuni", "yuli", "agusta", "satumba", "oktoba", "nuwamba", "disamba"];
+  var hausaDates = (s) => s.replace(new RegExp(`\\b(\\d{1,2}) ga (${HA_MONTHS.join("|")}),? (\\d{4})\\b`, "g"), (m, d, mo, y) => isoDate(+y, HA_MONTHS.indexOf(mo) + 1, +d) ?? m);
+  var phoneNumbers = (s) => s.replace(/(?<![\d+])(?:\+?234[\s-]?\(?0?|\(?0)([789][01]\d)\)?[\s-]?(\d{3,4})[\s-]?(\d{3,4})(?![\d])/g, (m, a, b, c) => b.length + c.length === 7 ? `0${a}${b}${c}` : m);
+  var nairaAmounts = (s) => s.replace(/(?<![\p{L}\p{N}])(?:₦|NGN|N)\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.00)?(?![\d,.]\d)/gu, (_m, a) => `\u20A6${a.replace(/,/g, "")}`);
+  var FOLDS = {
+    tone: { find: /[̀́̂̄̌]/g, put: "" },
+    dot: { find: /[̣̩̇]/g, put: "" },
+    k: { find: /[ƙƘ]/g, put: "k" },
+    b: { find: /[ɓƁ]/g, put: "b" },
+    d: { find: /[ɗƊ]/g, put: "d" },
+    y: { find: /[ƴƳ]/g, put: "y" }
+  };
+  var foldMarks = (s, fold) => {
+    if (!fold.size) return s;
+    let t = s.normalize("NFD");
+    for (const k of fold) t = t.replace(FOLDS[k].find, (c) => FOLDS[k].put && c === c.toUpperCase() && c !== c.toLowerCase() ? FOLDS[k].put.toUpperCase() : FOLDS[k].put);
+    return t.normalize("NFC");
+  };
+  function marksToFold(a, b) {
+    const na = a.normalize("NFD"), nb = b.normalize("NFD");
+    const count = (t, re) => t.match(new RegExp(re.source, "g"))?.length ?? 0;
+    return new Set(Object.keys(FOLDS).filter((k) => count(na, FOLDS[k].find) === 0 !== (count(nb, FOLDS[k].find) === 0)));
   }
   function exactTimes(s) {
     const to24 = (h, mi, ap, m) => {
@@ -270,27 +318,31 @@
     }).join("");
   }
   function cleanCopy(raw, keepEmoji = () => false, links = []) {
-    let s = raw.replace(/[⁰¹²³⁴-⁹₀-₉]+/g, (m) => `^${m}`).normalize("NFKC");
-    s = s.replace(/[\u00AD\u200B-\u200E\u2060\uFEFF\uFE0E\uFE0F\uE000-\uF8FF]/g, "").replace(/\r\n?/g, "\n").replace(DECORATION, (e) => keepEmoji(emojiName(e)) ? ` ${emojiName(e)} ` : " ").replace(/[‘’‚‛′]/g, "'").replace(/[“”„‟″]/g, '"').replace(/[‐‑‒–—―]/g, "-").replace(/```/g, "");
+    let s = raw.replace(/[⁰¹²³⁴-⁹₀-₉]+/g, (m) => `^${m}`).replace(/\u203C\uFE0F?/g, " ").normalize("NFKC");
+    s = s.replace(/[\u00AD\u200B-\u200E\u2060\uFEFF\uFE0E\uFE0F\uE000-\uF8FF]/g, "").replace(/\r\n?/g, "\n");
+    s = dropSafeDirectionMarks(s).replace(DECORATION, (e) => keepEmoji(emojiName(e)) ? ` ${emojiName(e)} ` : " ").replace(/[‘’‚‛′]/g, "'").replace(/[“”„‟″]/g, '"').replace(/[‐‑‒–—―]/g, "-").replace(/```/g, "");
     s = dropAddedLines(dropQuoteMarks(s));
     s = setLinksAside(s, links);
     s = s.replace(/~(?=[^\s~])([^~\n]+)~/g, "[crossed out] $1");
     s = s.replace(/(?<![\p{L}\p{N}*])(\*{1,3})(?=[^\s*])([^*]+)(?<=\S)\1(?![\p{L}\p{N}*])/gu, "$2");
     s = s.replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=[^\s_])([^_]+)(?<=\S)\1(?![\p{L}\p{N}_])/gu, "$2");
+    s = s.replace(/(?<![\p{L}\p{N}`])`(?=[^\s`])([^`\n]+)(?<=\S)`(?![\p{L}\p{N}`])/gu, "$1");
     return s.replace(/[ \t]+/g, " ").replace(/ ?\n[ \n]*/g, "\n").trim();
   }
   function exactForm(raw, like) {
     const links = [];
-    let s = cleanCopy(raw, (e) => !like || like.emoji.has(e), links);
+    let s = foldMarks(cleanCopy(raw, (e) => !like || like.emoji.has(e), links), like?.fold ?? /* @__PURE__ */ new Set());
+    s = phoneNumbers(nairaAmounts(s));
     s = s.replace(/\n/g, like && !like.lines ? " " : " \uF8F2 ");
     s = s.replace(new RegExp("(\\p{Ll})\\.(\\p{Lu})", "gu"), "$1. $2").toLowerCase();
-    s = dropCorrectWeekday(datesToIso(s));
+    s = dropCorrectWeekday(datesToIso(hausaDates(longDayNames(s))));
     s = exactTimes(s);
     s = s.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])/g, (m) => m[0] === "0" ? m : m.replace(/,/g, ""));
     s = s.replace(/\bno\.\s?(\d)/g, "number $1").replace(/\bpu\b/g, "polling unit");
     s = s.replace(/(?<=[\p{L}\p{M}\p{N}])[./_\-'](?=[\p{L}\p{N}])|(?<=\d)[:,](?=\d)/gu, (c) => String.fromCharCode(57344 + c.charCodeAt(0)));
     s = s.replace(/(?<![.!…])[.!…]+(?=[\s"')\]]|$)/g, " \uF8F0 ").replace(/(\d{2}[:\ue03a]\d{2}) \uf8f0/g, "$1").replace(/[,;]/g, " \uF8F1 ");
-    s = s.replace(/(?<=\s)-{1,3}(?=\s)/g, " ").replace(/(?<=[\p{L}\p{N}):]):(?=\s|$)/gu, " ");
+    s = s.replace(/(?<=[\p{L}\p{N})]\s?):-?(?=\s)/gu, ":");
+    s = s.replace(/(?<=\s)-{1,3}(?=\s)/g, " ").replace(/(?<=[\p{L}\p{N}):]):(?=\s|$)/gu, " ").replace(/(?<=[\p{L}\p{N})] ):(?=\s)/gu, " ");
     let end = s.length;
     while (end > 0 && /[\s\uf8f0\uf8f1\uf8f2]/.test(s[end - 1])) end--;
     s = s.slice(0, end);
@@ -304,9 +356,49 @@
   }
   function isHarmlessCopy(signed, raw, checkCode) {
     const own = allCheckCodes(signed);
-    const like = { emoji: new Set([...signed.normalize("NFKC").matchAll(DECORATION)].map((m) => emojiName(m[0]))), lines: cleanCopy(signed).includes("\n") };
-    const days = (t) => cleanCopy(t).match(WEEKDAYS)?.length ?? 0;
-    return days(raw) <= days(signed) && exactForm(signed, like) === exactForm(raw, like) && allCheckCodes(raw).every((c) => c === checkCode || own.includes(c));
+    const a = forwardedCore(signed), b = forwardedCore(raw);
+    const like = { emoji: new Set([...a.normalize("NFKC").matchAll(DECORATION)].map((m) => emojiName(m[0]))), lines: cleanCopy(a).includes("\n"), fold: marksToFold(a, b) };
+    const days = (t) => dayCount(cleanCopy(t));
+    return days(b) <= days(a) && exactForm(a, like) === exactForm(b, like) && allCheckCodes(raw).every((c) => c === checkCode || own.includes(c));
+  }
+  var NOT_A_NAME = /(?<![\p{L}\p{N}])(?:fake|false|hoax|lies?|liar|scam|fraud|wrong|old|outdated|expired|cancell?ed|postponed|not|no|never|ignore|beware|warning|rumou?rs?|untrue|debunk(?:ed)?|joke|satire|parody|propaganda|breaking|urgent|correction|ƙarya|karya|iro|ugha|ụgha)(?![\p{L}\p{N}])/iu;
+  var isName = (n) => n.length <= 40 && /^[\p{L}\p{M}\p{N}\s+.'’()-]+$/u.test(n) && n.trim().split(/\s+/).length <= 5 && !NOT_A_NAME.test(n);
+  var bareLine = (l) => l.normalize("NFKC").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/\s+/g, " ").toLowerCase();
+  var APP_LINE = /^(?:as received|forwarded as received|forwarded(?: message| many times)?|original message|fwd?|fw)$/;
+  var isAppLine = (l) => APP_LINE.test(l) || /^forwarded from /.test(l) && isName(l.slice(15));
+  var isMailTrailer = (l) => /^get outlook for (?:android|ios|iphone)$/.test(l) || /^sent (?:from|via) /.test(l) && isName(l.replace(/^sent (?:from|via) (?:my )?/, ""));
+  var CHAT_TIME = "\\d{1,2}[:.]\\d{2}(?:[:.]\\d{2})?(?:\\s?[ap]\\.?m\\.?)?";
+  var CHAT_DATE = "\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}";
+  var CHAT_PREFIX = new RegExp(`^(?:\\[(?:${CHAT_TIME},\\s?${CHAT_DATE}|${CHAT_DATE},?\\s${CHAT_TIME})\\]|${CHAT_DATE},?\\s${CHAT_TIME}\\s[-\u2013])\\s([^:\\n]{1,40}):\\s+`, "i");
+  var QUOTE_PAIRS = { '"': '"', "\u201C": "\u201D", "\xAB": "\xBB", "\u2018": "\u2019" };
+  function dropSafeDirectionMarks(s) {
+    if (!/[\u200F\u061C]/.test(s)) return s;
+    const chars = [...s];
+    const side = (i, step) => {
+      for (let j = i + step; j >= 0 && j < chars.length; j += step) {
+        if (new RegExp("\\p{N}", "u").test(chars[j])) return "digit";
+        if (new RegExp("\\p{L}", "u").test(chars[j])) return "letter";
+      }
+      return "end";
+    };
+    return chars.filter((c, i) => !(/[\u200F\u061C]/.test(c) && side(i, -1) !== "digit" && side(i, 1) !== "digit")).join("");
+  }
+  function forwardedCore(raw) {
+    let s = dropSafeDirectionMarks(raw.replace(/[\u00AD\u200B-\u200E\u2060\uFEFF]/g, "")).replace(/\r\n?/g, "\n").trim();
+    for (let k = 0; k < 8; k++) {
+      const before = s;
+      const close = QUOTE_PAIRS[s[0]];
+      if (close && s.length > 2 && s.endsWith(close) && !s.slice(1, -1).includes(s[0]) && !s.slice(1, -1).includes(close)) s = s.slice(1, -1).trim();
+      const lines = s.split("\n");
+      while (lines.length > 1 && (!lines[0].trim() || isAppLine(bareLine(lines[0])))) lines.shift();
+      while (lines.length > 1 && (!lines[lines.length - 1].trim() || isMailTrailer(bareLine(lines[lines.length - 1])) || lines.length > 2 && OWN_FOOTER.test(lines[lines.length - 1].trim()))) lines.pop();
+      s = lines.join("\n").trim();
+      const chat = s.match(CHAT_PREFIX);
+      if (chat && isName(chat[1].trim())) s = s.slice(chat[0].length).trim();
+      s = s.replace(/^(?:fwd?|fw|forwarded)\s?:\s+(?=\S)/i, "");
+      if (s === before) break;
+    }
+    return s;
   }
 
   // ../src/lib/similarity.ts
@@ -395,7 +487,7 @@
   );
   globalThis.harmlessCopy = (signed, raw, code) => isHarmlessCopy(signed, raw, code);
   globalThis.bareCode = (raw) => isBareCheckCode(raw) ? extractCheckCode(raw) : null;
-  globalThis.normalizeText = (raw) => normalize(raw);
+  globalThis.normalizeText = (raw) => normalize(forwardedCore(raw));
   globalThis.findCode = (raw) => extractCheckCode(raw);
   globalThis.nearest = (query, listJSON, threshold) => {
     const sh = shingles(query);
