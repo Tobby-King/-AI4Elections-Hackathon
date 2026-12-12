@@ -107,7 +107,7 @@ Claim matching was re-measured on 11 and 12 December 2026. **Each number names t
 | Test | Result |
 |---|---|
 | Signature check | Only the signed text is called official. A short list of harmless forwarding changes is allowed: spacing, capitals, forwarding banners, common emoji added when forwarding, *bold* marks, date and time formats, and a dropped correct weekday. 0 of 4,470 edited notices were wrongly called official. Some punctuation changes are still ignored ([Main limits](tabbat/README.md#main-limits)) |
-| Altered-notice check | All 4,470 edits caught. 103 of 1,006 harmless changes (10.2%) wrongly called altered |
+| Altered-notice check | All 4,470 edits caught. New sealed test: 0 of 717 tampered copies called official; 14 of 1,103 harmless copies (1.3%) wrongly called altered, 42.0% before |
 | **What the voter sees: fourth sealed test (`final4`), run once on `ef81fe2`, the shipped setting** | 320 new texts in 5 languages. 130 (40.6%) should get no answer, including 50 near misses. **6 verdicts shown, 6 right: precision 100% (61–100%). 0 wrong verdicts on 320 texts.** Recall 3.2% (6 of 190), because only the 8 reviewed fact-checks may give a verdict. With 6 answers this cannot show 99% precision |
 | **Matching, third sealed test (`final3`), run once on `29fb335`, before the review rule** | 240 texts. **102 of 150 found: recall 68.0% (60–75%). 102 of 104 right: precision 98.1% (93–99%).** No answer for 56.7%. 2 wrong, both messages saying the opposite of a fact-check. 45 new fact-checks: 94 of 122 found. Original 8: 8 of 28 |
 | Same, by language (recall / precision) | English 73.3% / 100%, Pidgin 86.7% / 100%, Hausa 63.3% / 100%, Yorùbá 53.3% / 94.1%, Igbo 63.3% / 95.0% |

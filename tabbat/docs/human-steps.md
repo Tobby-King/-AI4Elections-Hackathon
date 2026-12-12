@@ -155,3 +155,14 @@ Prepared by the Visible security workstream. Nothing here was done for you.
 |---|---|---|---|
 | 1 | After the PR is merged and Railway redeploys, open `/transparency` on the hosted demo, expand **How staff safety works**, and check that the four pictures load and the line reads "Two-person rule: **on** · Two-step sign-in: available, not required · Staff sign-in: closed (public demo)". If the rule shows "off", the hosted demo is not running with `NODE_ENV=production`: note it, and do not change Railway settings during judging | Any teammate | |
 | 2 | Optional, for Demo Day's longer slot: show the two-person rule live on the laptop copy (commands in [security-check.md](security-check.md#added-on-11-december-2026)), or show the pictures in [screenshots/README.md](screenshots/README.md#staff-safety-two-person-rule-and-two-step-sign-in) | Presenter | |
+
+## Altered-notice accuracy (12 December 2026)
+
+The text rules now let common forwarding artefacts through (see [altered-notice-sealed.md](altered-notice-sealed.md)). These steps need a person. None is done.
+
+| # | Step | Who | Done |
+|---|---|---|---|
+| 1 | Native speakers read the 9 notices written for the new test (`scripts/eval-sets/altered-notices.json`: 2 Yorùbá, 2 Igbo, 2 Pidgin, 1 Hausa, 2 English) and the Hausa, Yorùbá and Igbo day names in `src/lib/normalize.ts` (`OTHER_DAYS`). Note any wrong word; do not edit the sealed files | Yorùbá, Igbo, Hausa and Pidgin speakers | |
+| 2 | Build and run the iPhone tests (`TabbatTests`) and the Android unit tests with the rebuilt `ios/Shared/phone-rules.js`. Only a JavaScript check of the bundle was run here (no Xcode or Gradle run) | App owner | |
+| 3 | Decide whether the phone apps should also compare notices that do not share the fingerprint (the server's `looseKey` step in `verify`). Today phones do not confirm copies that differ only in tone marks, Hausa date or phone-number format; the server does. This needs a small change in `Registry.swift` and `Registry.kt` | App owner | |
+| 4 | Agree the policy: lines like "As received" and "Forwarded from <channel>", the sender and time of a copied chat, and "Sent from my iPhone" are set aside; a sender or channel name with words like "fake", "old" or "not" is not. Leaving out every tone mark is accepted | Team lead | |

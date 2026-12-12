@@ -135,7 +135,7 @@ The set, its seal and its rules are in \`scripts/eval-sets/altered-sealed.README
 
 A **false alarm** is a harmless copy of a genuine notice that Tabbat did not call official. A **missed change** is a tampered copy that Tabbat called official (verified or outdated). Missed changes must stay at 0.
 
-| Sealed split | Old code (${b?.code.normalize ?? "-"}) | New code (${a.code.normalize}) |
+| Sealed split | Old code: main at 52d4efa (${b?.code.normalize ?? "-"}) | New code (${a.code.normalize}) |
 |---|---|---|
 ${line("Harmless copies", (r) => String(r.totals.harmless.n))}
 ${line("False alarms", fa)}
@@ -171,7 +171,7 @@ ${keys("family:t-").map((k) => `| ${k.slice(7)} (missed changes) | ${a.by[k].tam
 
 The first set (\`scripts/eval-altered.mts\`, [altered-notice-test.md](altered-notice-test.md)) is **not held out**: it was used to fix the code before, and its false alarms were used to tune this change. Treat these numbers as development numbers.
 
-${o ? `| First set | Old code (cb42835) | New code |
+${o ? `| First set | Old code: last report, code at cb42835 | New code |
 |---|---|---|
 | False alarms | ${cell(o.before.harmlessN - o.before.harmlessMet, o.before.harmlessN)} | ${cell(o.after.harmlessN - o.after.harmlessMet, o.after.harmlessN)} |
 | Changed messages called official | ${cell(o.before.changedOfficial, o.before.changedN)} | ${cell(o.after.changedOfficial, o.after.changedN)} |
@@ -179,9 +179,9 @@ ${o ? `| First set | Old code (cb42835) | New code |
 
 ${c ? `## Text-cleaning test (evaluation-report.md, section 1)
 
-The same 196 cases as section 1 of [evaluation-report.md](evaluation-report.md), run by a copy of that section on old and new code. That report is written by \`npm run eval\`, which also writes the claim-matching numbers, so it was not run again here.
+The same 196 cases as section 1 of [evaluation-report.md](evaluation-report.md), run by \`scripts/eval-text-cleaning.mts\`, a copy of that section, on old and new code. That report is written by \`npm run eval\`, which also writes the claim-matching numbers, so it was not run again here.
 
-| | Old code (cb42835) | New code |
+| | Old code: main at 52d4efa | New code |
 |---|---|---|
 | Still matched to the right notice | ${cell(c.before.matched, c.before.n)} | ${cell(c.after.matched, c.after.n)} |
 
@@ -199,7 +199,8 @@ ${[...a.failures.filter((f) => f.kind === "harmless" || f.got === "verified" || 
 
 - All notices and changes are synthetic and made by a program. Real forwarded messages may differ.
 - The Yoruba, Igbo, Pidgin and new Hausa notices were written by an AI agent and not checked by native speakers.
-- Tone marks are treated as harmless when typed or left out. In Yoruba and Igbo two words can differ only by tone, so a change made only by tone marks would not be caught. No case in this set tests that.
+- Tone marks, dots under letters and hooked Hausa letters are ignored only when one of the two texts has none of that kind (typed on a phone without them, or typed in full). Then a change made only by such a mark is not caught: in Yoruba and Igbo two words can differ only by tone. A changed mark in a text where both sides carry marks is caught. No case in this set tests the first situation.
+- The remaining false alarms on the sealed split: Hausa times written another way (\`ƙarfe 8.30\`, \`ƙarfe 9:00\`; 6 cases), italic marks around a whole message that ends in a mail line or a link (2), a right-to-left mark next to a digit, which is kept on purpose because it can reorder digits on screen (2), an emoji before a copied-chat prefix (1), \`>> FW:\` together (1), and a check-code line with code marks around \`tabbat.ng:\` (1). None was fixed after the sealed run.
 - Text only. Pictures, voice notes and the screens were not tested.
 `;
 }
