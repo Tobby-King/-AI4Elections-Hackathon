@@ -6,6 +6,8 @@ Tabbat's documents never sign, approve or "complete" these on anyone's behalf. E
 
 ### 1. Sign the safety statement
 
+**Done:** signed by Oluwatobi Olatunji, team representative, on 11 December 2026.
+
 - **Who:** the team representative (team lead or whoever the team names).
 - **Where:** [safety-and-limitations.md](safety-and-limitations.md), section 6. Fill in name, role, signature (typed full name is fine) and date in the table, and change "**Not yet signed.**" to "Signed".
 - **What you confirm:** the four boxes in section 1 are true of the team's own conduct (no member contacted INEC, IReV or any live electoral system; only synthetic, public or authorised data; nonpartisan; humans decide), and the prototype is not approved for operational electoral deployment.
