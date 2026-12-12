@@ -96,6 +96,8 @@ export interface FactCheck {
   /** seed: invented demo data. public: a real outlet's published check. queue: approved by a Tabbat reviewer. */
   origin: "seed" | "public" | "queue";
   queueItemId?: string;
+  /** Languages whose summary is an AI draft no native speaker has checked. The answer card says so. */
+  draftLangs?: Lang[];
 }
 
 export interface TriageFeatures {
@@ -227,7 +229,7 @@ export interface VerifyResult {
   outdatedReason?: "expired" | "superseded" | "revoked" | "not-yet-valid";
   diff?: DiffOp[];
   similarity?: number;
-  factCheck?: { id: string; claim: string; rating: Rating; summary: string; source: { name: string; url?: string; label?: string }; publishedAt: string; score: number };
+  factCheck?: { id: string; claim: string; rating: Rating; summary: string; source: { name: string; url?: string; label?: string }; publishedAt: string; score: number; draftTranslation?: boolean };
   ticket?: string;
   claimedIssuer?: string;
   triage?: { score: number; reasons: string[] };

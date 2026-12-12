@@ -77,7 +77,7 @@ Full details: [datasheet.md](datasheet.md). All training and test data listed th
 
 **Known gaps.**
 
-- The 45 new fact-checks and their Pidgin, Hausa, Yorùbá and Igbo text were drafted by AI and have not been reviewed by an editor or a native speaker ([language-review.md](language-review.md)).
+- The 45 new fact-checks and their Pidgin, Hausa, Yorùbá and Igbo text were drafted by AI and have not been reviewed by an editor or a native speaker ([language-review.md](language-review.md)). Two team members can now approve each one in English ([kits/editor-review.md](kits/editor-review.md); two different people, enforced in code). That is not a native-speaker review: an approved entry's other-language summary still shows "Draft translation, not yet reviewed" to voters.
 - Among the first 8 fact-checks, Yorùbá and Igbo have archive text for only one claim.
 - Non-English text was drafted with AI. Native speakers (names withheld) checked the app's wording on 10 December 2026. The test texts were not checked.
 - Independent review of the triage labels has not been done. An AI check found no label that looked wrong, but that is not a human review.
@@ -138,8 +138,8 @@ Recall on the newest sealed set rose to 68%, and reworded and chat-style claims 
 
 | Part | What was tested | Where | Warning |
 |---|---|---|---|
-| Altered-notice check | 4,470 scripted edits and 1,006 harmless changes to the seed notices. 0 of 4,470 edits wrongly called official; 103 of 1,006 harmless changes (10.2%) wrongly called altered | [altered-notice-test.md](altered-notice-test.md), [evaluation-report.md](evaluation-report.md) section 2 | The fix was written while seeing these cases. Some punctuation changes are still ignored. Harmless changes are sometimes called altered |
-| Text cleaning | 196 cases; 92.3% still matched | [evaluation-report.md](evaluation-report.md), section 1 | Target of 100% not met |
+| Altered-notice check | Sealed test, run once: 717 tampered and 1,103 harmless copies of 17 notices in 5 languages. 0 of 717 called official; 14 of 1,103 harmless copies (1.3%) wrongly called altered (42.0% before). First set (4,470 edits, 1,006 harmless; no longer held out): 0 called official, 1 false alarm (103 before) | [altered-notice-sealed.md](altered-notice-sealed.md), [altered-notice-test.md](altered-notice-test.md) | Synthetic; 9 of the 17 notices written by AI and not checked by native speakers. Leaving out every tone mark is accepted, so a change made only by tone marks in such a copy is not caught |
+| Text cleaning | 196 cases; 93.9% still matched (92.3% before) | [altered-notice-sealed.md](altered-notice-sealed.md) | 7 cases cut a day from "Monday to Friday", so 100% is the wrong target; 184 of the other 189 matched |
 | Triage | Leave-one-out on 60 invented messages; also the organisers' 300 claims (keyword list: 136 reads to find 80% of false claims; Tabbat: 184) | [evaluation-report.md](evaluation-report.md) section 4; [evaluation-claims.md](evaluation-claims.md) Part A | **On the organisers' claims a simple keyword list did better than Tabbat.** Treat triage as a secondary helper |
 | Matching on the organisers' claims | 300 claims | [evaluation-claims.md](evaluation-claims.md), Parts A and C | Previous run: 0 matched. Now 159 matched, each to the fact-check written for its pattern. **This is coverage, not skill:** 5 fact-checks were written after reading this data. None is shown as a verdict yet, because those fact-checks are unreviewed. 132 of the 300 are labelled true or unverifiable, so no answer is right for them |
 | Language detection | 30 texts | [evaluation-report.md](evaluation-report.md), section 5 | Small set |

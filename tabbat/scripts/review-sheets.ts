@@ -95,7 +95,7 @@ export async function rowsFor(lang: ReviewLang, root: string): Promise<Row[]> {
   };
   const I18N = "src/lib/i18n.ts";
   // The first 8 live in seed-data.ts; the AI-drafted ones added on 11 December 2026 in factchecks-synthetic.ts.
-  const SEED = (f: { reviewerId: string }) => (f.reviewerId === "seed:ai-drafted" ? "src/lib/factchecks-synthetic.ts" : "src/lib/seed-data.ts");
+  const SEED = (f: { reviewerId: string }) => (f.reviewerId === "seed:ai-drafted" || f.reviewerId.startsWith("team-review:") ? "src/lib/factchecks-synthetic.ts" : "src/lib/seed-data.ts");
 
   // 1-2. Everything in i18n.ts, big words first. New language tables are found automatically.
   table("1. Big answer words", "BIG_WORDS", i18n.BIG_WORDS, I18N);

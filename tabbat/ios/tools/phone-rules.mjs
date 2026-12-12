@@ -1,6 +1,6 @@
 // The rules the phone runs by itself. Built into Shared/phone-rules.js by build-rules.sh.
 // normalize.ts is imported, not copied, so phone and server use the same text rules.
-import { extractCheckCode, isBareCheckCode, isHarmlessCopy, normalize } from "../../src/lib/normalize";
+import { extractCheckCode, forwardedCore, isBareCheckCode, isHarmlessCopy, normalize } from "../../src/lib/normalize";
 import { containment, jaccard, shingles, wordDiff } from "../../src/lib/similarity";
 
 // Same form the server signs (canonicalJson in src/lib/crypto.ts, which needs Node and cannot run here).
@@ -24,7 +24,9 @@ globalThis.prepareRegistry = (json) =>
 globalThis.harmlessCopy = (signed, raw, code) => isHarmlessCopy(signed, raw, code);
 globalThis.bareCode = (raw) => (isBareCheckCode(raw) ? extractCheckCode(raw) : null);
 // For checking with no connection, against the signed list saved on the phone.
-globalThis.normalizeText = (raw) => normalize(raw);
+// The received text is cleaned as the server cleans it in verify(): app lines and prefixes ("Fwd:", "Sent from my iPhone") set aside first.
+// Signed texts are still cleaned with normalize() alone (prepareRegistry), so their fingerprints do not change.
+globalThis.normalizeText = (raw) => normalize(forwardedCore(raw));
 globalThis.findCode = (raw) => extractCheckCode(raw);
 /**
  * The closest cleaned text at or above the threshold, scored as NearDuplicateIndex.query in src/lib/similarity.ts
