@@ -118,7 +118,7 @@ Not searched: `.env` files, ignored folders (`data/`, `node_modules`, builds) an
 | [web-staff-audit-two-person.png](screenshots/web-staff-audit-two-person.png) | Admin audit log: "second demo signer signed a notice (proposed by … demo signer)", and each account turning on two-step sign-in |
 | [web-transparency-staff-safety.png](screenshots/web-transparency-staff-safety.png) | The public panel on `/transparency`, from a copy in public demo mode |
 
-Found and fixed while doing this (`tests/visible-security.test.ts`): the `/account` setup card overflowed its tile with the long setup link; it showed a code box with no button when two-step sign-in was required; `/account` was not in the list of staff pages the public-demo test checks (it was already closed, now it is tested); and seven audit actions (`x.post`, `x.live.*`, `issuer.register`, `retention.purge`, `monitor.watchlist.*`, `monitor.rumour.view`, `seed`) showed as raw codes, and the review page showed raw codes for all of them. A test now fails if any audit action the code writes has no label.
+Found and fixed while doing this (`tests/visible-security.test.ts`): the `/account` setup card overflowed its tile with the long setup link; it showed a code box with no button when two-step sign-in was required; `/account` was not in the list of staff pages the public-demo test checks (it was already closed, now it is tested); and eleven audit actions (`x.post`, three `x.live.*`, `issuer.register`, `retention.purge`, three `monitor.watchlist.*`, `monitor.rumour.view`, `seed`) showed as raw codes, and the review page showed raw codes for all of them. A test now fails if any audit action the code writes has no label.
 
 To see them yourself, run a local copy:
 
