@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-12T12:17:46.692Z",
+  "heldOut": false,
+  "claims": 300,
+  "readsTo80": [
+    {
+      "target": "labelled false",
+      "newRanker": 136.892,
+      "before": 184.394,
+      "keyword": 136.892,
+      "random": 240.406,
+      "least": 82
+    },
+    {
+      "target": "labelled false or misleading",
+      "newRanker": 219.88,
+      "before": 235.364,
+      "keyword": 219.88,
+      "random": 240.682,
+      "least": 135
+    }
+  ]
+}

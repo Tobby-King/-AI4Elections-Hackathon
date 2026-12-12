@@ -25,7 +25,7 @@ The 45 new fact-checks, the development sets and `final3`/`final4` were all draf
 | 0. Signature check | Ed25519 signatures on a hash-chained public list. Ed25519 is a standard digital signature method. A hash chain links each entry to the one before, so a change breaks the chain | Official, outdated, withdrawn, or not signed | **Main check.** The only part that can say "official" |
 | 1. Altered-notice check | MinHash (128 values, 32 bands) on 5-letter pieces, then an exact overlap check and a word-by-word comparison | Closest signed notice and the words that differ, at score 0.5 or more | Main check for edited copies |
 | 2. Claim matcher | TF-IDF on letters and words to find candidates, then a strict check of subject, action, place and time, or (for the 45 newer fact-checks) a word-slot check per claim in five languages. TF-IDF scores words by how rare and frequent they are | A published fact-check, or no answer | **Secondary helper.** Misses about a third of claims on the newest sealed test |
-| 3. Triage | Logistic regression on 7 features, with a rule floor of 0.8 | Reading order and reasons for fact-checkers | **Secondary helper.** A simple keyword list did better on the organisers' claims |
+| 3. Triage | Two stages: multilingual cue lists, then logistic regression on 15 named features (no rule floor since 12 Dec) | Reading order and reasons for fact-checkers | On a sealed 5-language set it beats a keyword list (188 against 331 reads to find 80% of harmful messages); on the organisers' claims it ties it (137 each) |
 | 4. Language detector | Weighted words and letters | One of five languages, or asks the user | Chooses the reply language |
 | 5. Draft writer (optional) | Qwen3-4B through llama.cpp (Docker default), or `claude-opus-5-5`; a fixed template otherwise | A draft that a person must edit and approve | Helper for fact-checkers |
 | 6. Dashboard planner | Built-in rules. Claude if connected; Tabbat's own model only with `TABBAT_PLANNER=model`, because it scored below the rules | A chart plan and, with Claude, a short note | Helper for staff |
@@ -65,7 +65,7 @@ Full details: [datasheet.md](datasheet.md). All training and test data listed th
 
 | Part | Data | Size | Languages |
 |---|---|---|---|
-| Triage | `src/lib/triage-data.ts`, trained when the app starts | 60 messages (30 harmful, 30 not) | Mostly English, with some Pidgin and Hausa |
+| Triage | `scripts/eval-sets/triage-dev.jsonl`, weights fitted by `scripts/tune-triage.mts` and frozen in `src/lib/triage.ts` | 266 messages (76 harmful), ambiguous left out | English, Pidgin, Hausa, Yorùbá, Igbo; AI-drafted, not reviewed by native speakers |
 | Claim matcher | Word weights from the fact-check archive and its variants, plus the English claims | 53 invented fact-checks; 296 variants (26 for the first 8, 6 for each of the 45 new ones). (35 public fact-checks with 82 variants are prepared but switched off) | All five languages for the 45 new fact-checks; for the first 8, English, Pidgin, Hausa, and Yorùbá and Igbo for one claim only |
 | Altered-notice check | The signed notices in the registry | 8 seed notices | 7 English, 1 Hausa |
 | Language detector | Built-in word and letter weights | Not a trained set | Five languages |
@@ -140,7 +140,7 @@ Recall on the newest sealed set rose to 68%, and reworded and chat-style claims 
 |---|---|---|---|
 | Altered-notice check | Sealed test, run once: 717 tampered and 1,103 harmless copies of 17 notices in 5 languages. 0 of 717 called official; 14 of 1,103 harmless copies (1.3%) wrongly called altered (42.0% before). First set (4,470 edits, 1,006 harmless; no longer held out): 0 called official, 1 false alarm (103 before) | [altered-notice-sealed.md](altered-notice-sealed.md), [altered-notice-test.md](altered-notice-test.md) | Synthetic; 9 of the 17 notices written by AI and not checked by native speakers. Leaving out every tone mark is accepted, so a change made only by tone marks in such a copy is not caught |
 | Text cleaning | 196 cases; 93.9% still matched (92.3% before) | [altered-notice-sealed.md](altered-notice-sealed.md) | 7 cases cut a day from "Monday to Friday", so 100% is the wrong target; 184 of the other 189 matched |
-| Triage | Leave-one-out on 60 invented messages; also the organisers' 300 claims (keyword list: 136 reads to find 80% of false claims; Tabbat: 184) | [evaluation-report.md](evaluation-report.md) section 4; [evaluation-claims.md](evaluation-claims.md) Part A | **On the organisers' claims a simple keyword list did better than Tabbat.** Treat triage as a secondary helper |
+| Triage | Sealed triage set, 420 messages in 5 languages, scored once: 188 reads to find 80% of harmful messages (95% interval 117 to 242); keyword list 331; random 334. Organisers' 300 claims (not held out): 137 reads, keyword list 137 | [evaluation-triage.md](evaluation-triage.md) | Synthetic, AI-drafted; the cue lists were written while reading the development set |
 | Matching on the organisers' claims | 300 claims | [evaluation-claims.md](evaluation-claims.md), Parts A and C | Previous run: 0 matched. Now 159 matched, each to the fact-check written for its pattern. **This is coverage, not skill:** 5 fact-checks were written after reading this data. None is shown as a verdict yet, because those fact-checks are unreviewed. 132 of the 300 are labelled true or unverifiable, so no answer is right for them |
 | Language detection | 30 texts | [evaluation-report.md](evaluation-report.md), section 5 | Small set |
 | Dashboard planner | 40 development and 12 held-out questions; built-in rules and Qwen3 4B | [evaluation-report.md](evaluation-report.md), section 6 | Qwen3 4B scored below the rules (41.7% vs 58.3% held out), so the rules answer. Claude not measured |
@@ -201,6 +201,6 @@ Full risk register: [safety-and-limitations.md](safety-and-limitations.md), sect
 ## Maintenance
 
 - **Monitoring:** none in place for model quality. The app has a monitoring page for rumours, not for its own accuracy.
-- **Retraining plan:** none on a schedule. Triage retrains from `src/lib/triage-data.ts` each time the app starts. After any change to the matcher, the archive or the text rules, run `npm run eval` and `npm test`. Test a new claim only on data the matcher has not seen.
+- **Retraining plan:** none on a schedule. Triage weights are fixed in `src/lib/triage.ts`; refit them only on `scripts/eval-sets/triage-dev.jsonl` with `scripts/tune-triage.mts` (a test checks they match). After any change to the matcher, the archive or the text rules, run `npm run eval` and `npm test`. Test a new claim only on data the matcher has not seen.
 - **Maintainers:** the 10x Brains team, Jhmeel Mikail and Oluwatobi Olatunji. No one is funded to maintain Tabbat after the hackathon.
 - **Contact for issues:** open an issue on the project's public GitHub repository.
