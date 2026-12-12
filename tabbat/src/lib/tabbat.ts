@@ -11,7 +11,7 @@ import { DataError, MAX_MESSAGE, TooLongError, isBlank, ticketInput } from "./me
 import { redactNames } from "./names";
 import { requireSecondPerson, twoPersonRule, TwoPersonError } from "./two-person";
 import { ClaimMatcher, HINT_THRESHOLD, embeddingMatch } from "./matcher";
-import { allCheckCodes, exactForm, extractCheckCode, isBareCheckCode, isHarmlessCopy, looksLikeCheckCode, normalize } from "./normalize";
+import { allCheckCodes, exactForm, extractCheckCode, forwardedCore, isBareCheckCode, isHarmlessCopy, looksLikeCheckCode, looseKey, normalize } from "./normalize";
 import {
   allocateCheckCode,
   buildIndex,
@@ -540,23 +540,30 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
     });
   }
 
-  const norm = normalize(text);
+  // Lines and prefixes that chat and mail apps add ("Fwd:", "[12:30, 03/12/2026] Ade:", "Sent from my iPhone") are set aside first.
+  const core = forwardedCore(text);
+  const norm = normalize(core);
   const fp = sha256Hex(norm);
+  const fpAsSent = sha256Hex(normalize(text));
   // Two notices may share a fingerprint (a correction that only fixes a day name), so look at each.
-  const found = norm ? [...idx.messages.values()].filter((m) => m.fingerprint === fp) : [];
+  const found = norm ? [...idx.messages.values()].filter((m) => m.fingerprint === fp || m.fingerprint === fpAsSent) : [];
   // Words past the limit are never read, so such a message cannot be called official.
   const cutOff = rawText.length > text.length;
-  const exact = cutOff ? undefined : preferCurrent(found.filter((m) => isHarmlessCopy(m.text, rawText, m.checkCode)), idx);
+  // A harmless copy may not share the fingerprint (tone marks left out, a Hausa date or a phone number written
+  // another way), so notices with the same rough key are compared too. isHarmlessCopy alone decides.
+  const loose = norm && !cutOff ? looseKey(core) : "";
+  const alike = loose ? [...idx.messages.values()].filter((m) => !found.includes(m) && looseKey(m.text) === loose) : [];
+  const exact = cutOff ? undefined : preferCurrent([...found, ...alike].filter((m) => isHarmlessCopy(m.text, rawText, m.checkCode)), idx);
   step(1, L.tExact, exact ? fill(L.tExactFound, { code: exact.checkCode }) : found.length ? fill(L.tNearly, { code: found[0].checkCode }) : L.tExactNone);
   if (exact) return finish(provenAnswer(exact, idx, lang, trace));
 
   const codeMsg = code ? idx.byCode.get(code) : undefined;
   const near = norm ? idx.near.query(norm, ALTERED_THRESHOLD) : [];
   step(1, L.tNear, near.length ? fill(L.tNearFound, { code: near[0].item.checkCode }) : L.tNearNone);
-  const closest = found[0] ?? near[0]?.item ?? (codeMsg && idx.near.query(norm, 0.25).find((x) => x.item.messageId === codeMsg.messageId)?.item);
+  const closest = found[0] ?? alike[0] ?? near[0]?.item ?? (codeMsg && idx.near.query(norm, 0.25).find((x) => x.item.messageId === codeMsg.messageId)?.item);
   if (closest) {
     const candidate = preferCurrent([...idx.messages.values()].filter((m) => m.fingerprint === closest.fingerprint), idx) ?? closest;
-    const diff = wordDiff(candidate.text, cutOff ? rawText.slice(0, 4000).trimEnd() + " " + rawText.slice(4000).trim().slice(0, 500) : text);
+    const diff = wordDiff(candidate.text, cutOff ? rawText.slice(0, 4000).trimEnd() + " " + rawText.slice(4000).trim().slice(0, 500) : core);
     const wrongCode = allCheckCodes(rawText).find((c) => c !== candidate.checkCode && !allCheckCodes(candidate.text).includes(c));
     if (wrongCode && !diff.some((x) => x.op === "added" && x.text.includes(wrongCode))) diff.push({ op: "added", text: wrongCode });
     const { removed, added } = changedWords(diff);
