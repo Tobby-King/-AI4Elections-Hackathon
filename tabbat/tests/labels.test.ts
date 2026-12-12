@@ -11,7 +11,7 @@ import path from "node:path";
 import { BIG_WORDS, LABELS, REVIEWED_LANGS, STRINGS, formatDate, nameText, reasonText, type Label } from "../src/lib/i18n";
 import { SPEECH_WORDS, toSpeech } from "../src/lib/speech-text";
 import { SEED_FACTCHECKS, SEED_MESSAGES } from "../src/lib/seed-data";
-import { score } from "../src/lib/triage";
+import { FEATURE_KEYS, REASON_LABELS, score } from "../src/lib/triage";
 import { LANGS, type Lang, type VerifyResult } from "../src/lib/types";
 
 process.env.TABBAT_DATA_DIR = mkdtempSync(path.join(tmpdir(), "tabbat-labels-"));
@@ -44,9 +44,10 @@ test("every label exists in every language and is not just the English", () => {
 });
 
 test("triage reasons are translated, all of them", () => {
-  const all = { logistics: 1, urgency: 1, claimsIssuer: 1, hasDate: 1, hasLink: 1, channelReach: 1, spread: 1 };
+  const all = { logistics: 1, urgency: 1, claimsIssuer: 1, hasDate: 1, hasLink: 1, channelReach: 1, spread: 1, stayAway: 1, threat: 1, scam: 1, fakeMethod: 1, rule: 1, officialForm: 1, denial: 1, question: 1, asAnnounced: 1 };
   const { reasons } = score(all, { weights: { ...all }, bias: 0, trainedOn: 0 });
-  assert.equal(reasons.length, 8);
+  assert.equal(reasons.length, FEATURE_KEYS.length);
+  for (const r of Object.values(REASON_LABELS)) assert.notEqual(reasonText(r, "ha"), r, `ha ${r}`);
   for (const r of reasons) {
     assert.equal(reasonText(r, "en"), r);
     for (const l of OTHERS) assert.notEqual(reasonText(r, l), r, `${l} ${r}`);

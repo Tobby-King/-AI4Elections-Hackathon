@@ -90,7 +90,8 @@ test("layer 3 → verdict → next copy answered by layer 2", async () => {
   const r = await T.verify(rumour, { channel: "telegram" });
   assert.equal(r.outcome, "unverified");
   assert.ok(r.ticket?.startsWith("TQ-"));
-  assert.ok(r.triage!.score >= 0.8, "voting-logistics floor");
+  assert.ok(r.triage!.score >= 0.5, "a claim that voting has moved ranks in the top half");
+  assert.match(r.triage!.reasons.join(" | "), /voting date, time or place has changed/);
   const r2 = await T.verify(rumour.replace("URGENT: ", ""), { channel: "web" });
   assert.equal(r2.ticket, r.ticket, "same claim clusters into one ticket");
   const item = T.queue().find((q) => q.ticket === r.ticket)!;
