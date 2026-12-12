@@ -4,7 +4,15 @@ This card follows the organisers' template, `docs/05_templates/MODEL_CARD.md` at
 
 > **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo election date, 20 February 2027, is made up and is not the real date.
 
-**About the numbers.** All evaluations were run on 9 December 2026, on commit `8e1d987`. The load test is the exception: it ran on `cd7f94f` (before) and `a8b2dd6` (after). Since then, the code has changed in what the app shows (the transparency page and Ask Tabbat, first in `a1a1eba`), in a code comment in `matcher.ts`, in the report scripts, and in one safety change to the claim check (`8c104c4`). `git diff 8e1d987 -- tabbat/src/lib` lists every change. That change makes the check stricter. A fact-check's doubt flag now comes from its claim only, and laughing signs (😂 😆 💀) count as doubt, like 🤣. It can only hold back answers, never add one. On the development set (validation) it cost 3 true matches (recall 72.5% to 70.6%) and added no wrong ones. We did not re-run the sealed sets, so their recall on today's code may be a little lower than shown. Each report holds the full tables: [evaluation-final2.md](evaluation-final2.md) for claim matching (the clean sealed test), [evaluation-final.md](evaluation-final.md) for the first sealed set, and [evaluation-report.md](evaluation-report.md) for the other parts. If this card and a report disagree, the report is right.
+**About the numbers.** Claim matching was re-measured on 11 and 12 December 2026, and each figure names its commit. The figures come from these sources:
+
+- **What the voter sees** is measured on the fourth sealed set (`final4`), scored once on `ef81fe2`, the shipped setting: [evaluation-final4.md](evaluation-final4.md).
+- **Matching accuracy** is measured on the third sealed set (`final3`), scored once on `29fb335`, before the review rule: [evaluation-final3.md](evaluation-final3.md).
+- **Re-runs of the older sealed sets** are not clean tests: [evaluation-rerun-2026-12-11.md](evaluation-rerun-2026-12-11.md). The clean reports of those sets are unchanged.
+- **Other evaluations** were re-run on the final code ([evaluation-report.md](evaluation-report.md) sections 1 to 5, [evaluation-claims.md](evaluation-claims.md)). The dashboard planner and the load test keep their earlier runs.
+- **"Previous run"** means 9 December 2026, commit `8e1d987`.
+
+The 45 new fact-checks, the development sets and `final3`/`final4` were all drafted by AI in the same two days, so the matching figures are upper bounds for that kind of text. If this card and a report disagree, the report is right.
 
 ## Summary
 
@@ -16,7 +24,7 @@ This card follows the organisers' template, `docs/05_templates/MODEL_CARD.md` at
 |---|---|---|---|
 | 0. Signature check | Ed25519 signatures on a hash-chained public list. Ed25519 is a standard digital signature method. A hash chain links each entry to the one before, so a change breaks the chain | Official, outdated, withdrawn, or not signed | **Main check.** The only part that can say "official" |
 | 1. Altered-notice check | MinHash (128 values, 32 bands) on 5-letter pieces, then an exact overlap check and a word-by-word comparison | Closest signed notice and the words that differ, at score 0.5 or more | Main check for edited copies |
-| 2. Claim matcher | TF-IDF on letters and words, then a strict check of subject, action, place and time. TF-IDF scores words by how rare and frequent they are | A published fact-check, or no answer | **Secondary helper.** Finds few claims |
+| 2. Claim matcher | TF-IDF on letters and words to find candidates, then a strict check of subject, action, place and time, or (for the 45 newer fact-checks) a word-slot check per claim in five languages. TF-IDF scores words by how rare and frequent they are | A published fact-check, or no answer | **Secondary helper.** Misses about a third of claims on the newest sealed test |
 | 3. Triage | Logistic regression on 7 features, with a rule floor of 0.8 | Reading order and reasons for fact-checkers | **Secondary helper.** A simple keyword list did better on the organisers' claims |
 | 4. Language detector | Weighted words and letters | One of five languages, or asks the user | Chooses the reply language |
 | 5. Draft writer (optional) | Qwen3-4B through llama.cpp (Docker default), or `claude-opus-5-5`; a fixed template otherwise | A draft that a person must edit and approve | Helper for fact-checkers |
@@ -24,7 +32,7 @@ This card follows the organisers' template, `docs/05_templates/MODEL_CARD.md` at
 
 None of parts 1 to 6 checks a signature. A matched old fact-check is shown without a fresh human check (see [Human oversight](#human-oversight)).
 
-**Version and date.** Version 0.1.0 (`package.json`). Card updated 9 December 2026.
+**Version and date.** Version 0.1.0 (`package.json`). Card updated 11 December 2026.
 
 **Authors.** 10x Brains: Jhmeel Mikail (team lead, AI/ML) and Oluwatobi Olatunji (research, evaluation and languages). AI tools helped write code, data and documents; see [ai-assistance-disclosure.md](ai-assistance-disclosure.md).
 
@@ -53,12 +61,12 @@ None of parts 1 to 6 checks a signature. A matched old fact-check is shown witho
 
 ## Training and data
 
-Full details: [datasheet.md](datasheet.md). All training and test data listed there is synthetic (invented). The archive is the 8 invented fact-checks. 35 real public fact-checks (22 CDD, 13 DUBAWA) are prepared but switched off: neither outlet publishes terms that clearly allow a stored archive, and the Track 1 rule says real fact-checks may be used only if the licence permits. They turn on only after an outlet gives written permission.
+Full details: [datasheet.md](datasheet.md). All training and test data listed there is synthetic (invented). The archive is 53 invented fact-checks: the first 8, and 45 added on 11 December 2026 (`src/lib/factchecks-synthetic.ts`), labelled "Demo Fact Desk, AI-drafted (synthetic)". 35 real public fact-checks (22 CDD, 13 DUBAWA) are prepared but switched off: neither outlet publishes terms that clearly allow a stored archive, and the Track 1 rule says real fact-checks may be used only if the licence permits. They turn on only after an outlet gives written permission.
 
 | Part | Data | Size | Languages |
 |---|---|---|---|
 | Triage | `src/lib/triage-data.ts`, trained when the app starts | 60 messages (30 harmful, 30 not) | Mostly English, with some Pidgin and Hausa |
-| Claim matcher | Word weights from the fact-check archive and its variants, plus the English claims | 8 invented fact-checks; 26 variants. (35 public fact-checks with 82 variants are prepared but switched off) | English, Pidgin, Hausa; Yorùbá and Igbo for one claim only |
+| Claim matcher | Word weights from the fact-check archive and its variants, plus the English claims | 53 invented fact-checks; 296 variants (26 for the first 8, 6 for each of the 45 new ones). (35 public fact-checks with 82 variants are prepared but switched off) | All five languages for the 45 new fact-checks; for the first 8, English, Pidgin, Hausa, and Yorùbá and Igbo for one claim only |
 | Altered-notice check | The signed notices in the registry | 8 seed notices | 7 English, 1 Hausa |
 | Language detector | Built-in word and letter weights | Not a trained set | Five languages |
 | Draft writer and planner | Not trained by us. Their makers describe their own training data. We did not check it | Not known to us | Not known to us |
@@ -69,7 +77,8 @@ Full details: [datasheet.md](datasheet.md). All training and test data listed th
 
 **Known gaps.**
 
-- Yorùbá and Igbo have archive text for only one claim.
+- The 45 new fact-checks and their Pidgin, Hausa, Yorùbá and Igbo text were drafted by AI and have not been reviewed by an editor or a native speaker ([language-review.md](language-review.md)).
+- Among the first 8 fact-checks, Yorùbá and Igbo have archive text for only one claim.
 - Non-English text was drafted with AI. Native speakers (names withheld) checked the app's wording on 10 December 2026. The test texts were not checked.
 - Independent review of the triage labels has not been done. An AI check found no label that looked wrong, but that is not a human review.
 
@@ -77,37 +86,53 @@ Full details: [datasheet.md](datasheet.md). All training and test data listed th
 
 This section gives the main figures and says where the full tables are. Ranges are 95% Wilson ranges.
 
-**Claim matching: second sealed test, run once (the clean result).** Run on 9 December 2026, commit `8e1d987`. 384 scored texts: 192 should match a fact-check and 192 should not (144 of them hard negatives, such as denials, questions and related news). 36 unclear texts were left out. Full tables: [evaluation-final2.md](evaluation-final2.md).
+**Review rule (since `ef81fe2`).** The 45 AI-drafted fact-checks have not been reviewed by any person. The app matches them, but never shows them to the voter as a verdict. The voter gets "Not verified, sent to fact-checkers" and a ticket. A test checks this for every variant of every draft (`tests/unreviewed-drafts.test.ts`).
 
-| Slice (language) | n | Precision | Recall | F1 | Notes |
-|---|---:|---|---|---|---|
-| English | 64 | 100% (5 of 5; 57–100%) | 15.6% (5 of 32; 7–32%) | 27.0% | |
-| Nigerian Pidgin | 64 | 100% (11 of 11; 74–100%) | 34.4% (11 of 32; 20–52%) | 51.2% | |
-| Hausa | 64 | 100% (5 of 5; 57–100%) | 15.6% (5 of 32; 7–32%) | 27.0% | |
-| Yorùbá | 128 | 100% (5 of 5; 57–100%) | 7.8% (5 of 64; 3–17%) | 14.5% | With tone marks 12.5%, without 3.1% (different texts) |
-| Igbo | 64 | 100% (4 of 4; 51–100%) | 12.5% (4 of 32; 5–28%) | 22.2% | |
-| All | 384 | **100% (30 of 30; 89–100%)** | **15.6% (30 of 192; 11–21%)** | 27.0% | 92.2% of texts got no answer. 0 wrong answers on all 192 texts that should get none |
-| Word-overlap baseline | 384 | 48.8% (42 of 86; 39–59%) | 21.9% (42 of 192; 17–28%) | 30.2% | Finds more, but about half its answers are wrong |
+**What the voter sees: fourth sealed test, run once (shipped setting).** Run on 12 December 2026, commit `ef81fe2`. The set has 320 texts in five languages: 190 should match and 130 (40.6%) should not. The 130 include 50 near misses (right topic, but the wrong date, place, number or body), 15 denials and 15 polarity flips. The set was sealed (`13623fa`) before the precision changes. **The voter was shown 6 verdicts, and all 6 were right: precision 100% (Wilson 95% range 61–100%). No wrong verdict on any of the 320 texts.** Recall was 3.2% (6 of 190, range 1–7%), and 98.1% of texts got no verdict. Six answers cannot show 99% precision. With about 150 answers, a 99% point estimate (1 wrong) has a lower bound of about 96%. The matcher's accuracy on the 45 drafts in this set was not measured. Full tables: [evaluation-final4.md](evaluation-final4.md).
 
-By kind of text: word-for-word claims 22 of 48 found, noisy text 8 of 48, **reworded 0 of 48, chat style 0 of 48**. With typos added by a script, recall fell from 15.6% to 2.1%.
+**High-precision setting, chosen on development data only.** Since `ef81fe2`, the matcher uses new general rules:
+- doubt, denial and scam-warning phrases in five languages ("e no enter my head", "INEC never said", "ndị wayo");
+- contracted negations ("cannot", "don't");
+- a "Fact:" opener read as a correction.
 
-**First sealed test.** 288 scored texts (144 should match). Run 2, on the same day and commit: precision 100% (13 of 13; 77–100%), recall 9.0% (13 of 144; 5–15%). By language: English 8.3%, Pidgin 4.2%, Hausa 20.8%, Yorùbá 6.3%, Igbo 8.3%. **Run 2 is not a clean test:** we changed the matcher after run 1's totals were known. Run 1, on 3 December 2026, was clean: recall 7.6% (11 of 144), precision 100%, and no matches at all in Pidgin or Igbo. Full tables: [evaluation-final.md](evaluation-final.md).
+The coverage bar stays at 0.50. On dev4, dev3, validation and `test.jsonl` (931 texts), both 0.45 and 0.50 give 0 wrong answers, out of 310 right at 0.50, with 50.3% recall. Before these rules there were 3 wrong answers on the same sets.
 
-**What changed between the runs.** We added hand-written phrasings in each language, tuned on the validation set ([matching-errors.md](matching-errors.md)). On the validation set recall rose from 10 to 116 of 160, but that is not a fair test. The older held-out set stayed at 0 of 160. We also prepared 35 real public fact-checks; they are switched off for licence reasons, and no test set covers them.
+**Claim matching: third sealed test, run once (the clean result).** Run on 11 December 2026, commit `29fb335`. 240 texts in five languages (48 each): 150 should match one of the 53 fact-checks and 90 should not (50 hard negatives such as denials, questions and polarity flips). The set was sealed (hash recorded) before any matcher change. Its texts and the tuning set (`dev3`) were written by AI agents, so this is a test on AI-written text, not on real messages. Full tables: [evaluation-final3.md](evaluation-final3.md).
+
+| Slice (language) | n | Precision | Recall | F1 | No answer |
+|---|---:|---|---|---|---:|
+| English | 48 | 100% (22 of 22; 85–100%) | 73.3% (22 of 30; 56–86%) | 84.6% | 54.2% |
+| Nigerian Pidgin | 48 | 100% (26 of 26; 87–100%) | 86.7% (26 of 30; 70–95%) | 92.9% | 45.8% |
+| Hausa | 48 | 100% (19 of 19; 83–100%) | 63.3% (19 of 30; 46–78%) | 77.6% | 60.4% |
+| Yorùbá | 48 | 94.1% (16 of 17; 73–99%) | 53.3% (16 of 30; 36–70%) | 68.1% | 64.6% |
+| Igbo | 48 | 95.0% (19 of 20; 76–99%) | 63.3% (19 of 30; 46–78%) | 76.0% | 58.3% |
+| All | 240 | **98.1% (102 of 104; 93–99%)** | **68.0% (102 of 150; 60–75%)** | 80.3% | 56.7% |
+| All, previous run (commit `8e1d987`, second sealed set, 384 texts) | 384 | 100% (30 of 30; 89–100%) | 15.6% (30 of 192; 11–21%) | 27.0% | 92.2% |
+| Word-overlap baseline | 240 | 84.3% (70 of 83; 75–91%) | 46.7% (70 of 150; 39–55%) | 60.1% | 65.4% |
+
+The previous run is on a different set, so the two rows are not a like-for-like comparison. The 2 wrong answers were both polarity flips (a claim turned the other way, matched to the fact-check about the original claim). 0 of 25 written denials and 0 of 40 texts that match nothing in the archive got an answer.
+
+By kind of text: word-for-word claims 9 of 20 found, **reworded 24 of 40, chat style 33 of 45**, noisy text 36 of 45. The 45 new fact-checks were found 94 times out of 122; the first 8 only 8 of 28, because the new slot check is switched off for them (it broke trick tests written for them). With typos added by a script, recall fell from 68.0% to 39.3%.
+
+**Older sealed sets, re-run (not clean).** On `29fb335`, the second sealed set gave precision 96.8% (30 of 31) and recall 15.6%. The first gave 81.3% (13 of 16) and 9.0%. These re-runs came before the fixes they led to, and they were not re-scored after them. See [evaluation-rerun-2026-12-11.md](evaluation-rerun-2026-12-11.md). The clean reports ([evaluation-final2.md](evaluation-final2.md), [evaluation-final.md](evaluation-final.md)) are unchanged.
+
+**First sealed test, clean run.** Run 1, on 3 December 2026, was clean: recall 7.6% (11 of 144), precision 100%, and no matches at all in Pidgin or Igbo. Run 2 (`8e1d987`) gave recall 9.0% with 100% precision.
+
+**What changed between the runs.** Between run 1 and the 9 December runs we added hand-written phrasings in each language, tuned on the validation set ([matching-errors.md](matching-errors.md)). On 11 December we added 45 AI-drafted fact-checks with text in all five languages, and a per-claim word-slot check that accepts reworded and chat-style messages when most of their words are the claim's own words and none signals denial, doubt, a question, a past event or another subject. Its coverage bar (0.5) was chosen on the `dev3` and validation sets only: every bar from 0.35 to 0.50 gave 0 wrong answers there, and the strictest was taken. On `dev3` it gave precision 100% and recall 68.1%. The older test set (`test.jsonl`) is still at 0 of 160 found. Its 2 wrong answers on denials were read and used to write the denial rules, so it is now development data (0 wrong since `ef81fe2`). We also prepared 35 real public fact-checks; they are switched off for licence reasons, and no test set covers them.
 
 Precision means: of the answers given, how many were right. Recall means: of the claims that should be found, how many were found. F1 combines the two.
 
-Precision stayed at 100%, and Pidgin and Igbo are no longer at zero on the sealed sets. But recall is still low in every language, and reworded or chat-style claims are not found at all. **Matching is not good enough for real use.**
+Recall on the newest sealed set rose to 68%, and reworded and chat-style claims are now often found, but only for the 45 new fact-checks, only on AI-written test text, and with 2 wrong answers out of 104. Yorùbá is the weakest language (53.3%). The older sets barely moved, and the first sealed set now has 3 wrong answers. **Matching is still not good enough for real use without a person checking.**
 
 **Region, gender and other groups.** Not tested. The data does not record them.
 
-**Test set construction.** An AI agent drafted the first sealed set and its labels on 3 December 2026. Another AI agent wrote the second sealed set; it read only the claims, the English summaries and the first set's README ([datasheet.md](datasheet.md)). Each text was written for one archive claim, or to match none. It includes paraphrases, informal text, mixed languages, text without accents, denials, related claims and unrelated text. Details: [evaluation-final.md](evaluation-final.md) and [datasheet.md](datasheet.md).
+**Test set construction.** An AI agent drafted the first sealed set and its labels on 3 December 2026. Another AI agent wrote the second sealed set; the third was written by another AI agent on 11 December 2026 from the claims, ratings and English summaries only, and its tuning set (`dev3`) by a separate agent, so the two share a style; it read only the claims, the English summaries and the first set's README ([datasheet.md](datasheet.md)). Each text was written for one archive claim, or to match none. It includes paraphrases, informal text, mixed languages, text without accents, denials, related claims and unrelated text. Details: [evaluation-final.md](evaluation-final.md) and [datasheet.md](datasheet.md).
 
-**Leakage checks.** Both sealed sets have their file hashes recorded in [datasheet.md](datasheet.md). The second sealed set was run once. The first was run twice; only its first run is clean. None of the second set's 420 texts copies an archive or tuning text exactly. The development set was used for tuning, so its results are not a fair test. The older held-out set is stale: its totals were known before the matcher changed ([evaluation-claims.md](evaluation-claims.md)). The organisers' claims repeat a few sentence patterns, so a random split would be misleading.
+**Leakage checks.** All three sealed sets have their file hashes recorded ([datasheet.md](datasheet.md); the third in [evaluation-final3.md](evaluation-final3.md), in the first commit of the change). The third sealed set was run once; before sealing, 2 of its lines identical to second-set lines were reworded by hand, and 3 archive variants identical to its lines were reworded in the archive. The second sealed set was run once before 11 December and once on the new code. The first was run twice; only its first run is clean. None of the second set's 420 texts copies an archive or tuning text exactly. The development set was used for tuning, so its results are not a fair test. The older held-out set is stale: its totals were known before the matcher changed ([evaluation-claims.md](evaluation-claims.md)). The organisers' claims repeat a few sentence patterns, so a random split would be misleading.
 
 **Confidence intervals.** The reports give 95% Wilson ranges. Wilson is a standard way to give a range for a rate from a small sample. With few right answers, the ranges are wide.
 
-**Comparison to baselines.** Matching is compared with word overlap and other simple methods in [evaluation-final2.md](evaluation-final2.md). Word overlap found more claims (21.9% against 15.6%), but only 48.8% of its answers were right; the data does not show a clear difference in recall. Triage is compared with a random queue and a keyword list in [evaluation-report.md](evaluation-report.md), section 4, and [evaluation-claims.md](evaluation-claims.md), Part A.
+**Comparison to baselines.** Matching is compared with word overlap and other simple methods in each sealed-set report. On the third sealed set Tabbat beat word overlap on recall (68.0% against 46.7%) and precision (98.1% against 84.3%); see [evaluation-final3.md](evaluation-final3.md). Previous run (second sealed set): word overlap found more claims (21.9% against 15.6%), but only 48.8% of its answers were right. Triage is compared with a random queue and a keyword list in [evaluation-report.md](evaluation-report.md), section 4, and [evaluation-claims.md](evaluation-claims.md), Part A.
 
 **Other parts.**
 
@@ -116,7 +141,7 @@ Precision stayed at 100%, and Pidgin and Igbo are no longer at zero on the seale
 | Altered-notice check | 4,470 scripted edits and 1,006 harmless changes to the seed notices. 0 of 4,470 edits wrongly called official; 103 of 1,006 harmless changes (10.2%) wrongly called altered | [altered-notice-test.md](altered-notice-test.md), [evaluation-report.md](evaluation-report.md) section 2 | The fix was written while seeing these cases. Some punctuation changes are still ignored. Harmless changes are sometimes called altered |
 | Text cleaning | 196 cases; 92.3% still matched | [evaluation-report.md](evaluation-report.md), section 1 | Target of 100% not met |
 | Triage | Leave-one-out on 60 invented messages; also the organisers' 300 claims (keyword list: 136 reads to find 80% of false claims; Tabbat: 184) | [evaluation-report.md](evaluation-report.md) section 4; [evaluation-claims.md](evaluation-claims.md) Part A | **On the organisers' claims a simple keyword list did better than Tabbat.** Treat triage as a secondary helper |
-| Matching on the organisers' claims | 300 claims | [evaluation-claims.md](evaluation-claims.md), Part A | None answered from the archive; all sent to people |
+| Matching on the organisers' claims | 300 claims | [evaluation-claims.md](evaluation-claims.md), Parts A and C | Previous run: 0 matched. Now 159 matched, each to the fact-check written for its pattern. **This is coverage, not skill:** 5 fact-checks were written after reading this data. None is shown as a verdict yet, because those fact-checks are unreviewed. 132 of the 300 are labelled true or unverifiable, so no answer is right for them |
 | Language detection | 30 texts | [evaluation-report.md](evaluation-report.md), section 5 | Small set |
 | Dashboard planner | 40 development and 12 held-out questions; built-in rules and Qwen3 4B | [evaluation-report.md](evaluation-report.md), section 6 | Qwen3 4B scored below the rules (41.7% vs 58.3% held out), so the rules answer. Claude not measured |
 | Draft writer | Not measured | | |
@@ -125,30 +150,30 @@ Precision stayed at 100%, and Pidgin and Igbo are no longer at zero on the seale
 
 | Failure mode | Example | Consequence | Who bears it |
 |---|---|---|---|
-| **False negative:** a reworded rumour is missed | A paraphrase of a known claim gets no answer. On the second sealed test, 0 of 48 reworded and 0 of 48 chat-style claims were found | The voter waits for a person; more work for fact-checkers | Voters and fact-checkers |
-| Rumour in a weak language missed | On the second sealed test, Yorùbá recall was 7.8% and Igbo 12.5%. Yorùbá typed without tone marks: 3.1%. (In the first sealed test's clean run, Pidgin and Igbo had none) | Speakers of those languages get fewer quick answers | Yorùbá and Igbo speakers |
-| Typo hides a rumour | With scripted typos, recall fell from 15.6% to 2.1% ("Robustness" in evaluation-final2.md) | Fewer quick answers | Voters |
+| **False negative:** a reworded rumour is missed | A paraphrase of a known claim gets no answer. On the third sealed test, 16 of 40 reworded and 12 of 45 chat-style claims were missed; for the first 8 fact-checks, 20 of 28 were missed (previous run, second sealed test: 0 of 48 reworded and 0 of 48 chat-style found) | The voter waits for a person; more work for fact-checkers | Voters and fact-checkers |
+| Rumour in a weak language missed | On the third sealed test, Yorùbá recall was 53.3% and Hausa and Igbo 63.3%, against 86.7% for Pidgin. (Previous run: Yorùbá 7.8%, Igbo 12.5%) | Speakers of those languages get fewer quick answers | Yorùbá and Igbo speakers |
+| Typo hides a rumour | With scripted typos, recall fell from 68.0% to 39.3% ("Robustness" in evaluation-final3.md; previous run 15.6% to 2.1%) | Fewer quick answers | Voters |
 | **False positive:** a genuine notice called altered | A harmless change, such as a different date format, is flagged | The voter may distrust a real notice | Voters and issuers |
 | **False positive:** an edited notice called "official" | A full stop after a time, brackets, colons or quote marks changed | The voter may act on a changed notice | Voters |
-| Wrong fact-check matched | A denial or a related claim matched to a false claim. None of 192 should-not-match texts matched in the second sealed test (0 of 144 hard negatives), but that does not prove it cannot happen | A true message could look false | Honest speakers and voters |
+| Wrong fact-check matched | A claim turned the other way matched to the fact-check about the original claim: 2 of 90 should-not-match texts in the third sealed test (both polarity flips), 1 in the second and 3 in the first on the new code. The older held-out set has 2 denials matched | A true message could look false | Honest speakers and voters |
 | Triage ranks a harmful item low | A cash-for-ballot claim scored 0.15 and was not marked "look first" | Harm spreads before a person reads it | Voters |
 
 More examples: [matching-errors.md](matching-errors.md), [evaluation-claims.md](evaluation-claims.md), [altered-notice-test.md](altered-notice-test.md).
 
-**Why reworded claims are missed.** The cause is the strict meaning check, not finding the claim. On the development sets a multilingual model (e5-small) put the right fact-check first for 113 of 160 validation texts and 93 of 160 held-out test texts, but the strict check rejected all 93 test ones. Adding that model to the app changed 0 of 440 answers. Using it without the strict check gave wrong answers (3 of 7 answers on the test set were wrong), so we keep the check. Details: [embedding-experiment.md](embedding-experiment.md).
+**Why reworded claims were missed, and what changed.** The cause was the strict meaning check, not finding the claim: a multilingual model (e5-small) found the right fact-check but the strict check rejected it, and using the model without the check gave wrong answers ([embedding-experiment.md](embedding-experiment.md)). So we did not add embeddings (they would also need a large download). Instead each of the 45 new fact-checks has a word-slot check: lists of its own words in five languages, with blocks for denial, doubt, questions, past events and other subjects. It is switched off for the first 8 fact-checks, whose trick tests it failed, so those are still mostly missed.
 
 ## Fairness and bias
 
 - **Languages tested:** English, Nigerian Pidgin, Hausa, Yorùbá and Igbo. Results differ widely by language. The number of correct matches is too small to rank languages with confidence.
 - **Dialects:** not tested separately. Yorùbá was tested with and without tone marks.
 - **Groups:** region, gender, age and disability were not tested.
-- **Disparities found:** on the second sealed test, recall ranged from 7.8% (Yorùbá) to 34.4% (Pidgin). Yorùbá without tone marks did worst. In the first sealed test's clean run, Pidgin and Igbo had no correct matches. The archive has much less Yorùbá and Igbo text than English and Pidgin.
+- **Disparities found:** on the third sealed test, recall ranged from 53.3% (Yorùbá) to 86.7% (Pidgin), and both wrong answers were in Yorùbá and Igbo. Previous run (second sealed test): 7.8% (Yorùbá) to 34.4% (Pidgin). The Yorùbá and Igbo text in the archive is AI-drafted and unreviewed, so these languages may do worse on real messages.
 - **Mitigations in place:** per-language results are published; translated answers are marked as drafts; when Tabbat is unsure of the language, it asks.
 - **Not yet done:** a second native-speaker review of the non-English text (one reviewer per language checked it on 10 December 2026), and testing with voters from different regions and with disabilities. Keyword features in triage favour words the team thought of.
 
 ## Uncertainty and abstention
 
-**How confidence is calculated.** The match score is a similarity score. It is **not the chance of being right**. Its calibration, meaning how well the score tracks how often answers are right, is reported in [evaluation-final2.md](evaluation-final2.md), section "Is the score a probability?".
+**How confidence is calculated.** The match score is a similarity score. It is **not the chance of being right**. Its calibration, meaning how well the score tracks how often answers are right, is reported in [evaluation-final3.md](evaluation-final3.md), section "Is the score a probability?" (raw score calibration error 0.148). The app abstains unless the strict check or the slot check agrees; on the third sealed test it gave no answer for 56.7% of texts (37.5% of texts should get none).
 
 **Threshold.** A fact-check is shown only if the similarity is high enough **and** a strict check agrees on subject, action, place and time. For the altered-notice check, the closest signed notice must score 0.5 or more before differences are shown.
 

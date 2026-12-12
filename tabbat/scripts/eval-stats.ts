@@ -268,8 +268,10 @@ export function tfidfBaseline(archive: ArchiveText[]): Ranker {
 // The whole matching evaluation
 
 export interface MatchDeps {
-  /** The app's real answer, start to finish: the fact-check it showed, if any. */
+  /** The app's matching answer: the fact-check it matched, if any, including AI-drafted entries that no person has reviewed. */
   answer: (text: string) => Promise<string | null>;
+  /** What the voter actually sees: a fact-check shown as a verdict. Unreviewed drafts are withheld. Optional. */
+  verdict?: (text: string) => Promise<string | null>;
   /** The matcher's best guess and score, before the threshold. */
   rank: Ranker;
   threshold: number;
@@ -294,6 +296,8 @@ export async function evaluateMatching(d: MatchDeps, tune: Case[], all: Case[], 
   const app = async (c: Case): Promise<Row> => ({ ...c, ...d.rank(c.text), answer: await d.answer(c.text) });
   const tabbat: Row[] = [];
   for (const c of test) tabbat.push(await app(c));
+  const shown: Row[] = [];
+  if (d.verdict) for (const c of test) shown.push({ ...c, ...d.rank(c.text), answer: await d.verdict(c.text) });
   const tuneScored = tune.map((c) => ({ ...c, ...d.rank(c.text) }));
 
   const withBar = (f: Ranker, th: number): Row[] => test.map((c) => { const r = f(c.text); return { ...c, ...r, answer: r.s >= th ? r.top : null }; });
@@ -305,6 +309,7 @@ export async function evaluateMatching(d: MatchDeps, tune: Case[], all: Case[], 
   const retuned = pickThreshold(tuneScored);
   const systems = [
     { name: `Tabbat, as the app answers (bar ${d.threshold})`, short: "Tabbat", th: d.threshold as number | null, rows: tabbat },
+    ...(d.verdict ? [{ name: "What the voter sees: verdicts only (unreviewed AI drafts withheld)", short: "Voter sees", th: d.threshold as number | null, rows: shown }] : []),
     { name: `Tabbat score only, bar re-chosen on tuning data (${retuned.th}${retuned.met ? "" : ", never reached 90% precision in tuning"})`, short: "Tabbat re-tuned", th: retuned.th as number | null, rows: withBar(d.rank, retuned.th) },
     { name: "Exact match", short: "Exact match", th: null, rows: withBar(exactBaseline(d.archive), 0.5) },
     tuned("Keyword list", keywordBaseline(d.archive), [1, 2, 3, 4, 5, 6]),
@@ -356,7 +361,7 @@ export async function evaluateMatching(d: MatchDeps, tune: Case[], all: Case[], 
   return {
     n: test.length, excludedAmbiguous: all.length - test.length, threshold: d.threshold, tunedThreshold: retuned,
     systems: systems.map(({ name, short, th, rows }) => ({ name, short, th, ...describe(rows) })),
-    paired: systems.slice(2).map((s) => ({ name: s.short, ...paired(tabbat, s.rows) })),
+    paired: systems.filter((s) => !["Tabbat", "Voter sees", "Tabbat re-tuned"].includes(s.short)).map((s) => ({ name: s.short, ...paired(tabbat, s.rows) })),
     perLang: group((r) => r.lang, LANGS).map((g) => ({ l: g.k as Lang, ...describe(g.rows) })),
     perKind: group((r) => r.kind, kinds).map((g) => { const m = matchMetrics(g.rows); return { k: g.k, n: m.n, positives: m.tp + m.fn, right: m.tp, wrong: m.fp, abstention: m.abstention, rightWilson: wilson(m.tp, m.tp + m.fn), wrongWilson: wilson(m.fp, m.n) }; }),
     perClaim: group((r) => r.expect ?? "(none)", [...ids, "(none)"]).map((g) => ({ k: g.k, ...matchMetrics(g.rows) })),

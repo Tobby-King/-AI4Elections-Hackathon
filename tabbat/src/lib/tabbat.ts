@@ -65,6 +65,7 @@ export function db(): Db {
   if (!withPublic.has(d)) {
     withPublic.add(d);
     addPublicFactChecks(d);
+    addMissingSeedFactChecks(d);
   }
   return d;
 }
@@ -87,6 +88,19 @@ function addPublicFactChecks(d: Db) {
   if (!missing.length && !removed) return;
   d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
   if (removed) audit(d, "system", "public-factchecks.removed", undefined, `${removed} public fact-check(s) removed: no recorded permission, or switched off`);
+  d.save();
+}
+
+/**
+ * A store seeded before the invented archive grew (11 December 2026) gets the
+ * new invented fact-checks too. Only missing ids are added; nothing is changed or removed.
+ */
+function addMissingSeedFactChecks(d: Db) {
+  const have = new Set(d.state.factChecks.map((f) => f.id));
+  const missing = SEED_FACTCHECKS.filter((f) => !have.has(f.id));
+  if (!missing.length) return;
+  d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
+  audit(d, "system", "seed-factchecks.added", undefined, `${missing.length} invented fact-check(s) added to the archive`);
   d.save();
 }
 
@@ -573,7 +587,7 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
   if (cutOff && opts.enqueue !== false) throw new TooLongError();
   const ranked = cutOff ? [] : matcher().rank(text, 3);
   const emb = cutOff ? null : await embeddingMatch(text, db().state.factChecks);
-  let best = ranked[0];
+  let best: (typeof ranked)[number] | undefined = ranked[0];
   // Published texts are stored without phone numbers and links. Compare without them too, but only if they are the same ones.
   const hidden = hiddenParts(text);
   if (!cutOff && hidden && !best?.same) {
@@ -590,6 +604,11 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
   if (lang === "en") step(2, `claim match (${best?.engine ?? "tfidf"})`, best ? `best “${claim}”: ${best.same ? best.reason : `not the same claim, ${best.reason}`}` : L.tClaimEmpty);
   else step(2, L.tClaim, best ? fill(best.same ? L.tClaimSame : L.tClaimOther, { claim }) : L.tClaimEmpty);
   const claimNote = claimed ? ` ${fill(S.unverified.claims, { claimed })}` : "";
+  // An AI-drafted entry that no person has reviewed is never a verdict: the voter gets "not verified" and a ticket.
+  if (best?.same && isUnreviewedDraft(best.factCheck)) {
+    step(2, lang === "en" ? "unreviewed draft" : L.tClaim, lang === "en" ? `matches “${claim}”, an AI-drafted entry no person has reviewed: not a verdict, sent to a fact-checker` : fill(L.tClaimOther, { claim }));
+    best = undefined;
+  }
   if (best?.same) {
     const fc = best.factCheck;
     const summary = fc.summary[lang] ?? fc.summary.en;
@@ -649,6 +668,11 @@ const SENDER_DETAILS: [RegExp, string][] = [
 ];
 
 /** Strip sender details and people's names (see names.ts) before anything is stored. */
+/** Seed entries drafted by AI and not yet reviewed by a person (src/lib/factchecks-synthetic.ts). They can be matched, but never give a verdict. */
+export function isUnreviewedDraft(fc: Pick<FactCheck, "reviewerId">): boolean {
+  return fc.reviewerId === "seed:ai-drafted";
+}
+
 export function redact(text: string): string {
   return redactNames(SENDER_DETAILS.reduce((s, [re, to]) => s.replace(re, to), text)).text;
 }
@@ -1145,13 +1169,13 @@ export interface EvaluationSummary {
 
 /**
  * Never shows the tuning-set result without the weaker, fresh one.
- * The headline uses the second sealed set (evaluation-final2.json), run once. The first sealed set
- * (evaluation-final.json) was run a second time after the matcher changed, so it is no longer a clean test.
+ * The headline uses the fourth sealed set (evaluation-final4.json), run once: what the voter is shown. Older sealed sets
+ * were re-run after the matcher changed, so they are no longer clean tests.
  */
 function freshResults(): EvaluationSummary["fresh"] {
   try {
     const j = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-claims.json"), "utf8"));
-    const final = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-final2.json"), "utf8"));
+    const final = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-final4.json"), "utf8"));
     const o = j.organiserClaims, m = final.matching.systems[0];
     // Messages read to find 80% of the claims labelled false: Tabbat's triage against a plain keyword list.
     const r = (o.reads as { t: string; tabbat: number; keyword: number }[] | undefined)?.find((x) => x.t === "isFalse");
