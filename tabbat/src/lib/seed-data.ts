@@ -3,6 +3,7 @@
  * the hackathon demo, clearly labelled, and does not reproduce any real INEC
  * communication. Election dates are illustrative.
  */
+import { SYNTHETIC_FACTCHECKS } from "./factchecks-synthetic";
 import type { FactCheck, Issuer, Lang } from "./types";
 
 export interface SeedIssuer extends Omit<Issuer, "keys" | "registeredAt"> {}
@@ -115,7 +116,8 @@ export const SEED_MESSAGES: SeedMessage[] = [
 
 const fc = (f: Omit<FactCheck, "reviewerId" | "origin">): FactCheck => ({ ...f, reviewerId: "seed:editorial-desk", origin: "seed" });
 
-export const SEED_FACTCHECKS: FactCheck[] = [
+/** The first 8 invented fact-checks (3 December 2026, summaries reviewed 10 December). */
+export const FIRST_SEED_FACTCHECKS: FactCheck[] = [
   fc({
     id: "fc-postponed",
     claim: "INEC has postponed the 2027 presidential election to next week.",
@@ -271,6 +273,12 @@ export const SEED_FACTCHECKS: FactCheck[] = [
     publishedAt: "2026-11-03T09:00:00+01:00",
   }),
 ];
+
+/**
+ * The whole invented archive: the first 8, then 45 AI-drafted ones added on
+ * 11 December 2026 (factchecks-synthetic.ts; not yet reviewed by people).
+ */
+export const SEED_FACTCHECKS: FactCheck[] = [...FIRST_SEED_FACTCHECKS, ...SYNTHETIC_FACTCHECKS];
 
 export const SEED_X_POSTS = [
   { author: "Lagos Updates (synthetic)", handle: "lagos_updates_sim", text: "🚨 BREAKING: INEC has postponed the presidential election to next week. Stay home on Saturday 20 Feb. RT to warn others! #NigeriaDecides", likes: 412, reposts: 1290 },

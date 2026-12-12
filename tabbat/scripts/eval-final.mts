@@ -19,7 +19,7 @@ process.env.TABBAT_DATA_DIR = mkdtempSync(path.join(tmpdir(), "tabbat-eval-final
 delete process.env.TABBAT_EMBEDDINGS_URL;
 const opt = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const SET = opt("set") ?? "final";
-if (!["final", "final2"].includes(SET)) throw new Error("--set must be final or final2");
+if (!["final", "final2", "final3", "final4"].includes(SET)) throw new Error("--set must be final, final2, final3 or final4");
 const FINAL = path.resolve(`scripts/eval-sets/${SET}.jsonl`);
 const file = path.resolve(opt("file") ?? FINAL);
 const out = path.resolve(opt("out") ?? "docs");
@@ -83,7 +83,15 @@ const copies = cases.filter((c) => seen.has(normalize(c.text))).length;
 const matcher = new ClaimMatcher(fcs);
 const report = await evaluateMatching({
   rank: (text) => { const r = matcher.rank(text, 1)[0]; return { top: r?.factCheck.id ?? null, s: r?.score ?? 0 }; },
-  answer: async (text) => (await T.verify(text, { channel: "web", enqueue: false })).factCheck?.id ?? null,
+  // Matching: the fact-check the app matched. Since 12 December 2026 an unreviewed AI-drafted entry is matched but not shown
+  // as a verdict, so it is read back from the matcher; `verdict` below is what the voter sees.
+  answer: async (text) => {
+    const shown = (await T.verify(text, { channel: "web", enqueue: false })).factCheck?.id;
+    if (shown) return shown;
+    const r = matcher.rank(text, 1)[0];
+    return r?.same && T.isUnreviewedDraft(r.factCheck) ? r.factCheck.id : null;
+  },
+  verdict: async (text) => (await T.verify(text, { channel: "web", enqueue: false })).factCheck?.id ?? null,
   threshold: MATCH_THRESHOLD, archive, machine: `${cpus()[0]?.model ?? "unknown"}, Node ${process.version}`,
 }, tune, cases);
 

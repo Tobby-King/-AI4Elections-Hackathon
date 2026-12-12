@@ -139,7 +139,7 @@ test("M1: a filter and a grouping of the same kind use the same safe numbers", (
 
 // --- Open claims (M2) -------------------------------------------------------
 test("M2: open claims by state or risk leave out closed tickets; by status shows all", async () => {
-  for (const text of ["Zebra Bridge polling unit in Kano will open at midnight for voters", "Collation officers in Lagos say voters need a library card and two photos", "Polling unit at Mango Street in Benue has been cancelled, stay home"]) await T.verify(text, { channel: "web" });
+  for (const text of ["Zebra Bridge polling unit in Kano will open at midnight for voters", "Collation officers in Lagos say voters need a library card and two photos", "Polling unit at Mango Street in Benue has been moved to a church, go there early"]) await T.verify(text, { channel: "web" });
   const open = T.queue("open");
   assert.equal(open.length, 3);
   T.dismiss(open[0].id, "t", "x");
@@ -223,7 +223,7 @@ const factChecks = () => T.db().state.factChecks.length;
 const TEXT = "Verdict: False.\n\nThe polling unit has not moved.";
 
 test("M4: one rumour gets one fact-check, and a dismissed rumour gets none", async () => {
-  const { id } = await rumour("URGENT: INEC has cancelled the polling unit at Kumquat Square, stay at home");
+  const { id } = await rumour("URGENT: INEC has moved the polling unit at Kumquat Square into a church");
   const n = factChecks();
   const d1 = await M.createDraft(id, { action: "debunk" }, "ann");
   const d2 = await M.createDraft(id, { action: "debunk" }, "ben");
