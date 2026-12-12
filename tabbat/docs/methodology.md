@@ -70,8 +70,8 @@ Claim matching was re-run on 11 December 2026. The headline is the third sealed 
 | Older matching test (stale) | 0 of 160 found; no precision to report | [evaluation-claims.md](evaluation-claims.md) |
 | Development matching (optimistic) | 55.6% recall, 100% precision | [evaluation-report.md](evaluation-report.md), section 3 |
 | Edited notices called official | 1,407 before; 0 of 4,470 now | [altered-notice-test.md](altered-notice-test.md) |
-| Harmless changes called altered | 88 before; 103 of 1,006 now | same |
-| Text cleaning | 92.3% of 196; target of 100% missed | evaluation-report.md |
+| Harmless changes called altered | Sealed test: 14 of 1,103 (1.3%), 463 before. First set (not held out): 1 of 1,006, 103 before | [altered-notice-sealed.md](altered-notice-sealed.md) |
+| Text cleaning | 93.9% of 196 (92.3% before); 7 cases are not harmless, so 100% is the wrong target | altered-notice-sealed.md |
 | Organisers' claims | 0 of 300 answered from the archive; 300 sent to people | evaluation-claims.md |
 | Reading order on organisers' claims | Tabbat reads 184 to find 80% of false claims; **a keyword list reads 136 and wins** | same |
 | Triage, our messages | 27 messages read instead of 48 to find 80% of harmful ones. Our own invented set, which favours it; not a strength | evaluation-report.md, section 4 |
