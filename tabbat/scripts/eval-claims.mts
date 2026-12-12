@@ -352,7 +352,7 @@ Grouping: the ${queued} unanswered messages became **${ownTickets} tickets** in 
 
 ### Calibration of the triage score (target: labelled false)
 
-Expected calibration error **${triageCal.ece.toFixed(3)}**, Brier score **${triageCal.brier.toFixed(3)}** (0 is best; always giving the base rate scores ${triageCal.baseBrier.toFixed(3)}). The score comes from a logistic model but a rule lifts some scores to 0.8, and it was trained on other data. **It is a ranking, not a probability.**
+Expected calibration error **${triageCal.ece.toFixed(3)}**, Brier score **${triageCal.brier.toFixed(3)}** (0 is best; always giving the base rate scores ${triageCal.baseBrier.toFixed(3)}). The score comes from a logistic model (no rule lifts scores since 12 Dec 2026) trained on other data, the triage development set. **It is a ranking, not a probability.**
 
 | Score | Claims | Mean score | Share labelled false |
 |---|---:|---:|---:|

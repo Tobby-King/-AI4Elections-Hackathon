@@ -79,7 +79,7 @@ Full details: [datasheet.md](datasheet.md). All training and test data listed th
 
 - The 45 new fact-checks and their Pidgin, Hausa, Yorùbá and Igbo text were drafted by AI and have not been reviewed by an editor or a native speaker ([language-review.md](language-review.md)). Two team members can now approve each one in English ([kits/editor-review.md](kits/editor-review.md); two different people, enforced in code). That is not a native-speaker review: an approved entry's other-language summary still shows "Draft translation, not yet reviewed" to voters.
 - Among the first 8 fact-checks, Yorùbá and Igbo have archive text for only one claim.
-- Non-English text was drafted with AI. Native speakers (names withheld) checked the app's wording on 10 December 2026. The test texts were not checked.
+- Non-English text was drafted with AI. Native speakers (names withheld) checked the app's wording and the first 8 fact-checks on 10 December 2026. The test texts and the translations of the 45 AI-drafted fact-checks were not checked; the app marks those translations "Draft translation, not yet reviewed".
 - Independent review of the triage labels has not been done. An AI check found no label that looked wrong, but that is not a human review.
 
 ## Evaluation

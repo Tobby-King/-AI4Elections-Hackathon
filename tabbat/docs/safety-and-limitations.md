@@ -17,7 +17,7 @@ We ticked each box after checking the code and documents on 8 December 2026. The
 - [x] **Nonpartisan; no persuasion or microtargeting.**
   Tabbat checks messages about the voting process. It follows claims, not people or parties. It has no feature for sending messages to chosen groups of voters. It only replies to the person who asked. Monitoring refuses partisan topics with a word list (`src/lib/monitor/safety.ts`), which can miss names.
 - [x] **Human oversight for consequential decisions.**
-  Only a person with the approver role, signed in with their own account, can publish a verdict. Only a signed-in issuer can sign or withdraw a notice. Each action is logged with the person's name. When Tabbat is unsure, it gives no verdict and makes a ticket for a person. **One exception:** when a new message matches a fact-check a person already published, Tabbat shows that fact-check without a fresh human review.
+  Only a person with the approver role, signed in with their own account, can publish a verdict. Only a signed-in issuer can sign or withdraw a notice. With the two-person rule (on by default in production), one person proposes and a different person approves. Each action is logged with the person's name. The 45 AI-drafted fact-checks give voters no verdict until two team members approve them. When Tabbat is unsure, it gives no verdict and makes a ticket for a person. **One exception:** when a new message matches a fact-check a person already published, Tabbat shows that fact-check without a fresh human review.
 
 ## 2. Risk register
 
@@ -74,12 +74,12 @@ The Monitoring code ships with collectors that would read outside websites. **Al
 - It reads **text only**. It cannot check images, sound or video.
 - It cannot say "official" unless the real issuer signs its notices. **No real issuer signs today.** The demo names INEC with demo keys; those notices are invented and are **not from INEC**.
 - It cannot decide that a claim is false. Only a person can. It can only show a fact-check a person already wrote.
-- It does not work offline. The phone apps need a server.
+- It works offline only in part. The phone apps keep a checked copy of the signed list and, with no connection, can say official, altered or outdated from it (English only, no fact-checks, no tickets, nothing newer than the copy). The first check on a new phone needs a connection, and the builds installed on 11 December keep no copy. The website, SMS and USSD need the server ([ios/README.md](../ios/README.md#with-no-connection)).
 
 ### Where it fails
 
 - **Claim matching is still a helper, not a check.** On the fourth sealed test (`final4`, run once on `ef81fe2`, the shipped setting), voters were shown 6 verdicts and all 6 were right (precision 100%, range 61–100%). There were 0 wrong verdicts on 320 texts, which included 50 near misses. Recall was 3.2%, because the 45 AI-drafted fact-checks give no verdict until a person reviews them ([evaluation-final4.md](evaluation-final4.md)). Before the review rule, on the third sealed test, the matcher found 102 of 150 known claims (68.0% recall). 102 of its 104 answers were right (98.1% precision, 93–99%). Reworded claims: 24 of 40 found. With typos added, recall fell to 39.3%. The 8 original fact-checks are still mostly missed (8 of 28). Previous run (`8e1d987`, second sealed test): 15.6% recall, 100% precision.
-- **Triage is weak.** On the organisers' 300 claims, a simple keyword list found harmful claims with less reading than Tabbat's ranking (136 reads against 184 to find 80% of false claims). None of those claims was answered from the archive. Figures: [evaluation-claims.md](evaluation-claims.md), Part A.
+- **Triage is a helper, measured only on invented data.** On a sealed set of 420 AI-drafted messages in five languages (run once, 12 December 2026), a reviewer reaches 80% of the harmful messages after 188 reads, against 331 with a keyword list and 334 in random order. On the organisers' 300 English claims it only ties the keyword list (137 reads each; 184 against 136 before the 12 December ranker). Reading time is simulated; nobody was timed. Figures: [evaluation-triage.md](evaluation-triage.md), [evaluation-claims.md](evaluation-claims.md), Part A.
 - **Edited notices.** On 3 December 2026 we found edits, such as a changed weekday, that were wrongly called "official". We fixed the tested cases. This is **not proven for all edits**:
   - The fix was written while seeing these cases.
   - A full stop after a time, brackets, colons and quote marks are still ignored.
@@ -95,8 +95,8 @@ The Monitoring code ships with collectors that would read outside websites. **Al
 ### Performance gaps by language and region
 
 - Results differ by language. On the third sealed test, recall was English 73.3%, Pidgin 86.7%, Hausa 63.3%, Yorùbá 53.3% and Igbo 63.3%; both wrong answers were in Yorùbá and Igbo. Previous run (second sealed test): English 15.6%, Pidgin 34.4%, Hausa 15.6%, Yorùbá 7.8%, Igbo 12.5%. See [evaluation-final3.md](evaluation-final3.md), "By language".
-- The archive has Yorùbá and Igbo text for only one claim.
-- Every non-English voter answer was drafted with AI. Native speakers (names withheld) checked all of it on 10 December 2026 and asked for no changes. One reviewer per language is a small check: we will ask a second reviewer before any real use. See [language-review.md](language-review.md).
+- Among the first 8 fact-checks, only one has Yorùbá and Igbo text. The 45 added on 11 December have one of each, written by AI and not reviewed.
+- Every non-English voter answer was drafted with AI. Native speakers (names withheld) checked the app's wording and the 8 first fact-checks on 10 December 2026 and asked for no changes. The translations of the 45 AI-drafted fact-checks were not checked; the answer card marks them "Draft translation, not yet reviewed". One reviewer per language is a small check: we will ask a second reviewer before any real use. See [language-review.md](language-review.md).
 - Regions were not measured. Gender, age and disability groups were not tested.
 - All numbers come from invented data. No test with real voters, fact-checkers or outside security testers is recorded.
 

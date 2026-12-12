@@ -54,7 +54,7 @@ npm run eval   # rebuild the main evaluation reports
 
 ### Screenshots
 
-Invented demo data, not an INEC service. All 36 pictures, with captions and failure cases marked: [docs/screenshots/](docs/screenshots/README.md).
+Invented demo data, not an INEC service. All 49 pictures, with captions and failure cases marked: [docs/screenshots/](docs/screenshots/README.md).
 
 | A changed "INEC notice" is caught, with the changed words | The real notice is official |
 |---|---|
@@ -70,7 +70,7 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 
 Release builds are pinned to the hosted demo's key and open that demo by default, so they refuse another registry as in the middle picture. Debug builds are unpinned for local testing and trust the key the server sends. Another operator re-pins with [`scripts/pin-operator-key.mts`](scripts/pin-operator-key.mts).
 
-A known failure, shown on purpose: on 9 December the same "election postponed" rumour in Hausa was **not** matched and went to a person ([picture](docs/screenshots/web-check-hausa-rumour.png)). Hausa recall on the second sealed set is still 15.6%, so one fixed sample says little.
+A known failure, shown on purpose: on 9 December the same "election postponed" rumour in Hausa was **not** matched and went to a person ([picture](docs/screenshots/web-check-hausa-rumour.png)). Since the matcher changes of 11 December the live demo matches it (checked 12 December). Hausa recall was 15.6% on the second sealed set and 63.3% on the third, so one fixed sample says little.
 
 ## Results
 
@@ -100,9 +100,9 @@ All test data is synthetic (invented) and AI-drafted. Precision means how many a
 | Load test, JSON file before (`cd7f94f`) and SQLite after (`a8b2dd6`) | 100 checks at once: 297 / 232 answers a second before, 1,048 / 865 after (two runs each). 0 errors in every row | Faster under load, on one busy laptop. Fit for a demo, not a national election |
 | `npm audit` | 0 known problems | Libraries checked on 9 December 2026 |
 
-The fact-check archive holds 53 invented fact-checks: the first 8 (summaries reviewed by native speakers on 10 December) and 45 added on 11 December, drafted with AI and **not yet checked by an editor or native speakers** (their answers name the source "Demo Fact Desk, AI-drafted"). 35 real public fact-checks (22 CDD, 13 DUBAWA) are prepared but switched off: neither outlet publishes terms that clearly allow a stored archive, and the Track 1 rule says real fact-checks may be used only if the licence permits. They turn on only after an outlet gives written permission. No test set covers them.
+The fact-check archive holds 53 invented fact-checks: the first 8 (summaries reviewed by native speakers on 10 December) and 45 added on 11 December, drafted with AI and **not yet checked by an editor or native speakers** (their answers name the source "Demo Fact Desk, AI-drafted"). Two team editors can approve each one in English with the [editor review kit](docs/kits/editor-review.md); only then may it give a verdict, and its translations stay marked as drafts. 35 real public fact-checks (22 CDD, 13 DUBAWA) are prepared but switched off: neither outlet publishes terms that clearly allow a stored archive, and the Track 1 rule says real fact-checks may be used only if the licence permits. They turn on only after an outlet gives written permission. No test set covers them.
 
-Sources: [fourth sealed test](docs/evaluation-final4.md), [third sealed test](docs/evaluation-final3.md), [re-runs](docs/evaluation-rerun-2026-12-11.md), [second sealed test](docs/evaluation-final2.md), [first sealed test](docs/evaluation-final.md), [older and organisers' tests](docs/evaluation-claims.md), [matching errors](docs/matching-errors.md), [edited notices](docs/altered-notice-test.md), [text cleaning and triage](docs/evaluation-report.md), [load test](docs/load-test.md) (before: `cd7f94f`, after: `a8b2dd6`), [security check](docs/security-check.md).
+Sources: [fourth sealed test](docs/evaluation-final4.md), [third sealed test](docs/evaluation-final3.md), [re-runs](docs/evaluation-rerun-2026-12-11.md), [second sealed test](docs/evaluation-final2.md), [first sealed test](docs/evaluation-final.md), [older and organisers' tests](docs/evaluation-claims.md), [matching errors](docs/matching-errors.md), [edited notices](docs/altered-notice-test.md), [text cleaning](docs/evaluation-report.md), [sealed triage test](docs/evaluation-triage.md), [sealed altered-notice test](docs/altered-notice-sealed.md), [load test](docs/load-test.md) (before: `cd7f94f`, after: `a8b2dd6`), [security check](docs/security-check.md).
 
 ## Main limits
 
