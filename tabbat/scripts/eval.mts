@@ -14,7 +14,7 @@ const T = await import("../src/lib/tabbat");
 const { ClaimMatcher, MATCH_THRESHOLD } = await import("../src/lib/matcher");
 const { SEED_MESSAGES } = await import("../src/lib/seed-data");
 const { TRIAGE_TRAINING } = await import("../src/lib/triage-data");
-const { trainTriage, score, extractFeatures } = await import("../src/lib/triage");
+const { trainTriage, score, extractFeatures, FEATURE_KEYS } = await import("../src/lib/triage");
 const { CLAIM_CASES, LANG_CASES, PLANNER_CASES, PLANNER_HELDOUT } = await import("./eval-data");
 const { rulePlan, modelPlan } = await import("../src/lib/insights");
 const { llmConfig } = await import("../src/lib/llm");
@@ -175,7 +175,7 @@ const matchErrors = scored
 // 4. Triage: leave-one-out cross-validation
 
 const loo = TRIAGE_TRAINING.map((row, i) => {
-  const m = trainTriage(TRIAGE_TRAINING.filter((_, j) => j !== i), 800);
+  const m = trainTriage(TRIAGE_TRAINING.filter((_, j) => j !== i), FEATURE_KEYS, 800);
   return { harmful: row.harmful, s: score(extractFeatures(row.text, [row.channel], row.copies), m).score };
 });
 const ranked = [...loo].sort((a, b) => b.s - a.s);

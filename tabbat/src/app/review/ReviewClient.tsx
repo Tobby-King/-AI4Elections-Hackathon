@@ -28,6 +28,16 @@ const FEATURE_LABELS: Record<keyof TriageFeatures, string> = {
   hasLink: "Contains a link",
   channelReach: "Channel reach",
   spread: "Spread",
+  keyword: "Alarm word",
+  stayAway: "Tells people to stay away",
+  threat: "Threat or arrest",
+  scam: "Asks for data or money",
+  fakeMethod: "Fake way to vote",
+  rule: "States a voting rule",
+  officialForm: "Looks official",
+  denial: "Denial (lowers rank)",
+  question: "Question (lowers rank)",
+  asAnnounced: "As announced before (lowers rank)",
 };
 
 const RATINGS: { value: Rating; label: string; hint: string; color: string }[] = [

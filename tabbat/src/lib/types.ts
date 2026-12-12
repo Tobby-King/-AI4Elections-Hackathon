@@ -106,6 +106,17 @@ export interface TriageFeatures {
   hasLink: number;
   channelReach: number;
   spread: number;
+  /** Added with the two-stage ranker (12 Dec 2026). Items saved earlier lack them; they count as 0. */
+  keyword?: number;
+  stayAway?: number;
+  threat?: number;
+  scam?: number;
+  fakeMethod?: number;
+  rule?: number;
+  officialForm?: number;
+  denial?: number;
+  question?: number;
+  asAnnounced?: number;
 }
 
 export interface DebunkDraft {
