@@ -166,3 +166,15 @@ The text rules now let common forwarding artefacts through (see [altered-notice-
 | 2 | Build and run the iPhone tests (`TabbatTests`) and the Android unit tests with the rebuilt `ios/Shared/phone-rules.js`. Only a JavaScript check of the bundle was run here (no Xcode or Gradle run) | App owner | |
 | 3 | Decide whether the phone apps should also compare notices that do not share the fingerprint (the server's `looseKey` step in `verify`). Today phones do not confirm copies that differ only in tone marks, Hausa date or phone-number format; the server does. This needs a small change in `Registry.swift` and `Registry.kt` | App owner | |
 | 4 | Agree the policy: lines like "As received" and "Forwarded from <channel>", the sender and time of a copied chat, and "Sent from my iPhone" are set aside; a sender or channel name with words like "fake", "old" or "not" is not. Leaving out every tone mark is accepted | Team lead | |
+
+## Triage (12 December 2026)
+
+Prepared by the Triage workstream. The ranker was changed and scored once on a new sealed set ([evaluation-triage.md](evaluation-triage.md)). Nothing here was done for you.
+
+| # | Step | Who | Done |
+|---|---|---|---|
+| 1 | **Native-speaker check of the triage sets.** `scripts/eval-sets/triage-dev.jsonl` (280) and `triage-sealed.jsonl` (440) are AI-drafted. A speaker of each language reads its rows and marks any that are not natural or whose `harmful` label is wrong under `triage-labelling-guide.md`. Do not edit the sealed file: list problems in a separate note, so the hash stays valid. | Pidgin, Hausa, Yorùbá, Igbo speakers | No |
+| 2 | **Check the 10 new triage reasons** in `src/lib/i18n.ts` (the block marked "two-stage ranker"). They are AI-drafted. | Same speakers | No |
+| 3 | **Time real reviewers.** Reading time in the report is simulated (30 s a message). Ask two fact-checkers to work a shuffled queue of about 100 messages in Tabbat's order and in random order, and time them. | Fact-checking partner | No |
+| 4 | **A triage set written by people.** Both triage sets were written by AI from one guide, so they share a style. A set written by fact-checkers from real (anonymised) tip-line patterns would be a stronger test. | Fact-checking partner | No |
+| 5 | Re-run `npm run eval:claims` (Matching workstream owns it) so that `evaluation-claims.md` shows the new ranker on the organisers' claims; until then it still shows the old 184. `scripts/eval-triage-organisers.mts` gives the new figure (137, keyword list 137). | Matching workstream | No |

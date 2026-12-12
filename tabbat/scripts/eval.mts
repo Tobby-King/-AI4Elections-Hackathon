@@ -14,7 +14,7 @@ const T = await import("../src/lib/tabbat");
 const { ClaimMatcher, MATCH_THRESHOLD } = await import("../src/lib/matcher");
 const { SEED_MESSAGES } = await import("../src/lib/seed-data");
 const { TRIAGE_TRAINING } = await import("../src/lib/triage-data");
-const { trainTriage, score, extractFeatures } = await import("../src/lib/triage");
+const { trainTriage, score, extractFeatures, FEATURE_KEYS } = await import("../src/lib/triage");
 const { CLAIM_CASES, LANG_CASES, PLANNER_CASES, PLANNER_HELDOUT } = await import("./eval-data");
 const { rulePlan, modelPlan } = await import("../src/lib/insights");
 const { llmConfig } = await import("../src/lib/llm");
@@ -175,7 +175,7 @@ const matchErrors = scored
 // 4. Triage: leave-one-out cross-validation
 
 const loo = TRIAGE_TRAINING.map((row, i) => {
-  const m = trainTriage(TRIAGE_TRAINING.filter((_, j) => j !== i), 800);
+  const m = trainTriage(TRIAGE_TRAINING.filter((_, j) => j !== i), FEATURE_KEYS, 800);
   return { harmful: row.harmful, s: score(extractFeatures(row.text, [row.channel], row.copies), m).score };
 });
 const ranked = [...loo].sort((a, b) => b.s - a.s);
@@ -298,7 +298,7 @@ ${matchErrors.length ? matchErrors.map((m) => `- ${m}`).join("\n") : "None."}
 
 ## 4. Harm triage (layer 3)
 
-**Triage is a secondary helper, not a strength.** It only sets the order in which people read. On the organisers' 300 claims a plain keyword list does better: it needs 136 messages to find 80% of the false claims, and Tabbat needs 184 (see evaluation-claims.md). The numbers below come from our own 60 invented messages. Harmful ones were given more copies, and the model uses the copy count, so this test favours it. Every message still goes to a person; triage never hides one.
+**Triage now has its own sealed test: see [evaluation-triage.md](evaluation-triage.md).** It only sets the order in which people read; every message still goes to a person. On a sealed set of 420 invented messages in five languages (116 harmful), frozen before the ranker changed and scored once, the new two-stage ranker needs 188 reads to find 80% of the harmful ones (95% interval 117 to 242); the judge's keyword list needs 331, random order 334, the ranker before 12 Dec 264. On the organisers' 300 claims (not held out) the new ranker ties the keyword list: 137 reads each, where the old ranker needed 184. The leave-one-out numbers below are on the old 60 invented messages, where harmful ones were given more copies; that test favours the model and is kept only for comparison.
 
 Set: ${TRIAGE_TRAINING.length} labelled synthetic messages (${harmfulTotal} harmful), leave-one-out cross-validation.
 
@@ -340,7 +340,7 @@ Held-out misses (rules):
 ${rulesHeld.misses.map((m) => `- ${m}`).join("\n") || "None."}
 ${modelHeld ? `\nHeld-out misses (model):\n\n${modelHeld.misses.map((m) => `- ${m}`).join("\n") || "None."}` : ""}
 
-Model weights (trained on the full set): ${Object.entries(T.transparency().triageModel.weights).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ")}.
+Model weights (fitted on triage-dev.jsonl, see src/lib/triage.ts): ${Object.entries(T.transparency().triageModel.weights).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ")}.
 `;
 
 mkdirSync("docs", { recursive: true });

@@ -1196,6 +1196,8 @@ export interface EvaluationSummary {
   planner?: { accuracy: number; engine: string; n: number };
   /** Results on data that did not choose the threshold (docs/evaluation-claims.json and evaluation-final2.json). */
   fresh?: { organisers: { claims: number; answered: number; close: number; reads?: { tabbat: number; keyword: number } }; heldOut: { n: number; precision: number; recall: number; answered: number; positives: number; date: string; runs: number } };
+  /** The sealed triage set (docs/evaluation-triage.json) and the organisers' claims re-run (evaluation-triage-organisers.json): reads to find 80% of harmful messages. */
+  triageSealed?: { n: number; harmful: number; runs: number; tabbat: number; keyword: number; random: number; before: number; organisers?: { tabbat: number; keyword: number } };
 }
 
 /**
@@ -1217,10 +1219,26 @@ function freshResults(): EvaluationSummary["fresh"] {
   }
 }
 
+function triageResults(): EvaluationSummary["triageSealed"] {
+  try {
+    const j = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-triage.json"), "utf8"));
+    if (!j.finalSet) return undefined;
+    const at80 = (k: string) => Math.round(j.overall.find((s: { key: string }) => s.key === k).reads.find((x: { p: number }) => x.p === 0.8).reads);
+    let organisers: { tabbat: number; keyword: number } | undefined;
+    try {
+      const o = JSON.parse(_read(_path.join(process.cwd(), "docs", "evaluation-triage-organisers.json"), "utf8")).readsTo80[0];
+      organisers = { tabbat: Math.round(o.newRanker), keyword: Math.round(o.keyword) };
+    } catch {}
+    return { n: j.n, harmful: j.harmful, runs: j.runs, tabbat: at80("after"), keyword: at80("kw"), random: at80("random"), before: at80("before"), organisers };
+  } catch {
+    return undefined;
+  }
+}
+
 export function evaluationSummary(): EvaluationSummary | null {
   const f = _path.join(process.cwd(), "docs", "evaluation.json");
   try {
-    return _exists(f) ? { ...(JSON.parse(_read(f, "utf8")) as EvaluationSummary), fresh: freshResults() } : null;
+    return _exists(f) ? { ...(JSON.parse(_read(f, "utf8")) as EvaluationSummary), fresh: freshResults(), triageSealed: triageResults() } : null;
   } catch {
     return null;
   }
