@@ -1,5 +1,7 @@
 # Third sealed matching test (final3)
 
+> **Since 12 December 2026 (`ef81fe2`) voters are not shown verdicts from the 45 AI-drafted fact-checks, because no person has reviewed them.** This report measures matching before that rule. For what voters see, read [evaluation-final4.md](evaluation-final4.md). Re-runs of the older sealed sets are in [evaluation-rerun-2026-12-11.md](evaluation-rerun-2026-12-11.md); the clean `evaluation-final.md` and `evaluation-final2.md` are unchanged.
+
 ## Seal (written before any matcher change)
 
 | | |
@@ -24,7 +26,7 @@
 
 ## After the run: two fixes, not re-scored on sealed sets
 
-The re-run of the older sealed set `final.jsonl` on the same commit (`evaluation-final.md`) showed 3 wrong answers: two messages saying "you can vote without NIN; your PVC is enough" (Yorùbá, Igbo) got `fc-vote-nin-no-pvc`, and "our local government election moved by one week" got `fc-local-moved`. We fixed both rules after the run (commit after `29fb335`, see `git log`): the "enough" word now has to belong to the NIN, not the PVC, and a local government (council) election is a different claim. **These fixes were made after seeing sealed results.** We did not re-score any sealed set with them, because that would turn the sealed sets into tuning data. They are covered by new unit tests and re-checked on the development sets only. To score them cleanly we need a fourth set written by someone new.
+The re-run of the older sealed set `final.jsonl` on the same commit (now in `evaluation-rerun-2026-12-11.md`) showed 3 wrong answers: two messages saying "you can vote without NIN; your PVC is enough" (Yorùbá, Igbo) got `fc-vote-nin-no-pvc`, and "our local government election moved by one week" got `fc-local-moved`. We fixed both rules after the run (commit after `29fb335`, see `git log`): the "enough" word now has to belong to the NIN, not the PVC, and a local government (council) election is a different claim. **These fixes were made after seeing sealed results.** We did not re-score any older sealed set with them. They are in the code scored on the fourth sealed set (`evaluation-final4.md`), but that run measured only verdicts shown to voters, and these rules concern unreviewed drafts, which are not shown. So the effect of the two fixes on matching is still not measured on a fresh set.
 
 **Name redaction.** Since main's name redaction (`redact()` in `tabbat.ts`, `names.ts`), the app strips names before matching; the eval scripts call the matcher directly. On the non-sealed sets this changes 1 of 250 `dev3` texts, 0 of 440 validation and older test texts and 0 of the organisers' 300, and changes no answer. `names.ts` was already in commit `29fb335`.
 
