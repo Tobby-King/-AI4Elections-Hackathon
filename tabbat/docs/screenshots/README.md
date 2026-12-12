@@ -1,6 +1,6 @@
 # Screenshots
 
-Taken on 9 December 2026 from commit `990efd4`, on a freshly seeded local copy.
+Taken on 9 December 2026 from commit `990efd4`, on a freshly seeded local copy, except the staff safety pictures (12 December 2026, see their section).
 
 > **Invented demo data, not an INEC service.** Every notice, key, issuer, date and staff account in these pictures is made up, including the election date (20 February 2027). INEC has not endorsed Tabbat. Real public fact-checks (CDD West Africa, DUBAWA) are switched off until an outlet gives written permission, so none appears here.
 
@@ -42,6 +42,26 @@ Ticket codes (`TQ-…`) are random and will differ on your copy.
 | [web-staff-accounts.png](web-staff-accounts.png) | Staff accounts page, signed in as the sample admin. All accounts are invented sample accounts | |
 | [web-staff-audit-log.png](web-staff-audit-log.png) | Audit log: who added which account, and when | |
 | [web-staff-closed-public-demo.png](web-staff-closed-public-demo.png) | With `TABBAT_PUBLIC_DEMO=true`, staff pages are closed: "Staff tools are off" | Yes: staff tools refused in public demo |
+
+## Staff safety: two-person rule and two-step sign-in
+
+Taken on 12 December 2026 from branch `sprint-visible-security` (on top of `cb42835`), with [`scripts/screenshots-security.mts`](../../scripts/screenshots-security.mts): production build (`next start`), fresh scratch data folder, **`TABBAT_TWO_PERSON_RULE=true` and `TABBAT_REQUIRE_2FA=true`**, sample accounts from `npm run staff -- demo`, headless Chrome at 1440 × 900. Neither rule can be tried on the hosted demo, because it has no staff sign-in. The authenticator codes were made by the script from throwaway secrets. **Secret keys and recovery codes are blurred** in every picture; they belonged to invented sample accounts on a copy that was deleted afterwards. No password appears.
+
+| Image | What it shows | Failure / limit |
+|---|---|---|
+| [web-account-2fa-required.png](web-account-2fa-required.png) | `/account` for "Tunde (fact-checker and approver, demo)" before setup: two-step sign-in is required for his roles, and approver tools stay closed until he turns it on | Yes: approver tools refused until set up |
+| [web-account-2fa-setup.png](web-account-2fa-setup.png) | Setup: the key and `otpauth://` link for an authenticator app (blurred), and the first 6-digit code typed in | |
+| [web-account-2fa-on.png](web-account-2fa-on.png) | Two-step sign-in on. Ten recovery codes shown once (blurred). It cannot be turned off while required | |
+| [web-signin-code-prompt.png](web-signin-code-prompt.png) | Signing in again on `/review`: after the right password, the page asks for the code from the authenticator app | |
+| [web-signin-wrong-code.png](web-signin-wrong-code.png) | A wrong code (`000000`): "wrong or already used code". Five wrong codes stop the account for 15 minutes | Yes: wrong code refused |
+| [web-review-proposal-waiting.png](web-review-proposal-waiting.png) | Tunde fills in a verdict on an invented Ogun rumour and presses **Propose for approval**. It is not published: "Waiting for a different approver" | |
+| [web-review-own-approval-refused.png](web-review-own-approval-refused.png) | Tunde presses it again with the same words, which would approve his own proposal. The server refuses (403): "two-person rule: you proposed this verdict, so a different person must approve it" | Yes: own approval refused |
+| [web-review-second-person-approves.png](web-review-second-person-approves.png) | A verdict on the invented Surulere rumour proposed by "Amina (fact-checker, demo)", seen by Tunde with **Approve proposal** | |
+| [web-review-audit-proposer-approver.png](web-review-audit-proposer-approver.png) | Review page audit log after he approves: "Tunde … published a fact-check (proposed by Amina …)", above both proposals | |
+| [web-issuer-waiting-second-person.png](web-issuer-waiting-second-person.png) | `/issuer` for INEC HQ's first demo signer: his invented notice waits under "Waiting for a second person", with no Approve button for him | Yes: one signer cannot sign alone |
+| [web-issuer-second-signer-approved.png](web-issuer-second-signer-approved.png) | INEC HQ's second demo signer approved it: "Approved and done", and the notice is now signed and current | |
+| [web-staff-audit-two-person.png](web-staff-audit-two-person.png) | Staff Accounts audit log, as the sample admin: the second signer "signed a notice (proposed by …demo signer)", and each account turning on two-step sign-in | |
+| [web-transparency-staff-safety.png](web-transparency-staff-safety.png) | The public, read-only "How staff safety works" panel on `/transparency`, taken from a copy in public demo mode: what each rule does, which are on for that server ("Staff sign-in: closed (public demo)"), and four of the pictures above | Limit: judges see pictures, not the feature |
 
 ## iPhone (simulator)
 

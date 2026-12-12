@@ -146,3 +146,12 @@ Prepared by the Matching workstream. The archive grew from 8 to 53 invented fact
 | 2 | **Native-speaker check** of the 45 new fact-checks' summaries and variants in Pidgin, Hausa, Yorùbá and Igbo. Make fresh sheets with `npx tsx docs/kits/make-sheets.mts` (they now include the 45), follow [kits/review-instructions.md](kits/review-instructions.md), then apply corrections with `scripts/apply-review.mts`. Words the drafter was unsure of are listed in [language-review.md](language-review.md). After changes to variants, run `npx tsx scripts/dev-match.mts` and `npm test`; do **not** re-run the sealed sets | One native speaker per language | |
 | 3 | If an outlet's permission would help, send the CDD / DUBAWA request already drafted in "Loose ends", step 2, above. Nothing in this workstream needs it; the public fact-checks stay switched off until written permission arrives | Tobi | |
 | 4 | **A fourth test set written by people, not AI.** The third sealed set and the tuning set were both AI-written, and two slot rules were changed after its run. A clean check needs 100 to 200 messages written by people who have not seen the code or the archive variants: ask them to write how they would forward each of the 53 claims (and some denials and questions) in their own language. Save it as `scripts/eval-sets/final5.jsonl` with a `.meta.json` seal like `final4`, commit both, and add `final5` to the allowed list in `scripts/eval-final.mts` before running it once | Native speakers recruited by the team | |
+
+## Visible security (12 December 2026)
+
+Prepared by the Visible security workstream. Nothing here was done for you.
+
+| # | Step | Who | Done |
+|---|---|---|---|
+| 1 | After the PR is merged and Railway redeploys, open `/transparency` on the hosted demo, expand **How staff safety works**, and check that the four pictures load and the line reads "Two-person rule: **on** · Two-step sign-in: available, not required · Staff sign-in: closed (public demo)". If the rule shows "off", the hosted demo is not running with `NODE_ENV=production`: note it, and do not change Railway settings during judging | Any teammate | |
+| 2 | Optional, for Demo Day's longer slot: show the two-person rule live on the laptop copy (commands in [security-check.md](security-check.md#added-on-11-december-2026)), or show the pictures in [screenshots/README.md](screenshots/README.md#staff-safety-two-person-rule-and-two-step-sign-in) | Presenter | |
