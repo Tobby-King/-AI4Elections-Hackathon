@@ -6,6 +6,7 @@ import { ANY, safeCounts } from "./small-groups";
 import { generateEd25519, hmac, randomId, sha256Hex, shortCode, type KeyPair } from "./crypto";
 import { draftDebunk } from "./debunk";
 import { BIG_WORDS, LABELS, STRINGS, fill, formatDate } from "./i18n";
+import { DRAFT_REVIEWER, TEAM_REVIEW_PREFIX } from "./editor-review";
 import { identifyLanguage } from "./langid";
 import { DataError, MAX_MESSAGE, TooLongError, isBlank, ticketInput } from "./message";
 import { redactNames } from "./names";
@@ -98,10 +99,28 @@ function addPublicFactChecks(d: Db) {
 function addMissingSeedFactChecks(d: Db) {
   const have = new Set(d.state.factChecks.map((f) => f.id));
   const missing = SEED_FACTCHECKS.filter((f) => !have.has(f.id));
-  if (!missing.length) return;
-  d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
-  audit(d, "system", "seed-factchecks.added", undefined, `${missing.length} invented fact-check(s) added to the archive`);
-  d.save();
+  if (missing.length) {
+    d.state.factChecks.push(...missing.map((f) => structuredClone(f)));
+    audit(d, "system", "seed-factchecks.added", undefined, `${missing.length} invented fact-check(s) added to the archive`);
+  }
+  // The editor review (src/lib/factchecks-review.json) decides whether an AI-drafted entry gives a verdict.
+  // A store seeded earlier follows it: only the review fields change, both ways (approved, or back to draft).
+  const code = new Map(SEED_FACTCHECKS.map((f) => [f.id, f]));
+  let synced = 0;
+  for (const f of d.state.factChecks) {
+    const c = code.get(f.id);
+    if (f.origin !== "seed" || !c) continue;
+    const drafted = (r: string) => r === DRAFT_REVIEWER || r.startsWith(TEAM_REVIEW_PREFIX);
+    if (!drafted(f.reviewerId) || !drafted(c.reviewerId)) continue;
+    if (f.reviewerId === c.reviewerId && f.source.name === c.source.name && JSON.stringify(f.draftLangs) === JSON.stringify(c.draftLangs)) continue;
+    f.reviewerId = c.reviewerId;
+    f.source = { ...c.source };
+    if (c.draftLangs) f.draftLangs = [...c.draftLangs];
+    else delete f.draftLangs;
+    synced++;
+  }
+  if (synced) audit(d, "system", "seed-factchecks.reviewed", undefined, `${synced} AI-drafted fact-check(s) updated from the team's editor review`);
+  if (missing.length || synced) d.save();
 }
 
 let chainCache: { list: unknown; key: string; ok: boolean } | undefined;
@@ -619,14 +638,16 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
   if (best?.same) {
     const fc = best.factCheck;
     const summary = fc.summary[lang] ?? fc.summary.en;
-    const body = fill(S.factcheck.body, { source: fc.source.name.replace(/\s*\(synthetic\)/, ""), date: formatDate(fc.publishedAt, lang), rating: S.ratings[fc.rating], summary });
+    // An AI-drafted summary in this language that no native speaker has checked says so, even after the English was approved.
+    const draftTranslation = Boolean(fc.summary[lang] && fc.draftLangs?.includes(lang));
+    const body = fill(S.factcheck.body, { source: fc.source.name.replace(/\s*\(synthetic\)/, ""), date: formatDate(fc.publishedAt, lang), rating: S.ratings[fc.rating], summary }) + (draftTranslation ? ` (${L.draft})` : "");
     return finish({
       outcome: "factcheck",
       lang,
       headline: S.factcheck.headline,
       body: body + claimNote,
       short: `🔎 ${S.factcheck.headline}: ${body}`,
-      factCheck: { id: fc.id, claim: fc.claim, rating: fc.rating, summary, source: fc.source, publishedAt: fc.publishedAt, score: Math.round(best.score * 100) / 100 },
+      factCheck: { id: fc.id, claim: fc.claim, rating: fc.rating, summary, source: fc.source, publishedAt: fc.publishedAt, score: Math.round(best.score * 100) / 100, ...(draftTranslation ? { draftTranslation } : {}) },
       claimedIssuer: claimed,
       trace,
       disclaimer: S.disclaimer,
@@ -675,9 +696,12 @@ const SENDER_DETAILS: [RegExp, string][] = [
 ];
 
 /** Strip sender details and people's names (see names.ts) before anything is stored. */
-/** Seed entries drafted by AI and not yet reviewed by a person (src/lib/factchecks-synthetic.ts). They can be matched, but never give a verdict. */
+/**
+ * Seed entries drafted by AI that no editor and different approver have approved
+ * (src/lib/factchecks-synthetic.ts, src/lib/editor-review.ts). They can be matched, but never give a verdict.
+ */
 export function isUnreviewedDraft(fc: Pick<FactCheck, "reviewerId">): boolean {
-  return fc.reviewerId === "seed:ai-drafted";
+  return fc.reviewerId === DRAFT_REVIEWER;
 }
 
 export function redact(text: string): string {
