@@ -237,6 +237,14 @@ details[open] > summary > .reg-chev { transform: rotate(90deg); }
 .tr-principle { display: grid; gap: 10px; align-content: start; }
 .tr-principle .headline { font-size: 1.2rem; letter-spacing: -.035em; }
 .tr-principle p { margin: 0; }
+/* How staff safety works: settings on this server, and pictures from a local copy */
+.tr-safety-state { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.tr-safety-state li { padding: 6px 12px; border-radius: 999px; background: var(--fill); }
+.tr-shots { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
+@media (min-width: 900px) { .tr-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tr-shot { margin: 0; display: grid; gap: 8px; align-content: start; }
+.tr-shot img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--separator); }
+.tr-shot figcaption { margin: 0; }
 
 @media (max-width: 699px) {
   .tr-hero { padding: 22px 20px 24px; }

@@ -6,6 +6,8 @@ Tabbat's documents never sign, approve or "complete" these on anyone's behalf. E
 
 ### 1. Sign the safety statement
 
+**Done:** signed by Oluwatobi Olatunji, team representative, on 11 December 2026.
+
 - **Who:** the team representative (team lead or whoever the team names).
 - **Where:** [safety-and-limitations.md](safety-and-limitations.md), section 6. Fill in name, role, signature (typed full name is fine) and date in the table, and change "**Not yet signed.**" to "Signed".
 - **What you confirm:** the four boxes in section 1 are true of the team's own conduct (no member contacted INEC, IReV or any live electoral system; only synthetic, public or authorised data; nonpartisan; humans decide), and the prototype is not approved for operational electoral deployment.
@@ -133,3 +135,23 @@ Prepared by the Offline phones workstream. The iPhone and Android apps can now c
 | 2 | **Android:** build a signed release APK with your own key (`./gradlew assembleRelease -Ptabbat.keystore=…`), check its fingerprint, attach it to the release, then install it on the Android phone | Tobi | |
 | 3 | **Test on each real phone before Demo Day:** open the app online once (Home saves the list), switch to airplane mode, and check the altered notice and `TB-K4Z3`. Expect **Altered.** with the changed words and **Compare the words.**, each with "No connection. Checked against the signed list saved on …". Note anything that differs. Nobody has tried this on a real phone; it was tested only in the iOS simulator's unit tests and an Android emulator | Any teammate | |
 | 4 | Only after step 3 passes: use the beat 3 offline option in [demo-day-kit.md](demo-day-kit.md), and update `ios/README.md` with the new TestFlight build number | Tobi | |
+
+## Matching workstream (11 December 2026)
+
+Prepared by the Matching workstream. The archive grew from 8 to 53 invented fact-checks; the 45 new ones (`src/lib/factchecks-synthetic.ts`) and all their Pidgin, Hausa, Yorùbá and Igbo text were drafted by AI and **nobody has reviewed them**. The app labels their source "Demo Fact Desk, AI-drafted (synthetic)". Do not mark a step done until it has happened.
+
+| # | Step | Who | Done |
+|---|---|---|---|
+| 1 | **Editor check of the 45 new fact-checks:** read each claim, rating and English summary in `src/lib/factchecks-synthetic.ts`. Check that each is nonpartisan, invented (no real event, person or place presented as real), and that the rating fits the summary. Fix or delete any that fail. **Until this is done, none of the 45 gives voters a verdict** (`isUnreviewedDraft`). For each one that passes, a second person approves it and its `reviewerId` is changed from `seed:ai-drafted` in a PR; then run `npm test` | Two team members who did not write them | |
+| 2 | **Native-speaker check** of the 45 new fact-checks' summaries and variants in Pidgin, Hausa, Yorùbá and Igbo. Make fresh sheets with `npx tsx docs/kits/make-sheets.mts` (they now include the 45), follow [kits/review-instructions.md](kits/review-instructions.md), then apply corrections with `scripts/apply-review.mts`. Words the drafter was unsure of are listed in [language-review.md](language-review.md). After changes to variants, run `npx tsx scripts/dev-match.mts` and `npm test`; do **not** re-run the sealed sets | One native speaker per language | |
+| 3 | If an outlet's permission would help, send the CDD / DUBAWA request already drafted in "Loose ends", step 2, above. Nothing in this workstream needs it; the public fact-checks stay switched off until written permission arrives | Tobi | |
+| 4 | **A fourth test set written by people, not AI.** The third sealed set and the tuning set were both AI-written, and two slot rules were changed after its run. A clean check needs 100 to 200 messages written by people who have not seen the code or the archive variants: ask them to write how they would forward each of the 53 claims (and some denials and questions) in their own language. Save it as `scripts/eval-sets/final5.jsonl` with a `.meta.json` seal like `final4`, commit both, and add `final5` to the allowed list in `scripts/eval-final.mts` before running it once | Native speakers recruited by the team | |
+
+## Visible security (12 December 2026)
+
+Prepared by the Visible security workstream. Nothing here was done for you.
+
+| # | Step | Who | Done |
+|---|---|---|---|
+| 1 | After the PR is merged and Railway redeploys, open `/transparency` on the hosted demo, expand **How staff safety works**, and check that the four pictures load and the line reads "Two-person rule: **on** · Two-step sign-in: available, not required · Staff sign-in: closed (public demo)". If the rule shows "off", the hosted demo is not running with `NODE_ENV=production`: note it, and do not change Railway settings during judging | Any teammate | |
+| 2 | Optional, for Demo Day's longer slot: show the two-person rule live on the laptop copy (commands in [security-check.md](security-check.md#added-on-11-december-2026)), or show the pictures in [screenshots/README.md](screenshots/README.md#staff-safety-two-person-rule-and-two-step-sign-in) | Presenter | |
