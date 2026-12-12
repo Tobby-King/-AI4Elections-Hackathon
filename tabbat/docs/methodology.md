@@ -69,23 +69,24 @@ Claim matching was re-run on 11 December 2026. The headline is the third sealed 
 | First sealed test, run 1 (3 December, clean, older code) | 11 of 144 found (7.6% recall); 11 right (100% precision, 74–100%); Pidgin and Igbo 0% | same, and the git history of that file |
 | Older matching test (stale) | 0 of 160 found; no precision to report | [evaluation-claims.md](evaluation-claims.md) |
 | Development matching (optimistic) | 55.6% recall, 100% precision | [evaluation-report.md](evaluation-report.md), section 3 |
-| Edited notices called official | 1,407 before; 0 of 4,470 now | [altered-notice-test.md](altered-notice-test.md) |
+| Edited notices called official | 1,407 before; 0 of 4,470 now (development set). Sealed set: 0 of 717 tampered copies, before and after the 12 Dec fix | [altered-notice-test.md](altered-notice-test.md), [altered-notice-sealed.md](altered-notice-sealed.md) |
 | Harmless changes called altered | Sealed test: 14 of 1,103 (1.3%), 463 before. First set (not held out): 1 of 1,006, 103 before | [altered-notice-sealed.md](altered-notice-sealed.md) |
 | Text cleaning | 93.9% of 196 (92.3% before); 7 cases are not harmless, so 100% is the wrong target | altered-notice-sealed.md |
-| Organisers' claims | 0 of 300 answered from the archive; 300 sent to people | evaluation-claims.md |
-| Reading order on organisers' claims | Tabbat reads 184 to find 80% of false claims; **a keyword list reads 136 and wins** | same |
-| Triage, our messages | 27 messages read instead of 48 to find 80% of harmful ones. Our own invented set, which favours it; not a strength | evaluation-report.md, section 4 |
+| Organisers' claims | 159 of 300 matched, each to the fact-check written for its pattern (coverage, not skill: 5 fact-checks were written after reading this data); 0 shown to voters as a verdict, because those fact-checks are unreviewed; 300 sent to people. Previous run: 0 matched | [evaluation-claims.md](evaluation-claims.md) (re-run 12 Dec) |
+| Reading order on organisers' claims | Tabbat and a keyword list tie: 136 reads each to find 80% of false claims ([evaluation-claims.md](evaluation-claims.md)); 137 each in [evaluation-triage-organisers.json](evaluation-triage-organisers.json), which breaks ties another way. Before the 12 Dec ranker: 184 against 136 | same |
+| **Triage, sealed set (run once, 12 Dec; 420 AI-drafted messages, 5 languages, 116 harmful)** | 188 reads to find 80% of harmful messages; keyword list 331, random 334, ranker before 12 Dec 264. Reading time simulated | [evaluation-triage.md](evaluation-triage.md) |
+| Triage, our older messages | 27 messages read instead of 48 to find 80% of harmful ones. Our own invented set, which favours it; not a strength | evaluation-report.md, section 4 |
 
 **Our own check, 3 December 2026.** We called `verify()` with throwaway data. Three edits that used to pass as official now return "altered". Comma and full stop edits that first passed are now caught too (`tests/punctuation.test.ts`). A full stop after a time, brackets, colons and quote marks are still ignored.
 
 ## 5. Limits of the method
 
-- Test wording in Pidgin, Hausa, Yorùbá and Igbo was drafted by AI. Native speakers have not checked it.
+- Test wording in Pidgin, Hausa, Yorùbá and Igbo was drafted by AI. Native speakers have not checked it. The sealed sets `final3` and `final4` and the sealed triage set were AI-written too; the sealed altered-notice set was made by a script from our invented notices.
 - We wrote the notices, the fact-checks and the edits, so the tests are easier than real life.
 - The organisers' 300 claims come from 9 sentence patterns. They are closer to 9 examples than 300.
 - Harmful triage examples were given more copies on average (10.6) than harmless ones (2.7). The model uses the copy count, so its result is partly built into the data. Source: a count over `src/lib/triage-data.ts`.
 - "Reading saved" counts messages. It does not measure a person's time.
-- Thirty answers are too few to promise high precision. The lower end of the 95% range is 89%.
+- Few answers cannot promise high precision. With 30 of 30 right (second sealed set) the lower end of the 95% range is 89%; with 6 of 6 (fourth sealed set) it is 61%.
 - Between the two runs of the first sealed test we added hand-written phrasings, tuned on the validation set. That raised validation recall from 10 to 116 of 160, but the older held-out test stayed at 0 of 160 ([matching-errors.md](matching-errors.md)). The sealed sets show a smaller gain, and none on reworded or chat-style text.
 - The 35 real public fact-checks (CDD West Africa, DUBAWA) were prepared after the sealed sets were written, and are switched off. No test set covers them. The sealed results above were scored before they were switched off, and we did not re-run the sealed sets afterwards.
 - **Two experiments to find reworded claims, neither merged (development data only, 9–10 December 2026).**

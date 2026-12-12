@@ -56,16 +56,16 @@ This table is a record form. Write in it during each rehearsal. Empty cells mean
 
 ## Six hard questions
 
-For Demo Day, use the fuller and newer [judge Q&A](judge-qa.md). The numbers below are from 9 December 2026 and will be replaced by the re-run.
+For Demo Day, use the fuller and newer [judge Q&A](judge-qa.md). Answers 2 and 3 were updated on 12 December 2026 from the sealed results; the rest are from 9 December 2026.
 
 **1. Does INEC use or support this?**
 No. We have no agreement with INEC. Every notice and key is made up. The idea works only if real organisations choose to sign.
 
 **2. How good is the matching?**
-Not good enough for real use. On our second sealed test, run once on 9 December 2026, it found 30 of 192 known claims (15.6% recall, 95% range 11–21%). All 30 answers were right (100% precision, 95% range 89–100%). It found none of the 48 reworded claims and none of the 48 chat-style ones. Every language found some, from Yorùbá 7.8% to Pidgin 34.4%. It answered none of the organisers' 300 claims. The test texts are made up, and we have no record of a native-speaker check.
+Not proven on real messages. On the third sealed test (240 AI-written texts, run once on `29fb335`), the matcher found 102 of 150 known claims (68.0% recall, 95% range 60–75%), and 102 of its 104 answers were right (98.1% precision, 93–99%). But 45 of the 53 fact-checks were drafted by AI and give voters no verdict until two people approve them, so on the fourth sealed test (320 texts, run once on `ef81fe2`) voters were shown 6 verdicts, all right, with recall 3.2% (6 of 190). On the organisers' 300 claims it matched 159, but we wrote those fact-checks after reading that data: coverage, not skill. Previous run (second sealed test, 9 December): 30 of 192 found (15.6%), 30 of 30 right. The test texts are made up, and we have no record of a native-speaker check of them.
 
 **3. Can it call a true message false?**
-Yes, if a person makes a mistake, or if it matches the wrong fact-check. In the second sealed test it matched none of the 192 texts that should get no answer, including 144 hard negatives such as denials. That does not prove it never will. Also, 103 of 1,006 harmless changes to notices were wrongly called altered. We keep a log, show the source, and send unsure cases to a person. We still need an appeal route.
+Yes, if a person makes a mistake, or if it matches the wrong fact-check. In the third sealed test it gave 2 wrong answers out of 104, both on messages saying the opposite of a fact-check; in the fourth, voters got 0 wrong verdicts on 320 texts. That does not prove it never will. Also, on a sealed altered-notice test, 14 of 1,103 harmless forwarded copies (1.3%) were wrongly called altered (42.0% before the 12 December fix). We keep a log, show the source, and send unsure cases to a person. We still need an appeal route.
 
 **4. What if nobody signs notices?**
 Then "official" answers are not possible. Tabbat can still match known rumours and send others to people. Getting signers is our biggest risk. We have none.
