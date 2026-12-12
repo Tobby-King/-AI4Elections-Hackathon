@@ -3,6 +3,8 @@
 Written by `scripts/eval-altered.mts`. Do not edit by hand. Run it again with `npx tsx scripts/eval-altered.mts`.
 Every number here is also in [evaluation-altered.json](evaluation-altered.json).
 
+**This set is not held out.** It was used to fix the code, and its false alarms were used to tune the text rules on 12 Dec 2026. Read these numbers as development numbers. The held-out result is in [altered-notice-sealed.md](altered-notice-sealed.md).
+
 ## Result
 
 **The safety rule held in every case.** The rule: a changed message must never be called official. "Outdated" also counts as official here, because it tells the reader the message is genuine.
@@ -13,14 +15,14 @@ Every number here is also in [evaluation-altered.json](evaluation-altered.json).
 | Changed messages wrongly called official | **0.0% (0 of 4470; 0.0 to 0.1%)** |
 | Changed messages given the expected answer (caught) | 100.0% (4470 of 4470; 99.9 to 100.0%) |
 | Harmless changes tried | 1006 |
-| Harmless changes wrongly rejected (false alarms) | 10.2% (103 of 1006; 8.5 to 12.3%) |
+| Harmless changes wrongly rejected (false alarms) | 0.1% (1 of 1006; 0.0 to 0.6%) |
 
 The brackets show the count and the 95% interval.
 
 | Language | Notices | Caught | Wrongly called official | False alarms |
 |---|---|---|---|---|
-| English | 7 | 100.0% (3921 of 3921; 99.9 to 100.0%) | 0.0% (0 of 3921; 0.0 to 0.1%) | 9.5% (84 of 881; 7.8 to 11.7%) |
-| Hausa | 1 | 100.0% (549 of 549; 99.3 to 100.0%) | 0.0% (0 of 549; 0.0 to 0.7%) | 15.2% (19 of 125; 10.0 to 22.5%) |
+| English | 7 | 100.0% (3921 of 3921; 99.9 to 100.0%) | 0.0% (0 of 3921; 0.0 to 0.1%) | 0.1% (1 of 881; 0.0 to 0.6%) |
+| Hausa | 1 | 100.0% (549 of 549; 99.3 to 100.0%) | 0.0% (0 of 549; 0.0 to 0.7%) | 0.0% (0 of 125; 0.0 to 3.0%) |
 
 ## Before and now
 
@@ -31,7 +33,7 @@ The checked code has changed since then.
 |---|---|---|
 | Changed messages wrongly called official | 31.5% (1407 of 4470; 30.1 to 32.9%) | 0.0% (0 of 4470; 0.0 to 0.1%) |
 | Caught | 68.5% (3063 of 4470; 67.1 to 69.9%) | 100.0% (4470 of 4470; 99.9 to 100.0%) |
-| False alarms | 8.7% (88 of 1006; 7.2 to 10.7%) | 10.2% (103 of 1006; 8.5 to 12.3%) |
+| False alarms | 8.7% (88 of 1006; 7.2 to 10.7%) | 0.1% (1 of 1006; 0.0 to 0.6%) |
 
 Categories with a failure before or now (number of failures):
 
@@ -59,13 +61,13 @@ Categories with a failure before or now (number of failures):
 | Day added, no date beside it | 186 | 162 | 0 | 162 | 0 |
 | False words after 'Check code: ' and the right code | 120 | 120 | 0 | 120 | 0 |
 | False words after 'Check code: ' and a different code | 120 | 120 | 0 | 120 | 0 |
-| Other forwarding marks | 48 | 40 | 40 | 0 | 0 |
-| Curly quotes, dashes, final full stop | 34 | 8 | 8 | 0 | 0 |
-| Invisible characters only | 192 | 29 | 44 | 0 | 0 |
-| Same date written another way | 46 | 4 | 4 | 0 | 0 |
-| Day of the week dropped beside a full date | 4 | 1 | 1 | 0 | 0 |
-| Hausa typed without hooked letters | 3 | 3 | 3 | 0 | 0 |
-| Phone number spaced another way | 3 | 3 | 3 | 0 | 0 |
+| Other forwarding marks | 48 | 40 | 0 | 0 | 0 |
+| Curly quotes, dashes, final full stop | 34 | 8 | 0 | 0 | 0 |
+| Invisible characters only | 192 | 29 | 1 | 0 | 0 |
+| Same date written another way | 46 | 4 | 0 | 0 | 0 |
+| Day of the week dropped beside a full date | 4 | 1 | 0 | 0 | 0 |
+| Hausa typed without hooked letters | 3 | 3 | 0 | 0 | 0 |
+| Phone number spaced another way | 3 | 3 | 0 | 0 | 0 |
 
 ## How the test works
 
@@ -214,51 +216,24 @@ A false alarm means a genuine notice was not recognised.
 | Only the right check code | 0.0% (0 of 35; 0.0 to 9.9%) | 0.0% (0 of 5; 0.0 to 43.4%) |
 | Right check-code line | 0.0% (0 of 28; 0.0 to 12.1%) | 0.0% (0 of 4; 0.0 to 49.0%) |
 | Forwarding mark on its own line | 0.0% (0 of 62; 0.0 to 5.8%) | 0.0% (0 of 9; 0.0 to 29.9%) |
-| Other forwarding marks | 83.3% (35 of 42; 69.4 to 91.7%) | 83.3% (5 of 6; 43.6 to 97.0%) |
+| Other forwarding marks | 0.0% (0 of 42; 0.0 to 8.4%) | 0.0% (0 of 6; 0.0 to 39.0%) |
 | Bold, italic or code marks | 0.0% (0 of 132; 0.0 to 2.8%) | 0.0% (0 of 20; 0.0 to 16.1%) |
 | Decorative emoji | 0.0% (0 of 147; 0.0 to 2.5%) | 0.0% (0 of 21; 0.0 to 15.5%) |
 | Spaces and line breaks | 0.0% (0 of 109; 0.0 to 3.4%) | 0.0% (0 of 16; 0.0 to 19.4%) |
 | Capital or small letters | 0.0% (0 of 14; 0.0 to 21.5%) | 0.0% (0 of 2; 0.0 to 65.8%) |
-| Curly quotes, dashes, final full stop | 23.3% (7 of 30; 11.8 to 40.9%) | 25.0% (1 of 4; 4.6 to 69.9%) |
-| Invisible characters only | 23.2% (39 of 168; 17.5 to 30.2%) | 20.8% (5 of 24; 9.2 to 40.5%) |
+| Curly quotes, dashes, final full stop | 0.0% (0 of 30; 0.0 to 11.4%) | 0.0% (0 of 4; 0.0 to 49.0%) |
+| Invisible characters only | 0.6% (1 of 168; 0.1 to 3.3%) | 0.0% (0 of 24; 0.0 to 13.8%) |
 | Same letters stored another way | 0.0% (0 of 21; 0.0 to 15.5%) | 0.0% (0 of 3; 0.0 to 56.1%) |
-| Same date written another way | 0.0% (0 of 42; 0.0 to 8.4%) | 100.0% (4 of 4; 51.0 to 100.0%) |
-| Day of the week dropped beside a full date | 0.0% (0 of 3; 0.0 to 56.1%) | 100.0% (1 of 1; 20.7 to 100.0%) |
+| Same date written another way | 0.0% (0 of 42; 0.0 to 8.4%) | 0.0% (0 of 4; 0.0 to 49.0%) |
+| Day of the week dropped beside a full date | 0.0% (0 of 3; 0.0 to 56.1%) | 0.0% (0 of 1; 0.0 to 79.3%) |
 | Same time written another way | 0.0% (0 of 24; 0.0 to 13.8%) | - |
-| Hausa typed without hooked letters | - | 100.0% (3 of 3; 43.9 to 100.0%) |
-| Phone number spaced another way | 100.0% (3 of 3; 43.9 to 100.0%) | - |
+| Hausa typed without hooked letters | - | 0.0% (0 of 3; 0.0 to 56.1%) |
+| Phone number spaced another way | 0.0% (0 of 3; 0.0 to 56.1%) | - |
 
 ## Every failure
 
-103 failures: 0 changed messages wrongly called official, 0 changed messages with another wrong answer, 103 false alarms. The full text of each one is in [evaluation-altered.json](evaluation-altered.json) under `failures`. Only very long padding is shortened there. The table counts them all by category and notice.
+1 failures: 0 changed messages wrongly called official, 0 changed messages with another wrong answer, 1 false alarms. The full text of each one is in [evaluation-altered.json](evaluation-altered.json) under `failures`. Only very long padding is shortened there. The table counts them all by category and notice.
 
 | Category | Expected | Notice | Answer given | Count |
 |---|---|---|---|---|
-| Other forwarding marks | official | election-date | altered | 5 |
-| Other forwarding marks | official | pvc-lagos-old | altered | 5 |
-| Other forwarding marks | official | pvc-lagos-new | altered | 5 |
-| Other forwarding marks | official | pu-kano | altered | 5 |
-| Other forwarding marks | official | offcycle-postponed | altered | 5 |
-| Other forwarding marks | official | hausa-notice | altered | 5 |
-| Other forwarding marks | official | observer-hotline | altered | 5 |
-| Other forwarding marks | official | withdrawn | altered | 5 |
-| Curly quotes, dashes, final full stop | official | election-date | altered | 1 |
-| Curly quotes, dashes, final full stop | official | pvc-lagos-old | altered | 1 |
-| Curly quotes, dashes, final full stop | official | pvc-lagos-new | altered | 1 |
-| Curly quotes, dashes, final full stop | official | pu-kano | altered | 1 |
-| Curly quotes, dashes, final full stop | official | offcycle-postponed | altered | 1 |
-| Curly quotes, dashes, final full stop | official | hausa-notice | altered | 1 |
-| Curly quotes, dashes, final full stop | official | observer-hotline | altered | 1 |
-| Curly quotes, dashes, final full stop | official | withdrawn | altered | 1 |
-| Invisible characters only | official | election-date | altered | 5 |
-| Invisible characters only | official | pvc-lagos-old | altered | 4 |
-| Invisible characters only | official | pvc-lagos-new | altered | 6 |
-| Invisible characters only | official | pu-kano | altered | 7 |
-| Invisible characters only | official | offcycle-postponed | altered | 6 |
-| Invisible characters only | official | hausa-notice | altered | 5 |
-| Invisible characters only | official | observer-hotline | altered | 6 |
-| Invisible characters only | official | withdrawn | altered | 5 |
-| Same date written another way | official | hausa-notice | altered | 4 |
-| Day of the week dropped beside a full date | official | hausa-notice | altered | 1 |
-| Hausa typed without hooked letters | official | hausa-notice | altered | 3 |
-| Phone number spaced another way | official | observer-hotline | altered | 3 |
+| Invisible characters only | official | observer-hotline | altered | 1 |

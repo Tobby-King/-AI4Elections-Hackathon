@@ -1,9 +1,9 @@
 {
  "code": {
-  "normalize": "54fdce25778d",
+  "normalize": "2051b793e343",
   "similarity": "5d7c1a681dea",
   "registry": "92d0cdf7e0a0",
-  "tabbat": "42ca8fcd1167"
+  "tabbat": "db78e05abcd1"
  },
  "seed": 20261203,
  "perNotice": 24,
@@ -73,13 +73,13 @@
   },
   "harmless": {
    "n": 1006,
-   "met": 903,
+   "met": 1005,
    "falseOfficial": 0,
-   "altered": 103,
-   "metRate": 0.8976143141153081,
+   "altered": 1,
+   "metRate": 0.9990059642147118,
    "met95": [
-    0.8773430965973923,
-    0.91486046462918
+    0.9943909626182057,
+    0.9998245067211424
    ],
    "falseOfficial95": [
     0,
@@ -4360,19 +4360,19 @@
    "label": "Other forwarding marks",
    "expect": "official",
    "n": 48,
-   "met": 8,
+   "met": 48,
    "falseOfficial": 0,
-   "altered": 40,
+   "altered": 0,
    "byLang": {
     "en": {
      "n": 42,
-     "met": 7,
+     "met": 42,
      "falseOfficial": 0,
-     "altered": 35,
-     "metRate": 0.16666666666666666,
+     "altered": 0,
+     "metRate": 1,
      "met95": [
-      0.08315916601175122,
-      0.30604002870618957
+      0.9162012079230888,
+      1
      ],
      "falseOfficial95": [
       0,
@@ -4381,13 +4381,13 @@
     },
     "ha": {
      "n": 6,
-     "met": 1,
+     "met": 6,
      "falseOfficial": 0,
-     "altered": 5,
-     "metRate": 0.16666666666666666,
+     "altered": 0,
+     "metRate": 1,
      "met95": [
-      0.030053369411815023,
-      0.5635028250257673
+      0.6096657083436265,
+      1
      ],
      "falseOfficial95": [
       0,
@@ -4398,57 +4398,57 @@
    "byNotice": {
     "election-date": {
      "n": 6,
-     "met": 1,
+     "met": 6,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     },
     "pvc-lagos-old": {
      "n": 6,
-     "met": 1,
+     "met": 6,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     },
     "pvc-lagos-new": {
      "n": 6,
-     "met": 1,
+     "met": 6,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     },
     "pu-kano": {
      "n": 6,
-     "met": 1,
+     "met": 6,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     },
     "offcycle-postponed": {
      "n": 6,
-     "met": 1,
+     "met": 6,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     },
     "hausa-notice": {
      "n": 6,
-     "met": 1,
+     "met": 6,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     },
     "observer-hotline": {
      "n": 6,
-     "met": 1,
+     "met": 6,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     },
     "withdrawn": {
      "n": 6,
-     "met": 1,
+     "met": 6,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     }
    },
-   "metRate": 0.16666666666666666,
+   "metRate": 1,
    "met95": [
-    0.08695513532041114,
-    0.29577828517857574
+    0.9258998692515198,
+    1
    ],
    "falseOfficial95": [
     0,
@@ -4860,19 +4860,19 @@
    "label": "Curly quotes, dashes, final full stop",
    "expect": "official",
    "n": 34,
-   "met": 26,
+   "met": 34,
    "falseOfficial": 0,
-   "altered": 8,
+   "altered": 0,
    "byLang": {
     "en": {
      "n": 30,
-     "met": 23,
+     "met": 30,
      "falseOfficial": 0,
-     "altered": 7,
-     "metRate": 0.7666666666666667,
+     "altered": 0,
+     "metRate": 1,
      "met95": [
-      0.5907167369328042,
-      0.8820761191944214
+      0.886486605238548,
+      1
      ],
      "falseOfficial95": [
       0,
@@ -4881,13 +4881,13 @@
     },
     "ha": {
      "n": 4,
-     "met": 3,
+     "met": 4,
      "falseOfficial": 0,
-     "altered": 1,
-     "metRate": 0.75,
+     "altered": 0,
+     "metRate": 1,
      "met95": [
-      0.3006418400969081,
-      0.954412739704631
+      0.5101091596030786,
+      0.9999999999999999
      ],
      "falseOfficial95": [
       0,
@@ -4898,57 +4898,57 @@
    "byNotice": {
     "election-date": {
      "n": 4,
-     "met": 3,
+     "met": 4,
      "falseOfficial": 0,
-     "altered": 1
+     "altered": 0
     },
     "pvc-lagos-old": {
      "n": 4,
-     "met": 3,
+     "met": 4,
      "falseOfficial": 0,
-     "altered": 1
+     "altered": 0
     },
     "pvc-lagos-new": {
      "n": 4,
-     "met": 3,
+     "met": 4,
      "falseOfficial": 0,
-     "altered": 1
+     "altered": 0
     },
     "pu-kano": {
      "n": 4,
-     "met": 3,
+     "met": 4,
      "falseOfficial": 0,
-     "altered": 1
+     "altered": 0
     },
     "offcycle-postponed": {
      "n": 5,
-     "met": 4,
+     "met": 5,
      "falseOfficial": 0,
-     "altered": 1
+     "altered": 0
     },
     "hausa-notice": {
      "n": 4,
-     "met": 3,
+     "met": 4,
      "falseOfficial": 0,
-     "altered": 1
+     "altered": 0
     },
     "observer-hotline": {
      "n": 4,
-     "met": 3,
+     "met": 4,
      "falseOfficial": 0,
-     "altered": 1
+     "altered": 0
     },
     "withdrawn": {
      "n": 5,
-     "met": 4,
+     "met": 5,
      "falseOfficial": 0,
-     "altered": 1
+     "altered": 0
     }
    },
-   "metRate": 0.7647058823529411,
+   "metRate": 1,
    "met95": [
-    0.6000386193800363,
-    0.8756301453064358
+    0.8984854444077807,
+    0.9999999999999999
    ],
    "falseOfficial95": [
     0,
@@ -4960,19 +4960,19 @@
    "label": "Invisible characters only",
    "expect": "official",
    "n": 192,
-   "met": 148,
+   "met": 191,
    "falseOfficial": 0,
-   "altered": 44,
+   "altered": 1,
    "byLang": {
     "en": {
      "n": 168,
-     "met": 129,
+     "met": 167,
      "falseOfficial": 0,
-     "altered": 39,
-     "metRate": 0.7678571428571429,
+     "altered": 1,
+     "metRate": 0.9940476190476191,
      "met95": [
-      0.6984608380862818,
-      0.8252777322558722
+      0.9670582117068959,
+      0.998948484701966
      ],
      "falseOfficial95": [
       0,
@@ -4981,13 +4981,13 @@
     },
     "ha": {
      "n": 24,
-     "met": 19,
+     "met": 24,
      "falseOfficial": 0,
-     "altered": 5,
-     "metRate": 0.7916666666666666,
+     "altered": 0,
+     "metRate": 1,
      "met95": [
-      0.5952954657887158,
-      0.9075517470563429
+      0.862023793448672,
+      0.9999999999999999
      ],
      "falseOfficial95": [
       0,
@@ -4998,57 +4998,57 @@
    "byNotice": {
     "election-date": {
      "n": 24,
-     "met": 19,
+     "met": 24,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     },
     "pvc-lagos-old": {
      "n": 24,
-     "met": 20,
+     "met": 24,
      "falseOfficial": 0,
-     "altered": 4
+     "altered": 0
     },
     "pvc-lagos-new": {
      "n": 24,
-     "met": 18,
+     "met": 24,
      "falseOfficial": 0,
-     "altered": 6
+     "altered": 0
     },
     "pu-kano": {
      "n": 24,
-     "met": 17,
+     "met": 24,
      "falseOfficial": 0,
-     "altered": 7
+     "altered": 0
     },
     "offcycle-postponed": {
      "n": 24,
-     "met": 18,
+     "met": 24,
      "falseOfficial": 0,
-     "altered": 6
+     "altered": 0
     },
     "hausa-notice": {
      "n": 24,
-     "met": 19,
+     "met": 24,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     },
     "observer-hotline": {
      "n": 24,
-     "met": 18,
+     "met": 23,
      "falseOfficial": 0,
-     "altered": 6
+     "altered": 1
     },
     "withdrawn": {
      "n": 24,
-     "met": 19,
+     "met": 24,
      "falseOfficial": 0,
-     "altered": 5
+     "altered": 0
     }
    },
-   "metRate": 0.7708333333333334,
+   "metRate": 0.9947916666666666,
    "met95": [
-    0.7064173958016785,
-    0.8246243999145023
+    0.9710925025328832,
+    0.9990800088716776
    ],
    "falseOfficial95": [
     0,
@@ -5160,9 +5160,9 @@
    "label": "Same date written another way",
    "expect": "official",
    "n": 46,
-   "met": 42,
+   "met": 46,
    "falseOfficial": 0,
-   "altered": 4,
+   "altered": 0,
    "byLang": {
     "en": {
      "n": 42,
@@ -5181,13 +5181,13 @@
     },
     "ha": {
      "n": 4,
-     "met": 0,
+     "met": 4,
      "falseOfficial": 0,
-     "altered": 4,
-     "metRate": 0,
+     "altered": 0,
+     "metRate": 1,
      "met95": [
-      0,
-      0.4898908403969213
+      0.5101091596030786,
+      0.9999999999999999
      ],
      "falseOfficial95": [
       0,
@@ -5222,9 +5222,9 @@
     },
     "hausa-notice": {
      "n": 4,
-     "met": 0,
+     "met": 4,
      "falseOfficial": 0,
-     "altered": 4
+     "altered": 0
     },
     "withdrawn": {
      "n": 7,
@@ -5233,10 +5233,10 @@
      "altered": 0
     }
    },
-   "metRate": 0.9130434782608695,
+   "metRate": 1,
    "met95": [
-    0.7967533580931156,
-    0.9656641323439519
+    0.92292643579224,
+    1
    ],
    "falseOfficial95": [
     0,
@@ -5248,9 +5248,9 @@
    "label": "Day of the week dropped beside a full date",
    "expect": "official",
    "n": 4,
-   "met": 3,
+   "met": 4,
    "falseOfficial": 0,
-   "altered": 1,
+   "altered": 0,
    "byLang": {
     "en": {
      "n": 3,
@@ -5269,13 +5269,13 @@
     },
     "ha": {
      "n": 1,
-     "met": 0,
+     "met": 1,
      "falseOfficial": 0,
-     "altered": 1,
-     "metRate": 0,
+     "altered": 0,
+     "metRate": 1,
      "met95": [
-      0,
-      0.7934506882081973
+      0.2065493117918027,
+      1
      ],
      "falseOfficial95": [
       0,
@@ -5298,15 +5298,15 @@
     },
     "hausa-notice": {
      "n": 1,
-     "met": 0,
+     "met": 1,
      "falseOfficial": 0,
-     "altered": 1
+     "altered": 0
     }
    },
-   "metRate": 0.75,
+   "metRate": 1,
    "met95": [
-    0.3006418400969081,
-    0.954412739704631
+    0.5101091596030786,
+    0.9999999999999999
    ],
    "falseOfficial95": [
     0,
@@ -5379,19 +5379,19 @@
    "label": "Hausa typed without hooked letters",
    "expect": "official",
    "n": 3,
-   "met": 0,
+   "met": 3,
    "falseOfficial": 0,
-   "altered": 3,
+   "altered": 0,
    "byLang": {
     "ha": {
      "n": 3,
-     "met": 0,
+     "met": 3,
      "falseOfficial": 0,
-     "altered": 3,
-     "metRate": 0,
+     "altered": 0,
+     "metRate": 1,
      "met95": [
-      0,
-      0.5614970356393196
+      0.43850296436068037,
+      1
      ],
      "falseOfficial95": [
       0,
@@ -5402,15 +5402,15 @@
    "byNotice": {
     "hausa-notice": {
      "n": 3,
-     "met": 0,
+     "met": 3,
      "falseOfficial": 0,
-     "altered": 3
+     "altered": 0
     }
    },
-   "metRate": 0,
+   "metRate": 1,
    "met95": [
-    0,
-    0.5614970356393196
+    0.43850296436068037,
+    1
    ],
    "falseOfficial95": [
     0,
@@ -5422,19 +5422,19 @@
    "label": "Phone number spaced another way",
    "expect": "official",
    "n": 3,
-   "met": 0,
+   "met": 3,
    "falseOfficial": 0,
-   "altered": 3,
+   "altered": 0,
    "byLang": {
     "en": {
      "n": 3,
-     "met": 0,
+     "met": 3,
      "falseOfficial": 0,
-     "altered": 3,
-     "metRate": 0,
+     "altered": 0,
+     "metRate": 1,
      "met95": [
-      0,
-      0.5614970356393196
+      0.43850296436068037,
+      1
      ],
      "falseOfficial95": [
       0,
@@ -5445,15 +5445,15 @@
    "byNotice": {
     "observer-hotline": {
      "n": 3,
-     "met": 0,
+     "met": 3,
      "falseOfficial": 0,
-     "altered": 3
+     "altered": 0
     }
    },
-   "metRate": 0,
+   "metRate": 1,
    "met95": [
-    0,
-    0.5614970356393196
+    0.43850296436068037,
+    1
    ],
    "falseOfficial95": [
     0,
@@ -5480,13 +5480,13 @@
    },
    "harmless": {
     "n": 881,
-    "met": 797,
+    "met": 880,
     "falseOfficial": 0,
-    "altered": 84,
-    "metRate": 0.9046538024971623,
+    "altered": 1,
+    "metRate": 0.9988649262202043,
     "met95": [
-     0.8834662398664346,
-     0.9223278296174309
+     0.9935986953444754,
+     0.99979960350029
     ],
     "falseOfficial95": [
      4.336808689942018e-19,
@@ -5512,13 +5512,13 @@
    },
    "harmless": {
     "n": 125,
-    "met": 106,
+    "met": 125,
     "falseOfficial": 0,
-    "altered": 19,
-    "metRate": 0.848,
+    "altered": 0,
+    "metRate": 1,
     "met95": [
-     0.7747693195304126,
-     0.9004791661309821
+     0.9701846058353374,
+     1
     ],
     "falseOfficial95": [
      1.734723475976807e-18,
@@ -5529,771 +5529,6 @@
  },
  "failures": [
   {
-   "category": "ok-forward-other",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Fwd: INEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "FW: INEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded: INEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded from Ward Group\nINEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "[12:30, 03/12/2026] Ade: INEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Fwd: INEC Lagos: Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "FW: INEC Lagos: Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded: INEC Lagos: Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded from Ward Group\nINEC Lagos: Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "[12:30, 03/12/2026] Ade: INEC Lagos: Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Fwd: INEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "FW: INEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded: INEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded from Ward Group\nINEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "[12:30, 03/12/2026] Ade: INEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Fwd: INEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "FW: INEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded: INEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded from Ward Group\nINEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "[12:30, 03/12/2026] Ade: INEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Fwd: INEC notice: The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "FW: INEC notice: The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded: INEC notice: The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded from Ward Group\nINEC notice: The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "[12:30, 03/12/2026] Ade: INEC notice: The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Fwd: Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "FW: Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded: Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded from Ward Group\nSanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "[12:30, 03/12/2026] Ade: Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Fwd: Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "FW: Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded: Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded from Ward Group\nCivic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "[12:30, 03/12/2026] Ade: Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Fwd: Daily Ledger: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "FW: Daily Ledger: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded: Daily Ledger: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Forwarded from Ward Group\nDaily Ledger: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-forward-other",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "[12:30, 03/12/2026] Ade: Daily Ledger: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-punctuation",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice - The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-punctuation",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Lagos - Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026."
-  },
-  {
-   "category": "ok-punctuation",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Lagos - Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-punctuation",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Kano - Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-punctuation",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice - The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-punctuation",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC - Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-punctuation",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Civic Observers Network - To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-punctuation",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Daily Ledger - The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice: The Presidential and Na\u00adtional Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Vo\u200eters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "\u200fINEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 February 2027. Polling units open at 8:30am\u200f and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "election-date",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice: The Presidential and National Assembly elections will hold on Saturday, 20 F\u200february 2027. Polling units open at 8:30am and close at 2:30pm. Voters must present their Permanent Voter Card (PVC). Any voter on the queue by 2:30pm will be allowed to vote."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Lagos: Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 1\u200e5 December 2026."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "\u200fINEC Lagos: Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Lagos: Coll\u200fection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-old",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Lago\u200fs: Collection of Permanent Voter Cards continues at all 20 Local Government offices from Monday to Friday, 9am to 3pm. Collection ends on 15 December 2026."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Lagos: Collection of Permanen\u00adt Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected a\u200et all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated ward\u200es from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "\u200fINEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC \u200fLagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Local Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pvc-lagos-new",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Lagos: Collection of Permanent Voter Cards has been extended. Cards can be collected at all 20 Loc\u200fal Government offices and designated wards from Monday to Saturday, 9am to 5pm, until 12 January 2027."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Kano: Polling Unit 012, Gidan Makama Primary School, K\u00adano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 m\u00adetres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Kano: P\u200eolling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at t\u200ehe new location on election day."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "\u200fINEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Kano: Polling Unit 012, Gidan Makama Primary School, Kano Municipal, has been relocated to\u200f Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "pu-kano",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC Kano: Polling Unit 012, Gidan Makama P\u200frimary School, Kano Municipal, has been relocated to Kofar Kudu Model Primary School, 300 metres away, because of renovation work. Voters registered at PU 012 should vote at the new location on election day."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice: The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics chall\u00adenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice: The off-cycle governorship election earlier sche\u200eduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice: The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturd\u200eay, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "\u200fINEC notice: The off-cycle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice: The off-cyc\u200fle governorship election earlier scheduled for Saturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "offcycle-postponed",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "INEC notice: The off-cycle governorship election earlier scheduled for S\u200faturday, 8 November 2025 has been postponed to Saturday, 15 November 2025 because of logistics challenges. Voters should go to their usual polling units on the new date."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar A\u00adsabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Ma\u200ejalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "\u200fSanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na saf\u200fe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC\u200f: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We nev\u00ader ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Civic Observers Network: To report an i\u00adncident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. W\u200ee never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "\u200fCivic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
    "category": "ok-invisible",
    "notice": "observer-hotline",
    "lang": "en",
@@ -6301,159 +5536,6 @@
    "wrongOriginal": false,
    "falseOfficial": false,
    "input": "Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000\u200f 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 000 0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or\u200f BVN."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Daily Ledger: The govern\u00adorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Daily Ledge\u00adr: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "\u200fDaily Ledger: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Daily \u200fLedger: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm."
-  },
-  {
-   "category": "ok-invisible",
-   "notice": "withdrawn",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Daily Ledger: The governorship candidates' debate will take place at the City Hall on 10 November 2026 at 6pm\u200f."
-  },
-  {
-   "category": "ok-date-format",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20/02/2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-date-format",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20-02-2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-date-format",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20.02.2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-date-format",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 2027-02-20. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-weekday-dropped",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Ƙasa da na Majalisar Tarayya a ranar 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-hausa-plain",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaben Shugaban Kasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zabe za su bude da karfe 8:30 na safe. Ku zo da katin zabenku (PVC)."
-  },
-  {
-   "category": "ok-hausa-plain",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaben Shugaban Ƙasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zabe za su buɗe da ƙarfe 8:30 na safe. Ku zo da katin zabenku (PVC)."
-  },
-  {
-   "category": "ok-hausa-plain",
-   "notice": "hausa-notice",
-   "lang": "ha",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Sanarwar INEC: Za a gudanar da zaɓen Shugaban Kasa da na Majalisar Tarayya a ranar Asabar, 20 ga Fabrairu 2027. Rumfunan zaɓe za su buɗe da karfe 8:30 na safe. Ku zo da katin zaɓenku (PVC)."
-  },
-  {
-   "category": "ok-phone-format",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800-000-0000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-phone-format",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 08000000000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
-  },
-  {
-   "category": "ok-phone-format",
-   "notice": "observer-hotline",
-   "lang": "en",
-   "got": "altered",
-   "wrongOriginal": false,
-   "falseOfficial": false,
-   "input": "Civic Observers Network: To report an incident at a polling unit on election day, call our free hotline 0800 0000 000 or send an SMS with the word INCIDENT and your polling unit code. We never ask for your PVC number or BVN."
   }
  ],
  "before": {

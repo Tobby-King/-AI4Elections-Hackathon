@@ -298,15 +298,19 @@ function dropQuoteMarks(s: string): string {
   return s.split("\n").map((l) => {
     const t = l.trimStart();
     let i = 0;
-    while (t[i] === ">") i++;
+    while (t[i] === ">" || (i && t[i] === " " && t[i + 1] === ">")) i++; // "> > " is a quote in a quote
     if (!i) return l;
     const rest = t.slice(i).trimStart();
     return /^[\d₦]/.test(rest) ? l : rest;
   }).join("\n");
 }
 
-/** Decoration people add when forwarding. Anything else (crosses, other flags, boxed letters) is kept and counts as a change. */
-const DECORATION = /(?:🇳🇬|[🚨📢📣🔔🗳📌📍📝📄📰👉👇👆🙏🤝👍👏💪💚❤🤍✅✔☑🟢🔴⚠❗⭐🌟✨➡🔥🎉😀😃😄😊🙂][\u{1F3FB}-\u{1F3FF}]?)/gu;
+/**
+ * Decoration people add when forwarding: Nigeria's flag, pointing and praying hands, hearts, ticks, stars,
+ * megaphones and speakers, pins, clocks and calendars, phones, buildings, "!!" and "100".
+ * Anything else (crosses, other flags, boxed letters, laughing faces) is kept and counts as a change.
+ */
+const DECORATION = /(?:🇳🇬|[🚨📢📣🔔🔊🔉🗣🗳📌📍📝📄📰📋📃👉👇👆👈☝🙏🤲🤝👍👏💪💚💙💛🧡💜❤🤍✅✔☑🟢🔴⚠❗❕‼⭐🌟✨➡↪🔥🎉😀😃😄😊🙂⏰⏱⌚🕐-🕧📅📆🗓☎📞📱🏛🏢🏫🏬🏤🏦💯][\u{1F3FB}-\u{1F3FF}]?)/gu;
 const emojiName = (e: string) => e.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "");
 
 /**
@@ -314,10 +318,69 @@ const emojiName = (e: string) => e.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "");
  * correct day for that date. A wrong day, or a day with no date, stays.
  */
 function dropCorrectWeekday(s: string): string {
-  return s.replace(new RegExp(`\\b${WEEKDAY}\\b\\.?,?\\s+(?:the\\s+)?(?=(\\d{4})-(\\d{2})-(\\d{2})\\b)`, "gi"), (m, day, y, mo, d) => {
+  s = s.replace(new RegExp(`\\b${WEEKDAY}\\b\\.?\\s?,?\\s+(?:the\\s+)?(?=(\\d{4})-(\\d{2})-(\\d{2})\\b)`, "gi"), (m, day, y, mo, d) => {
     const t = new Date(Date.UTC(+y, +mo - 1, +d));
     return t.getUTCDate() === +d && DAY_INDEX[day.slice(0, 3).toLowerCase()] === t.getUTCDay() ? "" : m;
   });
+  // The same in Hausa, Yoruba and Igbo, with or without tone marks and dots.
+  return s.normalize("NFD").replace(new RegExp(`(?<![\\p{L}\\p{M}])(${OTHER_DAY.source})(?![\\p{L}\\p{M}])\\s?,?\\s+(?=(\\d{4})-(\\d{2})-(\\d{2})\\b)`, "giu"), (m, day, y, mo, d) => {
+    const t = new Date(Date.UTC(+y, +mo - 1, +d));
+    return t.getUTCDate() === +d && otherDayIndex(day) === t.getUTCDay() ? "" : m;
+  }).normalize("NFC");
+}
+
+/** Day names in Hausa (Lahadi = Sunday), Yoruba (Àìkú = Sunday, with or without "ọjọ́") and Igbo (Sọnde = Sunday). */
+const OTHER_DAYS: string[][] = [
+  ["lahadi", "aiku", "sonde"], ["litinin", "aje", "monde"], ["talata", "isegun", "tiuzdee"], ["laraba", "ojoru", "wenezdee"],
+  ["alhamis", "ojobo", "tozdee"], ["juma'a", "jumma'a", "eti", "fraidee"], ["asabar", "abameta", "satodee"],
+];
+/** Letters may carry any marks, so "Àbámẹ́ta", "Abameta" and "ọjọ́ Àbámẹ́ta" all match. Text must be in NFD form. */
+const loose = (w: string) => [...w].map((c) => `${c === "'" ? "['’]" : c}\\p{M}*`).join("");
+const OTHER_DAY = new RegExp(`(?:${loose("ojo")}\\s+)?(?:${OTHER_DAYS.flat().map(loose).join("|")})`, "iu");
+function otherDayIndex(day: string): number {
+  const bare = day.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/’/g, "'").replace(/^ojo\s+/, "");
+  return OTHER_DAYS.findIndex((names) => names.includes(bare));
+}
+/** Number of day names, in any of the five languages. */
+function dayCount(text: string): number {
+  const t = text.normalize("NFD");
+  return (t.match(WEEKDAYS)?.length ?? 0) + (t.match(new RegExp(`(?<![\\p{L}\\p{M}])(?:${OTHER_DAY.source})(?![\\p{L}\\p{M}])`, "giu"))?.length ?? 0);
+}
+
+/** "Sat." and "Sat," are Saturday. Only a short name with a mark after it is read as a day ("sun" alone is a word). */
+const SHORT_DAY: Record<string, string> = { mon: "monday", tue: "tuesday", tues: "tuesday", wed: "wednesday", thu: "thursday", thur: "thursday", thurs: "thursday", fri: "friday", sat: "saturday", sun: "sunday" };
+const longDayNames = (s: string) => s.replace(/\b(mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\.?(?=\s?,)|\b(mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\.(?=\s(?:\d|to\b|-|–))/g, (_m, a, b) => SHORT_DAY[a ?? b]);
+
+/** Hausa dates: "20 ga Fabrairu 2027" is 2027-02-20. */
+const HA_MONTHS = ["janairu", "fabrairu", "maris", "afrilu", "mayu", "yuni", "yuli", "agusta", "satumba", "oktoba", "nuwamba", "disamba"];
+const hausaDates = (s: string) => s.replace(new RegExp(`\\b(\\d{1,2}) ga (${HA_MONTHS.join("|")}),? (\\d{4})\\b`, "g"), (m, d, mo, y) => isoDate(+y, HA_MONTHS.indexOf(mo) + 1, +d) ?? m);
+
+/**
+ * Nigerian phone numbers in one form: "0800 000 0000", "0800-000-0000", "08000000000",
+ * "+234 800 000 0000" and "(0800) 000 0000" are all 08000000000. Every digit still counts.
+ */
+const phoneNumbers = (s: string) => s.replace(/(?<![\d+])(?:\+?234[\s-]?\(?0?|\(?0)([789][01]\d)\)?[\s-]?(\d{3,4})[\s-]?(\d{3,4})(?![\d])/g, (m, a, b, c) => (b.length + c.length === 7 ? `0${a}${b}${c}` : m));
+
+/** Naira amounts in one form: "N15,000", "NGN 15,000", "₦ 15000" and "₦15,000.00" are all ₦15000. */
+const nairaAmounts = (s: string) => s.replace(/(?<![\p{L}\p{N}])(?:₦|NGN|N)\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.00)?(?![\d,.]\d)/gu, (_m, a) => `₦${a.replace(/,/g, "")}`);
+
+/** Marks that the sender may type or leave out: tone marks, dots, and each hooked Hausa letter. */
+const FOLDS: Record<string, { find: RegExp; put: string }> = {
+  tone: { find: /[̀́̂̄̌]/g, put: "" },
+  dot: { find: /[̣̩̇]/g, put: "" },
+  k: { find: /[ƙƘ]/g, put: "k" }, b: { find: /[ɓƁ]/g, put: "b" }, d: { find: /[ɗƊ]/g, put: "d" }, y: { find: /[ƴƳ]/g, put: "y" },
+};
+const foldMarks = (s: string, fold: Set<string>) => {
+  if (!fold.size) return s;
+  let t = s.normalize("NFD");
+  for (const k of fold) t = t.replace(FOLDS[k].find, (c) => (FOLDS[k].put && c === c.toUpperCase() && c !== c.toLowerCase() ? FOLDS[k].put.toUpperCase() : FOLDS[k].put));
+  return t.normalize("NFC");
+};
+/** A kind of mark is ignored only when one of the two texts has none of it: typed on a phone without them, or typed in full. */
+function marksToFold(a: string, b: string): Set<string> {
+  const na = a.normalize("NFD"), nb = b.normalize("NFD");
+  const count = (t: string, re: RegExp) => t.match(new RegExp(re.source, "g"))?.length ?? 0;
+  return new Set(Object.keys(FOLDS).filter((k) => (count(na, FOLDS[k].find) === 0) !== (count(nb, FOLDS[k].find) === 0)));
 }
 
 function exactTimes(s: string): string {
@@ -355,10 +418,12 @@ function setLinksAside(s: string, links: string[]): string {
 /** Removes forwarding banners, decoration, chat formatting and the Tabbat footer, keeping words intact. */
 function cleanCopy(raw: string, keepEmoji: (e: string) => boolean = () => false, links: string[] = []): string {
   // Raised or lowered digits would turn into normal ones ("10²" into "102"), so they are marked first.
-  let s = raw.replace(/[⁰¹²³⁴-⁹₀-₉]+/g, (m) => `^${m}`).normalize("NFKC");
+  // "‼" would become "!!", which is a sign; it is decoration, so it goes first.
+  let s = raw.replace(/[⁰¹²³⁴-⁹₀-₉]+/g, (m) => `^${m}`).replace(/\u203C\uFE0F?/g, " ").normalize("NFKC");
   s = s
     .replace(/[\u00AD\u200B-\u200E\u2060\uFEFF\uFE0E\uFE0F\uE000-\uF8FF]/g, "")
-    .replace(/\r\n?/g, "\n")
+    .replace(/\r\n?/g, "\n");
+  s = dropSafeDirectionMarks(s)
     .replace(DECORATION, (e) => (keepEmoji(emojiName(e)) ? ` ${emojiName(e)} ` : " "))
     .replace(/[‘’‚‛′]/g, "'")
     .replace(/[“”„‟″]/g, '"')
@@ -369,8 +434,11 @@ function cleanCopy(raw: string, keepEmoji: (e: string) => boolean = () => false,
   // ~words~ is shown crossed out in WhatsApp: that changes the meaning, so it is spelled out.
   s = s.replace(/~(?=[^\s~])([^~\n]+)~/g, "[crossed out] $1");
   // *bold* and _italic_ in pairs are only looks. A single mark is kept and counts as a change.
-  s = s.replace(/(?<![\p{L}\p{N}*])(\*{1,3})(?=[^\s*])([^*]+)(?<=\S)\1(?![\p{L}\p{N}*])/gu, "$2");
+  // An emoji just inside the marks was removed above and left a space ("*🇳🇬 INEC:*").
+  s = s.replace(/(?<![\p{L}\p{N}*])(\*{1,3}) ?(?=[^\s*])([^*]+)(?<=\S)\1(?![\p{L}\p{N}*])/gu, "$2");
   s = s.replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=[^\s_])([^_]+)(?<=\S)\1(?![\p{L}\p{N}_])/gu, "$2");
+  // `word` is WhatsApp's inline code: only looks, like bold.
+  s = s.replace(/(?<![\p{L}\p{N}`])`(?=[^\s`])([^`\n]+)(?<=\S)`(?![\p{L}\p{N}`])/gu, "$1");
   return s.replace(/[ \t]+/g, " ").replace(/ ?\n[ \n]*/g, "\n").trim();
 }
 
@@ -380,12 +448,13 @@ function cleanCopy(raw: string, keepEmoji: (e: string) => boolean = () => false,
  * is dropped; any other sign is kept, so adding one counts as a change.
  * `like` says which emoji and line breaks matter; without it, all do.
  */
-export function exactForm(raw: string, like?: { emoji: Set<string>; lines: boolean }): string {
+export function exactForm(raw: string, like?: { emoji: Set<string>; lines: boolean; fold?: Set<string> }): string {
   const links: string[] = [];
-  let s = cleanCopy(raw, (e) => !like || like.emoji.has(e), links);
+  let s = foldMarks(cleanCopy(raw, (e) => !like || like.emoji.has(e), links), like?.fold ?? new Set());
+  s = phoneNumbers(nairaAmounts(s));
   s = s.replace(/\n/g, like && !like.lines ? " " : " \uf8f2 ");
   s = s.replace(/(\p{Ll})\.(\p{Lu})/gu, "$1. $2").toLowerCase(); // "vote.Any" is a missing space
-  s = dropCorrectWeekday(datesToIso(s));
+  s = dropCorrectWeekday(datesToIso(hausaDates(longDayNames(s))));
   s = exactTimes(s);
   s = s.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])/g, (m) => (m[0] === "0" ? m : m.replace(/,/g, ""))); // 10,000 → 10000
   s = s.replace(/\bno\.\s?(\d)/g, "number $1").replace(/\bpu\b/g, "polling unit");
@@ -395,7 +464,9 @@ export function exactForm(raw: string, like?: { emoji: Set<string>; lines: boole
   // Hearing "!" or "." is the same; "?" is not.
   s = s.replace(/(?<![.!…])[.!…]+(?=[\s"')\]]|$)/g, " \uf8f0 ").replace(/(\d{2}[:\ue03a]\d{2}) \uf8f0/g, "$1").replace(/[,;]/g, " \uf8f1 ");
   // A dash with spaces or a colon after a word is only layout. A dash against a number is a sign.
-  s = s.replace(/(?<=\s)-{1,3}(?=\s)/g, " ").replace(/(?<=[\p{L}\p{N}):]):(?=\s|$)/gu, " ");
+  // "Notice :" and "Notice:-" are the same layout.
+  s = s.replace(/(?<=[\p{L}\p{N})]\s?):-?(?=\s)/gu, ":");
+  s = s.replace(/(?<=\s)-{1,3}(?=\s)/g, " ").replace(/(?<=[\p{L}\p{N}):]):(?=\s|$)/gu, " ").replace(/(?<=[\p{L}\p{N})] ):(?=\s)/gu, " ");
   let end = s.length;
   while (end > 0 && /[\s\uf8f0\uf8f1\uf8f2]/.test(s[end - 1])) end--;
   s = s.slice(0, end);
@@ -413,9 +484,81 @@ export function allCheckCodes(raw: string): string[] {
 /** True when `raw` is the signed text with harmless changes only. */
 export function isHarmlessCopy(signed: string, raw: string, checkCode: string): boolean {
   const own = allCheckCodes(signed);
+  // Lines and prefixes that chat and mail apps add are set aside on both sides.
+  const a = forwardedCore(signed), b = forwardedCore(raw);
   // Emoji and line breaks the issuer signed must match. Others may be added by whoever forwards it.
-  const like = { emoji: new Set([...signed.normalize("NFKC").matchAll(DECORATION)].map((m) => emojiName(m[0]))), lines: cleanCopy(signed).includes("\n") };
+  // Tone marks, dots and hooked letters may be left out or typed in full, but not changed one by one.
+  const like = { emoji: new Set([...a.normalize("NFKC").matchAll(DECORATION)].map((m) => emojiName(m[0]))), lines: cleanCopy(a).includes("\n"), fold: marksToFold(a, b) };
   // A correct day name may be dropped, never added.
-  const days = (t: string) => cleanCopy(t).match(WEEKDAYS)?.length ?? 0;
-  return days(raw) <= days(signed) && exactForm(signed, like) === exactForm(raw, like) && allCheckCodes(raw).every((c) => c === checkCode || own.includes(c));
+  const days = (t: string) => dayCount(cleanCopy(t));
+  return days(b) <= days(a) && exactForm(a, like) === exactForm(b, like) && allCheckCodes(raw).every((c) => c === checkCode || own.includes(c));
+}
+
+// ---------------------------------------------------------------------------
+// Forwarding wrappers. Chat and mail apps put lines and prefixes around a message.
+// They are set aside before comparing. Only these exact shapes are; any other
+// added word still counts as a change.
+
+/** Words that would make a sender name or a channel name a comment on the notice. */
+const NOT_A_NAME = /(?<![\p{L}\p{N}])(?:fake|false|hoax|lies?|liar|scam|fraud|wrong|old|outdated|expired|cancell?ed|postponed|not|no|never|ignore|beware|warning|rumou?rs?|untrue|debunk(?:ed)?|joke|satire|parody|propaganda|breaking|urgent|correction|ƙarya|karya|iro|ugha|ụgha)(?![\p{L}\p{N}])/iu;
+const isName = (n: string) => n.length <= 40 && /^[\p{L}\p{M}\p{N}\s+.'’()-]+$/u.test(n) && n.trim().split(/\s+/).length <= 5 && !NOT_A_NAME.test(n);
+/** A line with only signs around it, in small letters, single spaces. */
+const bareLine = (l: string) => l.normalize("NFKC").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/\s+/g, " ").toLowerCase();
+const APP_LINE = /^(?:as received|forwarded as received|forwarded(?: message| many times)?|original message|fwd?|fw)$/;
+const isAppLine = (l: string) => APP_LINE.test(l) || (/^forwarded from /.test(l) && isName(l.slice(15)));
+const isMailTrailer = (l: string) => /^get outlook for (?:android|ios|iphone)$/.test(l) || (/^sent (?:from|via) /.test(l) && isName(l.replace(/^sent (?:from|via) (?:my )?/, "")));
+const CHAT_TIME = "\\d{1,2}[:.]\\d{2}(?:[:.]\\d{2})?(?:\\s?[ap]\\.?m\\.?)?";
+const CHAT_DATE = "\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}";
+/** "[12:30, 03/12/2026] Ade: " or "03/12/2026, 21:04 - Ade: ", as a copied or exported chat starts. */
+const CHAT_PREFIX = new RegExp(`^(?:\\[(?:${CHAT_TIME},\\s?${CHAT_DATE}|${CHAT_DATE},?\\s${CHAT_TIME})\\]|${CHAT_DATE},?\\s${CHAT_TIME}\\s[-–])\\s([^:\\n]{1,40}):\\s+`, "i");
+const QUOTE_PAIRS: Record<string, string> = { '"': '"', "“": "”", "«": "»", "‘": "’" };
+
+/** A right-to-left mark next to a digit can change the order digits are shown in, so only marks away from digits go. */
+function dropSafeDirectionMarks(s: string): string {
+  if (!/[\u200F\u061C]/.test(s)) return s;
+  const chars = [...s];
+  const side = (i: number, step: number) => {
+    for (let j = i + step; j >= 0 && j < chars.length; j += step) { if (/\p{N}/u.test(chars[j])) return "digit"; if (/\p{L}/u.test(chars[j])) return "letter"; }
+    return "end";
+  };
+  return chars.filter((c, i) => !(/[\u200F\u061C]/.test(c) && side(i, -1) !== "digit" && side(i, 1) !== "digit")).join("");
+}
+
+/**
+ * The message without what apps add around it: "Fwd:" before it, "As received" or
+ * "Forwarded from <channel>" above it, the sender and time of a copied chat, quote
+ * marks around all of it, "Sent from my iPhone" below it, and invisible characters.
+ * The fingerprint of a forwarded copy is taken from this text.
+ */
+export function forwardedCore(raw: string): string {
+  let s = dropSafeDirectionMarks(raw.replace(/[\u00AD\u200B-\u200E\u2060\uFEFF]/g, "")).replace(/\r\n?/g, "\n").trim();
+  for (let k = 0; k < 8; k++) {
+    const before = s;
+    const close = QUOTE_PAIRS[s[0]];
+    if (close && s.length > 2 && s.endsWith(close) && !s.slice(1, -1).includes(s[0]) && !s.slice(1, -1).includes(close)) s = s.slice(1, -1).trim();
+    const lines = s.split("\n");
+    while (lines.length > 1 && (!lines[0].trim() || isAppLine(bareLine(lines[0])))) lines.shift();
+    while (lines.length > 1 && (!lines[lines.length - 1].trim() || isMailTrailer(bareLine(lines[lines.length - 1])) || (lines.length > 2 && OWN_FOOTER.test(lines[lines.length - 1].trim())))) lines.pop();
+    s = lines.join("\n").trim();
+    const chat = s.match(CHAT_PREFIX);
+    if (chat && isName(chat[1].trim())) s = s.slice(chat[0].length).trim();
+    s = s.replace(/^(?:fwd?|fw|forwarded)\s?:\s+(?=\S)/i, "");
+    if (s === before) break;
+  }
+  return s;
+}
+
+const looseCache = new Map<string, string>();
+/**
+ * A rough key: the text with every harmless difference and more taken out. Only used to choose which
+ * signed notices to compare with isHarmlessCopy when the fingerprint differs; it never decides.
+ */
+export function looseKey(raw: string): string {
+  const hit = looseCache.get(raw);
+  if (hit !== undefined) return hit;
+  const key = exactForm(forwardedCore(raw), { emoji: new Set(), lines: false, fold: new Set(Object.keys(FOLDS)) })
+    .normalize("NFD").replace(/[^\p{L}\p{N}]+/gu, "").replace(/[ƙɓɗƴ]/g, (c) => ({ ƙ: "k", ɓ: "b", ɗ: "d", ƴ: "y" })[c]!);
+  if (looseCache.size > 20000) looseCache.clear();
+  looseCache.set(raw, key);
+  return key;
 }
