@@ -135,3 +135,12 @@ Prepared by the Offline phones workstream. The iPhone and Android apps can now c
 | 2 | **Android:** build a signed release APK with your own key (`./gradlew assembleRelease -Ptabbat.keystore=…`), check its fingerprint, attach it to the release, then install it on the Android phone | Tobi | |
 | 3 | **Test on each real phone before Demo Day:** open the app online once (Home saves the list), switch to airplane mode, and check the altered notice and `TB-K4Z3`. Expect **Altered.** with the changed words and **Compare the words.**, each with "No connection. Checked against the signed list saved on …". Note anything that differs. Nobody has tried this on a real phone; it was tested only in the iOS simulator's unit tests and an Android emulator | Any teammate | |
 | 4 | Only after step 3 passes: use the beat 3 offline option in [demo-day-kit.md](demo-day-kit.md), and update `ios/README.md` with the new TestFlight build number | Tobi | |
+
+## Visible security (12 December 2026)
+
+Prepared by the Visible security workstream. Nothing here was done for you.
+
+| # | Step | Who | Done |
+|---|---|---|---|
+| 1 | After the PR is merged and Railway redeploys, open `/transparency` on the hosted demo, expand **How staff safety works**, and check that the four pictures load and the line reads "Two-person rule: **on** · Two-step sign-in: available, not required · Staff sign-in: closed (public demo)". If the rule shows "off", the hosted demo is not running with `NODE_ENV=production`: note it, and do not change Railway settings during judging | Any teammate | |
+| 2 | Optional, for Demo Day's longer slot: show the two-person rule live on the laptop copy (commands in [security-check.md](security-check.md#added-on-11-december-2026)), or show the pictures in [screenshots/README.md](screenshots/README.md#staff-safety-two-person-rule-and-two-step-sign-in) | Presenter | |

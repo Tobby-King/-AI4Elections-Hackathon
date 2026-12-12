@@ -98,7 +98,29 @@ Not searched: `.env` files, ignored folders (`data/`, `node_modules`, builds) an
 | No two-step sign-in | Password only | TOTP (RFC 6238) on node:crypto, no outside service; recovery codes hashed; used codes refused; 5 wrong codes per account per 15 minutes; required for approvers, issuers and admins with `TABBAT_REQUIRE_2FA=true` | `tests/two-step.test.ts` (7), including the RFC 6238 test vectors |
 | Names stored in queue text | Kept as sent | Common Nigerian names replaced with `[name]` before storage; another name makes another ticket | `tests/names.test.ts` (5) |
 
-**What judges see.** The public demo (`TABBAT_PUBLIC_DEMO=true`) has no staff sign-in, so neither rule can lock anyone out of it; it does not show them either. To see them, run a local copy:
+**What judges see.** The public demo (`TABBAT_PUBLIC_DEMO=true`) has no staff sign-in, so neither rule can lock anyone out of it, and nobody can try them there. Its `/transparency` page has a read-only **How staff safety works** panel: it explains both rules, shows which are on for that server (the hosted demo runs with `NODE_ENV=production`, so the two-person rule is on; two-step sign-in is not required there because nobody can sign in), and shows four of the pictures below. It opens no staff tool.
+
+**Seen working, 12 December 2026.** A production build (`next start`) with a fresh data folder, `TABBAT_TWO_PERSON_RULE=true`, `TABBAT_REQUIRE_2FA=true` and the sample accounts from `npm run staff -- demo`, driven in Chrome by [`scripts/screenshots-security.mts`](../scripts/screenshots-security.mts). The authenticator codes were made by the script from throwaway secrets, as a phone would. Secrets and recovery codes are blurred in every picture; the accounts are invented and the copy was deleted afterwards.
+
+| Picture | What it shows |
+|---|---|
+| [web-account-2fa-required.png](screenshots/web-account-2fa-required.png) | `tunde` (approver) signed in without two-step sign-in: `/account` says approver tools stay closed until he turns it on |
+| [web-account-2fa-setup.png](screenshots/web-account-2fa-setup.png) | Setup: the key for the authenticator app (blurred) and the first 6-digit code |
+| [web-account-2fa-on.png](screenshots/web-account-2fa-on.png) | Two-step sign-in on; 10 recovery codes shown once (blurred); it cannot be turned off while required |
+| [web-signin-code-prompt.png](screenshots/web-signin-code-prompt.png) | Next sign-in: after the right password, the page asks for the code |
+| [web-signin-wrong-code.png](screenshots/web-signin-wrong-code.png) | A wrong code is refused: "wrong or already used code" |
+| [web-review-proposal-waiting.png](screenshots/web-review-proposal-waiting.png) | `tunde` proposes a verdict: not published, "Waiting for a different approver" |
+| [web-review-own-approval-refused.png](screenshots/web-review-own-approval-refused.png) | He submits the same verdict again: the server answers 403, "two-person rule: you proposed this verdict, so a different person must approve it". The script also sent `{ confirm: true }` straight to the API and got the same 403 |
+| [web-review-second-person-approves.png](screenshots/web-review-second-person-approves.png) | A verdict proposed by `amina` (fact-checker), seen by `tunde` with **Approve proposal** |
+| [web-review-audit-proposer-approver.png](screenshots/web-review-audit-proposer-approver.png) | Review audit log: "Tunde published a fact-check (proposed by Amina)" |
+| [web-issuer-waiting-second-person.png](screenshots/web-issuer-waiting-second-person.png) | Registry: INEC HQ's first signer proposed a notice; no Approve button for him. His direct API approval got 403 |
+| [web-issuer-second-signer-approved.png](screenshots/web-issuer-second-signer-approved.png) | The second signer approved it: the notice is signed (`TB-…`, #15) |
+| [web-staff-audit-two-person.png](screenshots/web-staff-audit-two-person.png) | Admin audit log: "second demo signer signed a notice (proposed by … demo signer)", and each account turning on two-step sign-in |
+| [web-transparency-staff-safety.png](screenshots/web-transparency-staff-safety.png) | The public panel on `/transparency`, from a copy in public demo mode |
+
+Found and fixed while doing this (`tests/visible-security.test.ts`): the `/account` setup card overflowed its tile with the long setup link; it showed a code box with no button when two-step sign-in was required; `/account` was not in the list of staff pages the public-demo test checks (it was already closed, now it is tested); and eleven audit actions (`x.post`, three `x.live.*`, `issuer.register`, `retention.purge`, three `monitor.watchlist.*`, `monitor.rumour.view`, `seed`) showed as raw codes, and the review page showed raw codes for all of them. A test now fails if any audit action the code writes has no label.
+
+To see them yourself, run a local copy:
 
 ```bash
 TABBAT_TWO_PERSON_RULE=true TABBAT_REQUIRE_2FA=true npm run dev
