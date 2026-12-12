@@ -37,7 +37,7 @@ No owner per component is recorded. Until the team assigns one, both team member
 | Registry | Signs, chains and checks notices | `src/lib/registry.ts`, `crypto.ts` | Team |
 | Close-copy search | MinHash search and word differences | `src/lib/similarity.ts` | Team |
 | Claim matcher | TF-IDF search, then a strict meaning check; optional embedding service | `src/lib/matcher.ts`, `claim-check.ts`, `services/embeddings` | Team |
-| Triage (secondary helper) | Ranks the queue; a keyword list does better on the organisers' claims | `src/lib/triage.ts`, `triage-data.ts` | Team |
+| Triage (secondary helper) | Ranks the queue, two stages with reasons. Sealed set: 188 reads to find 80% of harmful messages, keyword list 331; ties the keyword list on the organisers' claims ([evaluation-triage.md](evaluation-triage.md)) | `src/lib/triage.ts`, `triage-data.ts` | Team |
 | Languages | Detects the language; holds translated text | `src/lib/langid.ts`, `i18n.ts` | Team |
 | Channels | SMS, USSD, WhatsApp and X | `src/lib/channels.ts`, `whatsapp.ts`, `x-live.ts` | Team |
 | Drafting | Optional AI drafts; template otherwise | `src/lib/debunk.ts`, `src/lib/llm.ts` | Team |
@@ -93,8 +93,9 @@ Full card: [model-card.md](model-card.md).
 
 - Each person signs in with their own account and password. Roles decide what they can do.
 - Dismiss a queue item or write a draft: the fact-checker role.
-- Publish a fact-check, or approve a monitoring draft: the approver role. One approver is enough.
-- Sign or withdraw a notice: the issuer role, for the one issuer the account is linked to.
+- Publish a fact-check, or approve a monitoring draft: the approver role. With the two-person rule on (the default when `NODE_ENV=production`, or `TABBAT_TWO_PERSON_RULE=true`), one person proposes and a different approver approves; the server refuses the proposer's own approval. With it off (a local copy, by default), one approver is enough.
+- The 45 AI-drafted fact-checks give voters no verdict until two team members approve them in English ([kits/editor-review.md](kits/editor-review.md)).
+- Sign or withdraw a notice: the issuer role, for the one issuer the account is linked to. With the two-person rule on, a second issuer account for the same issuer must approve.
 - Add people and change roles: the admin role, on the Staff Accounts page. Admin gives no other power: an admin cannot change its own roles or issuer, and the Staff page greys out those boxes on your own account.
 - The audit log records the person's account id and the time of each decision.
 - Replace an issuer key: in the demo the issuer can do this. A real service needs an operator and a separate identity check.
@@ -108,12 +109,12 @@ STRIDE threat list: [threat-model.md](threat-model.md). Short form:
 
 | Threat | Component | Mitigation | Remaining risk |
 |---|---|---|---|
-| Spoofing | Notices, sign-in, callbacks | Signatures; one account per person with scrypt-hashed passwords; HMAC-signed cookies; lock after wrong passwords; signed SMS and USSD callbacks | No two-step sign-in; real SMS gateways need a signing proxy |
+| Spoofing | Notices, sign-in, callbacks | Signatures; one account per person with scrypt-hashed passwords; HMAC-signed cookies; lock after wrong passwords; two-step sign-in with authenticator codes (`src/lib/two-step.ts`), required for approvers, issuers and admins when `TABBAT_REQUIRE_2FA=true`; signed SMS and USSD callbacks | Two-step sign-in is optional unless switched on; real SMS gateways need a signing proxy |
 | Tampering | Registry, messages | Hash chain; strict copy check | Edits found so far are fixed, but not proven for all; punctuation changes can still be "official" |
 | Repudiation | Staff actions | Log names the person's account; signatures | The log sits on the same server, so an operator could edit it |
-| Information disclosure | Tickets, queue | Partial redaction; ticket text not public; small groups hidden | Names and other details stay |
+| Information disclosure | Tickets, queue | Partial redaction, including about 300 common Nigerian names (`src/lib/names.ts`); ticket text not public; small groups hidden | Other names, street addresses and other details stay |
 | Denial of service | Public API | Size limits; rate limits on main public routes; capped lists | A flood can push out real tickets; some small routes have no limit |
-| Elevation of privilege | Staff API | Role check on staff routes | No second approval and no two-step sign-in |
+| Elevation of privilege | Staff API | Role check on staff routes; two-person rule (`src/lib/two-person.ts`, on by default in production): the proposer cannot approve their own verdict, AI draft or registry change | One person with two accounts defeats the two-person rule; it is off on a local copy unless `TABBAT_TWO_PERSON_RULE=true` |
 
 - **Public demo:** `TABBAT_PUBLIC_DEMO` closes staff tools and posting, and paid and outside services. Tabbat's own model and voices are off too, unless `TABBAT_DEMO_OWN_AI=true` (set on the hosted demo). On in Docker, off locally.
 - **Proxy:** `TABBAT_TRUSTED_PROXY_HOPS` says how many proxies are ours.

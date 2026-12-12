@@ -9,7 +9,7 @@ For Demo Day and live judging, 15 to 16 December 2026. Rewritten 11 December 202
 
 > **The demo is invented.** Its election date, 20 February 2027, is **not the real date**. Tabbat is a prototype with invented data. It is not an INEC service, and INEC has not endorsed it. Say this at the start.
 
-**Headline numbers are placeholders** (`{{CLAIM_RECALL}}` and others) in the script and the Q&A, because the Matching workstream is changing them on 11 to 12 December. Fill them from the final main the day before. See [demo-script.md, "Placeholders to fill"](demo-script.md#placeholders-to-fill).
+**Headline numbers were filled in on 12 December 2026** from the sealed result files, each scored once. Each number and its source: [demo-script.md, "Numbers used"](demo-script.md#numbers-used). If main changes after that, check them again; never re-run a sealed set to get a new number.
 
 ## Links and key facts
 
@@ -22,7 +22,7 @@ Links and counts live here only. The script and the Q&A point to this table, so 
 | Health check | https://tabbat-production.up.railway.app/api/health. On 11 December it returned `{"ok":true,"registryEntries":15,"model":"connected","voices":"28 available"}` |
 | Demo video | [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) (2:53, computer voice). Subtitles on the [release page](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09) |
 | Screenshots | [screenshots/README.md](screenshots/README.md) |
-| Fact-check archive | Live: 8 invented fact-checks (check `/transparency` for the final count if the Matching workstream adds synthetic ones). 35 real public fact-checks (22 CDD West Africa, 13 DUBAWA) are prepared but switched off until the outlets give written permission |
+| Fact-check archive | Live: 53 invented fact-checks (`/api/transparency` reported `"factChecks":53` on 12 December): 8 reviewed, and 45 AI-drafted that give voters no verdict until two team members approve them ([kits/editor-review.md](kits/editor-review.md)). 35 real public fact-checks (22 CDD West Africa, 13 DUBAWA) are prepared but switched off until the outlets give written permission |
 | iPhone app | TestFlight build 202612091912. Release builds are pinned to the hosted demo's registry key and open the hosted demo by default |
 | Android app | [android-test-build release](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/android-test-build). Pinned to the hosted demo's key, like the iPhone release build |
 | WhatsApp, Telegram, SMS and USSD gateways | Built, **not connected** on the live demo (`/api/channels`). The `/phone` page is a simulator of SMS and USSD |
@@ -103,8 +103,8 @@ One picture is out of date: [web-check-pidgin-factcheck.png](screenshots/web-che
 
 ## Before the day
 
-- [ ] Fill every `{{...}}` placeholder in [demo-script.md](demo-script.md) and [judge-qa.md](judge-qa.md) from the final main.
-- [ ] Rehearse the full script, timed, at least twice. Record the runs in the [demo kit's rehearsal form](demo-kit.md#rehearsal-checklist). Target 4:00.
+- [x] Fill every `{{...}}` placeholder in [demo-script.md](demo-script.md) and [judge-qa.md](judge-qa.md) from the final main (done 12 December; check again if main changes, and add the beat 6 "If the review was applied" line if the 45 drafts were reviewed).
+- [ ] Rehearse the full script, timed, at least twice. Record the runs in the [demo kit's rehearsal form](demo-kit.md#rehearsal-checklist). Target 4:30.
 - [ ] Re-run every sample in the script on the final live demo. If an answer changed (for example after matcher changes), update the script's "Expected" lines.
 - [ ] Set up and test the local copy with Wi-Fi off (failure plan, step 2).
 - [ ] Record the backup clip (failure plan, step 3) and copy it to the laptop and a USB stick.

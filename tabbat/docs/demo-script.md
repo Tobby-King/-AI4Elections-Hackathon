@@ -2,9 +2,11 @@
 
 > **WARNING: the demo is invented. 20 February 2027 is NOT the real election date.** Say this out loud at the start. Tabbat is a prototype with invented data. It is not an INEC service, and INEC has not endorsed it.
 
-Rewritten 11 December 2026 for Demo Day (15 to 16 December). Every sample input and expected output below was checked against the live demo (https://tabbat-production.up.railway.app, main at `04e9153`) and a local copy on 11 December 2026. Links, setup, the failure plan and the morning-of checklist are in the [Demo Day kit](demo-day-kit.md). Answers to judges' questions are in [judge-qa.md](judge-qa.md).
+Rewritten 11 December 2026 for Demo Day (15 to 16 December). Every sample input and expected output below was checked again on 12 December 2026 against the live demo (https://tabbat-production.up.railway.app, deployed from main with every sprint change merged, up to `eff8f1e`), by sending the same text to `/api/verify` and `/api/phone`. Links, setup, the failure plan and the morning-of checklist are in the [Demo Day kit](demo-day-kit.md). Answers to judges' questions are in [judge-qa.md](judge-qa.md).
 
-**Numbers in this script are placeholders** such as `{{CLAIM_RECALL}}`. The Matching workstream is re-running the evaluations on 11 to 12 December, so the headline numbers will change. Fill them in from the final README headline and evaluation report on the day before Demo Day, never from memory. The table at the end lists each placeholder, today's value and where to copy it from.
+**The numbers in beat 6 are filled in** from the result files of the sealed tests, each run once ([where each comes from](#numbers-used)). Do not round them up and do not quote others from memory.
+
+**The 45 AI-drafted fact-checks give no verdict until two team members approve them** ([editor review kit](kits/editor-review.md)). That review is a human step that may happen before Demo Day. The script below works either way: beats 2 to 5 use only signed notices and the 8 reviewed fact-checks. The one place where the answer depends on the review is marked "**If the review was applied**".
 
 **Rehearse the whole run, timed, on the final version of main.** If the matcher changes, the **Pidgin rumour** or **New rumour** answers below may change too. Check them in rehearsal and update this page.
 
@@ -37,7 +39,7 @@ The signed original says **20** February. The fake says **27** and adds the last
 
 **Check code:** `TB-K4Z3` (the signed election notice). On the USSD screen type it as `TBK4Z3`.
 
-## Run order (target 4:00, hard stop 5:00)
+## Run order (target 4:30, hard stop 5:00)
 
 Each beat names the rubric criterion it serves. Weights: technical 25%, electoral relevance 20%, security, privacy and responsible AI 20%, inclusion and multilingual 15%, scalability and feasibility 15%, demonstration and documentation 5%. The full map is under [Rubric map](#rubric-map).
 
@@ -91,23 +93,27 @@ Each beat names the rubric criterion it serves. Weights: technical 25%, electora
 ### 2:50 to 3:35. Beat 5: an unsigned rumour is matched, or Tabbat abstains and opens a ticket
 
 - **Do:** laptop, live `/check`. Press **Pidgin rumour**.
-- **Expected:** **Fact-checkers don check this matter**. "Daily Ledger Fact Desk check this claim for 6 November 2026, dem talk say e be lie. INEC never change the date…". The fact-check desk is invented and labelled "(synthetic)".
+- **Expected:** **Fact-checkers don check this matter**. "Daily Ledger Fact Desk check this claim for 6 November 2026, dem talk say e be lie. INEC never change the date…". The fact-check desk is invented and labelled "(synthetic)". This is one of the 8 reviewed fact-checks (`fc-postponed`), so the answer is the same whether or not the review of the 45 drafts was applied. (The **Hausa rumour** button now gets the same fact-check in Hausa; on 9 December it did not.)
 - **Say:** "This rumour has no signature to check. But a person already fact-checked the same claim, so Tabbat points to their answer, in Pidgin."
 - **Do:** press **New rumour** (polling units in Surulere moved to the LGA secretariat).
-- **Expected:** **Not verified, sent to fact-checkers**, a ticket `TQ-` plus 4 characters (it changes per deployment; repeats of the same message join the same ticket), and in the trace "abstain: no archived claim clearly says the same thing, Tabbat will not guess".
+- **Expected:** **Not verified, sent to fact-checkers**, "It names INEC but carries no matching signature", a ticket `TQ-` plus 4 characters (it changes per deployment; repeats of the same message join the same ticket). In the trace: "claim match (tfidf): best … not the same claim", then "abstain: no archived claim clearly says the same thing, Tabbat will not guess", then "queued for fact-checkers" with a risk score. The triage reasons under the ticket include "says the voting date, time or place has changed".
 - **Say:** "Here Tabbat is not sure, so it does not guess. A person gets the message. The voter gets a ticket and can follow it by SMS or USSD. Only a signed-in person can publish a verdict."
+- **Optional, only if asked about the 45 AI-drafted fact-checks:** type `You must pay a fee to collect your PVC.` and press **Check**.
+  - **If the review was not applied (as on 12 December):** **Not verified, sent to fact-checkers** with a ticket. The trace says "unreviewed draft: matches “You must pay a fee to collect your PVC.”, an AI-drafted entry no person has reviewed: not a verdict, sent to a fact-checker". Say: "Tabbat found the matching fact-check, but no person has approved it yet, so the voter gets no verdict."
+  - **If the review was applied and `fc-pvc-fee` was approved:** **Matches a published fact-check**: "Demo Fact Desk, AI-drafted, checked by two team editors checked this claim on … and rated it false." Check this in rehearsal; if `fc-pvc-fee` was not approved, the first answer still holds.
 - **Rubric:** responsible AI (calibrated abstention, humans decide); electoral relevance (fact-checker workflow).
 
-### 3:35 to 4:15. Beat 6: close on the numbers
+### 3:35 to 4:30. Beat 6: close on the numbers
 
 - **Do:** laptop, live `/transparency`. Point at the matching results and the weak spots.
-- **Say (fill the placeholders before the day):** "Altered notices: on `{{ALTERED_N}}` changed notices, none was called official, and `{{ALTERED_FALSE_ALARM}}` of harmless changes were wrongly flagged. Matching rumours to fact-checks: on a sealed test we froze before tuning, Tabbat found `{{CLAIM_RECALL}}` of known claims, and `{{CLAIM_PRECISION}}` of its answers were right. It abstained on `{{ABSTENTION_RATE}}` and sent those to a person. On the organisers' 300 claims it answered `{{ORGANISER_ANSWERED}}`. Five languages, each reviewed by a native speaker. All of this, including the weak spots, is on this public page and in the repo."
+- **Say:** "Every number here comes from a test set we sealed before tuning and scored once. The test texts are invented, most of them written by AI, so real messages will do worse. Altered notices: on a new sealed set, none of 717 tampered copies was called official, and 1.3% of harmless forwarded copies were wrongly called altered, down from 42% before this week's fix. Matching rumours to fact-checks: on 240 sealed texts the matcher found 68% of known claims, and 98% of its answers were right. But 45 of our fact-checks were drafted by AI, and voters get no verdict from them until two people approve them. So on our last sealed test voters were shown 6 verdicts in 320 texts. All 6 were right, and every other text went to a person. Triage: a reviewer finds 80% of harmful messages after 188 reads, against 331 with a keyword list. The app's wording was checked by native speakers; the new fact-checks' translations were not. All of this, including the weak spots, is on this public page and in the repo."
+- **If the review was applied:** add "Since then, N of the 45 drafts were approved by two editors, so voters now get verdicts from those too. We have not re-scored the sealed test, because it may be scored only once." (N from `src/lib/factchecks-review.json`.)
 - **Final line:** "Tabbat does not decide what is true. It proves what was signed and hands everything else to people. It follows claims, not parties or people. Thank you."
 - **Rubric:** demonstration and documentation; technical (measured, sealed results); responsible AI (limits stated).
 
 ## If the slot is longer than 5 minutes
 
-Only if the run above is rehearsed under 4:00. On the **local copy** (staff pages are closed on the live demo), show the fact-checker publishing an answer: `/review` as Tunde, open the Surulere message, **AI draft**, replace the draft with the text below, choose **Missing context**, **Approve & publish**, then press **New rumour** again on the local `/check`. Say: "The computer writes a first draft. A person must fix it. Only a person can publish." Setup for the local copy and staff accounts: [demo-day-kit.md](demo-day-kit.md#2-the-laptops-own-copy-no-internet-no-live-ai). The fact-check text to paste:
+Only if the run above is rehearsed under 4:30. On the **local copy** (staff pages are closed on the live demo), show the fact-checker publishing an answer. `npm start` runs in production mode, so the **two-person rule is on**: `/review` as Amina, open the Surulere message, **AI draft**, replace the draft with the text below, choose **Missing context**, **Propose for approval** ("Waiting for a different approver"). Sign out, sign in as Tunde, open the same message, **Approve proposal**. Then press **New rumour** again on the local `/check`. Say: "The computer writes a first draft. A person must fix it, and a second person must approve it. Only people can publish." (On `npm run dev` the rule is off unless `TABBAT_TWO_PERSON_RULE=true`, and the button reads **Approve & publish**.) Setup for the local copy and staff accounts: [demo-day-kit.md](demo-day-kit.md#2-the-laptops-own-copy-no-internet-no-live-ai). The fact-check text to paste:
 
 - **English summary:** We found no signed notice saying that Surulere polling units have moved. A missing notice does not prove the claim false. Check with official INEC channels.
 - **Reply:** We found no signed notice about this move. Please check official INEC channels before you go.
@@ -133,20 +139,22 @@ Only if the run above is rehearsed under 4:00. On the **local copy** (staff page
 | 2. Altered, word diff | Technical (25%) | Responsible AI (20%) | [altered-notice-test.md](altered-notice-test.md), `src/lib/tabbat.ts` |
 | 3. Proof on the phone | Security and privacy (20%) | Scalability (15%) | [threat-model.md](threat-model.md), [ios/README.md](../ios/README.md) |
 | 4. Hausa USSD | Inclusion and multilingual (15%) | Electoral relevance (20%) | [language-review.md](language-review.md), [accessibility-check.md](accessibility-check.md) |
-| 5. Match or abstain | Responsible AI (20%) | Technical (25%) | [evaluation-final2.md](evaluation-final2.md) (or the newer report) |
+| 5. Match or abstain | Responsible AI (20%) | Technical (25%) | [evaluation-final4.md](evaluation-final4.md), [evaluation-final3.md](evaluation-final3.md) |
 | 6. Numbers | Demonstration (5%) | Technical (25%), Scalability (15%) | `/transparency`, [model-card.md](model-card.md), [load-test.md](load-test.md) |
 
 Scalability and feasibility has no beat of its own. Cover it in Q&A: the cost and adoption answers in [judge-qa.md](judge-qa.md).
 
-## Placeholders to fill
+## Numbers used
 
-Fill these the day before Demo Day from the final main. Copy, do not round up. If a number got worse, say the worse number.
+Filled on 12 December 2026 from the result files on main (all sprint changes merged). Every sealed set below was scored once; do not re-run them. If a judge asks for a range, read it from the file.
 
-| Placeholder | Value on main at `04e9153` (11 December) | Copy the final value from |
+| What beat 6 says | Exact value | Source |
 |---|---|---|
-| `{{ALTERED_N}}` | 4,470 changed notices, 0 called official | [altered-notice-test.md](altered-notice-test.md) |
-| `{{ALTERED_FALSE_ALARM}}` | 1.3% (14 of 1,103, sealed test run once on 12 Dec; 42.0% before) | [altered-notice-sealed.md](altered-notice-sealed.md) |
-| `{{CLAIM_RECALL}}` | 15.6% (30 of 192, 95% range 11 to 21%) | README headline and the newest `evaluation-final*.md` |
-| `{{CLAIM_PRECISION}}` | 100% (30 of 30) | same |
-| `{{ABSTENTION_RATE}}` | 92.2% of texts got no answer | same |
-| `{{ORGANISER_ANSWERED}}` | 0 of 300 | same, or `/transparency` |
+| Tampered copies called official, sealed set | 0 of 717 (0.0%, 95% range 0.0 to 0.5%) | [altered-notice-sealed.md](altered-notice-sealed.md), run 1, 12 Dec |
+| Harmless copies called altered, sealed set | 1.3% (14 of 1,103; 0.8 to 2.1%); 42.0% (463 of 1,103) with the code before the fix | same |
+| Edited notices called official, development set (not held out) | 0 of 4,470 | [altered-notice-test.md](altered-notice-test.md) |
+| Matching, third sealed set (`final3`, run once on `29fb335`, before the review rule) | recall 68.0% (102 of 150; 60 to 75%), precision 98.1% (102 of 104; 93 to 99%), no answer 56.7%, 240 texts | [evaluation-final3.md](evaluation-final3.md) |
+| What the voter sees, fourth sealed set (`final4`, run once on `ef81fe2`) | 6 verdicts shown, 6 right (100%; 61 to 100%), recall 3.2% (6 of 190; 1 to 7%), no verdict for 98.1% of 320 texts | [evaluation-final4.md](evaluation-final4.md) |
+| Triage, sealed set (run once) | 188 reads to find 80% of 116 harmful messages; keyword list 331, random 334, ranker before 12 Dec 264 | [evaluation-triage.md](evaluation-triage.md) |
+| Organisers' 300 claims (not held out) | 159 matched (coverage, not skill), 0 shown as a verdict while those fact-checks await review; triage ties the keyword list (137 reads each) | [evaluation-claims.md](evaluation-claims.md), [evaluation-triage-organisers.json](evaluation-triage-organisers.json) |
+| Previous run, for comparison | second sealed set (`8e1d987`): recall 15.6% (30 of 192), precision 100% (30 of 30) | [evaluation-final2.md](evaluation-final2.md) |
