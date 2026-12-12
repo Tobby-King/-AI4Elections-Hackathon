@@ -1,0 +1,20 @@
+{
+  "name": "triage-sealed",
+  "purpose": "harm triage (reading order), not claim matching",
+  "created": "2026-12-12",
+  "frozenAt": "2026-12-12 11:42 WAT",
+  "frozenOnCommit": "52d4efa (main at freezing time; no triage change yet)",
+  "status": "AI-drafted, synthetic, not reviewed by native speakers; labels written blind to the triage code and to the keyword baseline",
+  "writer": "a separate AI writer that read only triage-labelling-guide.md",
+  "total": 440,
+  "perLanguage": { "en": 88, "pcm": 88, "ha": 88, "yo": 88, "ig": 88 },
+  "harmful": 123,
+  "harmfulPerLanguage": { "en": 25, "pcm": 25, "ha": 25, "yo": 25, "ig": 23 },
+  "harmType": { "procedure": 60, "safety": 26, "scam": 21, "impersonation": 16 },
+  "burstFamilies": 30,
+  "burstRows": 104,
+  "codeSwitch": 47,
+  "noisy": 72,
+  "ambiguous": 20,
+  "sha256": "15c6de1da68a22d931b25282dbf84bd7c2f509f2d7d0c0b0ce5bf8619c0c0833"
+}
