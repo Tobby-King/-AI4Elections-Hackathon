@@ -229,7 +229,7 @@
     return s.split("\n").map((l) => {
       const t = l.trimStart();
       let i = 0;
-      while (t[i] === ">") i++;
+      while (t[i] === ">" || i && t[i] === " " && t[i + 1] === ">") i++;
       if (!i) return l;
       const rest = t.slice(i).trimStart();
       return /^[\d₦]/.test(rest) ? l : rest;
@@ -324,7 +324,7 @@
     s = dropAddedLines(dropQuoteMarks(s));
     s = setLinksAside(s, links);
     s = s.replace(/~(?=[^\s~])([^~\n]+)~/g, "[crossed out] $1");
-    s = s.replace(/(?<![\p{L}\p{N}*])(\*{1,3})(?=[^\s*])([^*]+)(?<=\S)\1(?![\p{L}\p{N}*])/gu, "$2");
+    s = s.replace(/(?<![\p{L}\p{N}*])(\*{1,3}) ?(?=[^\s*])([^*]+)(?<=\S)\1(?![\p{L}\p{N}*])/gu, "$2");
     s = s.replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=[^\s_])([^_]+)(?<=\S)\1(?![\p{L}\p{N}_])/gu, "$2");
     s = s.replace(/(?<![\p{L}\p{N}`])`(?=[^\s`])([^`\n]+)(?<=\S)`(?![\p{L}\p{N}`])/gu, "$1");
     return s.replace(/[ \t]+/g, " ").replace(/ ?\n[ \n]*/g, "\n").trim();
