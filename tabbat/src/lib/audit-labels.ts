@@ -5,6 +5,7 @@
  */
 export const AUDIT_ACTIONS: Record<string, string> = {
   seed: "loaded the demo data",
+  "seed-factchecks.reviewed": "applied the team's editor review to the AI-drafted fact-checks",
   "verdict.propose": "proposed a fact-check",
   "verdict.publish": "published a fact-check",
   "queue.dismiss": "rejected a queue item",

@@ -8,6 +8,12 @@
  * - Written with AI on 11 December 2026 and NOT yet checked by a human editor
  *   or by native speakers (see docs/language-review.md and docs/human-steps.md).
  *   The answer card says so: the source name ends in "AI-drafted".
+ * - Two team members review each entry in English (docs/kits/editor-review.md).
+ *   Their records are in factchecks-review.json, written by
+ *   scripts/apply-editor-review.mts. Only an entry an editor and a different
+ *   approver marked "approved" can give voters a verdict (editor-review.ts).
+ *   Its Pidgin, Hausa, Yorùbá and Igbo summaries still show "Draft
+ *   translation, not yet reviewed" until a native speaker has checked them.
  * - No party, candidate or real person is named.
  * - Five entries (fc-local-cancelled, fc-local-moved, fc-ballot-photo-cash,
  *   fc-low-turnout-rigged, fc-one-delay-compromised) were written AFTER we read
@@ -17,18 +23,29 @@
  * Wired in through SEED_FACTCHECKS in seed-data.ts, exactly like the first 8.
  */
 import type { FactCheck, Lang } from "./types";
+import { draftLangsFor, fingerprint, isApproved, reviewerIdFor } from "./editor-review";
+import REVIEWS from "./factchecks-review.json";
 
 const DESK = "Demo Fact Desk, AI-drafted (synthetic)";
+const DESK_REVIEWED = "Demo Fact Desk, AI-drafted, checked by two team editors (synthetic)";
+const REVIEW: Record<string, unknown> = REVIEWS;
 
 type Entry = Omit<FactCheck, "reviewerId" | "origin" | "source" | "publishedAt"> & { publishedAt?: string };
 
-const fc = (f: Entry, day: number): FactCheck => ({
-  ...f,
-  source: { name: DESK },
-  publishedAt: f.publishedAt ?? `2026-11-${String(day).padStart(2, "0")}T09:00:00+01:00`,
-  reviewerId: "seed:ai-drafted",
-  origin: "seed",
-});
+const fc = (f: Entry, day: number): FactCheck => {
+  const review = REVIEW[f.id];
+  const now = fingerprint(f);
+  const draftLangs = draftLangsFor(Object.keys(f.summary) as Lang[], review);
+  return {
+    ...f,
+    source: { name: isApproved(review, now) ? DESK_REVIEWED : DESK },
+    publishedAt: f.publishedAt ?? `2026-11-${String(day).padStart(2, "0")}T09:00:00+01:00`,
+    // "seed:ai-drafted" (no verdict) unless an editor and a different approver approved it.
+    reviewerId: reviewerIdFor(review, now),
+    origin: "seed",
+    ...(draftLangs.length ? { draftLangs } : {}),
+  };
+};
 
 type V = { lang: Lang; text: string }[];
 
