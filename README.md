@@ -77,7 +77,7 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 
 Release builds are pinned to the hosted demo's key, so they refuse another registry as in the middle picture. Debug builds are unpinned for local testing and trust the key the server sends.
 
-A known failure, shown on purpose: the same "election postponed" rumour in Hausa is **not** matched and goes to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)).
+A known failure, shown on purpose: on 9 December the same "election postponed" rumour in Hausa was **not** matched and went to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)). Hausa recall on the second sealed set is still 15.6%.
 
 ## Submission package
 
@@ -100,24 +100,26 @@ A known failure, shown on purpose: the same "election postponed" rumour in Hausa
 
 ## Results
 
-Claim matching re-measured on 11 December 2026, on commit `29fb335` (new archive of 53 invented fact-checks, new slot check). Other rows: 9 December 2026, commit `8e1d987`, unchanged by this work (the altered-notice check was re-run on today's code and gave the same counts). All test data is synthetic. Ranges are 95% Wilson ranges. Full tables and caveats: [tabbat/README.md](tabbat/README.md#results) and [evaluation-final3.md](tabbat/docs/evaluation-final3.md).
+Claim matching was re-measured on 11 and 12 December 2026. **Each number names the commit it comes from.** All test data is synthetic. The new fact-checks, the development sets and the sealed sets `final3` and `final4` were all AI-drafted in the same two days, so the matching numbers are an upper bound for that kind of text, not a measure on real messages. Ranges are 95% Wilson ranges. Full tables and caveats: [tabbat/README.md](tabbat/README.md#results), [evaluation-final4.md](tabbat/docs/evaluation-final4.md) and [evaluation-final3.md](tabbat/docs/evaluation-final3.md).
+
+**In short:** recall was 68% on the 45 new fact-checks (AI-written test, `final3`) and 15.6% on the original 8 (second sealed set). No person has reviewed the 45 new fact-checks yet, so **voters are not shown verdicts from them**: such a message goes to a fact-checker with a ticket. What a voter sees today comes from the 8 reviewed fact-checks only.
 
 | Test | Result |
 |---|---|
-| Signature check | Only the signed text is called official. A short list of harmless forwarding changes is allowed (spacing, capitals, forwarding banners, common emoji added when forwarding, *bold* marks, date and time formats, a dropped correct weekday). 0 of 4,470 edited notices were wrongly called official. Some punctuation changes are still ignored ([Main limits](tabbat/README.md#main-limits)) |
-| Altered-notice check | All 4,470 edits caught. 103 of 1,006 harmless changes wrongly called altered (10.2%) |
-| **Claim matching, third sealed test (new; run once, clean)** | 240 new texts in 5 languages, sealed before any matcher change. **102 of 150 known claims found: recall 68.0% (60–75%). 102 of 104 answers right: precision 98.1% (93–99%).** No answer on 56.7% of texts (37.5% should get none). 2 wrong, both messages saying the opposite of a fact-check. Reworded 24 of 40, chat style 33 of 45 |
+| Signature check | Only the signed text is called official. A short list of harmless forwarding changes is allowed: spacing, capitals, forwarding banners, common emoji added when forwarding, *bold* marks, date and time formats, and a dropped correct weekday. 0 of 4,470 edited notices were wrongly called official. Some punctuation changes are still ignored ([Main limits](tabbat/README.md#main-limits)) |
+| Altered-notice check | All 4,470 edits caught. 103 of 1,006 harmless changes (10.2%) wrongly called altered |
+| **What the voter sees: fourth sealed test (`final4`), run once on `ef81fe2`, the shipped setting** | 320 new texts in 5 languages. 130 (40.6%) should get no answer, including 50 near misses. **6 verdicts shown, 6 right: precision 100% (61–100%). 0 wrong verdicts on 320 texts.** Recall 3.2% (6 of 190), because only the 8 reviewed fact-checks may give a verdict. With 6 answers this cannot show 99% precision |
+| **Matching, third sealed test (`final3`), run once on `29fb335`, before the review rule** | 240 texts. **102 of 150 found: recall 68.0% (60–75%). 102 of 104 right: precision 98.1% (93–99%).** No answer for 56.7%. 2 wrong, both messages saying the opposite of a fact-check. 45 new fact-checks: 94 of 122 found. Original 8: 8 of 28 |
 | Same, by language (recall / precision) | English 73.3% / 100%, Pidgin 86.7% / 100%, Hausa 63.3% / 100%, Yorùbá 53.3% / 94.1%, Igbo 63.3% / 95.0% |
-| Same, where the gain is | The 45 new fact-checks: 94 of 122 found (77%). The first 8: 8 of 28 (29%), because the new slot check stays off for them (it broke 100+ of our trick tests there) |
+| Matching on development sets at the shipped setting (`ef81fe2`) | dev4, dev3, validation and the older test set, 931 texts: 310 right, **0 wrong**, recall 50.3%. Tuned on these sets, so not a fair test |
 | Previous run (commit `8e1d987`): second sealed test, clean | 30 of 192 found: recall 15.6% (11–21%), precision 100% (89–100%). Reworded 0 of 48, chat style 0 of 48 |
-| Second sealed test, run 2 on `29fb335` (not clean) | Recall 15.6%, precision 96.8% (1 wrong answer from a new fact-check) |
-| First sealed test, run 3 on `29fb335` (not clean) | Recall 9.0%, precision 81.3% (3 wrong, all from the new slot check; 2 rules fixed afterwards and **not** re-scored). Previous run 2 (`8e1d987`): recall 9.0%, precision 100% |
-| Organisers' 300 claims | **Before: 0 answered. Now: 159 answered, all with the fact-check written for that pattern; 141 sent to people, 132 of them labelled true or unverifiable (rightly no answer).** We wrote 5 fact-checks after reading this data, so this measures archive coverage, not generalisation. The 300 are 9 sentence patterns |
-| Triage (reading order) | A secondary helper. A plain keyword list does better: 136 reads to find 80% of false claims, Tabbat 184 |
+| Older sealed sets re-run on `29fb335` (not clean) | Second set: precision 96.8% (1 wrong); first set: 81.3% (3 wrong). Not re-scored after the later fixes ([evaluation-rerun-2026-12-11.md](tabbat/docs/evaluation-rerun-2026-12-11.md)) |
+| Organisers' 300 claims | **Previous run: 0 matched. Now: 159 matched, each to the fact-check we wrote for that pattern. This is coverage, not skill:** we wrote 5 fact-checks after reading this data. None of the 159 is shown as a verdict yet, because those fact-checks are unreviewed. 132 of the 300 are labelled true or unverifiable, so no answer is right for them. The 300 come from 9 sentence patterns |
+| Triage (reading order) | A secondary helper. A plain keyword list does better: it needs 136 reads to find 80% of false claims, Tabbat needs 184 |
 | Load test, before (`cd7f94f`) and after SQLite (`a8b2dd6`) | 100 checks at once: about 230–300 answers a second before, 865–1,048 after, 0 errors. One laptop, demo scale |
 | `npm audit` | 0 known problems |
 
-All sets were AI-drafted, and the 45 new fact-checks and their translations have not been checked by an editor or native speakers. Real voters write differently, so treat these as upper bounds. Messages Tabbat cannot match go to a person.
+No editor or native speaker has checked the 45 new fact-checks or their translations. Messages Tabbat cannot match go to a person.
 
 ## Rules we follow
 

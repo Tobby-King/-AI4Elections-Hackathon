@@ -174,7 +174,7 @@ Set: 30 held-out messages (6 per language), written after the detector was tuned
 
 
 
-> Sections 1 to 5 were regenerated on 11 December 2026 (`npm run eval`, commit `e4ce586`). Section 6 is kept from the 10 December run: the planner model was not reachable on this machine, and a new run would have blanked its published numbers.
+> Sections 1 to 5 were regenerated on 11 December 2026 (`npm run eval`, commit `e4ce586`) and re-run on 12 December 2026 on the final code (commit `0897327` plus the report changes); the numbers did not change. Section 6 is kept from the 10 December run: the planner model was not reachable on this machine, and a new run would have blanked its published numbers.
 
 ## 6. Dashboard planner
 
