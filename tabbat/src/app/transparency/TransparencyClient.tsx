@@ -207,7 +207,7 @@ export function TransparencyClient() {
 const SAFETY_SHOTS: { src: string; alt: string; caption: string }[] = [
   { src: "/staff-safety/proposal-waiting.jpg", alt: "Review queue: a verdict proposed by Tunde, marked 'Waiting for a different approver'", caption: "1. A fact-checker proposes a verdict. It is not published: it waits for a different approver." },
   { src: "/staff-safety/own-approval-refused.jpg", alt: "Review queue: the proposer presses the button again and gets 'two-person rule: you proposed this verdict, so a different person must approve it'", caption: "2. The proposer tries to approve it too. The server refuses (403), not only the page." },
-  { src: "/staff-safety/audit-log.jpg", alt: "Audit log: the second signer signed a notice, 'proposed by' the first signer", caption: "3. A second person approves. The audit log names both: who proposed and who approved." },
+  { src: "/staff-safety/audit-log.jpg", alt: "Audit log: Tunde published a fact-check, proposed by Amina", caption: "3. A second person approves. The audit log names both: who proposed and who approved." },
   { src: "/staff-safety/sign-in-code.jpg", alt: "Staff sign-in asking for a code from an authenticator app after the password", caption: "4. Two-step sign-in: after the password, a 6-digit code from an authenticator app." },
 ];
 
@@ -230,7 +230,7 @@ function StaffSafety({ s }: { s?: { twoPersonRule: boolean; twoStepRequired: boo
       <div className="tr-shots">
         {SAFETY_SHOTS.map((p) => (
           <figure className="tr-shot" key={p.src}>
-            <a href={p.src} target="_blank" rel="noreferrer"><img src={p.src} alt={p.alt} loading="lazy" width={1200} height={750} /></a>
+            <a href={p.src} target="_blank" rel="noreferrer"><img src={p.src} alt={p.alt} loading="lazy" width={1200} height={750} style={{ aspectRatio: "1200 / 750" }} /></a>
             <figcaption className="footnote secondary">{p.caption}</figcaption>
           </figure>
         ))}
