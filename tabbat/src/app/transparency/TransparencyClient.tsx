@@ -15,6 +15,8 @@ interface Report {
   factChecks: number;
   triageModel: { weights: Record<string, number>; bias: number; trainedOn: number };
   minGroup: number;
+  /** The staff safety settings this server runs with (no accounts, no staff tools). */
+  staffSafety?: { twoPersonRule: boolean; twoStepRequired: boolean; staffSignIn: boolean };
   evaluation: {
     generatedAt: string;
     normalisation: number;
@@ -188,6 +190,8 @@ export function TransparencyClient() {
         </div>
       </Fold>}
 
+      <StaffSafety s={r?.staffSafety} />
+
       <Fold icon="lock" title="Our rules">
         <div className="tr-principles">
           <Principle icon="people" title="People decide">Automated checks can confirm a signature or a published fact-check. A person reviews everything else.</Principle>
@@ -196,6 +200,42 @@ export function TransparencyClient() {
         </div>
       </Fold>
     </div>
+  );
+}
+
+/** Pictures in public/staff-safety/, taken on a local copy with both rules on (see docs/screenshots/README.md). */
+const SAFETY_SHOTS: { src: string; alt: string; caption: string }[] = [
+  { src: "/staff-safety/proposal-waiting.jpg", alt: "Review queue: a verdict proposed by Tunde, marked 'Waiting for a different approver'", caption: "1. A fact-checker proposes a verdict. It is not published: it waits for a different approver." },
+  { src: "/staff-safety/own-approval-refused.jpg", alt: "Review queue: the proposer presses the button again and gets 'two-person rule: you proposed this verdict, so a different person must approve it'", caption: "2. The proposer tries to approve it too. The server refuses (403), not only the page." },
+  { src: "/staff-safety/audit-log.jpg", alt: "Audit log: Tunde published a fact-check, proposed by Amina", caption: "3. A second person approves. The audit log names both: who proposed and who approved." },
+  { src: "/staff-safety/sign-in-code.jpg", alt: "Staff sign-in asking for a code from an authenticator app after the password", caption: "4. Two-step sign-in: after the password, a 6-digit code from an authenticator app." },
+];
+
+/** Read-only: explains the two-person rule and two-step sign-in, with pictures. Opens no staff tool. */
+function StaffSafety({ s }: { s?: { twoPersonRule: boolean; twoStepRequired: boolean; staffSignIn: boolean } }) {
+  return (
+    <Fold icon="people" title="How staff safety works" stat="Two people · two steps">
+      <div className="tr-principles">
+        <Principle icon="people" title="Two-person rule">One person proposes a fact-check verdict, an AI draft, or a change to the signed list (sign a notice, withdraw one, replace a key). A different person approves it. The check is in the server code, and the log keeps both names. One person with two accounts could still defeat it.</Principle>
+        <Principle icon="lock" title="Two-step sign-in">Staff sign in with a password and a 6-digit code from an authenticator app (TOTP), or a one-time recovery code. A used code cannot be reused. Five wrong codes stop that account for 15 minutes. It can be required for approvers, issuers and admins.</Principle>
+        <Principle icon="eye" title="On this demo">Staff sign-in is closed on the public demo, so you cannot try these here. The pictures come from a copy run on a laptop with both rules on, using invented sample accounts. Secret keys and recovery codes are blurred.</Principle>
+      </div>
+      {s && (
+        <ul className="tr-safety-state footnote" aria-label="Settings on this server">
+          <li>Two-person rule: <strong>{s.twoPersonRule ? "on" : "off"}</strong></li>
+          <li>Two-step sign-in: <strong>{s.twoStepRequired ? "required" : "available, not required"}</strong></li>
+          <li>Staff sign-in: <strong>{s.staffSignIn ? "open" : "closed (public demo)"}</strong></li>
+        </ul>
+      )}
+      <div className="tr-shots">
+        {SAFETY_SHOTS.map((p) => (
+          <figure className="tr-shot" key={p.src}>
+            <a href={p.src} target="_blank" rel="noreferrer"><img src={p.src} alt={p.alt} loading="lazy" width={1200} height={750} style={{ aspectRatio: "1200 / 750" }} /></a>
+            <figcaption className="footnote secondary">{p.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </Fold>
   );
 }
 
