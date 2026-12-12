@@ -236,10 +236,12 @@ const DENY = re([
   "karya\\w*|jita ?jita|ba gaskiya ba|ban yarda|ban yarda ba|shakka|ina shakka|labarin karya",
   "iro|iro ni|ahese|ahesọ|mi o gbagbo|mi o gba|mi ko gbagbo|ko si ooto|kii se ooto|ki i se ooto|jibiti|ofege",
   "ugha|asiri|obughi eziokwu|o bughi eziokwu|abughi eziokwu|enweghi m obi|ekwetaghi m|ekweghi m|aghugho okwu",
+  // Added 11 December 2026 from the error types on the development sets (doubt, denial, scam warnings), in all five languages.
+  "^facts?\\b|the fact is|the truth is|truth be told|never said|never announced|did not say|didnt say|did not announce|didnt announce|no talk say|never talk|no announce am|bai ce|bai fadi|bai sanar|ko so|ko kede|o kwughi|ekwughi|ekwuputaghi|cant be true|cannot be true|doesnt add up|dont buy|i no buy|no enter my head|no gree|no make sense|sounds fake|scammers?|fraud\\w*|419|wayo|ndi wayo|damfara|yan damfara|zamba|onijibiti|enyela|ezitela|ekwenyela|akwula|ezila|e ma se|ma se fi|mase",
 ].join("|"));
 const ASK = re("is it true|na true say|na true|e true say|is this true|does anyone know|anyone know|who knows|can someone confirm|confirm am|se ooto|se ooto ni|shey|shin|da gaske ne|gaskiya ne|o bu eziokwu|obu eziokwu|o ga ekwe omume|really\\?|abi na lie");
 /** Wishes, advice, plans and other people's demands are not the claim itself ("INEC should move it", "elders urged INEC to"). */
-const HEDGE = re("if|would|could|almost|nearly|failed|refus\\w*|soon|wan|dem for|for shift|dream\\w*|joke|lol|laugh|film|movie|liar|lied|says nobody|said nobody|who said|who talk|who tell|nobody (?:told|tell)|stop telling|reports? that|some people|people say|some claim|was arrested|arrest\\w*|denied|denies|deny|reversed|used to|years ago|before before|da an|da za a|ti won ba|oburu na|ana so|won fe|fe ki|wan make|kusa|an kusa|an hana|watsi|ki amincewa|da gaske|nje|choro|riorio|asi|o bu asi|sikwala|daina yada|ku daina|e ma gbagbo|anughi|should|ought|urg\\w*|begg?\\w*|plead\\w*|plan\\w* to|a plan|propos\\w*|argu\\w*|demand\\w*|call\\w* on|consider\\w*|might|maybe|perhaps|i think|i feel|wish|hope|want\\w* inec|wants? to|suggest\\w*|rejected|asked inec|petition\\w*|kamata|ya kamata|roko|yakamata|ye ki|o ye|o ye ki|yẹ|kwesiri|kwesịrị|riọ|rio|aririo");
+const HEDGE = re("if|would|could|almost|nearly|failed|refus\\w*|soon|wan|dem for|for shift|dream\\w*|joke|lol|laugh|film|movie|liar|lied|says nobody|said nobody|who said|who talk|who tell|nobody (?:told|tell)|stop telling|reports? that|some people|people say|some claim|was arrested|arrest\\w*|denied|denies|deny|reversed|used to|years ago|before before|da an|da za a|ti won ba|oburu na|ana so|won fe|fe ki|wan make|kusa|an kusa|an hana|watsi|ki amincewa|da gaske|nje|choro|riorio|asi|o bu asi|sikwala|daina yada|ku daina|e ma gbagbo|anughi|should|ought|urg\\w*|begg?\\w*|plead\\w*|plan\\w* to|a plan|propos\\w*|argu\\w*|demand\\w*|call\\w* on|consider\\w*|might|maybe|perhaps|i think|i feel|wish|hope|want\\w* inec|wants? to|suggest\\w*|rejected|asked inec|petition\\w*|kamata|ya kamata|roko|yakamata|ye ki|o ye|o ye ki|yẹ|kwesiri|kwesịrị|riọ|rio|aririo|still holds|still on|go ahead|goes ahead|as planned|on schedule|unchanged|no change|never change|remains|dey hold|still hold");
 /**
  * Another body, place, group or event than the claim's ("Ghana", "student union",
  * "church", "the film", "in Zamfara only"). Blocks a claim unless the word is in
@@ -249,11 +251,14 @@ const OTHER = re("ghana|kenya|estonia|niger republic|nijar|togo|benin republic|c
 /** A year other than the coming election's: a past event, not this claim. */
 const PAST = re("(?:19|20)(?:[0-1]\\d|2[0-5])|back in|last election|in the past|zaben da ya gabata|ni idibo to koja|ntuli aka gara aga");
 /** Words that say "not" just before a word. Igbo negation is a verb ending (-ghi), checked separately. */
-const NEG = new Set("not no never nor neva bai ban babu kar ko kii".split(" "));
+const NOT_NEG_AFTER_NO = new Set("need wahala problem matter worry shaking".split(" "));
+const NEG = new Set("not no never nor neva bai ban babu kar ko kii cannot cant dont doesnt didnt wont isnt arent wasnt werent shouldnt bughi abughi obughi".split(" "));
 /** Hausa "ba" is "not" only with a closing "ba" later ("ba za a ... ba"); alone it can mean "give". */
 const negated = (p: Prepared, first: number) => {
   const before = p.words.slice(Math.max(0, first - 4), first);
-  if (before.some((w) => NEG.has(w))) return true;
+  // "no need", "no wahala", "no problem" are not a "not" on the claim.
+  const lo = Math.max(0, first - 4);
+  if (before.some((w, i) => NEG.has(w) && !(w === "no" && NOT_NEG_AFTER_NO.has(p.words[lo + i + 1] ?? "")))) return true;
   // Yoruba "ò ní" (will not), typed "o ni"; Pidgin and English "..., no" or "... not" at the very end.
   if (/(?:^| )(?:o|ko) ni$/.test(before.join(" "))) return true;
   if (/ (?:no|not|no be so|ba haka ba)$/.test(p.text)) return true;
@@ -315,7 +320,8 @@ function said(p: Prepared, slot: Slot, checkNot = true): { ok: boolean; span: [n
     if (m[0] === "") { slot.any.lastIndex++; continue; }
     const first = wordAt(p, m.index), last = wordAt(p, m.index + m[0].length - 1);
     span.push([first, last]);
-    if (slot.negative || !checkNot || !negated(p, first)) ok = true;
+    if (slot.negative || !checkNot) ok = true;
+    else if (!negated(p, first)) ok = true;
   }
   slot.any.lastIndex = 0;
   return { ok, span };

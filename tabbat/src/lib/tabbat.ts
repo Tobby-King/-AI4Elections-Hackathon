@@ -587,7 +587,7 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
   if (cutOff && opts.enqueue !== false) throw new TooLongError();
   const ranked = cutOff ? [] : matcher().rank(text, 3);
   const emb = cutOff ? null : await embeddingMatch(text, db().state.factChecks);
-  let best = ranked[0];
+  let best: (typeof ranked)[number] | undefined = ranked[0];
   // Published texts are stored without phone numbers and links. Compare without them too, but only if they are the same ones.
   const hidden = hiddenParts(text);
   if (!cutOff && hidden && !best?.same) {
@@ -604,6 +604,11 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
   if (lang === "en") step(2, `claim match (${best?.engine ?? "tfidf"})`, best ? `best “${claim}”: ${best.same ? best.reason : `not the same claim, ${best.reason}`}` : L.tClaimEmpty);
   else step(2, L.tClaim, best ? fill(best.same ? L.tClaimSame : L.tClaimOther, { claim }) : L.tClaimEmpty);
   const claimNote = claimed ? ` ${fill(S.unverified.claims, { claimed })}` : "";
+  // An AI-drafted entry that no person has reviewed is never a verdict: the voter gets "not verified" and a ticket.
+  if (best?.same && isUnreviewedDraft(best.factCheck)) {
+    step(2, lang === "en" ? "unreviewed draft" : L.tClaim, lang === "en" ? `matches “${claim}”, an AI-drafted entry no person has reviewed: not a verdict, sent to a fact-checker` : fill(L.tClaimOther, { claim }));
+    best = undefined;
+  }
   if (best?.same) {
     const fc = best.factCheck;
     const summary = fc.summary[lang] ?? fc.summary.en;
@@ -663,6 +668,11 @@ const SENDER_DETAILS: [RegExp, string][] = [
 ];
 
 /** Strip sender details and people's names (see names.ts) before anything is stored. */
+/** Seed entries drafted by AI and not yet reviewed by a person (src/lib/factchecks-synthetic.ts). They can be matched, but never give a verdict. */
+export function isUnreviewedDraft(fc: Pick<FactCheck, "reviewerId">): boolean {
+  return fc.reviewerId === "seed:ai-drafted";
+}
+
 export function redact(text: string): string {
   return redactNames(SENDER_DETAILS.reduce((s, [re, to]) => s.replace(re, to), text)).text;
 }

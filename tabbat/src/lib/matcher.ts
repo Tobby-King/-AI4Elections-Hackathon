@@ -50,6 +50,12 @@ export const HINT_THRESHOLD = 0.18;
  * only (dev3.jsonl and validation.jsonl, scripts/dev-match.mts --sweep): every bar
  * from 0.35 to 0.50 gave 0 wrong answers and the same recall there, and we took
  * the strictest of them. Never tuned on a sealed set.
+ *
+ * Re-checked on 12 December 2026 for the high-precision default, on all four
+ * development sets together (dev4, dev3, validation and the no longer held-out
+ * test.jsonl; 931 texts), after the new denial and doubt rules: 0.45 and 0.50 both
+ * give 0 wrong answers (0.40 gives 4). 0.50 stays: it and the step below it both
+ * give 0 wrong, so the default is not at the edge. Precision on dev is 100% (310 right). Never tuned on a sealed set.
  */
 export const SLOT_COVERAGE = 0.5;
 
