@@ -68,13 +68,18 @@ const PATTERNS: [string, RegExp, string][] = [
 ];
 const patternOf = (t: string) => PATTERNS.findIndex(([, re]) => re.test(t));
 const CHANNEL: Record<string, Channel> = { whatsapp: "whatsapp", sms: "sms", x_post: "x", facebook: "web", tiktok_caption: "web" };
-const rows = claims.map((c) => ({ ...c, pattern: patternOf(c.text), ch: CHANNEL[c.channel], priority: c.label === "false" || c.label === "misleading", isFalse: c.label === "false", s: 0, outcome: "", fc: "" }));
+const rows = claims.map((c) => ({ ...c, pattern: patternOf(c.text), ch: CHANNEL[c.channel], priority: c.label === "false" || c.label === "misleading", isFalse: c.label === "false", s: 0, outcome: "", fc: "", shown: false }));
 if (rows.some((r) => r.pattern < 0)) throw new Error("a claim fits none of the nine patterns");
 
+// Matched = the fact-check the matcher found, including AI-drafted entries no person has reviewed;
+// shown = a verdict the voter actually sees (unreviewed drafts are withheld and sent to a person).
+const draftMatcher = new ClaimMatcher(T.db().state.factChecks);
 for (const r of rows) {
   const v = await T.verify(r.text, { channel: r.ch, enqueue: false });
   r.outcome = v.outcome;
-  r.fc = v.factCheck?.id ?? "";
+  const d = v.factCheck ? undefined : draftMatcher.rank(r.text, 1)[0];
+  r.fc = v.factCheck?.id ?? (d?.same && T.isUnreviewedDraft(d.factCheck) ? d.factCheck.id : "");
+  r.shown = Boolean(v.factCheck);
   r.s = score(extractFeatures(r.text, [r.ch], 1)).score;
 }
 const outcomes = ["verified", "altered", "outdated", "factcheck", "unverified"].map((o) => ({ o, all: rows.filter((r) => r.outcome === o).length, by: (["true", "false", "misleading", "unverifiable"] as const).map((l) => rows.filter((r) => r.outcome === o && r.label === l).length) }));
@@ -140,6 +145,7 @@ const matchPairs = [...new Set(rows.filter((r) => r.fc).map((r) => `${r.pattern}
   return { pattern: PATTERNS[+p][0], fc, n: rs.length, same: WRITTEN_FOR[+p] === fc ? "Yes: the fact-check written for this pattern" : +p === 1 && fc === "fc-postponed" ? "Close: says voting moved, but in one LGA" : "No: a different claim", example: rs[0].text };
 });
 const answered = rows.filter((r) => r.fc).length;
+const shownVerdicts = rows.filter((r) => r.shown).length;
 const closeMatches = matchPairs.filter((m) => m.same.startsWith("Close")).reduce((x, m) => x + m.n, 0);
 const rightMatches = matchPairs.filter((m) => m.same.startsWith("Yes")).reduce((x, m) => x + m.n, 0);
 /** Rightly no answer: claims labelled true or unverifiable that went to people. */
@@ -214,8 +220,14 @@ const DEV = SET === "validation.jsonl";
 const fcs = T.db().state.factChecks;
 const matcher = new ClaimMatcher(fcs);
 const rank = (text: string) => { const r = matcher.rank(text, 1)[0]; return { top: r?.factCheck.id ?? null, s: r?.score ?? 0 }; };
-const answer = async (text: string) => (await T.verify(text, { channel: "web", enqueue: false })).factCheck?.id ?? null;
-const { rows: testRows, ...matching } = await evaluateMatching({ rank, answer, threshold: MATCH_THRESHOLD, archive: fcs.flatMap((f) => [f.claim, ...f.variants.map((v) => v.text)].map((text) => ({ id: f.id, text }))), machine: `${cpus()[0]?.model ?? "unknown"}, Node ${process.version}` }, tune, test);
+const verdict = async (text: string) => (await T.verify(text, { channel: "web", enqueue: false })).factCheck?.id ?? null;
+const answer = async (text: string) => {
+  const shown = await verdict(text);
+  if (shown) return shown;
+  const r = matcher.rank(text, 1)[0];
+  return r?.same && T.isUnreviewedDraft(r.factCheck) ? r.factCheck.id : null;
+};
+const { rows: testRows, ...matching } = await evaluateMatching({ rank, answer, verdict, threshold: MATCH_THRESHOLD, archive: fcs.flatMap((f) => [f.claim, ...f.variants.map((v) => v.text)].map((text) => ({ id: f.id, text }))), machine: `${cpus()[0]?.model ?? "unknown"}, Node ${process.version}` }, tune, test);
 
 const valRows = [];
 for (const c of validation) valRows.push({ ...c, ...rank(c.text), answer: await answer(c.text) });
@@ -230,6 +242,7 @@ const readFinal = (f: string) => (existsSync(path.join(OUT, f)) ? (JSON.parse(re
 const final = readFinal("evaluation-final.json");
 const final2 = readFinal("evaluation-final2.json");
 const final3 = readFinal("evaluation-final3.json");
+const final4 = readFinal("evaluation-final4.json");
 const runNote = (r: FinalRun) => (r.runs > 1 ? ` Run ${r.runs}; first run ${(r.firstRunAt ?? "").slice(0, 10)}. **Only the first run was a clean test:** the matcher was changed after its totals were known.` : " Run once.");
 const finalTable = (r: FinalRun) => `| System | Texts | Precision | Recall | F1 | No answer |
 |---|---:|---:|---:|---:|---:|
@@ -254,11 +267,12 @@ ${DEV ? "\n**Development run on the open validation set. Do not quote Part B.**\
 ## Summary
 
 - **Pidgin:** the organisers' 105 texts labelled \`pcm\` are in fact **English**. They do not test Pidgin.
-- **Organisers' texts:** ${rows.length} messages from ${PATTERNS.length} patterns. Tabbat answered ${answered} from the archive: ${rightMatches} right (each from a fact-check we wrote for that pattern after reading this data), ${closeMatches} close, ${answered - rightMatches - closeMatches} wrong. It sent ${queued} to people; ${rightAbstain} of those are labelled true or unverifiable, where no answer is right.
+- **Organisers' texts:** ${rows.length} messages from ${PATTERNS.length} patterns. Tabbat matched ${answered} to the archive: ${rightMatches} right, ${closeMatches} close, ${answered - rightMatches - closeMatches} wrong. **This is coverage, not skill:** five fact-checks were written for these patterns after reading this data. Only ${shownVerdicts} were shown to the voter as a verdict; the rest matched AI-drafted fact-checks that no person has reviewed, so they went to a person. It sent ${queued} to people; ${rightAbstain} of those are labelled true or unverifiable, where no answer is right.
 - **Reading order:** ${triageVerdict}
-- **Claim matching (${DEV ? "validation, open" : "held-out test"}):** precision ${pct(matching.systems[0].precision)}, recall ${pct(matching.systems[0].recall)}, F1 ${pct(matching.systems[0].f1)} on ${matching.n} texts. Recall by language: ${matching.perLang.map((l) => `${l.l} ${pct(l.recall)}`).join(", ")}.
+- **Claim matching (${DEV ? "validation, open" : "older test set, no longer held out: its errors have been read"}):** precision ${pct(matching.systems[0].precision)}, recall ${pct(matching.systems[0].recall)}, F1 ${pct(matching.systems[0].f1)} on ${matching.n} texts. Recall by language: ${matching.perLang.map((l) => `${l.l} ${pct(l.recall)}`).join(", ")}.
 - **Denials wrongly matched:** ${matching.denials.written.matched} of ${matching.denials.written.n}.
-- **Third sealed set (final3):** ${final3?.finalSet ? `precision ${pct(final3.matching.systems[0].precision)}, recall ${pct(final3.matching.systems[0].recall)}, run ${final3.runs}${final3.runs > 1 ? ", not a clean test" : ", clean"} (see Part C).` : "not run yet (see Part C)."}
+- **Fourth sealed set (final4), what the voter sees:** ${final4?.finalSet ? `precision ${pct(final4.matching.systems[0].precision)}, recall ${pct(final4.matching.systems[0].recall)}, run ${final4.runs}${final4.runs > 1 ? ", not a clean test" : ", clean"} (see Part C).` : "not run yet (see Part C)."}
+- **Third sealed set (final3), matching before the review rule:** ${final3?.finalSet ? `precision ${pct(final3.matching.systems[0].precision)}, recall ${pct(final3.matching.systems[0].recall)}, run ${final3.runs}${final3.runs > 1 ? ", not a clean test" : ", clean"} (see Part C).` : "not run yet (see Part C)."}
 - **Second sealed set (final2):** ${final2?.finalSet ? `precision ${pct(final2.matching.systems[0].precision)}, recall ${pct(final2.matching.systems[0].recall)}, run ${final2.runs}${final2.runs > 1 ? ", not a clean test" : ", clean"} (see Part C).` : "not run yet (see Part C)."}
 - **First sealed set:** ${final?.finalSet ? `precision ${pct(final.matching.systems[0].precision)}, recall ${pct(final.matching.systems[0].recall)}, run ${final.runs}${final.runs > 1 ? ", not a clean test" : ""} (see Part C).` : "not run yet (see Part C)."}
 
@@ -384,6 +398,12 @@ Missed or mixed up (first 15):
 ${missed.slice(0, 15).join("\n") || "None."}
 
 ## Part C. Sealed sets
+
+### Fourth sealed set (final4)
+
+${final4 ? `\`scripts/eval-final.mts --set=final4\`, ${final4.generatedAt.slice(0, 10)}.${runNote(final4)} Scored what the voter is shown (unreviewed AI drafts withheld). Full tables and how to read them: \`evaluation-final4.md\`.
+
+${finalTable(final4)}` : "Not run yet. It will be run once. Results are blank on purpose."}
 
 ### Third sealed set (final3)
 

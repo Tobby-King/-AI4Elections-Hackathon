@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T19:23:58.667Z",
+  "generatedAt": "2026-12-12T10:24:42.714Z",
   "synthetic": true,
   "developmentRun": false,
   "organiserClaims": {
@@ -41,21 +41,21 @@
       },
       {
         "o": "factcheck",
-        "all": 159,
+        "all": 0,
         "by": [
           0,
-          93,
-          66,
+          0,
+          0,
           0
         ]
       },
       {
         "o": "unverified",
-        "all": 141,
+        "all": 300,
         "by": [
           80,
-          9,
-          0,
+          102,
+          66,
           52
         ]
       }
@@ -522,8 +522,8 @@
       }
     ],
     "simulatedSecondsPerRead": 30,
-    "tickets": 98,
-    "queued": 141,
+    "tickets": 207,
+    "queued": 300,
     "calibration": {
       "n": 300,
       "ece": 0.11154666666666671,
@@ -601,7 +601,7 @@
         "distinct": 32,
         "keyword": 41,
         "flagged": 41,
-        "fc": 32,
+        "fc": 0,
         "mean": 0.8000000000000003
       },
       {
@@ -611,7 +611,7 @@
         "distinct": 28,
         "keyword": 33,
         "flagged": 33,
-        "fc": 33,
+        "fc": 0,
         "mean": 0.8000000000000004
       },
       {
@@ -621,7 +621,7 @@
         "distinct": 1,
         "keyword": 0,
         "flagged": 0,
-        "fc": 28,
+        "fc": 0,
         "mean": 0.15417857142857141
       },
       {
@@ -631,7 +631,7 @@
         "distinct": 23,
         "keyword": 0,
         "flagged": 0,
-        "fc": 32,
+        "fc": 0,
         "mean": 0.15246875
       },
       {
@@ -641,7 +641,7 @@
         "distinct": 26,
         "keyword": 0,
         "flagged": 0,
-        "fc": 34,
+        "fc": 0,
         "mean": 0.15832352941176467
       },
       {
@@ -706,24 +706,46 @@
         "th": 0.28,
         "n": 220,
         "tp": 0,
-        "fp": 2,
+        "fp": 0,
         "fn": 160,
-        "precision": 0,
+        "precision": null,
         "recall": 0,
         "f1": 0,
-        "abstention": 0.990909090909091,
-        "precisionWilson": {
-          "lo": 0,
-          "hi": 0.6576197760453506
-        },
+        "abstention": 1,
+        "precisionWilson": null,
         "recallWilson": {
           "lo": 0,
           "hi": 0.02344619553271408
         },
-        "precisionCluster": {
+        "precisionCluster": null,
+        "recallCluster": {
           "lo": 0,
           "hi": 0
         },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 68
+      },
+      {
+        "name": "What the voter sees: verdicts only (unreviewed AI drafts withheld)",
+        "short": "Voter sees",
+        "th": 0.28,
+        "n": 220,
+        "tp": 0,
+        "fp": 0,
+        "fn": 160,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.02344619553271408
+        },
+        "precisionCluster": null,
         "recallCluster": {
           "lo": 0,
           "hi": 0
@@ -740,24 +762,18 @@
         "th": 0.28,
         "n": 220,
         "tp": 0,
-        "fp": 2,
+        "fp": 0,
         "fn": 160,
-        "precision": 0,
+        "precision": null,
         "recall": 0,
         "f1": 0,
-        "abstention": 0.990909090909091,
-        "precisionWilson": {
-          "lo": 0,
-          "hi": 0.6576197760453506
-        },
+        "abstention": 1,
+        "precisionWilson": null,
         "recallWilson": {
           "lo": 0,
           "hi": 0.02344619553271408
         },
-        "precisionCluster": {
-          "lo": 0,
-          "hi": 0
-        },
+        "precisionCluster": null,
         "recallCluster": {
           "lo": 0,
           "hi": 0
@@ -977,15 +993,15 @@
           }
         },
         "rightDecisions": {
-          "diff": -0.009090909090909094,
+          "diff": 0,
           "ci": {
-            "lo": -0.027472527472527486,
+            "lo": 0,
             "hi": 0
           }
         },
         "onlyA": 0,
-        "onlyB": 2,
-        "mcnemarP": 0.5
+        "onlyB": 0,
+        "mcnemarP": 1
       },
       {
         "name": "Keyword list",
@@ -997,11 +1013,8 @@
           }
         },
         "precision": {
-          "diff": -1,
-          "ci": {
-            "lo": -1,
-            "hi": -1
-          }
+          "diff": null,
+          "ci": null
         },
         "f1": {
           "diff": -0.012422360248447204,
@@ -1011,15 +1024,15 @@
           }
         },
         "rightDecisions": {
-          "diff": -0.013636363636363669,
+          "diff": -0.004545454545454575,
           "ci": {
-            "lo": -0.03448275862068961,
+            "lo": -0.013888888888888895,
             "hi": 0
           }
         },
         "onlyA": 0,
-        "onlyB": 3,
-        "mcnemarP": 0.25
+        "onlyB": 1,
+        "mcnemarP": 1
       },
       {
         "name": "Word overlap",
@@ -1042,15 +1055,15 @@
           }
         },
         "rightDecisions": {
-          "diff": -0.009090909090909094,
+          "diff": 0,
           "ci": {
-            "lo": -0.027472527472527486,
+            "lo": 0,
             "hi": 0
           }
         },
         "onlyA": 0,
-        "onlyB": 2,
-        "mcnemarP": 0.5
+        "onlyB": 0,
+        "mcnemarP": 1
       },
       {
         "name": "Plain TF-IDF",
@@ -1062,11 +1075,8 @@
           }
         },
         "precision": {
-          "diff": 0,
-          "ci": {
-            "lo": 0,
-            "hi": 0
-          }
+          "diff": null,
+          "ci": null
         },
         "f1": {
           "diff": 0,
@@ -1076,14 +1086,14 @@
           }
         },
         "rightDecisions": {
-          "diff": -0.004545454545454575,
+          "diff": 0.004545454545454519,
           "ci": {
-            "lo": -0.02400000000000002,
-            "hi": 0.010989010989011005
+            "lo": 0,
+            "hi": 0.018181818181818188
           }
         },
         "onlyA": 1,
-        "onlyB": 2,
+        "onlyB": 0,
         "mcnemarP": 1
       },
       {
@@ -1096,29 +1106,26 @@
           }
         },
         "precision": {
-          "diff": -0.004629629629629629,
-          "ci": {
-            "lo": -0.013824884792626729,
-            "hi": 0
-          }
+          "diff": null,
+          "ci": null
         },
         "f1": {
           "diff": -0.005319148936170213,
           "ci": {
-            "lo": -0.01608768651664094,
+            "lo": -0.016089582148563382,
             "hi": 0
           }
         },
         "rightDecisions": {
-          "diff": 0.24999999999999997,
+          "diff": 0.2590909090909091,
           "ci": {
-            "lo": 0.14597376675220985,
-            "hi": 0.472
+            "lo": 0.1497005988023952,
+            "hi": 0.4881999999999989
           }
         },
-        "onlyA": 56,
+        "onlyA": 58,
         "onlyB": 1,
-        "mcnemarP": 8.049116928532385e-16
+        "mcnemarP": 2.0816681711721685e-16
       },
       {
         "name": "Always unverified",
@@ -1141,15 +1148,15 @@
           }
         },
         "rightDecisions": {
-          "diff": -0.009090909090909094,
+          "diff": 0,
           "ci": {
-            "lo": -0.027472527472527486,
+            "lo": 0,
             "hi": 0
           }
         },
         "onlyA": 0,
-        "onlyB": 2,
-        "mcnemarP": 0.5
+        "onlyB": 0,
+        "mcnemarP": 1
       }
     ],
     "perLang": [
@@ -1157,24 +1164,18 @@
         "l": "en",
         "n": 44,
         "tp": 0,
-        "fp": 1,
+        "fp": 0,
         "fn": 32,
-        "precision": 0,
+        "precision": null,
         "recall": 0,
         "f1": 0,
-        "abstention": 0.9772727272727273,
-        "precisionWilson": {
-          "lo": 0,
-          "hi": 0.7934506882081973
-        },
+        "abstention": 1,
+        "precisionWilson": null,
         "recallWilson": {
           "lo": 0,
           "hi": 0.10717919976468034
         },
-        "precisionCluster": {
-          "lo": 0,
-          "hi": 0
-        },
+        "precisionCluster": null,
         "recallCluster": {
           "lo": 0,
           "hi": 0
@@ -1267,24 +1268,18 @@
         "l": "ig",
         "n": 44,
         "tp": 0,
-        "fp": 1,
+        "fp": 0,
         "fn": 32,
-        "precision": 0,
+        "precision": null,
         "recall": 0,
         "f1": 0,
-        "abstention": 0.9772727272727273,
-        "precisionWilson": {
-          "lo": 0,
-          "hi": 0.7934506882081973
-        },
+        "abstention": 1,
+        "precisionWilson": null,
         "recallWilson": {
           "lo": 0,
           "hi": 0.10717919976468034
         },
-        "precisionCluster": {
-          "lo": 0,
-          "hi": 0
-        },
+        "precisionCluster": null,
         "recallCluster": {
           "lo": 0,
           "hi": 0
@@ -1366,12 +1361,12 @@
         "n": 20,
         "positives": 0,
         "right": 0,
-        "wrong": 2,
-        "abstention": 0.9,
+        "wrong": 0,
+        "abstention": 1,
         "rightWilson": null,
         "wrongWilson": {
-          "lo": 0.02786648096169142,
-          "hi": 0.3010336471864123
+          "lo": 0,
+          "hi": 0.16112516018512965
         }
       },
       {
@@ -1494,12 +1489,12 @@
         "k": "(none)",
         "n": 60,
         "tp": 0,
-        "fp": 2,
+        "fp": 0,
         "fn": 0,
-        "precision": 0,
+        "precision": null,
         "recall": null,
-        "f1": 0,
-        "abstention": 0.9666666666666667
+        "f1": null,
+        "abstention": 1
       }
     ],
     "perDetail": [],
@@ -1597,16 +1592,16 @@
       {
         "coverage": 0.3,
         "n": 66,
-        "wrong": 52,
-        "error": 0.7878787878787878,
+        "wrong": 51,
+        "error": 0.7727272727272727,
         "minScore": 0.27
       },
       {
         "coverage": 0.4,
         "n": 88,
-        "wrong": 57,
-        "error": 0.6477272727272727,
-        "minScore": 0.25983378245285355
+        "wrong": 56,
+        "error": 0.6363636363636364,
+        "minScore": 0.2594316512988554
       },
       {
         "coverage": 0.5,
@@ -1688,13 +1683,13 @@
       },
       "written": {
         "n": 20,
-        "matched": 2
+        "matched": 0
       }
     },
     "calibrationRaw": {
       "n": 220,
-      "ece": 0.010101477265488965,
-      "brier": 0.16350256554283793,
+      "ece": 0.007756755440507375,
+      "brier": 0.16192374645252702,
       "baseBrier": 0.16799586776859504,
       "bins": [
         {
@@ -1711,28 +1706,16 @@
         },
         {
           "bin": "0.2 to 0.3",
-          "n": 152,
-          "p": 0.2498185771423651,
-          "y": 0.25
-        },
-        {
-          "bin": "0.4 to 0.5",
-          "n": 1,
-          "p": 0.46004127830548536,
-          "y": 0
-        },
-        {
-          "bin": "0.5 to 0.6",
-          "n": 1,
-          "p": 0.5207023054493015,
-          "y": 0
+          "n": 154,
+          "p": 0.24995117569233338,
+          "y": 0.24675324675324675
         }
       ]
     },
     "calibrationFitted": {
       "n": 220,
-      "ece": 0.08629805926775075,
-      "brier": 0.17019071220501536,
+      "ece": 0.08033429911343268,
+      "brier": 0.16227888020282993,
       "baseBrier": 0.16799586776859504,
       "bins": [
         {
@@ -1749,9 +1732,9 @@
         },
         {
           "bin": "0.2 to 0.3",
-          "n": 5,
-          "p": 0.2520487483822441,
-          "y": 0.2
+          "n": 6,
+          "p": 0.24965447181435438,
+          "y": 0.16666666666666666
         },
         {
           "bin": "0.3 to 0.4",
@@ -1761,15 +1744,9 @@
         },
         {
           "bin": "0.4 to 0.5",
-          "n": 82,
-          "p": 0.4486195025731276,
-          "y": 0.36585365853658536
-        },
-        {
-          "bin": "0.9 to 1",
-          "n": 2,
-          "p": 0.9999350049329248,
-          "y": 0
+          "n": 83,
+          "p": 0.4486380590112944,
+          "y": 0.3614457831325301
         }
       ]
     },
@@ -1779,9 +1756,9 @@
     },
     "latency": {
       "calls": 660,
-      "p50": 2.612395999999535,
-      "p95": 3.373485750001507,
-      "max": 11.26837499999965,
+      "p50": 4.392708500000481,
+      "p95": 9.964888100000273,
+      "max": 61.65483299999869,
       "machine": "Apple M1, Node v22.23.2"
     },
     "sha256": {
