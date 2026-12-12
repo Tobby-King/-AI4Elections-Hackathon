@@ -75,7 +75,7 @@ Prepared 11 December 2026 by the Demo Day workstream. Script: [demo-script.md](d
 
 | # | Step | Who | By when | Done |
 |---|---|---|---|---|
-| 1 | Fill every `{{...}}` placeholder in `demo-script.md` and `judge-qa.md` from the final main (README headline, newest `evaluation-final*.md`, `altered-notice-test.md`). Copy the numbers exactly, worse ones included | Team | 14 December | |
+| 1 | Fill every `{{...}}` placeholder in `demo-script.md` and `judge-qa.md` from the final main (README headline, newest `evaluation-final*.md`, `altered-notice-test.md`). Copy the numbers exactly, worse ones included. **Filled on 12 December by the Final polish workstream** ([numbers used](demo-script.md#numbers-used)); the team still checks them against main on 14 December, and adds the beat 6 "If the review was applied" line if the editor review of the 45 drafts was applied | Team | 14 December | Filled 12 Dec; team check pending |
 | 2 | Rehearse the full script, timed, at least twice, on the final live demo. Record each run in the [rehearsal form](demo-kit.md#rehearsal-checklist). Update any "Expected" line that no longer matches | Presenter and teammate (phone B) | 14 December | |
 | 3 | **Record the backup clip**: a screen capture of the script's beats 1 to 6 on the final main, about 4 minutes, phone mirrored into the capture. Say "demo key" and "made up" in it. No passwords on screen. Save two offline copies (laptop desktop and USB stick) and play each once with Wi-Fi off | Presenter | 14 December | |
 | 4 | Set up the laptop's local copy (Node 22.13+, `npm ci`, `npm run build`, a saved `TABBAT_KEY_ENCRYPTION_KEY`), then run beats 2, 4 and 5 on it **with Wi-Fi off** and note the result here | Presenter | 14 December | |

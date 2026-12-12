@@ -8,7 +8,7 @@ The test wording in Part B is **AI-drafted and has not been checked by native sp
 
 - **Pidgin:** the organisers' 105 texts labelled `pcm` are in fact **English**. They do not test Pidgin.
 - **Organisers' texts:** 300 messages from 9 patterns. Tabbat matched 159 to the archive: 159 right, 0 close, 0 wrong. **This is coverage, not skill:** five fact-checks were written for these patterns after reading this data. Only 0 were shown to the voter as a verdict; the rest matched AI-drafted fact-checks that no person has reviewed, so they went to a person. It sent 300 to people; 132 of those are labelled true or unverifiable, where no answer is right.
-- **Reading order:** **Tabbat loses to the keyword list here:** it needs 184 messages to find 80% of the claims labelled false; the keyword list needs 136.
+- **Reading order:** Tabbat and the keyword list tie: both need 136 messages to find 80% of the claims labelled false.
 - **Claim matching (older test set, no longer held out: its errors have been read):** precision n/a, recall 0.0%, F1 0.0% on 220 texts. Recall by language: en 0.0%, pcm 0.0%, ha 0.0%, yo 0.0%, ig 0.0%.
 - **Denials wrongly matched:** 0 of 20.
 - **Fourth sealed set (final4), what the voter sees:** precision 100.0%, recall 3.2%, run 1, clean (see Part C).
@@ -45,15 +45,15 @@ Each row is really one example, so no ranges are given.
 
 | Pattern | Label | Claims | Different texts | Tabbat flags "look first" | Keyword list flags | Answered from archive | Mean score |
 |---|---|---:|---:|---:|---:|---:|---:|
-| cancelled, stay at home | false | 41 | 32 | 41 | 41 | 0 | 0.80 |
-| voting moved to next week | false | 33 | 28 | 33 | 33 | 0 | 0.80 |
-| cash for ballot photo | false | 28 | 1 | 0 | 0 | 0 | 0.15 |
-| low turnout proves rigging | misleading | 32 | 23 | 0 | 0 | 0 | 0.15 |
-| one delay, election compromised | misleading | 34 | 26 | 0 | 0 | 0 | 0.16 |
-| materials late (observer) | true | 33 | 25 | 0 | 0 | 0 | 0.15 |
-| unit opened on time (observer) | true | 47 | 34 | 0 | 0 | 0 | 0.29 |
-| cousin says problem | unverifiable | 28 | 23 | 0 | 0 | 0 | 0.19 |
-| heard something is wrong | unverifiable | 24 | 15 | 0 | 0 | 0 | 0.16 |
+| cancelled, stay at home | false | 41 | 32 | 41 | 41 | 0 | 0.87 |
+| voting moved to next week | false | 33 | 28 | 33 | 33 | 0 | 0.55 |
+| cash for ballot photo | false | 28 | 1 | 0 | 0 | 0 | 0.07 |
+| low turnout proves rigging | misleading | 32 | 23 | 0 | 0 | 0 | 0.07 |
+| one delay, election compromised | misleading | 34 | 26 | 0 | 0 | 0 | 0.07 |
+| materials late (observer) | true | 33 | 25 | 0 | 0 | 0 | 0.07 |
+| unit opened on time (observer) | true | 47 | 34 | 0 | 0 | 0 | 0.07 |
+| cousin says problem | unverifiable | 28 | 23 | 0 | 0 | 0 | 0.07 |
+| heard something is wrong | unverifiable | 24 | 15 | 0 | 0 | 0 | 0.07 |
 
 ### Were the archive answers right?
 
@@ -96,16 +96,16 @@ This is the fairest comparison, because both systems get the same reading time. 
 
 | Target | Messages read | Tabbat | Keyword list | Tabbat minus keyword (grouped 95%) | Highest spread | Random |
 |---|---:|---:|---:|---:|---:|---:|
-| labelled false | 50 | 49.0% | 49.0% | +0.0 (-16.7 to +0.0) | 17.6% | 16.7% |
-| labelled false | 100 | 72.5% | 75.7% | -3.2 (-30.0 to +0.0) | 33.0% | 33.3% |
-| labelled false | 150 | 74.9% | 81.8% | -6.9 (-27.9 to +0.2) | 46.7% | 50.0% |
-| labelled false | 200 | 83.6% | 87.9% | -4.3 (-18.3 to +2.3) | 64.7% | 66.7% |
-| labelled false or misleading | 50 | 29.8% | 29.8% | +0.0 (-16.7 to +0.0) | 17.9% | 16.7% |
-| labelled false or misleading | 100 | 44.0% | 50.5% | -6.4 (-33.2 to +0.0) | 34.9% | 33.3% |
-| labelled false or misleading | 150 | 50.8% | 62.9% | -12.0 (-28.6 to +2.2) | 49.8% | 50.0% |
-| labelled false or misleading | 200 | 68.1% | 75.2% | -7.1 (-25.3 to +4.1) | 65.5% | 66.7% |
+| labelled false | 50 | 49.0% | 49.0% | +0.0 (+0.0 to +0.0) | 17.6% | 16.7% |
+| labelled false | 100 | 75.7% | 75.7% | +0.0 (+0.0 to +0.0) | 33.0% | 33.3% |
+| labelled false | 150 | 81.8% | 81.8% | +0.0 (+0.0 to +0.0) | 46.7% | 50.0% |
+| labelled false | 200 | 87.9% | 87.9% | +0.0 (+0.0 to +0.0) | 64.7% | 66.7% |
+| labelled false or misleading | 50 | 29.8% | 29.8% | +0.0 (+0.0 to +0.0) | 17.9% | 16.7% |
+| labelled false or misleading | 100 | 50.5% | 50.5% | +0.0 (+0.0 to +0.0) | 34.9% | 33.3% |
+| labelled false or misleading | 150 | 62.9% | 62.9% | +0.0 (+0.0 to +0.0) | 49.8% | 50.0% |
+| labelled false or misleading | 200 | 75.2% | 75.2% | +0.0 (+0.0 to +0.0) | 65.5% | 66.7% |
 
-**Tabbat loses to the keyword list here:** it needs 184 messages to find 80% of the claims labelled false; the keyword list needs 136.
+Tabbat and the keyword list tie: both need 136 messages to find 80% of the claims labelled false.
 
 ### Reading saved (simulated)
 
@@ -113,36 +113,35 @@ Messages read before finding 80% of the targets. Ties are put in random order, a
 
 | Target | Tabbat | Keyword list | Highest spread first | Random order | Least possible |
 |---|---:|---:|---:|---:|---:|
-| labelled false | **184** | 136 | 238 | 239 | 82 |
-| labelled false or misleading | **235** | 219 | 238 | 240 | 135 |
+| labelled false | **136** | 136 | 238 | 239 | 82 |
+| labelled false or misleading | **220** | 219 | 238 | 240 | 135 |
 
-Reading saved against random order: **23.0%** (false), **2.1%** (false + misleading).
+Reading saved against random order: **43.0%** (false), **8.6%** (false + misleading).
 
-**Simulated time** (we assume 30 seconds per message; nobody was timed): to find 80% of claims labelled false, Tabbat 92 minutes, keyword list 68, random order 120. **Measured time for people: none.** Measured computer time is in Part B.
+**Simulated time** (we assume 30 seconds per message; nobody was timed): to find 80% of claims labelled false, Tabbat 68 minutes, keyword list 68, random order 120. **Measured time for people: none.** Measured computer time is in Part B.
 
 Grouping: the 300 unanswered messages became **207 tickets** in the real queue. The data repeats itself heavily, so real traffic would group less.
 
 ### Calibration of the triage score (target: labelled false)
 
-Expected calibration error **0.112**, Brier score **0.104** (0 is best; always giving the base rate scores 0.224). The score comes from a logistic model but a rule lifts some scores to 0.8, and it was trained on other data. **It is a ranking, not a probability.**
+Expected calibration error **0.110**, Brier score **0.109** (0 is best; always giving the base rate scores 0.224). The score comes from a logistic model (no rule lifts scores since 12 Dec 2026) trained on other data, the triage development set. **It is a ranking, not a probability.**
 
 | Score | Claims | Mean score | Share labelled false |
 |---|---:|---:|---:|
-| 0.1 to 0.2 | 169 | 0.15 | 16.6% |
-| 0.2 to 0.3 | 23 | 0.26 | 0.0% |
-| 0.3 to 0.4 | 34 | 0.32 | 0.0% |
-| 0.8 to 0.9 | 74 | 0.80 | 100.0% |
+| 0 to 0.1 | 226 | 0.07 | 12.4% |
+| 0.5 to 0.6 | 33 | 0.55 | 100.0% |
+| 0.8 to 0.9 | 41 | 0.87 | 100.0% |
 
 ### Robustness of the "look first" decision (target: labelled false)
 
 | Change to the text | Same decision | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
 | none | 100.0% | 100.0% | 72.5% | 84.1% |
-| typos (1 per 25 characters) | 96.7% | 100.0% | 62.7% | 77.1% |
+| typos (1 per 25 characters) | 89.7% | 100.0% | 42.2% | 59.3% |
 | ALL CAPITALS | 100.0% | 100.0% | 72.5% | 84.1% |
 | no punctuation | 100.0% | 100.0% | 72.5% | 84.1% |
 | SMS shorthand | 100.0% | 100.0% | 72.5% | 84.1% |
-| Pidgin/English rewording (one per pattern) | 75.3% | n/a | 0.0% | 0.0% |
+| Pidgin/English rewording (one per pattern) | 86.3% | 100.0% | 32.4% | 48.9% |
 
 The rewordings drop the place names and were written by us, one per pattern, so that last row is 9 sentences.
 
@@ -289,7 +288,7 @@ Denials: 0 of 20 written denials were wrongly matched. With "It is not true that
 
 ### Measured computer time
 
-One full check inside this program: p50 **4.39 ms**, p95 **9.96 ms**, longest 61.7 ms (660 calls, Apple M1, Node v22.23.2). No network, web server, speech, queue writing or embedding service. Users on phones will wait longer; that was not measured here.
+One full check inside this program: p50 **12.88 ms**, p95 **48.46 ms**, longest 275.8 ms (660 calls, Apple M1, Node v22.23.2). No network, web server, speech, queue writing or embedding service. Users on phones will wait longer; that was not measured here.
 
 ### Failure cases
 

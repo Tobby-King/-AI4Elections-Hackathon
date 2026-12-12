@@ -1,14 +1,23 @@
 # Tabbat
 
-**Tabbat checks whether an election message was really signed by the body it names.** If it cannot tell, it hands the message to a person.
+**Tabbat checks whether an election message was really signed by the body it names, and hands anything it cannot prove to a person.** Track 1 (Information Integrity), team 10x Brains. A prototype with invented data: not an INEC service. **[Live demo](https://tabbat-production.up.railway.app/check)** (invented data, no sign-in) · **[Demo video, 2:53](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4)** ([subtitles](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09))
 
-- **Track:** 1, Information Integrity (AI and Trustworthy Electoral Information)
-- **Team:** 10x Brains
+**Submission package, one click each:** [Live demo](https://tabbat-production.up.railway.app/check) · [Demo video](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [Problem statement](tabbat/docs/problem-statement.md) · [Methodology](tabbat/docs/methodology.md) · [Evaluation and evidence](tabbat/docs/evaluation-final4.md) · [Model card](tabbat/docs/model-card.md) · [Safety and limitations](tabbat/docs/safety-and-limitations.md) · [Datasheet](tabbat/docs/datasheet.md) · [Licence (MIT)](LICENSE) · [Full checklist](tabbat/docs/template-checklist.md)
+
+**Results (sealed sets, scored once).** Every test text is invented (written by AI, or made by a script from our invented notices), so real messages will do worse. Details and older runs: [Results](#results).
+
+| Sealed test | Result |
+|---|---|
+| [Altered notices](tabbat/docs/altered-notice-sealed.md) (12 Dec) | 0 of 717 tampered copies called official. Harmless forwarded copies wrongly called altered: 1.3% (14 of 1,103), 42.0% before the fix |
+| [Claim matching](tabbat/docs/evaluation-final3.md) (`final3`, `29fb335`) | Recall 68.0% (102 of 150), precision 98.1% (102 of 104) |
+| [What voters see](tabbat/docs/evaluation-final4.md) (`final4`, `ef81fe2`) | 6 verdicts in 320 texts, 6 right (100%, range 61–100%), recall 3.2%: the 45 AI-drafted fact-checks give no verdict until two people review them |
+| [Triage](tabbat/docs/evaluation-triage.md) (12 Dec) | 188 reads to find 80% of harmful messages; keyword list 331, random 334 |
+
+## About this entry
+
 - **Live demo:** https://tabbat-production.up.railway.app/check (public demo mode: invented data, no sign-in, staff tools closed. Tabbat's own self-hosted model and voices are on; paid services are off. [How it is hosted](tabbat/docs/railway-deploy.md))
 - **Demo video (2:53):** [watch or download](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [release page with subtitles](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09). Narration is a computer voice.
 - **App folder:** [`tabbat/`](tabbat/). Full guide: [tabbat/README.md](tabbat/README.md)
-
-**Submission package, one click each:** [Live demo](https://tabbat-production.up.railway.app/check) · [Demo video](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [Problem statement](tabbat/docs/problem-statement.md) · [Methodology](tabbat/docs/methodology.md) · [Evaluation and evidence](tabbat/docs/evaluation-final2.md) · [Model card](tabbat/docs/model-card.md) · [Safety and limitations](tabbat/docs/safety-and-limitations.md) · [Datasheet](tabbat/docs/datasheet.md) · [Licence (MIT)](LICENSE) · [Full checklist](tabbat/docs/template-checklist.md)
 
 > **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up. Do not use Tabbat for real voting decisions.
 
@@ -61,7 +70,7 @@ Then open http://localhost/check. To stop it: `docker compose -f docker-compose.
 
 ## Screenshots
 
-Invented demo data, not an INEC service. All 36 pictures, with captions and failure cases marked: [docs/screenshots/](tabbat/docs/screenshots/README.md).
+Invented demo data, not an INEC service. All 49 pictures, with captions and failure cases marked: [docs/screenshots/](tabbat/docs/screenshots/README.md).
 
 | A changed "INEC notice" is caught, with the changed words | The real notice is official |
 |---|---|
@@ -77,7 +86,7 @@ Invented demo data, not an INEC service. All 36 pictures, with captions and fail
 
 Release builds are pinned to the hosted demo's key, so they refuse another registry as in the middle picture. Debug builds are unpinned for local testing and trust the key the server sends.
 
-A known failure, shown on purpose: on 9 December the same "election postponed" rumour in Hausa was **not** matched and went to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)). Hausa recall on the second sealed set is still 15.6%.
+A known failure, shown on purpose: on 9 December the same "election postponed" rumour in Hausa was **not** matched and went to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)). Since the matcher changes of 11 December the live demo matches it (checked 12 December). Hausa recall was 15.6% on the second sealed set and 63.3% on the third ([evaluation-final3.md](tabbat/docs/evaluation-final3.md)).
 
 ## Submission package
 
@@ -85,7 +94,7 @@ A known failure, shown on purpose: on 9 December the same "election postponed" r
 |---|---|
 | Problem statement | [tabbat/docs/problem-statement.md](tabbat/docs/problem-statement.md) |
 | Methodology | [tabbat/docs/methodology.md](tabbat/docs/methodology.md) |
-| Evidence and evaluation (with metrics) | [Second sealed matching test](tabbat/docs/evaluation-final2.md) (the clean result), [first sealed test](tabbat/docs/evaluation-final.md), [evaluation report](tabbat/docs/evaluation-report.md), [claims tests](tabbat/docs/evaluation-claims.md), [edited notices test](tabbat/docs/altered-notice-test.md), [load test](tabbat/docs/load-test.md) |
+| Evidence and evaluation (with metrics) | Sealed, run once: [what the voter sees (`final4`)](tabbat/docs/evaluation-final4.md), [matching (`final3`)](tabbat/docs/evaluation-final3.md), [altered notices](tabbat/docs/altered-notice-sealed.md), [triage](tabbat/docs/evaluation-triage.md). Earlier: [second sealed matching test](tabbat/docs/evaluation-final2.md), [first sealed test](tabbat/docs/evaluation-final.md), [evaluation report](tabbat/docs/evaluation-report.md), [claims tests](tabbat/docs/evaluation-claims.md), [edited notices test](tabbat/docs/altered-notice-test.md), [load test](tabbat/docs/load-test.md) |
 | Test sets | [tabbat/scripts/eval-sets/](tabbat/scripts/eval-sets/) and [tabbat/scripts/eval-data.ts](tabbat/scripts/eval-data.ts). All synthetic (invented) |
 | Failure cases | [tabbat/docs/matching-errors.md](tabbat/docs/matching-errors.md), and "Main limits" in [tabbat/README.md](tabbat/README.md#main-limits) |
 | Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/README.md): 49 pictures of web, USSD/SMS, iPhone and Android, failure cases marked, including the [two-person rule and two-step sign-in](tabbat/docs/screenshots/README.md#staff-safety-two-person-rule-and-two-step-sign-in) on a local copy |
