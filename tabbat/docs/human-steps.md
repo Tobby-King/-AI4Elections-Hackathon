@@ -178,3 +178,16 @@ Prepared by the Triage workstream. The ranker was changed and scored once on a n
 | 3 | **Time real reviewers.** Reading time in the report is simulated (30 s a message). Ask two fact-checkers to work a shuffled queue of about 100 messages in Tabbat's order and in random order, and time them. | Fact-checking partner | No |
 | 4 | **A triage set written by people.** Both triage sets were written by AI from one guide, so they share a style. A set written by fact-checkers from real (anonymised) tip-line patterns would be a stronger test. | Fact-checking partner | No |
 | 5 | Re-run `npm run eval:claims` (Matching workstream owns it) so that `evaluation-claims.md` shows the new ranker on the organisers' claims; until then it still shows the old 184. `scripts/eval-triage-organisers.mts` gives the new figure (137, keyword list 137). | Matching workstream | No |
+
+## Related notice on "Not verified" answers (13 December 2026)
+
+Prepared by the Related notice workstream. A "Not verified" answer may now show the current signed notice on the same topic, as context ([related-notice.md](related-notice.md)). Nothing here was done for you.
+
+| # | Step | Who | Done |
+|---|---|---|---|
+| 1 | **Native-speaker check of the new strings.** `CONTEXT` in `src/lib/i18n.ts` (heading, note, short line) in Pidgin, Hausa, Yorùbá and Igbo is AI-drafted. Each must say plainly that this is *not* a verdict and does *not* call the message false. Then mark them reviewed in [language-review.md](language-review.md). | A speaker of each language | No |
+| 2 | **Check the topic words and the dev set.** The extra words in `src/lib/related-notice.ts` (date, open/close, collect, moved, local, other-election lists) and the 40 non-English rows of `scripts/eval-sets/related-dev.jsonl` are AI-drafted. | Same speakers | No |
+| 3 | **Re-judge the 77 shown dev cases.** Run `npx tsx scripts/eval-related.mts --list --set=dev3.jsonl,dev4.jsonl,validation.jsonl,triage-dev.jsonl` and mark each SHOWN line on topic or not. The 71/77 in the doc were judged by an AI assistant. | A fact-checker | No |
+| 4 | **Decide the local-claim policy.** Today a claim about one town that is not a state (e.g. "cancelled in Nnewi") can still get the national date notice (5 of 77 dev cases). Choose: keep it (labelled as context), or show nothing for any named place. | Team | No |
+| 5 | **Phone apps.** `/api/verify` returns `context`, but the iOS and Android answer cards do not show it yet. Add a card under "Not verified" with the same heading and note, then build and test in Xcode and Gradle. | iOS/Android owner | No |
+| 6 | **Demo rehearsal.** In beat 5 of [demo-script.md](demo-script.md), type the "postponed" rumour on the hosted demo after redeploy. Check that the context card appears with a **Current** pill, and that the SMS reply on `/phone` ends with the context line. | Presenter | No |
