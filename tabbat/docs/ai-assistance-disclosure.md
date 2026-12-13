@@ -19,3 +19,10 @@ There is also an experimental embedding model for catching reworded claims. It i
 ## AI tools used to build Tabbat
 
 AI coding tools (Claude Code with Claude Opus 5.5) helped write code, tests, documents and the demo video. The team chose what to build and approved every change. Commits made with it carry a `Co-Authored-By: Claude Opus 5.5` line in the git history.
+
+### The demo video (v4, 13 December 2026)
+
+- **Narration: a computer voice.** Tabbat's own Kokoro voice (open-weight text-to-speech, Apache-2.0), preset `af_heart`, the same voice the Check page uses to read answers aloud. Each line of the script was sent to the live demo's own `/api/tts` on 13 December 2026, with the team's approval. No outside voice service was used. It imitates no real person. Every line was checked against the script with Whisper, run locally. A team member may replace it with their own recorded voice.
+- **Tabbat reading aloud.** 3.4 seconds of the live demo reading its Pidgin answer aloud (the same Kokoro voice), recorded from the site.
+- **AI-assisted editing.** Claude Code wrote the scripts that recorded the screens and assembled the video, drafted the narration, and checked every number in it against this repo. A person on the team watches it and decides whether it is published.
+- **No AI-generated images or people.** The only people are stock silhouette illustrations from Pixabay, labelled "Illustration". App scenes are screen recordings of the real app.

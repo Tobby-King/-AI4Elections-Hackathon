@@ -17,6 +17,7 @@
 
 - **Live demo:** https://tabbat-production.up.railway.app/check (public demo mode: invented data, no sign-in, staff tools closed. Tabbat's own self-hosted model and voices are on; paid services are off. [How it is hosted](tabbat/docs/railway-deploy.md))
 - **Demo video (2:53):** [watch or download](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [release page with subtitles](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09). Narration is a computer voice.
+<!-- TODO(team): upload tabbat-v4.mp4 (with tabbat-v4.srt) to YouTube (unlisted is fine), then replace the "Demo video" link above, the one in "Submission package" below and the row in the package table with the YouTube link and the new length, and paste the same link into the submission form. -->
 - **App folder:** [`tabbat/`](tabbat/). Full guide: [tabbat/README.md](tabbat/README.md)
 
 > **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up. Do not use Tabbat for real voting decisions.
