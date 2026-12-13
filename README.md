@@ -28,7 +28,6 @@
   <sub><a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-v4/tabbat-v4.mp4">Download the video (2:48)</a> · <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-v4">video page with subtitles</a> · the voice is a computer voice</sub>
 </p>
 
-<!-- TODO(team): when tabbat-v4.mp4 is uploaded, replace the two video links above, the "Demo video" badge and the row in "Everything we were asked to hand in", and paste the same link into the submission form. -->
 
 ## Where to find things
 
