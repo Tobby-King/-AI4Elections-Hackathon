@@ -30,7 +30,7 @@ export const BASELINE_KEYWORDS = /\b(breaking|urgent|share|forward|cancelled|mov
 const re = (parts: string[]) => new RegExp(parts.join("|"));
 
 /** The date, day, time or place of voting has changed, or voting is off. */
-const LOGISTICS = re([
+export const LOGISTICS = re([
   "postpon", "reschedul", "\\bshift", "\\bmoved?\\b", "relocat", "new date", "\\bcancel", "suspend", "no longer hold", "will now hold", "now hold", "instead of",
   "don shift", "don cancel", "don move", "no go hold", "dem shift",
   "an dage", "\\bdage\\b", "an soke", "\\bsoke\\b", "an canza", "an daga", "\\bdaga zabe", "maimakon",
@@ -39,7 +39,7 @@ const LOGISTICS = re([
   "close (?:at|by)? ?12", "12 noon", "close 12", "karfe 12", "agogo mejila",
 ]);
 /** Tells people not to go, or to stay at home. */
-const STAY_AWAY = re([
+export const STAY_AWAY = re([
   "stay (?:at )?home", "stay indoors", "stay (?:at|for) house", "do not (?:go|come) out", "don'?t go", "dont go", "dnt go", "do not go", "don t go", "not go out",
   "not (?:come|go) out", "should not (?:go|come)", "keep away", "avoid (?:the )?polling", "no go out", "no comot", "no waste (?:una|your) time", "don'?t waste", "do not waste", "dont waste", "no need to (?:go|queue)", "make una no go", "no go there",
   "kada (?:ka|ku|a) (?:fita|je|tafi)", "zauna (?:a )?gida", "ku zauna", "ba zan fita", "kada ku bata", "bata lokaci",
