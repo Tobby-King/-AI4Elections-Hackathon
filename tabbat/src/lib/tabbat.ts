@@ -5,7 +5,7 @@
 import { ANY, safeCounts } from "./small-groups";
 import { generateEd25519, hmac, randomId, sha256Hex, shortCode, type KeyPair } from "./crypto";
 import { draftDebunk } from "./debunk";
-import { BIG_WORDS, LABELS, STRINGS, fill, formatDate } from "./i18n";
+import { BIG_WORDS, CONTEXT, LABELS, STRINGS, fill, formatDate } from "./i18n";
 import { DRAFT_REVIEWER, TEAM_REVIEW_PREFIX } from "./editor-review";
 import { identifyLanguage } from "./langid";
 import { DataError, MAX_MESSAGE, TooLongError, isBlank, ticketInput } from "./message";
@@ -26,6 +26,7 @@ import {
   type RegistryIndex,
   type SignRequest,
 } from "./registry";
+import { pickRelated } from "./related-notice";
 import { SEED_FACTCHECKS, SEED_ISSUERS, SEED_MESSAGES, SEED_X_POSTS } from "./seed-data";
 import { loadedPublicFactChecks } from "./factchecks-public";
 import { changedWords, wordDiff } from "./similarity";
@@ -670,6 +671,8 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
     step(3, L.tQueued, fill(item.copies === 1 ? L.tQueuedCopy : L.tQueuedCopies, { ticket, score: item.score.toFixed(2), n: String(item.copies) }));
   } else step(3, L.tPreview, fill(L.tRisk, { score: triage.score.toFixed(2) }));
   const body = fill(S.unverified.body, { ticket }) + claimNote;
+  // Context only: the verdict above is unchanged whatever this finds.
+  const context = relatedContext(core, lang, idx);
   return finish({
     outcome: "unverified",
     lang,
@@ -679,6 +682,7 @@ export async function verify(received: string, opts: VerifyOptions): Promise<Ver
     ticket,
     claimedIssuer: claimed,
     triage: { score: triage.score, reasons: triage.reasons },
+    ...(context ? { context } : {}),
     trace,
     disclaimer: S.disclaimer,
   });
@@ -863,6 +867,31 @@ export function relatedNotices(text: string, limit = 3): PublicMessage[] {
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)
     .map((x) => toPublic(x.m, idx));
+}
+
+/**
+ * For a "Not verified" answer: the current signed notices on the same topic as
+ * the message, from the named or likely issuer (related-notice.ts). Never an
+ * expired, superseded, withdrawn or not-yet-valid notice.
+ */
+export function relatedContext(text: string, lang: Lang, idx: RegistryIndex = index(), now = new Date()): VerifyResult["context"] {
+  const picks = pickRelated(text, lang, idx.messages.values(), idx.issuers, (m) => messageStatus(m, idx, now) === "current");
+  if (!picks.length) return undefined;
+  const notices = picks.map((p) => toPublic(p.message, idx, now)).filter((p) => p.status === "current");
+  return notices.length ? { topic: picks[0].topic, score: picks[0].score, notices } : undefined;
+}
+
+/** The context line for a short reply (SMS, WhatsApp, Telegram), or "" if there is none. */
+export function contextLine(r: VerifyResult): string {
+  const n = r.outcome === "unverified" ? r.context?.notices[0] : undefined;
+  if (!n || n.status !== "current") return "";
+  return `ℹ️ ${fill(CONTEXT[r.lang].short, { issuer: n.issuer.shortName, code: n.checkCode, until: formatDate(n.validUntil, r.lang) })}`;
+}
+
+/** A short reply with the context line added, only if the whole of both fits in `max`. The verdict is never cut for it. */
+export function withContext(r: VerifyResult, text: string, max: number): string {
+  const line = contextLine(r);
+  return line && text.length + 1 + line.length <= max ? `${text} ${line}` : text;
 }
 
 export function archiveHint(text: string) {

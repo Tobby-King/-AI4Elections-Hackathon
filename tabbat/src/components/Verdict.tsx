@@ -2,7 +2,7 @@
 
 import { Icon, type IconName } from "./Icon";
 import { CountUp, fmtDate } from "./ui";
-import { BIG_WORDS, LABELS, REVIEWED_LANGS, STRINGS, fill, nameText, reasonText, type BigWord, type Label } from "@/lib/i18n";
+import { BIG_WORDS, CONTEXT, LABELS, REVIEWED_LANGS, STRINGS, fill, nameText, reasonText, type BigWord, type Label } from "@/lib/i18n";
 import { identifyLanguage } from "@/lib/langid";
 import type { DiffOp } from "@/lib/similarity";
 import { LANG_NAMES, type Lang, type Outcome, type PublicMessage, type VerifyResult } from "@/lib/types";
@@ -258,6 +258,21 @@ export function VerdictCard({ r }: { r: VerifyResult }) {
               )}
             </div>
           </Fold>
+        )}
+
+        {r.outcome === "unverified" && r.context && r.context.notices.some((n) => n.status === "current") && (
+          <section className="vd-context" aria-labelledby="vd-context-h">
+            <h3 id="vd-context-h" className="subhead" lang={r.lang}>{CONTEXT[r.lang].heading}</h3>
+            <p className="footnote" lang={r.lang} style={{ margin: "4px 0 10px" }}>
+              {CONTEXT[r.lang].note}
+              {r.lang !== "en" && <span className="secondary"> ({L.draft})</span>}
+            </p>
+            {r.context.notices.filter((n) => n.status === "current").map((n) => (
+              <div key={n.messageId} style={{ marginBottom: 8 }}>
+                <NoticeCard m={n} lang={r.lang} />
+              </div>
+            ))}
+          </section>
         )}
 
         {r.triage && (
