@@ -177,7 +177,9 @@ More examples: [matching-errors.md](matching-errors.md), [evaluation-claims.md](
 
 **Threshold.** A fact-check is shown only if the similarity is high enough **and** a strict check agrees on subject, action, place and time. For the altered-notice check, the closest signed notice must score 0.5 or more before differences are shown.
 
-**On low confidence.** Tabbat gives **no verdict**. The voter sees "Not verified, sent to fact-checkers" and gets a ticket. If Tabbat is unsure of the language, it asks the user to choose. Triage scores only set reading order; they never decide anything.
+**On low confidence.** Tabbat gives **no verdict**. The voter sees "Not verified, sent to fact-checkers" and gets a ticket.
+
+On some topics the voter may also see the current signed notice on the same subject. The topics are election date or postponement, polling hours, PVC collection and polling-unit location. It is labelled as context, not a verdict, and is never an expired or withdrawn notice. A rule-based topic score must reach 2, a level chosen on dev data only. On the dev sets it appeared on 77 of 867 "Not verified" answers: 71 were judged on topic, 5 showed the national notice for a claim about one town, and 1 was off topic. See [related-notice.md](related-notice.md). If Tabbat is unsure of the language, it asks the user to choose. Triage scores only set reading order; they never decide anything.
 
 ## Human oversight
 
