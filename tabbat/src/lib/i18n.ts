@@ -896,6 +896,40 @@ const REASONS: Record<string, Partial<Record<Lang, string>>> = {
 
 export const reasonText = (reason: string, lang: Lang): string => REASONS[reason]?.[lang] ?? reason;
 
+/**
+ * Context shown under a "Not verified" answer: the current signed notice on the
+ * same topic (related-notice.ts). Never a verdict about the message.
+ * Added 13 December 2026. Pidgin, Hausa, Yorùbá and Igbo are AI-drafted and
+ * NOT yet checked by native speakers (docs/language-review.md).
+ */
+export const CONTEXT: Record<Lang, { heading: string; note: string; short: string }> = {
+  en: {
+    heading: "What the signed registry currently says on this topic",
+    note: "This does not say your message is false. Here is the official notice we hold on the same subject.",
+    short: "Context, not a verdict on your message: {issuer} signed notice {code} on this topic, valid until {until}. Send {code} to read it.",
+  },
+  pcm: {
+    heading: "Wetin the signed registry dey talk now about this matter",
+    note: "This one no mean say your message na lie. Na the official notice wey we get about the same matter be this.",
+    short: "No be verdict on your message, na context: {issuer} sign notice {code} about this matter, e valid reach {until}. Send {code} make you read am.",
+  },
+  ha: {
+    heading: "Abin da rajistar sanarwar da aka sa wa hannu ke faɗi yanzu kan wannan batu",
+    note: "Wannan ba ya nufin saƙonka ƙarya ne. Ga sanarwar hukuma da muke da ita kan wannan batu.",
+    short: "Ba hukunci kan saƙonka ba ne, ƙarin bayani ne: sanarwar {issuer} mai sa hannu {code} kan wannan batu, tana aiki har {until}. Aika {code} don karanta ta.",
+  },
+  yo: {
+    heading: "Ohun tí ìwé ìkéde tí a fọwọ́ sí ń sọ báyìí lórí ọ̀rọ̀ yìí",
+    note: "Èyí kò sọ pé irọ́ ni ìfiránṣẹ́ rẹ. Ìkéde àṣẹ tí a ní lórí ọ̀rọ̀ kan náà nìyí.",
+    short: "Kì í ṣe ìdájọ́ lórí ìfiránṣẹ́ rẹ, àlàyé ni: ìkéde {issuer} tí a fọwọ́ sí {code} lórí ọ̀rọ̀ yìí, ó wúlò títí {until}. Fi {code} ránṣẹ́ láti kà á.",
+  },
+  ig: {
+    heading: "Ihe ndekọ ọkwa e binyere aka na-ekwu ugbu a banyere okwu a",
+    note: "Nke a esighi na ozi gị bụ ụgha. Nke a bụ ọkwa nke ụlọ ọrụ anyị nwere banyere otu okwu ahụ.",
+    short: "Nke a abụghị mkpebi banyere ozi gị, ọ bụ nkọwa: ọkwa {issuer} e binyere aka {code} banyere okwu a, ọ dị irè ruo {until}. Ziga {code} ka ị gụọ ya.",
+  },
+};
+
 /** An issuer or fact-checker name, with the "(demo key)" or "(synthetic)" note in the voter's language. */
 export function nameText(name: string, lang: Lang): string {
   return name.replace("(demo key)", `(${LABELS[lang].demoKey})`).replace("(synthetic)", `(${LABELS[lang].synthetic})`);

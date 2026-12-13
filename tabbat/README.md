@@ -18,6 +18,8 @@ Judges: the [repository README](../README.md) lists every part of the submission
 
 Only a signature can say "official". Only a person can decide that a claim is false. A computer may match a new message to that person's earlier verdict.
 
+A "Not verified" answer about the election date, polling hours, PVC collection or a polling unit's location may also show **what the signed registry currently says on this topic**. This is the current signed notice from the named or likely issuer, with its check code and dates. It is context, not a verdict on the message ([related notice](docs/related-notice.md)).
+
 ## Try it
 
 You need Node.js 22.13 or newer (check with `node -v`). Older versions lack the built-in SQLite module the app uses. You do not need a database or a paid service.
@@ -114,6 +116,7 @@ Sources: [fourth sealed test](docs/evaluation-final4.md), [third sealed test](do
 - Keys are encrypted on the server, with the encryption key in the same server's settings (the path to a key store or KMS is in the [security check](docs/security-check.md#moving-the-encryption-key-off-the-server)).
 - Redaction is partial. About 300 common Nigerian names are removed, but names not on that list, names typed in lower case, street addresses, voter card numbers and some links and numbers get through ([name redaction](docs/name-redaction.md)).
 - It reads text, not images, sound or video.
+- The related-notice context appears on 8.9% of "Not verified" answers on the dev sets. A person (an AI assistant, not a native speaker) judged 71 of those 77 to be on topic. In 5 cases the national notice was shown for a claim about one town. It covers 4 topics only, and its cues are AI-drafted ([related notice](docs/related-notice.md)).
 
 More: [safety and limitations](docs/safety-and-limitations.md), [security check](docs/security-check.md), [accessibility check](docs/accessibility-check.md).
 

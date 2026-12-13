@@ -417,3 +417,18 @@ export function explainSlots(raw: string, id: string): string {
 
 /** Ids that have a slot signature. */
 export const SLOT_IDS: ReadonlySet<string> = new Set(SIGS.map((x) => x.id));
+
+/**
+ * True if the slot-prepared text (readSlots(raw).text) uses a word from any of
+ * these shared word lists. For topic cues outside matching (related-notice.ts);
+ * the slot check itself never calls it.
+ */
+export function usesWords(text: string, ...keys: string[]): boolean {
+  return keys.some((k) => new RegExp(wordsRe(k).source).test(text));
+}
+
+/** One shared word list as a global regular expression (a new object each call). */
+export function wordsRe(key: string): RegExp {
+  if (!W[key]) throw new Error(`unknown word list ${key}`);
+  return re(`{${key}}`);
+}

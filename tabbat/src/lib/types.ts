@@ -233,6 +233,11 @@ export interface VerifyResult {
   ticket?: string;
   claimedIssuer?: string;
   triage?: { score: number; reasons: string[] };
+  /**
+   * Only with "unverified" after claim matching: current signed notices on the
+   * same topic (related-notice.ts). Context, not a verdict about the message.
+   */
+  context?: { topic: string; score: number; notices: PublicMessage[] };
   trace: TraceStep[];
   disclaimer: string;
 }
