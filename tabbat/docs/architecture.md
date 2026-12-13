@@ -37,7 +37,7 @@ No owner per component is recorded. Until the team assigns one, both team member
 | Registry | Signs, chains and checks notices | `src/lib/registry.ts`, `crypto.ts` | Team |
 | Close-copy search | MinHash search and word differences | `src/lib/similarity.ts` | Team |
 | Claim matcher | TF-IDF search, then a strict meaning check; optional embedding service | `src/lib/matcher.ts`, `claim-check.ts`, `services/embeddings` | Team |
-| Triage (secondary helper) | Ranks the queue, two stages with reasons. Sealed set: 188 reads to find 80% of harmful messages, keyword list 331; ties the keyword list on the organisers' claims ([evaluation-triage.md](evaluation-triage.md)) | `src/lib/triage.ts`, `triage-data.ts` | Team |
+| Triage (secondary helper) | Ranks the queue, two stages with reasons. Sealed set: 188 reads to find 80% of harmful messages, 7-word English keyword list 331 (random 334, so a low bar); ties the keyword list on the organisers' claims ([evaluation-triage.md](evaluation-triage.md)) | `src/lib/triage.ts`, `triage-data.ts` | Team |
 | Languages | Detects the language; holds translated text | `src/lib/langid.ts`, `i18n.ts` | Team |
 | Channels | SMS, USSD, WhatsApp and X | `src/lib/channels.ts`, `whatsapp.ts`, `x-live.ts` | Team |
 | Drafting | Optional AI drafts; template otherwise | `src/lib/debunk.ts`, `src/lib/llm.ts` | Team |
