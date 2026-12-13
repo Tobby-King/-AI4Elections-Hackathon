@@ -9,6 +9,7 @@ All messages are **synthetic and AI-drafted**; no native speaker has reviewed th
 - Set: `triage-sealed.jsonl`, SHA-256 `15c6de1da68a22d931b25282dbf84bd7c2f509f2d7d0c0b0ce5bf8619c0c0833`. 440 messages, 420 in the main count (20 ambiguous left out), **116 harmful**, in English, Pidgin, Hausa, Yorùbá and Igbo.
 - The new ranker needs **188** reads to reach 80% of the harmful messages; the keyword list needs **331** (the 95% interval of the difference is below zero).
 - Before 12 Dec, Tabbat's ranker needed 264; random order needs 334.
+- The keyword list is 7 English words (breaking, urgent, share, forward, cancelled, moved, postponed; `BASELINE_KEYWORDS` in `src/lib/triage.ts`). On this multilingual set the 7-word English keyword list does about as well as random order (331 against 334 reads), so beating it is a low bar; on the organisers' English claims Tabbat only ties it.
 - Simulated reviewer time to reach 80% of the harmful messages: new ranker 94 min, keyword list 165 min, random 167 min.
 
 ## Reads to find 50%, 80% and 90% of the harmful messages
@@ -19,7 +20,7 @@ Mean over 200 random orders of tied scores. 95% intervals resample whole familie
 |---|---:|---:|---:|
 | Tabbat, new ranker | 73 (56 to 88) | 188 (117 to 242) | 274 (225 to 313) |
 | Tabbat, ranker before 12 Dec | 111 (86 to 143) | 264 (211 to 316) | 342 (295 to 373) |
-| Keyword list (judge's baseline) | 200 (169 to 238) | 331 (299 to 368) | 377 (346 to 405) |
+| 7-word English keyword list | 200 (169 to 238) | 331 (299 to 368) | 377 (346 to 405) |
 | Random order | 207 (175 to 244) | 334 (302 to 368) | 378 (348 to 407) |
 | Least possible | 58 | 93 | 105 |
 
@@ -81,7 +82,7 @@ Added by hand from `npx tsx scripts/eval-triage-organisers.mts` (writes `evaluat
 | labelled false | 137 | 184 | 137 | 240 |
 | labelled false or misleading | 220 | 235 | 220 | 241 |
 
-The new ranker no longer loses to the keyword list here, but it only ties it. `evaluation-claims.md` will show this once `npm run eval:claims` is re-run; until then it still shows the old ranker (184).
+The new ranker no longer loses to the keyword list here, but it only ties it. `evaluation-claims.md` was re-run on 12 Dec and shows the same tie (136 reads each; it breaks ties another way).
 
 ## What this does and does not show
 
