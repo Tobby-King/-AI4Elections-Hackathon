@@ -154,7 +154,7 @@ Recall on the newest sealed set rose to 68%, and reworded and chat-style claims 
 | Rumour in a weak language missed | On the third sealed test, Yorùbá recall was 53.3% and Hausa and Igbo 63.3%, against 86.7% for Pidgin. (Previous run: Yorùbá 7.8%, Igbo 12.5%) | Speakers of those languages get fewer quick answers | Yorùbá and Igbo speakers |
 | Typo hides a rumour | With scripted typos, recall fell from 68.0% to 39.3% ("Robustness" in evaluation-final3.md; previous run 15.6% to 2.1%) | Fewer quick answers | Voters |
 | **False positive:** a genuine notice called altered | A harmless change, such as a different date format, is flagged | The voter may distrust a real notice | Voters and issuers |
-| **False positive:** an edited notice called "official" | A full stop after a time, brackets, colons or quote marks changed | The voter may act on a changed notice | Voters |
+| **False positive:** an edited notice called "official" | A full stop added after a time, or a colon added after a word (brackets and quote marks are caught since 12 Dec) | The voter may act on a changed notice | Voters |
 | Wrong fact-check matched | A claim turned the other way matched to the fact-check about the original claim: 2 of 90 should-not-match texts in the third sealed test (both polarity flips), 1 in the second and 3 in the first on the new code. The older held-out set has 2 denials matched | A true message could look false | Honest speakers and voters |
 | Triage ranks a harmful item low | A cash-for-ballot claim scored 0.15 and was not marked "look first" | Harm spreads before a person reads it | Voters |
 

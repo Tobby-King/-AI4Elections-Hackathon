@@ -77,7 +77,7 @@ Claim matching was re-run on 11 December 2026. The headline is the third sealed 
 | **Triage, sealed set (run once, 12 Dec; 420 AI-drafted messages, 5 languages, 116 harmful)** | 188 reads to find 80% of harmful messages; keyword list 331, random 334, ranker before 12 Dec 264. Reading time simulated | [evaluation-triage.md](evaluation-triage.md) |
 | Triage, our older messages | 27 messages read instead of 48 to find 80% of harmful ones. Our own invented set, which favours it; not a strength | evaluation-report.md, section 4 |
 
-**Our own check, 3 December 2026.** We called `verify()` with throwaway data. Three edits that used to pass as official now return "altered". Comma and full stop edits that first passed are now caught too (`tests/punctuation.test.ts`). A full stop after a time, brackets, colons and quote marks are still ignored.
+**Our own check, 3 December 2026.** We called `verify()` with throwaway data. Three edits that used to pass as official now return "altered". Comma and full stop edits that first passed are now caught too (`tests/punctuation.test.ts`). A full stop after a time, brackets, colons and quote marks were still ignored then. Re-checked 12 December 2026: brackets and quote marks added around a date or a word are now caught as altered; a full stop after a time and a colon added after a word are still ignored.
 
 ## 5. Limits of the method
 

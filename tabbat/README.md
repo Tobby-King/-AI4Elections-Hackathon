@@ -35,7 +35,7 @@ npm test       # automatic checks
 npm run eval   # rebuild the main evaluation reports
 ```
 
-`npm run reset` deletes your local demo data. We have checked the code on macOS only, not on Windows or Linux.
+`npm run reset` deletes your local demo data. We develop on macOS. On every push and pull request that changes the app, CI runs the tests, typecheck, build and a Docker image build on Ubuntu Linux ([tabbat-ci.yml](../.github/workflows/tabbat-ci.yml)). Windows has not been checked.
 
 ## Screens
 
@@ -107,7 +107,7 @@ Sources: [fourth sealed test](docs/evaluation-final4.md), [third sealed test](do
 ## Main limits
 
 - Matching: on the third sealed test the matcher found 68% of claims, with 98% precision. But the test, the development sets and the archive were all AI-drafted, so real WhatsApp text will do worse. For the first 8 fact-checks, reworded and chat-style claims are still mostly missed. Voters see verdicts only from those 8 reviewed fact-checks: 3.2% recall and 0 wrong on the fourth sealed test. A wrong match could make a true correction look false, so new fact-checks give verdicts only after a person reviews them.
-- "0 of 4,470" does not prove every edit is caught. A full stop after a time, brackets, colons and quote marks are still ignored.
+- "0 of 4,470" does not prove every edit is caught. A full stop after a time and a colon added after a word are still ignored. Brackets or quote marks added around a date or a word are now caught as altered (checked on 12 December 2026 against every signed seed notice, and on the live demo).
 - The Pidgin, Hausa, Yorùbá and Igbo text the app shows was drafted with AI. On 10 December 2026 native speakers (names withheld) checked every row of the [review sheets](docs/language-review.md) and found it correct. The test texts were AI-drafted and were not part of that review.
 - No test by a voter, fact-checker or outside security expert is recorded.
 - Staff safety is built but must be switched on. The two-person rule (one person proposes a verdict, AI draft or registry change, a different person approves; the proposer's own approval is refused by the server) is on when `NODE_ENV=production` and off on a local copy unless `TABBAT_TWO_PERSON_RULE=true`. Two-step sign-in (authenticator code or recovery code) is optional unless `TABBAT_REQUIRE_2FA=true`. One person holding two accounts defeats the two-person rule. There are no hardware keys, and people cannot change their own password. The public demo has no staff sign-in, so judges cannot try either there: see the [screenshots](docs/screenshots/README.md#staff-safety-two-person-rule-and-two-step-sign-in) and the "How staff safety works" panel on `/transparency`.
