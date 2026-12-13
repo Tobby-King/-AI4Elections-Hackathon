@@ -143,6 +143,8 @@ Core checks work without generative AI. Optional AI can write drafts, and a pers
 
 Hosted demo: https://tabbat-production.up.railway.app/check ([how it is hosted](docs/railway-deploy.md)). Demo video (2:53): [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4), with subtitles on the [release page](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09).
 
+<!-- TODO(team): replace the demo video link above with the YouTube link of tabbat-v4.mp4 and its length. -->
+
 ## Team and licence
 
 10x Brains: Jhmeel Mikail (team lead, AI/ML) and Oluwatobi Olatunji (research, evaluation and languages).
