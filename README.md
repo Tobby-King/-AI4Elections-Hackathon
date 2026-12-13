@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://tabbat-production.up.railway.app/check"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-open_the_checker-c6ff3d?style=for-the-badge&labelColor=0a0a0b"></a>
-  <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09"><img alt="Demo video 2:53" src="https://img.shields.io/badge/Demo_video-2:53-c6ff3d?style=for-the-badge&labelColor=0a0a0b"></a>
+  <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-v4"><img alt="Demo video 2:48" src="https://img.shields.io/badge/Demo_video-2:48-c6ff3d?style=for-the-badge&labelColor=0a0a0b"></a>
   <a href="docs/01_technical_briefs/track1_information_integrity.md"><img alt="Track 1: Information Integrity" src="https://img.shields.io/badge/Track_1-Information_Integrity-4e6e00?style=for-the-badge&labelColor=0a0a0b"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/Licence-MIT-4e6e00?style=for-the-badge&labelColor=0a0a0b"></a>
   <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/actions/workflows/tabbat-ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Tobby-King/-AI4Elections-Hackathon/tabbat-ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=0a0a0b"></a>
@@ -21,11 +21,11 @@
 ## ▶ Watch the demo
 
 <p align="center">
-  <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4">
-    <img src=".github/readme/video-poster.jpg" alt="Play the 2 minute 53 second Tabbat demo video" width="820">
+  <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-v4/tabbat-v4.mp4">
+    <img src=".github/readme/video-poster.jpg" alt="Play the 2 minute 48 second Tabbat demo video" width="820">
   </a>
   <br>
-  <sub><a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4">Play or download the video (2:53)</a> · <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09">video page with subtitles</a> · the voice is a computer voice</sub>
+  <sub><a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-v4/tabbat-v4.mp4">Download the video (2:48)</a> · <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-v4">video page with subtitles</a> · the voice is a computer voice</sub>
 </p>
 
 <!-- TODO(team): when tabbat-v4.mp4 is uploaded, replace the two video links above, the "Demo video" badge and the row in "Everything we were asked to hand in", and paste the same link into the submission form. -->
@@ -44,7 +44,7 @@
 | Safety, privacy and careful use of AI | [Safety and limits](tabbat/docs/safety-and-limitations.md), [threats](tabbat/docs/threat-model.md), [security check](tabbat/docs/security-check.md) | [Keeping it safe](#keeping-it-safe) · [Rules we follow](#rules-we-follow) |
 | Languages and access | [Language review](tabbat/docs/language-review.md), [accessibility check](tabbat/docs/accessibility-check.md) | [Who can use it](#who-can-use-it) |
 | Can it grow? | [Load test](tabbat/docs/load-test.md), [growth and cost](tabbat/docs/growth-cost-pilot.md) | [Can it grow?](#can-it-grow) |
-| Demo and documents | [Video](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4), [49 screenshots](tabbat/docs/screenshots/README.md) | [Everything we were asked to hand in](#everything-we-were-asked-to-hand-in) · [Screenshots](#screenshots) · [Run it yourself](#run-it-yourself) |
+| Demo and documents | [Video](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-v4/tabbat-v4.mp4), [49 screenshots](tabbat/docs/screenshots/README.md) | [Everything we were asked to hand in](#everything-we-were-asked-to-hand-in) · [Screenshots](#screenshots) · [Run it yourself](#run-it-yourself) |
 
 **Also:** [What it can't do yet](#what-it-cant-do-yet) · [How we used AI](#how-we-used-ai) · [Team](#team-and-licences) · [Full app guide](tabbat/README.md) · [Answers to hard questions](tabbat/docs/demo-day-kit.md)
 
@@ -70,7 +70,7 @@
 | `SAFETY_AND_LIMITATIONS.md` | [safety-and-limitations.md](tabbat/docs/safety-and-limitations.md), signed 11 December 2026 |
 | `DATASHEET.md` | [datasheet.md](tabbat/docs/datasheet.md) |
 | `ARCHITECTURE.md` and API | [architecture.md](tabbat/docs/architecture.md), [api.md](tabbat/docs/api.md) |
-| Demo video (3 minutes or less) | [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4), 2:53 |
+| Demo video (3 minutes or less) | [tabbat-v4.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-v4/tabbat-v4.mp4), 2:48 |
 | How we used AI | [ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) |
 | The organisers' checklist | [template-checklist.md](tabbat/docs/template-checklist.md) |
 
