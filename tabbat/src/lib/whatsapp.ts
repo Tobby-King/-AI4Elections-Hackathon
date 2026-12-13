@@ -14,7 +14,7 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import { safeEqual } from "./crypto";
 import { problemReply } from "./channels";
 import { takeToken } from "./http";
-import { LABELS, STRINGS, fill, nameText } from "./i18n";
+import { CONTEXT, LABELS, STRINGS, fill, formatDate, nameText } from "./i18n";
 import { isBlank, parseTicket } from "./message";
 import { changedWords } from "./similarity";
 import * as T from "./tabbat";
@@ -68,6 +68,9 @@ export function formatReply(r: VerifyResult): string {
     if (r.factCheck.source.url?.startsWith("https://")) lines.push(r.factCheck.source.url);
   }
   if (r.outcome === "verified" && r.message) lines.push("", `_${fill(L.waEntry, { code: r.message.checkCode, n: String(r.message.seq) })}_`);
+  // Context, not a verdict: the current signed notice on the same topic (related-notice.ts).
+  const n = r.outcome === "unverified" ? r.context?.notices.find((x) => x.status === "current") : undefined;
+  if (n) lines.push("", `*${CONTEXT[r.lang].heading}*`, `_${CONTEXT[r.lang].note}_`, fill(CONTEXT[r.lang].short, { issuer: n.issuer.shortName, code: n.checkCode, until: formatDate(n.validUntil, r.lang) }), `${n.title}: ${n.text}`);
   lines.push("", `_${STRINGS[r.lang].disclaimer}_`);
   const out = lines.join("\n");
   return out.length <= MAX ? out : `${out.slice(0, MAX - 1)}…`;

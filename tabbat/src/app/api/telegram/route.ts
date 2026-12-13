@@ -21,7 +21,7 @@ let lastIds: number[] = [];
 /** The short answer, with a fact-check's link kept at the end. */
 async function shortAnswer(text: string): Promise<string> {
   const r = await T.verify(text, { channel: "telegram" });
-  return T.withSourceLink(r, r.short, 4000);
+  return T.withContext(r, T.withSourceLink(r, r.short, 4000), 4000);
 }
 
 async function answer(text: string): Promise<string> {
