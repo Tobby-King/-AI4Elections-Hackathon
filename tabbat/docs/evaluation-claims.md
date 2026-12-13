@@ -65,9 +65,7 @@ Each row is really one example, so no ranges are given.
 | low turnout proves rigging | fc-low-turnout-rigged | 32 | Yes: the fact-check written for this pattern | Turnout was low in Kaduna LGA-1, this proves the whole process is rigged. |
 | one delay, election compromised | fc-one-delay-compromised | 34 | Yes: the fact-check written for this pattern | One delayed delivery in Plateau LGA-2 means the entire election is compromised. |
 
-We judged this ourselves. Of 159 archive answers, **0 were close and 159 were wrong**. 0 of the 159 landed on claims the organisers label false, but that does not make the explanation right. Match precision here is 0.0% if we accept close matches and **0%** if we are strict.
-
-The archive's "postponed" fact-check is about the *presidential* election. "Voting has been moved to next week in <one LGA>" is a narrower claim. A match is close in topic, but it is not proof about that LGA.
+We judged this ourselves. Of 159 archive answers, **159 matched the fact-check written for that pattern, 0 were close and 0 were wrong**. 0 of the 159 landed on claims the organisers label false. Match precision here is 100.0% if we are strict and 100.0% if we accept close matches. **This is coverage, not skill:** those fact-checks were written after reading these patterns.
 
 ### Triage: precision and recall (score ≥ 0.5)
 
