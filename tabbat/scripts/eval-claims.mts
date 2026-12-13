@@ -309,9 +309,7 @@ ${perPattern.map((p) => `| ${p.name} | ${p.label} | ${p.n} | ${p.distinct} | ${p
 |---|---|---:|---|---|
 ${matchPairs.map((m) => `| ${m.pattern} | ${m.fc} | ${m.n} | ${m.same} | ${m.example} |`).join("\n")}
 
-We judged this ourselves. Of ${answered} archive answers, **${closeMatches} were close and ${answered - closeMatches} were wrong**. ${outcomes[3].by[1]} of the ${answered} landed on claims the organisers label false, but that does not make the explanation right. Match precision here is ${pct(closeMatches / answered)} if we accept close matches and ${answered ? "**0%**" : "n/a"} if we are strict.
-
-The archive's "postponed" fact-check is about the *presidential* election. "Voting has been moved to next week in <one LGA>" is a narrower claim. A match is close in topic, but it is not proof about that LGA.
+We judged this ourselves. Of ${answered} archive answers, **${rightMatches} matched the fact-check written for that pattern, ${closeMatches} were close and ${answered - rightMatches - closeMatches} were wrong**. ${outcomes[3].by[1]} of the ${answered} landed on claims the organisers label false. Match precision here is ${answered ? pct(rightMatches / answered) : "n/a"} if we are strict and ${answered ? pct((rightMatches + closeMatches) / answered) : "n/a"} if we accept close matches. **This is coverage, not skill:** those fact-checks were written after reading these patterns.${closeMatches ? `\n\nThe archive's "postponed" fact-check is about the *presidential* election. "Voting has been moved to next week in <one LGA>" is a narrower claim. A match is close in topic, but it is not proof about that LGA.` : ""}
 
 ### Triage: precision and recall (score ≥ 0.5)
 
