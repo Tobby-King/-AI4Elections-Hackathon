@@ -1,65 +1,262 @@
-# Tabbat
+<p align="center">
+  <img src=".github/readme/banner.png" alt="Tabbat: Did INEC really send this? Tabbat checks the signature on an election message before you forward it. If it cannot tell, a person decides." width="100%">
+</p>
 
-**Tabbat checks whether an election message was really signed by the body it names, and hands anything it cannot prove to a person.** Track 1 (Information Integrity), team 10x Brains. A prototype with invented data: not an INEC service. **[Live demo](https://tabbat-production.up.railway.app/check)** (invented data, no sign-in) · **[Demo video, 2:53](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4)** ([subtitles](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09))
+<p align="center">
+  <a href="https://tabbat-production.up.railway.app/check"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-open_the_checker-c6ff3d?style=for-the-badge&labelColor=0a0a0b"></a>
+  <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09"><img alt="Demo video 2:53" src="https://img.shields.io/badge/Demo_video-2:53-c6ff3d?style=for-the-badge&labelColor=0a0a0b"></a>
+  <a href="docs/01_technical_briefs/track1_information_integrity.md"><img alt="Track 1: Information Integrity" src="https://img.shields.io/badge/Track_1-Information_Integrity-4e6e00?style=for-the-badge&labelColor=0a0a0b"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/Licence-MIT-4e6e00?style=for-the-badge&labelColor=0a0a0b"></a>
+  <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/actions/workflows/tabbat-ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Tobby-King/-AI4Elections-Hackathon/tabbat-ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=0a0a0b"></a>
+</p>
 
-**Submission package, one click each:** [Live demo](https://tabbat-production.up.railway.app/check) · [Demo video](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [Problem statement](tabbat/docs/problem-statement.md) · [Methodology](tabbat/docs/methodology.md) · [Evaluation and evidence](tabbat/docs/evaluation-final4.md) · [Model card](tabbat/docs/model-card.md) · [Safety and limitations](tabbat/docs/safety-and-limitations.md) · [Datasheet](tabbat/docs/datasheet.md) · [Licence (MIT)](LICENSE) · [Full checklist](tabbat/docs/template-checklist.md)
+<p align="center">
+  <b>#AI4Elections Hackathon 2026</b> · Track 1, Information Integrity · Team <b>10x Brains</b><br>
+  <sub>The name comes from the Hausa <i>tabbata</i>: "to be certain".</sub>
+</p>
 
-**Results (sealed sets, scored once).** Every test text is invented (written by AI, or made by a script from our invented notices), so real messages will do worse. Details and older runs: [Results](#results).
+> [!IMPORTANT]
+> **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up. The signing keys are demo keys: no real body signs notices with Tabbat yet. Do not use Tabbat for real voting decisions.
 
-| Sealed test | Result |
-|---|---|
-| [Altered notices](tabbat/docs/altered-notice-sealed.md) (12 Dec) | 0 of 717 tampered copies called official. Harmless forwarded copies wrongly called altered: 1.3% (14 of 1,103). Before the fix 42.0% (463) were not called official, 458 of them called altered |
-| [Claim matching](tabbat/docs/evaluation-final3.md) (`final3`, `29fb335`) | Recall 68.0% (102 of 150), precision 98.1% (102 of 104) |
-| [What voters see](tabbat/docs/evaluation-final4.md) (`final4`, `ef81fe2`) | 6 verdicts in 320 texts, 6 right (100%, range 61–100%), recall 3.2%: the 45 AI-drafted fact-checks give no verdict until two people review them |
-| [Triage](tabbat/docs/evaluation-triage.md) (12 Dec) | 188 reads to find 80% of harmful messages; 7-word English keyword list 331, random 334. That list is about as good as random here, so beating it is a low bar; on the organisers' English claims Tabbat only ties it |
+## ▶ Watch the demo
 
-## About this entry
+<p align="center">
+  <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4">
+    <img src=".github/readme/video-poster.jpg" alt="Play the 2 minute 53 second Tabbat demo video" width="820">
+  </a>
+  <br>
+  <sub><a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4">Play or download the video (MP4, 2:53)</a> · <a href="https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09">release page with subtitles</a> · narration is a computer voice</sub>
+</p>
 
-- **Live demo:** https://tabbat-production.up.railway.app/check (public demo mode: invented data, no sign-in, staff tools closed. Tabbat's own self-hosted model and voices are on; paid services are off. [How it is hosted](tabbat/docs/railway-deploy.md))
-- **Demo video (2:53):** [watch or download](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) · [release page with subtitles](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09). Narration is a computer voice.
-<!-- TODO(team): upload tabbat-v4.mp4 (with tabbat-v4.srt) to YouTube (unlisted is fine), then replace the "Demo video" link above, the one in "Submission package" below and the row in the package table with the YouTube link and the new length, and paste the same link into the submission form. -->
-- **App folder:** [`tabbat/`](tabbat/). Full guide: [tabbat/README.md](tabbat/README.md)
+<!-- TODO(team): when tabbat-v4.mp4 is uploaded, replace the two video links above, the "Demo video" badge and the package table row, and paste the same link into the submission form. -->
 
-> **Prototype with invented data.** Tabbat is not an INEC service, and INEC has not endorsed it. The demo's election date, 20 February 2027, is made up. Do not use Tabbat for real voting decisions.
+## Judges' guide
 
-## What sets Tabbat apart
+Every scoring criterion, and where to find the evidence for it. Click a row to open it.
 
-- **It checks signatures.** Issuers sign each notice with Ed25519 and add it to a public, hash-chained registry ([`src/lib/registry.ts`](tabbat/src/lib/registry.ts)). Anyone, including the phone apps, can check the whole list again. (A signature is a code that only the real sender can make, and that anyone can check.) The keys are demo keys: no real issuer signs notices yet.
-- **Native iPhone and Android apps.** The phone apps check the signatures on the device itself. Release builds are pinned to the hosted demo's registry key and open that demo by default, so they refuse any other registry. Debug builds are unpinned, for testing against a local server. Another operator re-pins with [`scripts/pin-operator-key.mts`](tabbat/scripts/pin-operator-key.mts). See [iPhone](tabbat/ios/README.md) and [Android](tabbat/android/README.md).
-- **Feature phones too.** People without smartphones can check by USSD and SMS. In this prototype these run in a simulator at `/phone`, and through test webhooks.
-- **A person decides when it is unsure.** Tabbat never calls a claim false on its own. If there is no signature and no earlier fact-check, it says "not verified" and opens a ticket for a person.
+<details open>
+<summary><b>📋 Contents, by scoring criterion</b></summary>
+
+<br>
+
+| Weight | Criterion | Start here | Section |
+|---:|---|---|---|
+| 25% | Technical functionality and innovation | [Live checker](https://tabbat-production.up.railway.app/check), [architecture](tabbat/docs/architecture.md), [registry code](tabbat/src/lib/registry.ts) | [What it does](#what-it-does) · [How it works](#how-it-works) · [Results](#results) |
+| 20% | Electoral relevance and practical usefulness | [Problem statement](tabbat/docs/problem-statement.md), [Track 1 fit](tabbat/docs/template-checklist.md) | [Why it matters](#why-it-matters) |
+| 20% | Cybersecurity, privacy and responsible AI | [Safety and limitations](tabbat/docs/safety-and-limitations.md), [threat model](tabbat/docs/threat-model.md), [security check](tabbat/docs/security-check.md) | [Security and responsible AI](#security-privacy-and-responsible-ai) · [Rules we follow](#rules-we-follow) |
+| 15% | Inclusion and multilingual | [Language review](tabbat/docs/language-review.md), [accessibility check](tabbat/docs/accessibility-check.md) | [Who can use it](#inclusion-languages-and-channels) |
+| 15% | Scalability and feasibility | [Load test](tabbat/docs/load-test.md), [growth and cost](tabbat/docs/growth-cost-pilot.md), [hosting](tabbat/docs/railway-deploy.md) | [Scale and rollout](#scalability-and-feasibility) |
+| 5% | Demonstration and documentation | [Video](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4), [49 screenshots](tabbat/docs/screenshots/README.md) | [Submission package](#submission-package) · [Screenshots](#screenshots) · [Run it](#run-it) |
+
+**Also:** [Main limits](#main-limits) · [AI use](#ai-use) · [Team](#team-and-licences) · [Full app guide](tabbat/README.md) · [Answers to hard questions](tabbat/docs/demo-day-kit.md)
+
+</details>
+
+<details>
+<summary><b>✅ Required submission package: every item, one click each</b></summary>
+
+<br>
+
+<a id="submission-package"></a>
+
+| Item | Status | Where |
+|---|---|---|
+| Working prototype | ✅ Live, no sign-in | [tabbat-production.up.railway.app/check](https://tabbat-production.up.railway.app/check), or [run it locally](#run-it) |
+| Public fork, open licence | ✅ MIT | [LICENSE](LICENSE), [NOTICE](NOTICE) |
+| Problem statement (1 page) | ✅ | [problem-statement.md](tabbat/docs/problem-statement.md) |
+| Methodology | ✅ | [methodology.md](tabbat/docs/methodology.md) |
+| Evidence: metrics and test sets | ✅ Sealed sets, run once | [Results](#results), [fourth sealed test](tabbat/docs/evaluation-final4.md), [third sealed test](tabbat/docs/evaluation-final3.md), [altered notices, sealed](tabbat/docs/altered-notice-sealed.md), [triage, sealed](tabbat/docs/evaluation-triage.md), [test sets](tabbat/scripts/eval-sets/) |
+| Evidence: screenshots | ✅ 49 pictures | [screenshots/](tabbat/docs/screenshots/README.md) |
+| Evidence: failure cases | ✅ | [matching-errors.md](tabbat/docs/matching-errors.md), [Main limits](#main-limits) |
+| `MODEL_CARD.md` | ✅ | [model-card.md](tabbat/docs/model-card.md) |
+| `SAFETY_AND_LIMITATIONS.md` | ✅ Signed 11 Dec 2026 | [safety-and-limitations.md](tabbat/docs/safety-and-limitations.md) |
+| `DATASHEET.md` | ✅ | [datasheet.md](tabbat/docs/datasheet.md) |
+| `ARCHITECTURE.md` and API | ✅ | [architecture.md](tabbat/docs/architecture.md), [api.md](tabbat/docs/api.md) |
+| Demo video (3 min or less) | ✅ 2:53 | [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) |
+| AI use declared | ✅ | [ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md) |
+| Template checklist | ✅ | [template-checklist.md](tabbat/docs/template-checklist.md) |
+
+</details>
+
+---
+
+## What it does
+
+A forwarded message says *"INEC has moved the election to next week."* Is it real? Tabbat answers in three steps:
+
+| | Question | Answer |
+|:---:|---|---|
+| **1** | **Was this message signed** by the body it names? | 🟢 **Official** · 🔴 **Altered**, with the changed words shown · 🟠 **Outdated**, with the newer notice |
+| **2** | **Has a person already fact-checked** this claim? | 🟣 **Fact-checked**: the published fact-check and its source |
+| **3** | **Neither?** | ⚪ **In review** ("Not verified, sent to fact-checkers"): no guess, a ticket for a person, and any current signed notice on the same topic |
+
+**Only a signature can say "official". Only a person can decide that a claim is false.** The AI never calls a claim false on its own.
+
+### What sets Tabbat apart
+
+- **It checks signatures, not vibes.** Issuers sign each notice with Ed25519 and add it to a public, hash-chained registry ([`registry.ts`](tabbat/src/lib/registry.ts)). Anyone, including the phone apps, can re-check the whole list. (A signature is a code that only the real sender can make and that anyone can check.)
+- **It catches altered copies.** A forwarded notice with one changed date or place is matched to its signed original and shown as **altered**, with the changed words highlighted.
+- **Phone apps check on the device.** The iPhone and Android apps check the signatures themselves, and their release builds are pinned to the hosted demo's registry key, so they refuse any other registry. They also keep a signed copy of the registry, so they can say official, altered or outdated with no connection (English only, no fact-checks or tickets; the first check needs a connection). See [iPhone](tabbat/ios/README.md) and [Android](tabbat/android/README.md).
+- **Basic phones too.** People without smartphones can check by USSD (a demo code, `*347*82#`; no real USSD code has been obtained) and SMS, in five languages. In this prototype these run in a simulator at [`/phone`](https://tabbat-production.up.railway.app/phone) and through test webhooks.
+- **When unsure, a person decides.** No signature and no earlier fact-check means "In review": not verified, and a ticket for a fact-checker.
+- **Results are public, weak spots included.** The [`/transparency`](https://tabbat-production.up.railway.app/transparency) page shows the headline results (what voters see on `final4`, triage, the organisers' claims), including the weak ones. Every number below is in the linked reports.
 
 ## How it works
 
-1. **Was this message signed?** Tabbat looks for the notice in a signed list (the registry). The answer is official, altered or outdated.
-2. **Has a person already fact-checked this claim?** Tabbat shows the published fact-check and its source.
-3. **Neither?** Tabbat says "not verified" and sends the message to a fact-checker.
+```mermaid
+flowchart LR
+    M["📩 Forwarded message<br/>web · USSD · SMS · app"] --> S{"Signed notice<br/>in the registry?"}
+    S -- "exact signed text" --> O["🟢 Official"]
+    S -- "near copy, words changed" --> A["🔴 Altered<br/>(changed words shown)"]
+    S -- "replaced by a newer notice" --> D["🟠 Outdated"]
+    S -- "no" --> F{"Matches a fact-check<br/>a person approved?"}
+    F -- "yes" --> C["🟣 Fact-checked<br/>(source shown)"]
+    F -- "no, or unsure" --> N["⚪ In review<br/>not verified, ticket for a person"]
+    N --> R["👥 Fact-checker queue<br/>(triage order)"]
+    R -- "two people approve" --> F
+    classDef ok fill:#c6ff3d,stroke:#4e6e00,color:#0b0f00
+    classDef bad fill:#fde2e7,stroke:#c81e3a,color:#a8142e
+    classDef warn fill:#fdecd3,stroke:#b45309,color:#92400e
+    classDef fc fill:#e8e4fb,stroke:#5b4bc4,color:#4c3db3
+    classDef nv fill:#f3f3ee,stroke:#66666c,color:#0a0a0b
+    class O ok
+    class A bad
+    class D warn
+    class C fc
+    class N,R nv
+```
 
-Only a signature can say "official". Only a person can decide that a claim is false.
+More detail: [methodology](tabbat/docs/methodology.md) and [architecture](tabbat/docs/architecture.md). Next.js 15 and TypeScript, SQLite through Node's built-in `node:sqlite`, Ed25519 signatures, MinHash and a word diff for altered copies, and a claim matcher with abstention.
+
+## Why it matters
+
+Fake "INEC notices" with a changed date, a moved polling unit or a made-up postponement spread fastest in the days before a vote, and most are forwarded on WhatsApp or by SMS. Fact-checkers cannot reply to every copy, and a voter cannot tell a real notice from a well-made fake. Tabbat gives the real notice a signature anyone can check, so a copy can be proven official or altered in seconds, and it sends everything it cannot prove to a person. It covers Track 1 problems **1C** (provenance), **1B** (claim matching) and **1A** (claim triage). Full statement: [problem-statement.md](tabbat/docs/problem-statement.md).
+
+## Results
+
+All numbers come from **sealed test sets**: each set was frozen, and its SHA-256 recorded, before tuning, then scored once (the altered-notice set once per code version). Every row names its source. **All test text is synthetic, and most of it was drafted by AI**, so real messages will do worse. Ranges are 95% Wilson ranges; where cases share a notice, the true ranges are wider.
+
+| Test | Result | Source |
+|---|---|---|
+| **Tampered notices wrongly called official** (sealed set) | **0 of 717** (0.0%, range 0.0–0.5%). 714 of 717 answered "altered" with the right original | [altered-notice-sealed.md](tabbat/docs/altered-notice-sealed.md) |
+| **Harmless forwarded copies wrongly called altered** (sealed set) | **1.3%** (14 of 1,103). Before the 12 Dec fix: 42.0% | same |
+| Edited notices called official (development set, not held out) | 0 of 4,470 | [altered-notice-test.md](tabbat/docs/altered-notice-test.md) |
+| **What the voter sees** (fourth sealed set, `final4`, run once on `ef81fe2`) | **6 verdicts shown, 6 right; 0 wrong on 320 texts.** Recall 3.2% (6 of 190), because only the 8 reviewed fact-checks may give a verdict. 6 answers cannot show 99% precision | [evaluation-final4.md](tabbat/docs/evaluation-final4.md) |
+| **Claim matching** (third sealed set, `final3`, run once on `29fb335`) | **Recall 68.0%** (102 of 150; 60–75%), **precision 98.1%** (102 of 104; 93–99%). Beats word overlap (46.7% / 84.3%) and TF-IDF (50.0% / 88.2%) | [evaluation-final3.md](tabbat/docs/evaluation-final3.md) |
+| Same, by language (recall / precision) | English 73.3% / 100% · Pidgin 86.7% / 100% · Hausa 63.3% / 100% · Yorùbá 53.3% / 94.1% · Igbo 63.3% / 95.0% | same |
+| **Triage** (sealed set, run once) | **188 reads** to find 80% of harmful messages; a 7-word English keyword list needs 331, random order 334 (a low bar). On the organisers' English claims Tabbat only ties the keyword list | [evaluation-triage.md](tabbat/docs/evaluation-triage.md) |
+| Organisers' 300 claims (9 sentence patterns; not held out) | 159 matched: coverage, not skill, because we wrote 5 fact-checks after reading this data. None is shown as a verdict until those fact-checks are reviewed | [evaluation-claims.md](tabbat/docs/evaluation-claims.md) |
+| Load | 100 checks at once: 865–1,048 answers a second for known messages, 0 errors, on one laptop. New messages slow down as the review list grows (119 a second with 2,250 queued) | [load-test.md](tabbat/docs/load-test.md) |
+| `npm audit` | 0 known problems (9 December 2026) | [security-check.md](tabbat/docs/security-check.md) |
+
+<details>
+<summary><b>Older runs and how to read these numbers</b></summary>
+
+<br>
+
+- **Why voter recall is low on purpose.** 45 of the 53 fact-checks were drafted with AI on 11 December. Until two editors approve one, Tabbat gives no verdict from it (`isUnreviewedDraft` in [`tabbat.ts`](tabbat/src/lib/tabbat.ts)), and the message goes to a person. That is why `final4` shows 6 verdicts, not 100.
+- **Previous matcher** (second sealed set, `8e1d987`): recall 15.6% (30 of 192), precision 100% (30 of 30). Reworded and chat-style claims: 0 of 48 each. [evaluation-final2.md](tabbat/docs/evaluation-final2.md)
+- **Older sealed sets re-run later are not clean**, and are kept apart: [evaluation-rerun-2026-12-11.md](tabbat/docs/evaluation-rerun-2026-12-11.md). The first sealed test: [evaluation-final.md](tabbat/docs/evaluation-final.md).
+- **Sealing is enforced by `scripts/sealed.ts`**: only `scripts/eval-final.mts` may score a sealed set, and it refuses a second run unless `--again` is given, and records the run count.
+- Every figure, and every caveat, is also in the [full app guide](tabbat/README.md#results).
+
+</details>
+
+## Security, privacy and responsible AI
+
+| Safeguard | What it does | Proof |
+|---|---|---|
+| Signatures and a hash chain | Ed25519-signed notices in an append-only, hash-chained registry. Tampering with any entry breaks the chain | [registry screenshots](tabbat/docs/screenshots/README.md), [`registry.ts`](tabbat/src/lib/registry.ts) |
+| Two-person rule | A verdict, AI draft or registry change needs a second person to approve it. The server refuses your own approval. On by default in production builds; off on a local copy unless `TABBAT_TWO_PERSON_RULE=true`. Two accounts held by one person would defeat it | [screenshots](tabbat/docs/screenshots/README.md#staff-safety-two-person-rule-and-two-step-sign-in) |
+| Two-step sign-in | Authenticator (TOTP) codes and recovery codes for staff; required only when `TABBAT_REQUIRE_2FA=true` | same |
+| Key pinning | Phone release builds only trust the hosted demo's registry key | [iPhone](tabbat/ios/README.md), [Android](tabbat/android/README.md) |
+| Abstention | No signature and no reviewed fact-check means no verdict, only a ticket | [model card](tabbat/docs/model-card.md) |
+| Privacy | No sender phone numbers or chat IDs written to the app's data files (server logs not checked). Unmatched text is partly redacted and kept 30 days by default | [name redaction](tabbat/docs/name-redaction.md), [datasheet](tabbat/docs/datasheet.md) |
+| Signed callbacks | HMAC and one-time nonce checks on SMS and USSD webhooks (not yet tried with a real gateway) | [api.md](tabbat/docs/api.md) |
+| Collectors off | News, X, Telegram and browser collectors exist but are off by default and in the demo, and stay off | [safety and limitations](tabbat/docs/safety-and-limitations.md#collectors-that-stay-off) |
+| Threat model | What we defend against, and what we do not | [threat-model.md](tabbat/docs/threat-model.md) |
+
+### Rules we follow
+
+- **Nonpartisan.** Tabbat does not favour any party or candidate.
+- **No contact with live electoral systems** such as INEC's IReV.
+- **No scraping.** The collectors stay off for the hackathon.
+- **Synthetic, public or authorised data only.** The demo notices are invented. 35 real public fact-checks are prepared but switched off until their outlets give written permission.
+- **People make every decision that matters.**
+- **Limits are written down.** See [safety and limitations](tabbat/docs/safety-and-limitations.md), signed by the team representative on 11 December 2026.
+
+## Inclusion, languages and channels
+
+| | |
+|---|---|
+| **Languages** | English, Nigerian Pidgin, Hausa, Yorùbá and Igbo. One native speaker per language checked every row of the review sheets on 10 December 2026 ([language review](tabbat/docs/language-review.md)); a second reviewer is still needed. Wording added later (the 45 AI-drafted fact-checks, the related-notice note) is not reviewed, and the web answer card marks it "Draft translation, not yet reviewed" |
+| **Channels** | Web, USSD and SMS for basic phones (simulated in this prototype), iPhone and Android apps that work partly offline, and a simulated social feed |
+| **Voice** | On the live demo, the Check page reads answers aloud: English and Pidgin with Tabbat's own self-hosted voice, Hausa, Yorùbá and Igbo with the device's voice |
+| **Accessibility** | Keyboard use, screen-reader labels, contrast and text size checked with an automated tool (axe) and by reading the code; not yet tested with screen-reader users ([accessibility check](tabbat/docs/accessibility-check.md)) |
+| **Weak spot** | Yorùbá matching recall is 53% against 87% for Pidgin. No test by real voters is recorded yet |
+
+## Scalability and feasibility
+
+- **Runs anywhere Node runs.** No paid service, database server or internet connection is needed. The live demo runs on Railway from one Docker image.
+- **Measured:** 865–1,048 answers a second for known messages at 100 checks at once, with 0 errors, on one laptop. New messages slow down as the review list grows (119 a second with 2,250 queued). See the [load test](tabbat/docs/load-test.md).
+- **Honest limit:** one process with SQLite. The next step to a national scale is a shared database and a queue, described in [growth-cost-pilot.md](tabbat/docs/growth-cost-pilot.md) and [architecture.md](tabbat/docs/architecture.md).
+- **Rollout:** issuers can try signing in the [`/onboard`](https://tabbat-production.up.railway.app/onboard) sandbox. Real use needs election bodies to hold their own keys, which is the main adoption step ahead.
+
+## Screenshots
+
+Invented demo data, not an INEC service. All 49 pictures, with captions and failure cases marked: [screenshots/](tabbat/docs/screenshots/README.md).
+
+| A changed "INEC notice" is caught, with the changed words | The real notice is official |
+|---|---|
+| ![Altered notice with word differences](tabbat/docs/screenshots/web-check-altered-diff.png) | ![Genuine notice verified as official](tabbat/docs/screenshots/web-check-genuine-official.png) |
+| **A Pidgin rumour matched to an invented fact-check** | **No match: no verdict, handed to a person with a ticket** |
+| ![Pidgin rumour matched to a fact-check](tabbat/docs/screenshots/web-check-pidgin-factcheck.png) | ![No match, ticket for a person](tabbat/docs/screenshots/web-check-no-match-ticket.png) |
+| **Basic phone over USSD, in Hausa** | **Results published openly, weak spots included** |
+| ![USSD check in Hausa](tabbat/docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](tabbat/docs/screenshots/web-transparency.png) |
+
+| iPhone: official, checked on the phone | iPhone build pinned to another key: the phone refuses this server's registry | Android: a changed notice |
+|---|---|---|
+| ![iPhone verified](tabbat/docs/screenshots/ios-check-verified.png) | ![iPhone wrong registry](tabbat/docs/screenshots/ios-registry-wrong-key.png) | ![Android altered](tabbat/docs/screenshots/android-check-altered.png) |
+
+<details>
+<summary><b>Staff safety screenshots: two-person rule and two-step sign-in</b></summary>
+
+<br>
+
+| Your own approval is refused | A second person approves |
+|---|---|
+| ![Own approval refused](tabbat/docs/screenshots/web-review-own-approval-refused.png) | ![Second person approves](tabbat/docs/screenshots/web-review-second-person-approves.png) |
+| **Two-step sign-in code** | **Audit log shows proposer and approver** |
+| ![Sign-in code prompt](tabbat/docs/screenshots/web-signin-code-prompt.png) | ![Audit log](tabbat/docs/screenshots/web-review-audit-proposer-approver.png) |
+
+</details>
+
+A known failure, shown on purpose: on 9 December a Hausa "election postponed" rumour was **not** matched and went to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)). Since the 11 December matcher changes it is matched (checked 12 December).
 
 ## Run it
 
-You need Node.js 22.13 or newer (check with `node -v`). Older versions lack the built-in SQLite module the app uses. No database, paid service or internet connection is needed.
+You need **Node.js 22.13 or newer** (check with `node -v`); older versions lack the built-in SQLite module. No database, paid service or internet connection is needed.
 
 ```bash
 cd tabbat
 npm install
-npm run dev
+npm run dev          # open http://localhost:3000/check
 ```
 
-Open http://localhost:3000. The checker is at http://localhost:3000/check. Demo data appears by itself. For the staff pages, run `npm run staff -- demo` once: it makes sample accounts and prints their passwords (local copies only).
-
-Automatic checks:
+Demo data appears by itself. For the staff pages, run `npm run staff -- demo` once: it makes sample accounts and prints their passwords (local copies only).
 
 ```bash
-npm test
+npm test             # automatic checks
 npm run typecheck
 npm run build
 ```
 
-### With Docker
+<details>
+<summary><b>With Docker</b></summary>
 
-The public demo setup runs the app and Caddy (a web server that adds HTTPS). Staff pages, AI, voices and outside channels are off in it. (The hosted demo on Railway differs in one way: it also runs Tabbat's own model and voices, with `TABBAT_DEMO_OWN_AI=true`.)
+<br>
+
+The public demo setup runs the app and Caddy (HTTPS). Staff pages, AI, voices and outside channels are off in it.
 
 ```bash
 cd tabbat
@@ -67,87 +264,48 @@ echo "TABBAT_KEY_ENCRYPTION_KEY=$(openssl rand -base64 32)" > .env   # encrypts 
 docker compose -f docker-compose.demo.yml up -d --build
 ```
 
-Then open http://localhost/check. To stop it: `docker compose -f docker-compose.demo.yml down`. Docker was not installed on our laptop, so we did not run `docker compose` ourselves. The live demo is built from a near copy of the same image on Railway ([railway-deploy.md](tabbat/docs/railway-deploy.md)). See [tabbat/docs/aws-deploy.md](tabbat/docs/aws-deploy.md) for the full setup and how to put the public demo online.
+Then open http://localhost/check. Docker was not installed on our laptop, so we did not run `docker compose` ourselves; the live demo is built from a near copy of the same image on Railway ([railway-deploy.md](tabbat/docs/railway-deploy.md)). Full setup: [aws-deploy.md](tabbat/docs/aws-deploy.md).
 
-## Screenshots
+</details>
 
-Invented demo data, not an INEC service. All 49 pictures, with captions and failure cases marked: [docs/screenshots/](tabbat/docs/screenshots/README.md).
+<details>
+<summary><b>Pages in the app</b></summary>
 
-| A changed "INEC notice" is caught, with the changed words | The real notice is official |
+<br>
+
+| Page | Use |
 |---|---|
-| ![Altered notice with word differences](tabbat/docs/screenshots/web-check-altered-diff.png) | ![Genuine notice verified as official](tabbat/docs/screenshots/web-check-genuine-official.png) |
-| **A Pidgin rumour matched to an invented fact-check** | **No match: no verdict, handed to a person with a ticket** |
-| ![Pidgin rumour matched to a fact-check](tabbat/docs/screenshots/web-check-pidgin-factcheck.png) | ![No match, ticket for a person](tabbat/docs/screenshots/web-check-no-match-ticket.png) |
-| **Phone over USSD, in Hausa** | **Results published openly, weak spots included** |
-| ![USSD check in Hausa](tabbat/docs/screenshots/web-phone-ussd-verified-hausa.png) | ![Transparency page](tabbat/docs/screenshots/web-transparency.png) |
+| [`/check`](https://tabbat-production.up.railway.app/check) | Check a message or a ticket code |
+| [`/phone`](https://tabbat-production.up.railway.app/phone) | Try simulated USSD and SMS |
+| [`/social`](https://tabbat-production.up.railway.app/social) | Try a simulated social feed |
+| [`/registry`](https://tabbat-production.up.railway.app/registry) | Re-check the signed list yourself |
+| [`/transparency`](https://tabbat-production.up.railway.app/transparency) | Every result, weak spots included |
+| [`/onboard`](https://tabbat-production.up.railway.app/onboard) | Issuer signing sandbox |
+| `/issuer`, `/review`, `/monitor`, `/staff` | Staff tools: closed on the public demo, open on a local copy |
 
-| iPhone: official, checked on the phone | iPhone test build pinned to another key: this server is refused | Android: a changed notice |
-|---|---|---|
-| ![iPhone verified](tabbat/docs/screenshots/ios-check-verified.png) | ![iPhone wrong registry](tabbat/docs/screenshots/ios-registry-wrong-key.png) | ![Android altered](tabbat/docs/screenshots/android-check-altered.png) |
+</details>
 
-Release builds are pinned to the hosted demo's key, so they refuse another registry as in the middle picture. Debug builds are unpinned for local testing and trust the key the server sends.
+## Main limits
 
-A known failure, shown on purpose: on 9 December the same "election postponed" rumour in Hausa was **not** matched and went to a person ([picture](tabbat/docs/screenshots/web-check-hausa-rumour.png)). Since the matcher changes of 11 December the live demo matches it (checked 12 December). Hausa recall was 15.6% on the second sealed set and 63.3% on the third ([evaluation-final3.md](tabbat/docs/evaluation-final3.md)).
+- **All test text is synthetic and mostly AI-drafted.** Real WhatsApp text will do worse.
+- **Voters rarely get a fact-check verdict yet:** 3.2% recall on `final4`, because 45 fact-checks await review by two editors.
+- **Signatures only help if election bodies sign.** The keys here are demo keys, and no issuer has agreed to sign yet.
+- **No test with real voters, fact-checkers or an outside security expert** is recorded.
+- **Some punctuation changes are still ignored** by the altered check (a full stop after a time, a colon added after a word).
+- **Name redaction is partial:** about 300 common Nigerian names are removed; others get through.
+- **Text only.** It does not read images, audio or video.
 
-## Submission package
+The full list: [app guide](tabbat/README.md#main-limits) and [safety and limitations](tabbat/docs/safety-and-limitations.md).
 
-| Item | Where |
-|---|---|
-| Problem statement | [tabbat/docs/problem-statement.md](tabbat/docs/problem-statement.md) |
-| Methodology | [tabbat/docs/methodology.md](tabbat/docs/methodology.md) |
-| Evidence and evaluation (with metrics) | Sealed, run once: [what the voter sees (`final4`)](tabbat/docs/evaluation-final4.md), [matching (`final3`)](tabbat/docs/evaluation-final3.md), [altered notices](tabbat/docs/altered-notice-sealed.md), [triage](tabbat/docs/evaluation-triage.md). Earlier: [second sealed matching test](tabbat/docs/evaluation-final2.md), [first sealed test](tabbat/docs/evaluation-final.md), [evaluation report](tabbat/docs/evaluation-report.md), [claims tests](tabbat/docs/evaluation-claims.md), [edited notices test](tabbat/docs/altered-notice-test.md), [load test](tabbat/docs/load-test.md) |
-| Test sets | [tabbat/scripts/eval-sets/](tabbat/scripts/eval-sets/) and [tabbat/scripts/eval-data.ts](tabbat/scripts/eval-data.ts). All synthetic (invented) |
-| Failure cases | [tabbat/docs/matching-errors.md](tabbat/docs/matching-errors.md), and "Main limits" in [tabbat/README.md](tabbat/README.md#main-limits) |
-| Screenshots | [tabbat/docs/screenshots/](tabbat/docs/screenshots/README.md): 49 pictures of web, USSD/SMS, iPhone and Android, failure cases marked, including the [two-person rule and two-step sign-in](tabbat/docs/screenshots/README.md#staff-safety-two-person-rule-and-two-step-sign-in) on a local copy |
-| Model/System Card (template `MODEL_CARD.md`) | [tabbat/docs/model-card.md](tabbat/docs/model-card.md) |
-| Safety and Limitations (template `SAFETY_AND_LIMITATIONS.md`) | [tabbat/docs/safety-and-limitations.md](tabbat/docs/safety-and-limitations.md), [threat model](tabbat/docs/threat-model.md) |
-| Data Sheet (template `DATASHEET.md`) | [tabbat/docs/datasheet.md](tabbat/docs/datasheet.md) |
-| Architecture (template `ARCHITECTURE.md`) and API | [tabbat/docs/architecture.md](tabbat/docs/architecture.md), [tabbat/docs/api.md](tabbat/docs/api.md) |
-| Demo script | [tabbat/docs/demo-script.md](tabbat/docs/demo-script.md), [3-minute video script and shot list](tabbat/docs/demo-video-script.md), [Demo Day kit and answers to hard questions](tabbat/docs/demo-day-kit.md) |
-| Demo video | [tabbat-demo.mp4](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/download/demo-video-2026-12-09/tabbat-demo.mp4) (2:53, computer-voice narration, subtitles in the [release](https://github.com/Tobby-King/-AI4Elections-Hackathon/releases/tag/demo-video-2026-12-09)) |
-| AI use | [AI declaration](tabbat/docs/ai-assistance-disclosure.md): what AI does in Tabbat, and the AI tools used to build it |
-| Licence | [MIT](LICENSE) for our own work, also in [tabbat/LICENSE](tabbat/LICENSE). Other files keep their own licence: see [NOTICE](NOTICE) and below |
+## AI use
 
-## Results
+The core checks (signatures, the altered check, the registry) work without generative AI. Optional AI can write drafts, and two people must approve every draft before a voter sees it (when the two-person rule is on, the default in production). AI tools also helped build Tabbat. Both are declared in [ai-assistance-disclosure.md](tabbat/docs/ai-assistance-disclosure.md).
 
-Claim matching was re-measured on 11 and 12 December 2026. **Each number names the commit it comes from.** All test data is synthetic. The new fact-checks, the development sets and the sealed sets `final3` and `final4` were all AI-drafted in the same two days, so the matching numbers are an upper bound for that kind of text, not a measure on real messages. Ranges are 95% Wilson ranges. Full tables and caveats: [tabbat/README.md](tabbat/README.md#results), [evaluation-final4.md](tabbat/docs/evaluation-final4.md) and [evaluation-final3.md](tabbat/docs/evaluation-final3.md).
+## Team and licences
 
-**In short:** recall was 68% on the 45 new fact-checks (AI-written test, `final3`) and 15.6% on the original 8 (second sealed set). No person has reviewed the 45 new fact-checks yet, so **voters are not shown verdicts from them**: such a message goes to a fact-checker with a ticket. What a voter sees today comes from the 8 reviewed fact-checks only.
+**10x Brains:** Jhmeel Mikail (team lead, AI/ML) and Oluwatobi Olatunji (research, evaluation and languages).
 
-| Test | Result |
-|---|---|
-| Signature check | Only the signed text is called official. A short list of harmless forwarding changes is allowed: spacing, capitals, forwarding banners, common emoji added when forwarding, *bold* marks, date and time formats, and a dropped correct weekday. 0 of 4,470 edited notices were wrongly called official. Some punctuation changes are still ignored ([Main limits](tabbat/README.md#main-limits)) |
-| Altered-notice check | All 4,470 edits caught. New sealed test: 0 of 717 tampered copies called official; 14 of 1,103 harmless copies (1.3%) wrongly called altered; before the fix 463 (42.0%) were not called official, 458 of them called altered |
-| **What the voter sees: fourth sealed test (`final4`), run once on `ef81fe2`, the shipped setting** | 320 new texts in 5 languages. 130 (40.6%) should get no answer, including 50 near misses. **6 verdicts shown, 6 right: precision 100% (61–100%). 0 wrong verdicts on 320 texts.** Recall 3.2% (6 of 190), because only the 8 reviewed fact-checks may give a verdict. With 6 answers this cannot show 99% precision |
-| **Matching, third sealed test (`final3`), run once on `29fb335`, before the review rule** | 240 texts. **102 of 150 found: recall 68.0% (60–75%). 102 of 104 right: precision 98.1% (93–99%).** No answer for 56.7%. 2 wrong, both messages saying the opposite of a fact-check. 45 new fact-checks: 94 of 122 found. Original 8: 8 of 28 |
-| Same, by language (recall / precision) | English 73.3% / 100%, Pidgin 86.7% / 100%, Hausa 63.3% / 100%, Yorùbá 53.3% / 94.1%, Igbo 63.3% / 95.0% |
-| Matching on development sets at the shipped setting (`ef81fe2`) | dev4, dev3, validation and the older test set, 931 texts: 310 right, **0 wrong**, recall 50.3%. Tuned on these sets, so not a fair test |
-| Previous run (commit `8e1d987`): second sealed test, clean | 30 of 192 found: recall 15.6% (11–21%), precision 100% (89–100%). Reworded 0 of 48, chat style 0 of 48 |
-| Older sealed sets re-run on `29fb335` (not clean) | Second set: precision 96.8% (1 wrong); first set: 81.3% (3 wrong). Not re-scored after the later fixes ([evaluation-rerun-2026-12-11.md](tabbat/docs/evaluation-rerun-2026-12-11.md)) |
-| Organisers' 300 claims | **Previous run: 0 matched. Now: 159 matched, each to the fact-check we wrote for that pattern. This is coverage, not skill:** we wrote 5 fact-checks after reading this data. None of the 159 is shown as a verdict yet, because those fact-checks are unreviewed. 132 of the 300 are labelled true or unverifiable, so no answer is right for them. The 300 come from 9 sentence patterns |
-| Triage (reading order) | New sealed triage test (420 messages, 5 languages): 188 reads to find 80% of harmful messages; a 7-word English keyword list needs 331, random 334. On this multilingual set the 7-word English keyword list does about as well as random order (331 against 334 reads), so beating it is a low bar; on the organisers' English claims Tabbat only ties it. On the organisers' 300 claims it now ties the keyword list (137 each; was 184 vs 136). Synthetic data, simulated reading time ([evaluation-triage.md](tabbat/docs/evaluation-triage.md)) |
-| Load test, before (`cd7f94f`) and after SQLite (`a8b2dd6`) | 100 checks at once: about 230–300 answers a second before, 865–1,048 after, 0 errors. One laptop, demo scale |
-| `npm audit` | 0 known problems |
+- **Tabbat (the `tabbat/` folder):** [MIT](LICENSE), also in [tabbat/LICENSE](tabbat/LICENSE), except the fonts in `tabbat/public/fonts/` (SIL Open Font License 1.1) and the npm packages, which keep their own licences.
+- **Organisers' files:** this repository started from the organisers' public repository for the #AI4Elections Hackathon, run by Rise Networks. Their code is under MIT; documentation and synthetic data under CC BY 4.0. Their original README, challenge briefs and starter data: [docs/00_hackathon_template_README.md](docs/00_hackathon_template_README.md), [docs/01_technical_briefs/](docs/01_technical_briefs/), [data/synthetic/](data/synthetic/).
 
-No editor or native speaker has checked the 45 new fact-checks or their translations. Messages Tabbat cannot match go to a person.
-
-## Rules we follow
-
-- Nonpartisan. Tabbat does not favour any party or candidate.
-- No contact with live electoral systems such as INEC's IReV.
-- No scraping. The news, X, Telegram and browser collectors in the Monitoring code are off by default and in the live demo, and stay off for the hackathon ([what each would collect](tabbat/docs/safety-and-limitations.md#collectors-that-stay-off)).
-- Synthetic, public or authorised data only. The demo notices are invented.
-- People make every decision that matters. Tabbat never gives a true or false verdict on its own when it is unsure.
-- Limits are written down. See [safety and limitations](tabbat/docs/safety-and-limitations.md).
-
-## The hackathon
-
-This repository started from the organisers' public repository for the **#AI4Elections Hackathon**, run by Rise Networks. Their original README, with the challenge briefs, starter data and notebooks, is now at [docs/00_hackathon_template_README.md](docs/00_hackathon_template_README.md).
-
-- Challenge rules: [docs/01_technical_briefs/](docs/01_technical_briefs/)
-- Starter data: [data/synthetic/](data/synthetic/)
-
-## Licences
-
-- **Tabbat (the `tabbat/` folder):** [MIT](LICENSE) (same text in [tabbat/LICENSE](tabbat/LICENSE)), except the fonts in `tabbat/public/fonts/` (SIL Open Font License 1.1) and the npm packages, which keep their own licences.
-- **Organisers' files:** code under MIT, documentation and synthetic data under CC BY 4.0, as stated in [their README](docs/00_hackathon_template_README.md#licences).
+<p align="center"><sub>Tabbat · built for the #AI4Elections Hackathon 2026 · not an INEC service</sub></p>
