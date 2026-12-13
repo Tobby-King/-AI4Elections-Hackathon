@@ -8,10 +8,10 @@
 
 | Sealed test | Result |
 |---|---|
-| [Altered notices](tabbat/docs/altered-notice-sealed.md) (12 Dec) | 0 of 717 tampered copies called official. Harmless forwarded copies wrongly called altered: 1.3% (14 of 1,103), 42.0% before the fix |
+| [Altered notices](tabbat/docs/altered-notice-sealed.md) (12 Dec) | 0 of 717 tampered copies called official. Harmless forwarded copies wrongly called altered: 1.3% (14 of 1,103). Before the fix 42.0% (463) were not called official, 458 of them called altered |
 | [Claim matching](tabbat/docs/evaluation-final3.md) (`final3`, `29fb335`) | Recall 68.0% (102 of 150), precision 98.1% (102 of 104) |
 | [What voters see](tabbat/docs/evaluation-final4.md) (`final4`, `ef81fe2`) | 6 verdicts in 320 texts, 6 right (100%, range 61–100%), recall 3.2%: the 45 AI-drafted fact-checks give no verdict until two people review them |
-| [Triage](tabbat/docs/evaluation-triage.md) (12 Dec) | 188 reads to find 80% of harmful messages; keyword list 331, random 334 |
+| [Triage](tabbat/docs/evaluation-triage.md) (12 Dec) | 188 reads to find 80% of harmful messages; 7-word English keyword list 331, random 334. That list is about as good as random here, so beating it is a low bar; on the organisers' English claims Tabbat only ties it |
 
 ## About this entry
 
@@ -116,7 +116,7 @@ Claim matching was re-measured on 11 and 12 December 2026. **Each number names t
 | Test | Result |
 |---|---|
 | Signature check | Only the signed text is called official. A short list of harmless forwarding changes is allowed: spacing, capitals, forwarding banners, common emoji added when forwarding, *bold* marks, date and time formats, and a dropped correct weekday. 0 of 4,470 edited notices were wrongly called official. Some punctuation changes are still ignored ([Main limits](tabbat/README.md#main-limits)) |
-| Altered-notice check | All 4,470 edits caught. New sealed test: 0 of 717 tampered copies called official; 14 of 1,103 harmless copies (1.3%) wrongly called altered, 42.0% before |
+| Altered-notice check | All 4,470 edits caught. New sealed test: 0 of 717 tampered copies called official; 14 of 1,103 harmless copies (1.3%) wrongly called altered; before the fix 463 (42.0%) were not called official, 458 of them called altered |
 | **What the voter sees: fourth sealed test (`final4`), run once on `ef81fe2`, the shipped setting** | 320 new texts in 5 languages. 130 (40.6%) should get no answer, including 50 near misses. **6 verdicts shown, 6 right: precision 100% (61–100%). 0 wrong verdicts on 320 texts.** Recall 3.2% (6 of 190), because only the 8 reviewed fact-checks may give a verdict. With 6 answers this cannot show 99% precision |
 | **Matching, third sealed test (`final3`), run once on `29fb335`, before the review rule** | 240 texts. **102 of 150 found: recall 68.0% (60–75%). 102 of 104 right: precision 98.1% (93–99%).** No answer for 56.7%. 2 wrong, both messages saying the opposite of a fact-check. 45 new fact-checks: 94 of 122 found. Original 8: 8 of 28 |
 | Same, by language (recall / precision) | English 73.3% / 100%, Pidgin 86.7% / 100%, Hausa 63.3% / 100%, Yorùbá 53.3% / 94.1%, Igbo 63.3% / 95.0% |
@@ -124,7 +124,7 @@ Claim matching was re-measured on 11 and 12 December 2026. **Each number names t
 | Previous run (commit `8e1d987`): second sealed test, clean | 30 of 192 found: recall 15.6% (11–21%), precision 100% (89–100%). Reworded 0 of 48, chat style 0 of 48 |
 | Older sealed sets re-run on `29fb335` (not clean) | Second set: precision 96.8% (1 wrong); first set: 81.3% (3 wrong). Not re-scored after the later fixes ([evaluation-rerun-2026-12-11.md](tabbat/docs/evaluation-rerun-2026-12-11.md)) |
 | Organisers' 300 claims | **Previous run: 0 matched. Now: 159 matched, each to the fact-check we wrote for that pattern. This is coverage, not skill:** we wrote 5 fact-checks after reading this data. None of the 159 is shown as a verdict yet, because those fact-checks are unreviewed. 132 of the 300 are labelled true or unverifiable, so no answer is right for them. The 300 come from 9 sentence patterns |
-| Triage (reading order) | New sealed triage test (420 messages, 5 languages): 188 reads to find 80% of harmful messages; the keyword list needs 331, random 334. On the organisers' 300 claims it now ties the keyword list (137 each; was 184 vs 136). Synthetic data, simulated reading time ([evaluation-triage.md](tabbat/docs/evaluation-triage.md)) |
+| Triage (reading order) | New sealed triage test (420 messages, 5 languages): 188 reads to find 80% of harmful messages; a 7-word English keyword list needs 331, random 334. On this multilingual set the 7-word English keyword list does about as well as random order (331 against 334 reads), so beating it is a low bar; on the organisers' English claims Tabbat only ties it. On the organisers' 300 claims it now ties the keyword list (137 each; was 184 vs 136). Synthetic data, simulated reading time ([evaluation-triage.md](tabbat/docs/evaluation-triage.md)) |
 | Load test, before (`cd7f94f`) and after SQLite (`a8b2dd6`) | 100 checks at once: about 230–300 answers a second before, 865–1,048 after, 0 errors. One laptop, demo scale |
 | `npm audit` | 0 known problems |
 

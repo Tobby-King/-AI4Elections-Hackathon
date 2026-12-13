@@ -177,7 +177,13 @@ Prepared by the Triage workstream. The ranker was changed and scored once on a n
 | 2 | **Check the 10 new triage reasons** in `src/lib/i18n.ts` (the block marked "two-stage ranker"). They are AI-drafted. | Same speakers | No |
 | 3 | **Time real reviewers.** Reading time in the report is simulated (30 s a message). Ask two fact-checkers to work a shuffled queue of about 100 messages in Tabbat's order and in random order, and time them. | Fact-checking partner | No |
 | 4 | **A triage set written by people.** Both triage sets were written by AI from one guide, so they share a style. A set written by fact-checkers from real (anonymised) tip-line patterns would be a stronger test. | Fact-checking partner | No |
-| 5 | Re-run `npm run eval:claims` (Matching workstream owns it) so that `evaluation-claims.md` shows the new ranker on the organisers' claims; until then it still shows the old 184. `scripts/eval-triage-organisers.mts` gives the new figure (137, keyword list 137). | Matching workstream | No |
+| 5 | **Done on 12 Dec (PR #22):** `npm run eval:claims` was re-run, and `evaluation-claims.md` now shows the new ranker tying the keyword list (136 reads each). `scripts/eval-triage-organisers.mts` gives the new figure (137, keyword list 137). | Matching workstream | Yes |
+
+## Doc fixes and video script (13 December 2026)
+
+| # | Step | Who | Done |
+|---|---|---|---|
+| 1 | **Re-record the submission video on the current build** with [demo-video-script-v2.md](demo-video-script-v2.md) (3:00 or less, subtitles from its .srt block). Record on the live demo after the last merge has deployed. Upload it as a new release asset; **keep the 9 December video and its release as the backup**, and change the README video link only after the new file plays from GitHub. If there is no time before the deadline, submit the 9 December video. | Team lead | No |
 
 ## Related notice on "Not verified" answers (13 December 2026)
 
