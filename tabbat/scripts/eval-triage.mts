@@ -1,7 +1,7 @@
 /**
  * Triage evaluation: how many messages a reviewer reads, in Tabbat's order,
  * before finding 50%, 80% and 90% of the harmful ones. Compared with the
- * judge's keyword list, random order and the ranker shipped before 12 Dec 2026.
+ * 7-word English keyword list, random order and the ranker shipped before 12 Dec 2026.
  *
  *   npx tsx scripts/eval-triage.mts --out=<folder>   development run on triage-dev.jsonl
  *   npx tsx scripts/eval-triage.mts --final          the ONE run on the sealed set; writes docs/evaluation-triage.{md,json}
@@ -64,7 +64,7 @@ const data: Scored[] = rows.map((r, i) => {
 const SYSTEMS = [
   { key: "after", name: "Tabbat, new ranker" },
   { key: "before", name: "Tabbat, ranker before 12 Dec" },
-  { key: "kw", name: "Keyword list (judge's baseline)" },
+  { key: "kw", name: "7-word English keyword list" },
   { key: "random", name: "Random order" },
 ] as const;
 type SysKey = (typeof SYSTEMS)[number]["key"] | "afterTypos";
