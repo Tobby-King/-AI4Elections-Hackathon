@@ -294,17 +294,45 @@ More hard questions, with answers: [demo day kit](tabbat/docs/demo-day-kit.md).
 <details>
 <summary><h2><a id="ai-declaration"></a>AI declaration</h2></summary>
 
-Tabbat's answers don't depend on AI. None of the AI decides whether a message is official or false.
+Tabbat uses AI in a few places. None of them decides whether a message is official, and none of them calls a claim false.
 
-| Part | How it works | What it never does |
+### Where AI is used
+
+| Use | What the model does | What it never does |
 | --- | --- | --- |
-| Signature check, changed words, the signed list | Plain code and signatures, no AI | Guess |
-| Matching claims to fact-checks | Word-scoring rules, no generative AI | Answer from a fact-check people haven't approved |
-| Sorting the queue | A simple scoring model | Hide a message, or decide anything |
-| Drafting replies (optional, off on the public demo) | Generative AI writes a draft answer for a fact-checker | Reach a voter before two people approve it |
-| Translations | AI drafted the wording in Pidgin, Hausa, Yorùbá and Igbo | Count as reviewed before a native speaker checks it |
+| Claim matching ([`matcher.ts`](tabbat/src/lib/matcher.ts)) | Finds which published fact-check a message repeats, even with spelling changes or Pidgin, using a text-similarity model (TF-IDF) and a strict check that subject, action, place and time all agree | Answer when it isn't sure, or answer from a fact-check two people haven't approved. It sends the message to a person instead |
+| Language detection ([`langid.ts`](tabbat/src/lib/langid.ts)) | Tells English, Pidgin, Hausa, Yorùbá and Igbo apart, so Tabbat replies in the user's language | Guess when unsure. It asks the user to choose |
+| Sorting the queue ([`triage.ts`](tabbat/src/lib/triage.ts)) | A small scoring model puts the most harmful rumours, such as "the vote has moved", at the top of the fact-checkers' queue, with its reasons | Hide a message, or label anyone's speech. It only sets the reading order |
+| Fact-check drafts ([`debunk.ts`](tabbat/src/lib/debunk.ts)) | Writes a first draft of a correction from the evidence | Publish anything. A fact-checker edits it, picks the rating, and a second person approves it |
+| Rumour replies ([`monitor/draft.ts`](tabbat/src/lib/monitor/draft.ts)) | Drafts replies, statements and platform reports about a rumour, for staff | Send anything. A person sends it |
+| Staff dashboard ([`insights.ts`](tabbat/src/lib/insights.ts)) | Turns a staff question in plain words into a chart plan | See the data or write a number. The server works out every number, and very small counts are hidden |
+| Read aloud ([`tts.ts`](tabbat/src/lib/tts.ts)) | Reads answers aloud, for people who can't read easily. Kokoro, an open voice model, speaks English and Pidgin. Hausa, Yorùbá and Igbo use the phone's own voice | Change the answer. It only reads it |
 
-**AI in building Tabbat.** We used AI assistants, including Claude, to help write code, tests and documents, draft test messages and translations, and check our work. We reviewed and tested what we kept. Full details: [AI declaration](tabbat/docs/ai-assistance-disclosure.md).
+The drafting model is a deployment choice. Tabbat runs its own open model (Qwen 3, self-hosted), then Claude if a key is set, then fixed template text. With none, Tabbat works fully on templates and rules. The public demo never sends text to a paid AI service. An experimental embedding model for reworded claims is switched off, because it changed 0 of 440 answers ([embedding experiment](tabbat/docs/embedding-experiment.md)).
+
+### How we keep it responsible
+
+- **Signatures decide, AI helps.** "Official" comes only from a signature check. The AI runs afterwards and cannot change it.
+- **People make the call.** Only a fact-check that people approved can give a voter an answer. AI-drafted fact-checks give no answer until two people approve them, in any language.
+- **Two people, not one.** When the two-person rule is on (the default in the hosted version), one person proposes and a different person approves. You can't approve your own.
+- **Fail safe.** If the model is slow, down or gives a bad answer, Tabbat uses template text or sends the message to a person. It never falls back to "true" or "false".
+- **Nonpartisan by instruction.** The drafting model is told to stay neutral and never mention parties or candidates unless the claim does. A draft can only say "false" when a published fact-check rated the claim false.
+- **No paid AI on the public demo.** Paid services are switched off there, and only Tabbat's own self-hosted model and voices can run.
+- **Local languages are labelled.** Wording that a native speaker hasn't checked is marked "Draft translation, not yet reviewed".
+- **Tested.** Automated tests check that an unreviewed draft can never give a verdict in any language, that a draft can't say "false" without a published fact-check, and that the public demo can't reach paid services.
+
+### AI in building Tabbat
+
+The team built Tabbat. We used AI assistants, including Claude, as a guide and a second pair of eyes along the way:
+
+- **Code and tests.** Helped write and fix code and tests, which we checked and ran before keeping.
+- **Test data.** Drafted made-up test messages and fact-checks. That is why we say our results are an upper bound, and why AI-drafted fact-checks wait for people to approve them.
+- **Translations.** Drafted the Pidgin, Hausa, Yorùbá and Igbo wording. Native speakers then checked the app's wording. The 45 newer fact-checks are not checked yet.
+- **Documents.** Helped structure and word our documents in plain language, and checked every number against our test reports.
+- **The demo video.** Wrote the scripts that recorded the screens and put the video together. The narration is Tabbat's own Kokoro voice, a computer voice. No AI-made people or images are in it.
+- **Following the rules.** Helped us read the organisers' rules and write down our limits plainly.
+
+Every suggestion was reviewed by the team before we used it. The decisions, the safety rules and the verdict rules are our own. Commits made with AI help carry a `Co-Authored-By` line in the git history. Full details: [AI declaration](tabbat/docs/ai-assistance-disclosure.md).
 
 </details>
 
