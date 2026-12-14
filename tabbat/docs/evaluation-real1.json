@@ -1,0 +1,1563 @@
+{
+  "generatedAt": "2026-12-14T03:20:30.449Z",
+  "firstRunAt": "2026-12-14T03:20:30.449Z",
+  "runs": 1,
+  "finalSet": true,
+  "file": "real1.jsonl",
+  "copies": 0,
+  "sha256": {
+    "set": "1c6828d8c04968d2a72b6aeaf2d4c907911e70e28355be778865c95e2718f74a",
+    "matcher": "acdaabd344d1d21a6cef6a7c8ab5e5cc55b6f435026f74303389492433ef72a4",
+    "tabbat": "24f16a82575cd0cc7566f164a5fd4db74bf84282d72a377863b006e1dc123820",
+    "claimCheck": "2ecd66c7b1bbde69cbc6368a39007d17cde0401317967e9556436bef7270eb68",
+    "normalize": "2051b793e34312dcfde67e7fe65b0ef408507bf82b7c5f6b843b61762f8b1b8f",
+    "similarity": "5d7c1a681dea908896a806869140c8b1772b3ff6cfebb010f34cc2542145c72c",
+    "seed-data": "61ea277b9490f5086fcc6ceabcdb51ef8355102db9a8c411c11203a28f7d93c4",
+    "factchecks-public": "0c3d6b52f5b6e988d7046d8c268f0c3d55a8fdb9ce3ae011728953949747fa5b"
+  },
+  "git": {
+    "head": "6c1597e9985d9cd94ca7174764125b4d007fe5a1",
+    "uncommittedChanges": false
+  },
+  "matching": {
+    "n": 104,
+    "excludedAmbiguous": 0,
+    "threshold": 0.28,
+    "tunedThreshold": {
+      "th": 0.28,
+      "met": true
+    },
+    "systems": [
+      {
+        "name": "Tabbat, as the app answers (bar 0.28)",
+        "short": "Tabbat",
+        "th": 0.28,
+        "n": 104,
+        "tp": 0,
+        "fp": 1,
+        "fn": 6,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 0.9903846153846154,
+        "precisionWilson": {
+          "lo": 0,
+          "hi": 0.7934506882081973
+        },
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 103
+      },
+      {
+        "name": "What the voter sees: verdicts only (unreviewed AI drafts withheld)",
+        "short": "Voter sees",
+        "th": 0.28,
+        "n": 104,
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": null,
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 103
+      },
+      {
+        "name": "Tabbat score only, bar re-chosen on tuning data (0.28)",
+        "short": "Tabbat re-tuned",
+        "th": 0.28,
+        "n": 104,
+        "tp": 0,
+        "fp": 1,
+        "fn": 6,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 0.9903846153846154,
+        "precisionWilson": {
+          "lo": 0,
+          "hi": 0.7934506882081973
+        },
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 103
+      },
+      {
+        "name": "Exact match",
+        "short": "Exact match",
+        "th": null,
+        "n": 104,
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": null,
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 103
+      },
+      {
+        "name": "Keyword list (bar 3)",
+        "short": "Keyword list",
+        "th": 3,
+        "n": 104,
+        "tp": 0,
+        "fp": 2,
+        "fn": 6,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 0.9807692307692307,
+        "precisionWilson": {
+          "lo": 0,
+          "hi": 0.6576197760453506
+        },
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 103
+      },
+      {
+        "name": "Word overlap (bar 0.43)",
+        "short": "Word overlap",
+        "th": 0.43,
+        "n": 104,
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": null,
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 103
+      },
+      {
+        "name": "Plain TF-IDF (bar 0.53)",
+        "short": "Plain TF-IDF",
+        "th": 0.53,
+        "n": 104,
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": null,
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 103
+      },
+      {
+        "name": "Random guess (one draw)",
+        "short": "Random",
+        "th": null,
+        "n": 104,
+        "tp": 0,
+        "fp": 102,
+        "fn": 6,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 0.019230769230769232,
+        "precisionWilson": {
+          "lo": 0,
+          "hi": 0.03629446269825417
+        },
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 103
+      },
+      {
+        "name": "Always \"unverified\"",
+        "short": "Always unverified",
+        "th": null,
+        "n": 104,
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": null,
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 103
+      }
+    ],
+    "paired": [
+      {
+        "name": "Exact match",
+        "recall": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "precision": {
+          "diff": null,
+          "ci": null
+        },
+        "f1": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "rightDecisions": {
+          "diff": -0.009615384615384581,
+          "ci": {
+            "lo": -0.029126213592232997,
+            "hi": 0
+          }
+        },
+        "onlyA": 0,
+        "onlyB": 1,
+        "mcnemarP": 1
+      },
+      {
+        "name": "Keyword list",
+        "recall": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "precision": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "f1": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "rightDecisions": {
+          "diff": 0.009615384615384581,
+          "ci": {
+            "lo": -0.01941747572815533,
+            "hi": 0.04761904761904767
+          }
+        },
+        "onlyA": 2,
+        "onlyB": 1,
+        "mcnemarP": 1
+      },
+      {
+        "name": "Word overlap",
+        "recall": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "precision": {
+          "diff": null,
+          "ci": null
+        },
+        "f1": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "rightDecisions": {
+          "diff": -0.009615384615384581,
+          "ci": {
+            "lo": -0.029126213592232997,
+            "hi": 0
+          }
+        },
+        "onlyA": 0,
+        "onlyB": 1,
+        "mcnemarP": 1
+      },
+      {
+        "name": "Plain TF-IDF",
+        "recall": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "precision": {
+          "diff": null,
+          "ci": null
+        },
+        "f1": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "rightDecisions": {
+          "diff": -0.009615384615384581,
+          "ci": {
+            "lo": -0.029126213592232997,
+            "hi": 0
+          }
+        },
+        "onlyA": 0,
+        "onlyB": 1,
+        "mcnemarP": 1
+      },
+      {
+        "name": "Random",
+        "recall": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "precision": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "f1": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "rightDecisions": {
+          "diff": 0.9134615384615384,
+          "ci": {
+            "lo": 0.8490566037735849,
+            "hi": 0.970873786407767
+          }
+        },
+        "onlyA": 95,
+        "onlyB": 0,
+        "mcnemarP": 5.048709793414476e-29
+      },
+      {
+        "name": "Always unverified",
+        "recall": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "precision": {
+          "diff": null,
+          "ci": null
+        },
+        "f1": {
+          "diff": 0,
+          "ci": {
+            "lo": 0,
+            "hi": 0
+          }
+        },
+        "rightDecisions": {
+          "diff": -0.009615384615384581,
+          "ci": {
+            "lo": -0.029126213592232997,
+            "hi": 0
+          }
+        },
+        "onlyA": 0,
+        "onlyB": 1,
+        "mcnemarP": 1
+      }
+    ],
+    "perLang": [
+      {
+        "l": "en",
+        "n": 100,
+        "tp": 0,
+        "fp": 1,
+        "fn": 6,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 0.99,
+        "precisionWilson": {
+          "lo": 0,
+          "hi": 0.7934506882081973
+        },
+        "recallWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        },
+        "precisionCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "recallCluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "f1Cluster": {
+          "lo": 0,
+          "hi": 0
+        },
+        "clusters": 99
+      },
+      {
+        "l": "pcm",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": null,
+        "precisionCluster": null,
+        "recallCluster": null,
+        "f1Cluster": null,
+        "clusters": 1
+      },
+      {
+        "l": "ha",
+        "n": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1,
+        "precisionWilson": null,
+        "recallWilson": null,
+        "precisionCluster": null,
+        "recallCluster": null,
+        "f1Cluster": null,
+        "clusters": 3
+      }
+    ],
+    "perKind": [
+      {
+        "k": "real-paraphrase",
+        "n": 56,
+        "positives": 1,
+        "right": 0,
+        "wrong": 1,
+        "abstention": 0.9821428571428571,
+        "rightWilson": {
+          "lo": 0,
+          "hi": 0.7934506882081973
+        },
+        "wrongWilson": {
+          "lo": 0.003159210307042061,
+          "hi": 0.09445637244275953
+        }
+      },
+      {
+        "k": "real-quoted",
+        "n": 48,
+        "positives": 5,
+        "right": 0,
+        "wrong": 0,
+        "abstention": 1,
+        "rightWilson": {
+          "lo": 0,
+          "hi": 0.43448246865939283
+        },
+        "wrongWilson": {
+          "lo": 0,
+          "hi": 0.07410013074848033
+        }
+      }
+    ],
+    "perClaim": [
+      {
+        "k": "fc-expired-pvc",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "fc-pvc-download",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "fc-phone-arrest",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "fc-results-already-out",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "fc-ballots-prethumbed",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "(none)",
+        "n": 98,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0,
+        "recall": null,
+        "f1": 0,
+        "abstention": 0.9897959183673469
+      }
+    ],
+    "perDetail": [
+      {
+        "k": "real-paraphrase: ad-hoc-staff",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: ambiguous: results-announcement",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: ballot-paper",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: collation",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: curfew",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: election-date",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: election-materials",
+        "n": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: eligibility",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: eligibility-threshold",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: extension",
+        "n": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0,
+        "recall": null,
+        "f1": 0,
+        "abstention": 0
+      },
+      {
+        "k": "real-paraphrase: polling-unit",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: polling-unit-change",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: polling-unit-disruption",
+        "n": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: polling-unit-sms",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: pvc",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: recruitment",
+        "n": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: result-sheet",
+        "n": 4,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: results-announcement",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: results-server",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: results-transmission",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: results-upload",
+        "n": 9,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: security-deployment",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: security-inec-offices",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: timetable",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: turnout",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: vote-buying",
+        "n": 5,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: voter-register",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: voter-registration",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: voting-delay",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-paraphrase: voting-method",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: ad-hoc-staff",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: ambiguous: ballot-paper",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: ambiguous: pvc",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: ballot-paper",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: bvas",
+        "n": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: card-reader",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: collation",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: election-materials",
+        "n": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: fresh-election",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: imported-voters",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: inec-official",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: network-shutdown",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: polling-rules",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: polling-unit",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: polling-unit-disruption",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: postponement",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: pvc",
+        "n": 4,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: pvc-polling-unit",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: pvc-validity",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: recruitment",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: rerun-election",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: result-sheet",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: results-server",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: results-transmission",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: results-upload",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: rigging-claim",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: security-directive",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: timetable",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: turnout",
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: vote-buying",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: voter-register",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: voter-registration",
+        "n": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      },
+      {
+        "k": "real-quoted: voting-method",
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "abstention": 1
+      }
+    ],
+    "yorubaAccents": [],
+    "yoruba": [],
+    "coverage": [
+      {
+        "coverage": 0.1,
+        "n": 10,
+        "wrong": 10,
+        "error": 1,
+        "minScore": 0.27
+      },
+      {
+        "coverage": 0.2,
+        "n": 21,
+        "wrong": 21,
+        "error": 1,
+        "minScore": 0.27
+      },
+      {
+        "coverage": 0.3,
+        "n": 31,
+        "wrong": 30,
+        "error": 0.967741935483871,
+        "minScore": 0.23520709642834828
+      },
+      {
+        "coverage": 0.4,
+        "n": 42,
+        "wrong": 41,
+        "error": 0.9761904761904762,
+        "minScore": 0.22124898511844296
+      },
+      {
+        "coverage": 0.5,
+        "n": 52,
+        "wrong": 50,
+        "error": 0.9615384615384616,
+        "minScore": 0.20917103821779362
+      },
+      {
+        "coverage": 0.75,
+        "n": 78,
+        "wrong": 76,
+        "error": 0.9743589743589743,
+        "minScore": 0.15883700081582108
+      },
+      {
+        "coverage": 1,
+        "n": 104,
+        "wrong": 102,
+        "error": 0.9807692307692307,
+        "minScore": 0.0725379032996154
+      }
+    ],
+    "robust": [
+      {
+        "name": "typos, 1 per 25 letters",
+        "n": 6,
+        "before": 0,
+        "after": 0,
+        "same": 1,
+        "wrongAfter": 0,
+        "afterWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        }
+      },
+      {
+        "name": "ALL CAPITALS",
+        "n": 6,
+        "before": 0,
+        "after": 0,
+        "same": 1,
+        "wrongAfter": 0,
+        "afterWilson": {
+          "lo": 0,
+          "hi": 0.39033429165637346
+        }
+      },
+      {
+        "name": "Yorùbá typed without marks",
+        "n": 0,
+        "before": null,
+        "after": null,
+        "same": 0,
+        "wrongAfter": 0,
+        "afterWilson": null
+      },
+      {
+        "name": "all languages, marks removed",
+        "n": 0,
+        "before": null,
+        "after": null,
+        "same": 0,
+        "wrongAfter": 0,
+        "afterWilson": null
+      }
+    ],
+    "denials": {
+      "scripted": {
+        "n": 6,
+        "matched": 0,
+        "originalsMatched": 0
+      },
+      "written": {
+        "n": 0,
+        "matched": 0
+      }
+    },
+    "calibrationRaw": {
+      "n": 104,
+      "ece": 0.1830988948672956,
+      "brier": 0.05395832093432439,
+      "baseBrier": 0.01886094674556213,
+      "bins": [
+        {
+          "bin": "0 to 0.1",
+          "n": 6,
+          "p": 0.08771621470528185,
+          "y": 0
+        },
+        {
+          "bin": "0.1 to 0.2",
+          "n": 42,
+          "p": 0.16033040264043696,
+          "y": 0
+        },
+        {
+          "bin": "0.2 to 0.3",
+          "n": 55,
+          "p": 0.24399836422104554,
+          "y": 0.03636363636363636
+        },
+        {
+          "bin": "0.3 to 0.4",
+          "n": 1,
+          "p": 0.36220083491119415,
+          "y": 0
+        }
+      ]
+    },
+    "calibrationFitted": {
+      "n": 104,
+      "ece": 0.12408729167551087,
+      "brier": 0.06821493142494314,
+      "baseBrier": 0.01886094674556213,
+      "bins": [
+        {
+          "bin": "0 to 0.1",
+          "n": 67,
+          "p": 0.021125362449126227,
+          "y": 0.014925373134328358
+        },
+        {
+          "bin": "0.1 to 0.2",
+          "n": 10,
+          "p": 0.13172563315089733,
+          "y": 0
+        },
+        {
+          "bin": "0.2 to 0.3",
+          "n": 1,
+          "p": 0.21009296796560542,
+          "y": 0
+        },
+        {
+          "bin": "0.3 to 0.4",
+          "n": 2,
+          "p": 0.32370229408837714,
+          "y": 0
+        },
+        {
+          "bin": "0.4 to 0.5",
+          "n": 23,
+          "p": 0.44907850457579696,
+          "y": 0.043478260869565216
+        },
+        {
+          "bin": "0.9 to 1",
+          "n": 1,
+          "p": 0.9861195572670112,
+          "y": 0
+        }
+      ]
+    },
+    "fit": {
+      "slope": 48.40869685310251,
+      "offset": -13.270373666829416
+    },
+    "latency": {
+      "calls": 312,
+      "p50": 3.894062500000018,
+      "p95": 4.588839549999989,
+      "max": 5.4455840000000535,
+      "machine": "Apple M1, Node v22.23.2"
+    }
+  }
+}
