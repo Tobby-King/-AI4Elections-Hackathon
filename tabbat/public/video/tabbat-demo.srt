@@ -1,0 +1,107 @@
+1
+00:00:02,200 --> 00:00:06,705
+The night before an election, one forwarded message can keep a family at home.
+
+2
+00:00:08,900 --> 00:00:14,702
+Tabbat helps voters and fact-checkers answer one question, fast: did INEC really send this?
+
+3
+00:00:14,772 --> 00:00:19,250
+This is a prototype with invented data. It is not an INEC service.
+
+4
+00:00:20,950 --> 00:00:26,285
+This is the live demo. Someone took a signed notice, changed the date, and added a line.
+
+5
+00:00:26,355 --> 00:00:30,602
+Tabbat finds the signed original, and shows exactly which words were changed.
+
+6
+00:00:33,929 --> 00:00:37,315
+The genuine notice matches its signature, word for word.
+
+7
+00:00:37,385 --> 00:00:42,797
+Only a signature can make Tabbat say official. Here it is a demo key, not INEC's.
+
+8
+00:00:44,854 --> 00:00:49,833
+Now a rumour in Pidgin. A fact-checker already answered it, and Tabbat shows who.
+
+9
+00:00:49,903 --> 00:00:51,755
+It can read the answer aloud, too.
+
+10
+00:00:51,879 --> 00:00:55,579
+[Tabbat reads the answer aloud, in Pidgin: “Dem don check am. Fact-checkers don check this matter.”]
+
+11
+00:00:57,005 --> 00:01:01,322
+Now the same rumour in Hausa, mixed with English, the way many people type.
+
+12
+00:01:01,392 --> 00:01:03,761
+Tabbat misses it. But it does not guess.
+
+13
+00:01:03,831 --> 00:01:07,515
+No verdict. The message goes to a person, and you get a ticket.
+
+14
+00:01:12,765 --> 00:01:17,066
+No smartphone? Tabbat also answers by USSD and SMS.
+
+15
+00:01:17,136 --> 00:01:20,325
+In the phone simulator, the answer comes back in Hausa.
+
+16
+00:01:27,332 --> 00:01:31,623
+Behind the scenes, on a local copy, a fact-checker opens that ticket.
+
+17
+00:01:31,693 --> 00:01:36,799
+Tabbat's own small model drafts a reply. A person edits it, and picks the rating.
+
+18
+00:01:36,869 --> 00:01:41,644
+A second person must approve it. Only then does everyone who asks get the answer.
+
+19
+00:01:47,493 --> 00:01:51,238
+Every signed notice goes into a public list that shows tampering.
+
+20
+00:01:51,308 --> 00:01:58,392
+Change one entry, and the chain breaks. The phone apps check the list themselves, and refuse one signed with another key.
+
+21
+00:02:02,936 --> 00:02:04,531
+We publish our weak spots.
+
+22
+00:02:09,786 --> 00:02:14,916
+Of 4,470 edited notices, none was called official.
+
+23
+00:02:14,986 --> 00:02:24,113
+On a sealed test of 320 messages, Tabbat gave no wrong verdict. But it answered only 6 of 190 known rumours.
+
+24
+00:02:24,183 --> 00:02:26,065
+That is why people stay in charge.
+
+25
+00:02:27,115 --> 00:02:33,380
+Tabbat is open source. The live demo runs its own model and voices, for about nine dollars a month.
+
+26
+00:02:33,450 --> 00:02:36,497
+Next, we want a small, closed pilot with fact-checkers.
+
+27
+00:02:42,547 --> 00:02:44,015
+Before you forward, check.
