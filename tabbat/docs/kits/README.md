@@ -8,6 +8,7 @@ Blank forms for asking real people about Tabbat. **No one has filled them in. Th
 | Native speakers | [review-instructions.md](review-instructions.md), then one sheet per person: `sheets/review-pidgin`, `-hausa`, `-yoruba` or `-igbo`. `.csv` opens in a spreadsheet; `.html` prints. |
 | 5 to 10 voters | [consent.md](consent.md), then [voter-test.md](voter-test.md) |
 | Fact-checkers and journalists | [consent.md](consent.md), then [interview.md](interview.md) |
+| One team member, alone | [screen-reader-check.md](screen-reader-check.md): a 20-minute VoiceOver/TalkBack check of the live demo. Not a test with blind voters. |
 | Finding people | [who-to-contact.md](who-to-contact.md) and [invitations.md](invitations.md) |
 
 ## Keep people's answers private
