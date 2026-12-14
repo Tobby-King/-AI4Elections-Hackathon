@@ -176,19 +176,20 @@ These staff pages are closed on the public demo. You can see them in the [screen
 <details>
 <summary><h2><a id="test-results"></a>Test results</h2></summary>
 
-We made test sets and locked them before changing any code, then scored each one once (the changed-notice set once on the old code and once on the new code). **All test messages are made up, and AI wrote most of them.** Real messages will do worse.
+We made test sets and locked them before changing any code, then scored each one once (the changed-notice set once on the old code and once on the new code). **Most test messages are made up, and AI wrote most of them.** On 14 December we added one test of **real** rumours (below); it shows real messages do worse.
 
 | Test | Result |
 | --- | --- |
 | Changed notices wrongly called official | **0 of 717** |
 | Harmless forwarded copies wrongly called changed | **14 of 1,103 (1.3%).** Before the 12 December fix it was 42% |
 | What a voter sees | Out of 320 messages, Tabbat gave 6 answers, and all 6 were right. Everything else went to a person, because only 8 of our fact-checks have been approved so far. 6 answers is too few to prove high accuracy |
+| Real rumours (104, from published DUBAWA, CDD, Legit.ng and Daily Trust fact-checks; 26 of them true) | **0 wrong verdicts, but also 0 answers.** Only 6 of the 104 have a matching fact-check in our demo archive, and Tabbat found none of those 6. Inside, the matcher paired 1 message with the wrong draft; voters never saw it, because unreviewed drafts are held back. Almost all are in English, and the labels were written by AI and not yet checked by a person |
 | Matching claims to fact-checks | Found 102 of 150 known claims (68%), and 102 of its 104 answers were right (98%) |
 | By language (found / right) | English 73% / 100% · Pidgin 87% / 100% · Hausa 63% / 100% · Yorùbá 53% / 94% · Igbo 63% / 95% |
 | Sorting the queue | A fact-checker finds 80% of harmful messages after reading 188. With a simple 7-word list it takes 331, and in random order 334 |
 | Speed | 865–1,048 answers a second for messages it already knows, on one laptop |
 
-Every number, how we got it, and the weak spots: [fourth locked test](tabbat/docs/evaluation-final4.md), [third locked test](tabbat/docs/evaluation-final3.md), [changed notices](tabbat/docs/altered-notice-sealed.md), [sorting the queue](tabbat/docs/evaluation-triage.md), [organisers' 300 claims](tabbat/docs/evaluation-claims.md), [speed](tabbat/docs/load-test.md), [where it goes wrong](tabbat/docs/matching-errors.md).
+Every number, how we got it, and the weak spots: [real rumours](tabbat/docs/evaluation-real1.md), [fourth locked test](tabbat/docs/evaluation-final4.md), [third locked test](tabbat/docs/evaluation-final3.md), [changed notices](tabbat/docs/altered-notice-sealed.md), [sorting the queue](tabbat/docs/evaluation-triage.md), [organisers' 300 claims](tabbat/docs/evaluation-claims.md), [speed](tabbat/docs/load-test.md), [where it goes wrong](tabbat/docs/matching-errors.md).
 
 </details>
 
