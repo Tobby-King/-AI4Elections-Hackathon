@@ -99,8 +99,8 @@ That is why people stay in charge.
 Tabbat is open source. The live demo runs its own model and voices, for about nine dollars a month.
 
 26
-00:02:33,450 --> 00:02:36,497
-Next, we want a small, closed pilot with fact-checkers.
+00:02:33,450 --> 00:02:40,458
+Next is integration: trusted groups sign their own notices, and we go live on WhatsApp and the phone networks.
 
 27
 00:02:42,547 --> 00:02:44,015

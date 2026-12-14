@@ -25,7 +25,7 @@ What changed from v3:
 | 1:27–1:47 | The person in the loop (local copy) | `/review` signed in as an invented fact-checker: the Hausa ticket → **AI draft · Tabbat model** → she edits the claim, picks **False**, **Propose for approval**. A different invented approver opens it ("Proposed by Kemi …") → **Approve proposal**. Back on `/check`, the ticket now shows the answer | "Behind the scenes, on a local copy, a fact-checker opens that ticket. Tabbat's own small model drafts a reply. A person edits it, and picks the rating. A second person must approve it. Only then does everyone who asks get the answer." |
 | 1:47–2:02 | Why you can trust it (live) | `/registry` → **Verify** → chain intact; **Simulate tampering** → **Chain broken**. Then the iPhone screenshot `ios-registry-wrong-key.png` | "Every signed notice goes into a public list that shows tampering. Change one entry, and the chain breaks. The phone apps check the list themselves, and refuse one signed with another key." |
 | 2:02–2:27 | The numbers, honestly (live + card) | `/transparency`: "6 of 190 known claims found", "6 of 6 answers right". Card: 0 of 4,470 edited notices called official · 0 wrong verdicts on a sealed test of 320 messages · 6 of 190 known rumours got a verdict (3.2%) | "We publish our weak spots. Of 4,470 edited notices, none was called official. On a sealed test of 320 messages, Tabbat gave no wrong verdict. But it answered only 6 of 190 known rumours. That is why people stay in charge." |
-| 2:27–2:37 | Runs anywhere, cheaply | Card: MIT · own model and voices on the live demo · about $9 a month (Railway estimate) · 1,048 checks a second on one laptop, 0 errors (best of two runs; the other 865) | "Tabbat is open source. The live demo runs its own model and voices, for about nine dollars a month. Next, we want a small, closed pilot with fact-checkers." |
+| 2:27–2:37 | Runs anywhere, cheaply | Card: MIT · own model and voices on the live demo · about $9 a month (Railway estimate) · 1,048 checks a second on one laptop, 0 errors (best of two runs; the other 865) | "Tabbat is open source. The live demo runs its own model and voices, for about nine dollars a month. Next is integration: trusted groups sign their own notices, and we go live on WhatsApp and the phone networks." |
 | 2:37–2:48 | Close | Illustrations (morning, the queue). End card: Tabbat, "Before you forward, check.", the demo address, the repo, "Prototype with invented data. Not an INEC service." | "Before you forward, check." |
 
 ## Where each number comes from
@@ -36,7 +36,7 @@ What changed from v3:
 | 0 wrong verdicts on 320 sealed-test messages; verdicts for 6 of 190 known rumours (3.2%) | [evaluation-final4.md](evaluation-final4.md) (run once, 12 December 2026); README "Results" |
 | About $9 a month for app, model and voices | [railway-deploy.md](railway-deploy.md) "Cost" (Railway's estimate, 10 December 2026) |
 | 1,048 and 865 checks a second, 0 errors, one laptop | [load-test.md](load-test.md); README "Results" |
-| Small closed pilot with fact-checkers | [growth-cost-pilot.md](growth-cost-pilot.md) "Pilot plan" |
+| Next is integration: trusted groups sign, WhatsApp, phone networks | Demo Day deck, slides 15 and 16 ("Next: integration"); [growth-cost-pilot.md](growth-cost-pilot.md) |
 
 ## Rules the video follows
 
@@ -48,7 +48,7 @@ What changed from v3:
 
 ## Voice and music
 
-Narration: a computer voice, Kokoro's built-in preset `af_heart` (open-weight, Apache-2.0), generated through the live demo's own `/api/tts`, with the team's approval on 13 December 2026. It is not a copy of any real person's voice, and the end card says it is a computer voice. A Whisper transcript of the finished video matches the script (word match 0.96). An offline YarnGPT2b voice was tried first and dropped because too many words were unclear.
+Narration: a computer voice, Kokoro's built-in preset `af_heart` (open-weight, Apache-2.0), generated through the live demo's own `/api/tts`, with the team's approval on 13 December 2026. It is not a copy of any real person's voice, and the end card says it is a computer voice. A Whisper transcript of the finished video matches the script (word match 0.96). An offline YarnGPT2b voice was tried first and dropped because too many words were unclear. On 14 December the line at 2:33 was re-voiced with the same Kokoro voice so the next step matches the Demo Day deck ("Next: integration"); the rest of the video is unchanged.
 
 Music: none in this cut. TODO(team): add one royalty-free track (Pixabay Music or the YouTube Audio Library), ducked under the voice and silent during the honest miss, and credit it.
 
