@@ -323,16 +323,7 @@ The drafting model is a deployment choice. Tabbat runs its own open model (Qwen 
 
 ### AI in building Tabbat
 
-The team built Tabbat. We used AI assistants, including Claude, as a guide and a second pair of eyes along the way:
-
-- **Code and tests.** Helped write and fix code and tests, which we checked and ran before keeping.
-- **Test data.** Drafted made-up test messages and fact-checks. That is why we say our results are an upper bound, and why AI-drafted fact-checks wait for people to approve them.
-- **Translations.** Drafted the Pidgin, Hausa, Yorùbá and Igbo wording. Native speakers then checked the app's wording. The 45 newer fact-checks are not checked yet.
-- **Documents.** Helped structure and word our documents in plain language, and checked every number against our test reports.
-- **The demo video.** Wrote the scripts that recorded the screens and put the video together. The narration is Tabbat's own Kokoro voice, a computer voice. No AI-made people or images are in it.
-- **Following the rules.** Helped us read the organisers' rules and write down our limits plainly.
-
-Every suggestion was reviewed by the team before we used it. The decisions, the safety rules and the verdict rules are our own. Commits made with AI help carry a `Co-Authored-By` line in the git history. Full details: [AI declaration](tabbat/docs/ai-assistance-disclosure.md).
+We used AI assistants, including Claude, to help with research, code, testing, security review, documents and the demo video. The team decided what to build and reviewed every change.
 
 </details>
 
